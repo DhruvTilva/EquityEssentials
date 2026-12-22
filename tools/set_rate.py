@@ -38,7 +38,7 @@ SINGLE = {
     "Australia: employer super (percent)": ("au", ["sg"], 9, 20),
     "Australia: lowest income tax rate (percent)": ("au", ["income.1.1"], 5, 25),
 }
-OTHER = ["India: market holidays for a year", "US: new tax year (link to the IRS PDF)", "US: Roth IRA income limits for a year", "Canada: new tax year"]
+OTHER = ["UK: Premium Bonds (prize rate; odds)", "India: market holidays for a year", "US: new tax year (link to the IRS PDF)", "US: Roth IRA income limits for a year", "Canada: new tax year"]
 
 
 def put(tree, path, value):
@@ -135,6 +135,11 @@ def change(data, rate, value, year="", today=None, words=pdf_words):
         if country == "au":
             y = today.year - (today.month < 7)
             put(data, "au.year", f"{y}-{(y + 1) % 100:02d}")
+    elif rate == "UK: Premium Bonds (prize rate; odds)":
+        country = "uk"
+        prize = numbers(value.split(";")[0], 1, 0.5, 15)[0]
+        odds = numbers(value.partition(";")[2], 1, 5000, 60000)[0]
+        put(data, "uk.work.bonds", {"rate": prize, "odds": odds})
     elif rate == "India: market holidays for a year":
         y = tax_year(year, today)
         data.setdefault("holidays", {})[y] = holidays(value, y)

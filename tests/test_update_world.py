@@ -45,6 +45,31 @@ class UK(unittest.TestCase):
                 self.run_with({page: PAGES[page].replace(a, b)}, good)
 
 
+class Work(unittest.TestCase):
+    EMP = ("Scotland Starter tax rate 19% Up to £3,967 Basic tax rate 20% From £3,968 to £16,956 Intermediate tax rate 21% From £16,957 to £31,092 Higher tax rate 42% From £31,093 to £62,430 Advanced tax rate 45% From £62,431 to £125,140 Top tax rate 48% Above £125,140 "
+           "Primary threshold £242 per week £1,048 per month £12,570 per year Upper earnings limit £967 per week £4,189 per month £50,270 per year A 0% 8% 2% B 0% 1.85% 2% "
+           + " ".join(f"threshold for student loan plan {p} £{n} per year" for p, n in ((1, "26,900"), (2, "29,385"), (4, "33,795"), (5, "25,000"))) + " threshold for postgraduate loan £21,000 per year")
+    LOAN = "4.1% if you’re on Plan 1 4.1% if you’re on Plan 4 4.1% if you’re on Plan 5 6% if you’re on a Postgraduate Loan plan. Annual income Interest rate £29,385 or less 4.1% £29,386 to £52,884 4.1%, plus up to 1.9% £52,885 or more 6%"
+    SAV = "you can earn up to £5,000 of interest and not have to pay tax on it. Income Tax band Personal Savings Allowance Basic rate £1,000 Higher rate £500 Additional rate £0"
+
+    def run_with(self, a="", b=""):
+        def get(url, tries=3):
+            body = self.EMP if "employers" in url else self.LOAN if "loan" in url else self.SAV
+            return json.dumps({"details": {"body": body.replace(a, b) if a else body}})
+        with mock.patch.object(u, "get", get):
+            return u.uk_work({})
+
+    def test_reads_every_value(self):
+        r = self.run_with()
+        self.assertEqual((r["ni"], r["scot"][0], r["scot"][5], r["psa"], r["starter"]), ([12570, 50270, 8, 2], [3967, 19], [None, 48], [1000, 500, 0], 5000))
+        self.assertEqual((r["loans"], r["interest"]["2"], r["plan2"]), ({"1": 26900, "2": 29385, "4": 33795, "5": 25000, "pg": 21000}, 4.1, {"top": 6, "from": 52885}))
+
+    def test_stops_when_unsure(self):
+        for a, b in (("8% 2% B", "80% 2% B"), ("Starter tax rate", "First tax rate"), ("£26,900", "£900"), ("Basic rate £1,000", "Basic rate"), ("£16,956", "£46,956")):
+            with self.subTest(a), self.assertRaises((ValueError, TypeError)):
+                self.run_with(a, b)
+
+
 class Others(unittest.TestCase):
     def test_us_limits(self):
         k = "(for traditional and safe harbor plans) is: $24,500 in 2026, subject. $8,000 in 2026 to traditional and safe harbor 401(k) plans. Under a change made in SECURE 2.0. For 2026, this higher catch-up contribution limit is $11,250. $4000 in 2026 to SIMPLE. For 2026, this higher catch-up contribution limit is $5,250. 100% of compensation, or $72,000 in 2026 ($80,000"

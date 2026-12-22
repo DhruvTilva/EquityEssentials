@@ -24,7 +24,7 @@ Then open http://localhost:8000.
 | `assets/world-calc.js` | Rates (`WORLD`) and maths for the US, UK, Canada and Australia |
 | `tools/stamp.py` | Run after any change in `assets/`. It gives the files a new version, so browsers never mix old and new ones |
 | `assets/rates-set.js` | Rates the owner entered in the "Change a rate" form. They win over `calc.js`, `world-calc.js` and the Indian holiday list |
-| `assets/world-live.js` | UK rates and holidays, US account limits and currency rates. Written by `tools/update_world.py`; its values win over `world-calc.js` |
+| `assets/world-live.js` | UK rates (tax, National Insurance, student loans, savings) and holidays, US account limits and currency rates. Written by `tools/update_world.py`; its values win over `world-calc.js` |
 | `assets/world.js` | Wording, starting numbers and extra tools for every country except India |
 | `assets/us.js`, `uk.js`, `ca.js`, `au.js` | Each country's own calculators, holidays, rates page and safety contacts |
 | `index.html`, `us/`, `uk/`, `ca/`, `au/` | One page per country. `data-country` picks the country |

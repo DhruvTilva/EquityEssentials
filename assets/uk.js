@@ -1,8 +1,81 @@
 /* United Kingdom: tools, holidays, rates page and safety contacts. Rates are in world-calc.js. */
 (function () {
-  const W = window.World, R = W.WORLD.uk, EE = window.EE, { CO, F, words, add, H } = EE, { money, perc, years, pick, growth, RET } = H;
+  const W = window.World, R = W.WORLD.uk, K = R.work, EE = window.EE, { CO, F, words, add, H } = EE, { money, perc, years, pick, growth, RET } = H;
   const band = (r) => ({ low: `Basic rate (${r[0]}%)`, high: `Higher or additional rate (${r[1]}%)` });
+  const later = new Date().toISOString().slice(0, 10) >= K.savings.from, sav = later ? K.savings.after : K.savings.before;
   add([
+    {
+      id: 'take-home', cat: 'daily', name: 'Take-home pay', d: 'See your pay after tax, National Insurance and more.',
+      icon: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.500" cy="14.500" r="1.300"/>',
+      q: 'How much of my salary will I really get?',
+      f: [money('salary', 'Your yearly salary', 35000), perc('pension', 'You pay into a work pension', 5, { zero: true, max: 60 }), pick('loan', 'Student loan', { 0: 'None', 1: 'Plan 1', 2: 'Plan 2', 4: 'Plan 4 (Scotland)', 5: 'Plan 5' }), pick('scot', 'Where you live', { no: 'England, Wales or Northern Ireland', yes: 'Scotland' }), pick('how', 'How your pension is paid', { net: 'Before tax (most common)', sac: 'Salary sacrifice', ras: 'After tax, 20% is added' }), pick('pg', 'Postgraduate loan', { no: 'No', yes: 'Yes' })],
+      run(v) {
+        const at = (salary) => W.takeHome({ ...v, salary, loan: +v.loan, scot: v.scot === 'yes', pg: v.pg === 'yes' }), t = at(v.salary), more = at(v.salary + 1000).net - t.net;
+        return {
+          main: ['You get each month', t.net / 12, 'inr2'],
+          rows: [['Take-home pay each year', t.net, 'inr'], ['Take-home pay each week', t.net / 52, 'inr2'], ['Income tax, per year', t.tax, 'inr'], ['National Insurance, per year', t.ni, 'inr'], ...(t.pension ? [['Goes into your pension, per year', t.pension, 'inr']] : []), ...(t.loan ? [['Student loan, per year', t.loan, 'inr']] : [])],
+          say: `You keep ${F.pct((t.net / v.salary) * 100)} of your salary. If you get a ${F.inr(1000)} pay rise, about ${F.inr(more)} of it reaches you.`,
+        };
+      },
+      about: 'Your employer takes tax and National Insurance from your salary before paying you. This shows what reaches your bank account. Your pension and student loan are taken off too.',
+      how: `Rates for ${R.year}. No tax on the first ${F.inr(R.allowance)}. National Insurance is ${K.ni[2]}% between ${F.inr(K.ni[0])} and ${F.inr(K.ni[1])}, and ${K.ni[3]}% above that. Student loans take 9% of pay above the plan’s limit.`,
+      watch: 'This is for one job with a normal tax code. Bonuses, a second job, company benefits or being over State Pension age change the result. Many work pensions count only a part of your salary.',
+      rel: ['pension', 'student-loan', 'mortgage'],
+    },
+    {
+      id: 'student-loan', cat: 'daily', name: 'Student loan', d: 'Find out if paying extra is worth it.',
+      icon: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.500V16c3 2.500 9 2.500 12 0v-4.500"/>',
+      q: 'Will I ever pay it off, and should I pay extra?',
+      f: [money('balance', 'You owe now', 45000), pick('plan', 'Your plan', { 2: 'Plan 2', 5: 'Plan 5', 1: 'Plan 1', 4: 'Plan 4 (Scotland)', pg: 'Postgraduate loan' }), money('salary', 'Your yearly salary', 35000, { zero: true }), money('extra', 'Extra you could pay every month', 100, { zero: true }), years('left', 'Years until it is cancelled', 27, { max: 40, help: 'Counted from the April after your course: Plan 2, Plan 4 and postgraduate 30 years, Plan 5 40 years, Plan 1 usually 25.' }), perc('raise', 'Salary rises every year by', 3, { zero: true, max: 30 }), perc('lift', 'Repayment limit rises every year by', 2, { zero: true, max: 20 })],
+      run(v) {
+        const a = W.studentLoan({ ...v, extra: 0 }), b = W.studentLoan(v), save = a.paid - b.paid, end = (r) => (r.cancelled ? `Cancelled after ${EE.months(r.months)}` : `Paid off in ${EE.months(r.months)}`);
+        return {
+          main: ['You would repay in total', a.paid, 'inr'],
+          rows: [['Without paying extra', end(a), 'x'], ...(a.cancelled ? [['Cancelled at the end', a.cancelled, 'inr']] : []), ...(v.extra ? [['Total if you pay extra', b.paid, 'inr'], ['With the extra', end(b), 'x'], [save >= 0 ? 'Paying extra saves you' : 'Paying extra costs you', Math.abs(save), 'inr']] : [])],
+          say: `${a.cancelled ? `At this salary you would not clear the loan. The last ${words(a.cancelled)} is cancelled and you never pay it.` : 'At this salary you would clear the whole loan.'}${v.extra ? (save < -1 ? ' Paying extra would only make you pay more in total.' : save > 1 ? ` Paying ${F.inr(v.extra)} extra a month saves ${words(save)}, if you will not need that money for something else.` : '') : ''}`,
+          chart: { x: a.points.map((p) => p.year), xl: 'Year', series: [{ n: 'You still owe', d: a.points.map((p) => p.bal) }] },
+        };
+      },
+      about: 'A UK student loan works more like a tax than a normal loan. You pay 9% of what you earn above a limit, and anything left after a set number of years is cancelled. So paying extra can be a waste of money.',
+      how: `Repayment limits for ${R.year}: Plan 1 ${F.inr(K.loans[1])}, Plan 2 ${F.inr(K.loans[2])}, Plan 4 ${F.inr(K.loans[4])}, Plan 5 ${F.inr(K.loans[5])}. Postgraduate loans take 6% above ${F.inr(K.loans.pg)}. Interest stays at today’s rate: ${K.interest[1]}% for most plans, and up to ${K.plan2.top}% for Plan 2 when you earn more.`,
+      watch: 'Interest rates and limits change every year, so this is an estimate. Small changes in your future salary can change the answer a lot. Keep some savings before you pay extra, because you cannot get that money back.',
+      rel: ['take-home', 'savings-tax', 'goal'],
+    },
+    {
+      id: 'savings-tax', cat: 'invest', name: 'Tax on savings interest', d: 'Check if your savings interest is taxed.',
+      icon: '<path d="M4 10l8-6 8 6"/><path d="M6 10v8M10 10v8M14 10v8M18 10v8M4 20h16"/>',
+      q: 'Do I have to pay tax on my savings interest?',
+      f: [money('amount', 'Your savings, outside an ISA', 30000), perc('rate', 'Interest rate', 4.5, { max: 30 }), money('income', 'Your other income, before tax', 35000, { zero: true })],
+      run(v) {
+        const interest = (v.amount * v.rate) / 100, t = W.savingsTax(v.income, interest);
+        return {
+          main: ['Tax to pay', t.tax, 'inr'], rows: [['Interest in a year', interest, 'inr'], ['Tax-free part', t.free, 'inr'], ['Taxed part', t.taxed, 'inr'], ['You keep', interest - t.tax, 'inr'], ['Rate after tax', ((interest - t.tax) / v.amount) * 100, 'pct']],
+          say: t.tax < 0.5 ? 'All of your interest fits inside your tax-free amounts, so there is nothing to pay.' : `You keep ${F.inr(interest - t.tax)} of ${F.inr(interest)}. In a cash ISA you would pay no tax on it.`,
+        };
+      },
+      about: `Most people can earn some interest without tax. It is ${F.inr(K.psa[0])} a year if you pay basic rate tax and ${F.inr(K.psa[1])} if you pay higher rate. If your other income is low, you can earn up to ${F.inr(K.starter)} more tax-free.`,
+      how: `The taxed part is charged at ${sav[0]}%, ${sav[1]}% or ${sav[2]}%, depending on your income.${later ? '' : ` From 6 April 2027 these rates rise to ${K.savings.after[0]}%, ${K.savings.after[1]}% and ${K.savings.after[2]}%.`}`,
+      watch: 'Interest from all your banks counts together. HMRC usually collects the tax by changing your tax code. Interest in an ISA and Premium Bonds prizes do not count.',
+      rel: ['isa', 'premium-bonds', 'lumpsum'],
+    },
+    {
+      id: 'premium-bonds', cat: 'invest', name: 'Premium Bonds', d: 'See your real chance of winning a prize.',
+      icon: '<path d="M4 8h16v4a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M12 10.500l1 2 2 .3-1.500 1.500.4 2.200-1.900-1-1.900 1 .4-2.200L9 12.800l2-.3z"/>',
+      q: 'Are Premium Bonds better than a savings account?',
+      f: [money('amount', 'Your Premium Bonds', 5000, { max: 50000 }), perc('rate', 'Savings account rate, to compare', 4.5, { zero: true, max: 30 })],
+      run(v) {
+        if (v.amount < 25) return { err: 'The smallest amount you can hold is £25.' };
+        const b = W.premiumBonds(v.amount), s = (v.amount * v.rate) / 100;
+        return {
+          main: ['Chance to win at least once in a year', b.year, 'pct'], rows: [['Chance in any one month', b.month, 'pct'], ['Average prizes in a year', b.prizes, 'num'], ['Average winnings in a year', b.average, 'inr'], ['Savings account, in a year', s, 'inr']],
+          say: `${b.year < 50 ? 'You are more likely to win nothing this year than to win a prize. ' : ''}The average of ${F.inr(b.average)} includes a few very big prizes, so most people win less. A savings account at ${v.rate}% pays ${F.inr(s)} for sure${s > R.work.psa[1] ? ', before any tax' : ''}.`,
+        };
+      },
+      about: `With Premium Bonds you get no interest. Each £1 is a ticket in a monthly draw for tax-free prizes, from £25 to £1 million. Your money is safe with the government and you can take it out at any time.`,
+      how: `Each £1 bond has a 1 in ${F.num(K.bonds.odds)} chance in each monthly draw. All the prizes together are worth ${K.bonds.rate}% of the bonds a year. NS&I can change both. This site is not connected with NS&I.`,
+      watch: 'Prices rise every year, so if you win nothing your money slowly buys less. Prizes are tax-free, which helps most if you already pay tax on your savings.',
+      rel: ['savings-tax', 'isa', 'inflation'],
+    },
     {
       id: 'isa', cat: 'invest', name: 'Stocks and shares ISA', d: 'See how your ISA grows and the tax it saves.',
       icon: '<path d="M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
@@ -81,18 +154,18 @@
       f: [money('a', 'Every year', 4000, { max: R.lisa.max }), years('n', 'For how long', 5, { max: 32 }), perc('r', 'Interest or growth, per year', 3, { zero: true, max: 50 })],
       run(v) {
         const b = v.a * R.lisa.bonus / 100, s = W.shelter(v.a + b, v.n, v.r, () => 0), out = s.value * (1 - R.lisa.exit / 100);
-        return { main: ['You could have', s.value, 'inr'], rows: [['You put in', v.a * v.n, 'inr'], ['Government bonus', b * v.n, 'inr'], ['Growth', s.gain, 'inr'], ['If you take it out for another reason', out, 'inr']], say: `The government adds ${F.inr(b)} a year. But if you use the money for something else before age 60, you pay a ${R.lisa.exit}% charge and get back only ${words(out)}${out < v.a * v.n ? ', less than you put in' : ''}.`, chart: { x: s.points.map((p) => p.year), xl: 'Year', series: [{ n: 'Value', d: s.points.map((p) => p.value) }, { n: 'You put in', d: s.points.map((p) => v.a * p.year) }] } };
+        return { main: ['You could have', s.value, 'inr'], rows: [['You put in', v.a * v.n, 'inr'], ['Government bonus', b * v.n, 'inr'], ['Growth', s.gain, 'inr'], ['Same money in a normal ISA', W.shelter(v.a, v.n, v.r, () => 0).value, 'inr'], ['If you take it out for another reason', out, 'inr']], say: `The government adds ${F.inr(b)} a year. But if you use the money for something else before age 60, you pay a ${R.lisa.exit}% charge and get back only ${words(out)}${out < v.a * v.n ? ', less than you put in' : ''}.`, chart: { x: s.points.map((p) => p.year), xl: 'Year', series: [{ n: 'Value', d: s.points.map((p) => p.value) }, { n: 'You put in', d: s.points.map((p) => v.a * p.year) }] } };
       },
       about: `A Lifetime ISA helps you save for your first home or for life after 60. You put in up to ${F.inr(R.lisa.max)} a year and the government adds ${R.lisa.bonus}%. You must open it before you turn 40.`,
       how: 'Your money and the bonus go in once a year and grow together. Amounts you put in count towards your yearly ISA limit.',
       watch: 'It works only for a first home that costs £450,000 or less. The rules may change, so read the latest ones on GOV.UK before you open one.',
       rel: ['isa', 'mortgage', 'goal'],
     },
-  ], { isa: ['r', 'band'], 'capital-gains': ['cost', 'used'], pension: ['r'], lisa: ['r'] });
+  ], { isa: ['r', 'band'], 'capital-gains': ['cost', 'used'], pension: ['r'], lisa: ['r'], 'take-home': ['how', 'pg'], 'student-loan': ['raise', 'lift'] });
 
   Object.assign(CO, {
-    home: ['isa', 'capital-gains', 'dividend-tax', 'share-costs', 'pension', 'lisa', 'mortgage', 'holidays'],
-    find: 'ISA, tax, stamp duty, pension', terms: { isa: 'savings tax free shares', 'capital-gains': 'cgt hmrc', 'share-costs': 'broker commission', pension: 'sipp workplace relief', lisa: 'first home bonus' },
+    home: ['take-home', 'isa', 'capital-gains', 'dividend-tax', 'student-loan', 'savings-tax', 'premium-bonds', 'pension', 'lisa', 'share-costs', 'mortgage', 'holidays'],
+    find: 'salary, ISA, tax, pension', terms: { isa: 'savings tax free shares', 'capital-gains': 'cgt hmrc', 'share-costs': 'broker commission', pension: 'sipp workplace relief', lisa: 'first home bonus', 'take-home': 'salary wage paye net pay after tax national insurance', 'student-loan': 'university plan 2 plan 5 repay', 'savings-tax': 'personal savings allowance psa bank', 'premium-bonds': 'ns&i nsandi ernie prize' },
     clock: { zone: 'Europe/London', open: 480, close: 990, early: 750, name: 'London time', source: 'the London Stock Exchange calendar', check: 'the London Stock Exchange website' },
     holidays: W.comingHolidays('uk'),
     rates: () => ({
@@ -101,13 +174,16 @@
         ['On your investments', ['What you earned', 'Basic rate', 'Higher rate', 'Additional rate', 'Tax-free each year'], [['Profit on shares', R.cgt[0] + '%', R.cgt[1] + '%', R.cgt[1] + '%', F.inr(R.cgtFree)], ['Dividends', ...R.dividend.map((d) => d + '%'), F.inr(R.dividendFree)]]],
         ['Which rate do I pay?', ['Band', 'Income before tax', 'Income tax'], [['Personal allowance', `Up to ${F.inr(R.allowance)}`, '0%'], ['Basic', `Up to ${F.inr(R.allowance + R.basic)}`, '20%'], ['Higher', `Up to ${F.inr(R.additional)}`, '40%'], ['Additional', `Over ${F.inr(R.additional)}`, '45%']]],
         ['Limits and charges', ['What', 'Amount'], [['ISA, each tax year', F.inr(R.isa)], ['Lifetime ISA, each tax year', F.inr(R.lisa.max)], ['Pension, usual yearly limit', F.inr(R.pension)], ['Stamp duty when you buy UK shares', R.stamp + '%']]],
+        ['National Insurance from your pay', ['Yearly pay', 'Rate'], [[`Up to ${F.inr(K.ni[0])}`, '0%'], [`Up to ${F.inr(K.ni[1])}`, K.ni[2] + '%'], [`Over ${F.inr(K.ni[1])}`, K.ni[3] + '%']]],
+        ['Income tax in Scotland', ['Income, with the normal allowance', 'Rate'], K.scot.map(([top, r], i) => [top === Infinity ? `Over ${F.inr(R.additional)}` : `Up to ${F.inr(i === K.scot.length - 2 ? top : top + R.allowance)}`, r + '%'])],
+        ['Student loans', ['Plan', 'You repay above', 'Interest'], [1, 2, 4, 5, 'pg'].map((p) => [p === 'pg' ? 'Postgraduate' : `Plan ${p}`, F.inr(K.loans[p]), p === 2 ? `${K.interest[2]}% to ${K.plan2.top}%` : K.interest[p] + '%'])],
       ],
-      after: `Your personal allowance shrinks when you earn more than ${F.inr(R.taper)}. Scotland has different income tax rates, but the same rates for profit on shares and dividends.`, source: 'Source: GOV.UK.',
+      after: `Your personal allowance shrinks when you earn more than ${F.inr(R.taper)}. Scotland uses the same rates as the rest of the UK for profit on shares, dividends and savings.`, source: 'Source: GOV.UK. Premium Bonds: NS&I.',
     }),
     scam: { look: 'Look up the firm on the Financial Conduct Authority (FCA) register before paying anything.', help: 'Call your bank straight away. In most of the UK you can dial <strong>159</strong> to reach it safely. Then report it at <strong>reportfraud.police.uk</strong> or on <strong>0300 123 2040</strong>. In Scotland, call the police on <strong>101</strong>.' },
   });
   EE.learnFor({
     account: 'For most people a stocks and shares ISA is a good first account, because you pay no tax on profits or dividends.', regulator: 'Look it up on the Financial Conduct Authority (FCA) register.', noun: 'FCA register',
-    extraTerms: [['ISA', 'An account where your savings and shares grow without tax.', 'isa'], ['Stamp duty', `A ${R.stamp}% tax you pay when you buy shares in a UK company.`, 'share-costs'], ['FTSE 100', 'A scorecard for the market. It follows 100 of the largest companies on the London Stock Exchange.', ''], ['SIPP', 'A pension you manage yourself. You choose the investments.', 'pension'], ['AIM', 'A London market for smaller, younger companies. They are usually riskier.', 'share-costs'], ['Bed and ISA', 'Selling shares and buying them back inside an ISA, so future growth is tax-free.', 'isa']],
+    extraTerms: [['National Insurance', 'Money taken from your pay that counts towards your State Pension and some benefits.', 'take-home'], ['Personal Savings Allowance', 'Interest you can earn each year without paying tax.', 'savings-tax'], ['ISA', 'An account where your savings and shares grow without tax.', 'isa'], ['Stamp duty', `A ${R.stamp}% tax you pay when you buy shares in a UK company.`, 'share-costs'], ['FTSE 100', 'A scorecard for the market. It follows 100 of the largest companies on the London Stock Exchange.', ''], ['SIPP', 'A pension you manage yourself. You choose the investments.', 'pension'], ['AIM', 'A London market for smaller, younger companies. They are usually riskier.', 'share-costs'], ['Bed and ISA', 'Selling shares and buying them back inside an ISA, so future growth is tax-free.', 'isa']],
   });
 })();

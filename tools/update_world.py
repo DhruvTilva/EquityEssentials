@@ -102,6 +102,45 @@ def uk_rates(old):
     return new
 
 
+def uk_work(old):
+    """Pay, student loans and savings. The page for employers has a new address every tax year."""
+    today = date.today()
+    y = today.year - (today < date(today.year, 4, 6))
+    emp, loan, sav = gov(f"guidance/rates-and-thresholds-for-employers-{y}-to-{y + 1}"), gov("repaying-your-student-loan"), gov("apply-tax-free-interest-on-savings")
+    pound, rate = r"£([\d,]+)", r"([\d.]+)%"
+    ni = re.search(rf"A 0% {rate} {rate} B 0%", emp)
+    names = ["Starter", "Basic", "Intermediate", "Higher", "Advanced", "Top"]
+    part = re.search(r"Starter tax rate.*?Top tax rate [\d.]+%", emp)
+    if not ni or not part:
+        raise ValueError("the page for employers has a new layout")
+    rates = [find(rf"{n} tax rate {rate}", part[0]) for n in names]
+    tops = [find(rf"Starter tax rate [\d.]+% Up to {pound}", part[0])] + [find(rf"{n} tax rate [\d.]+% From £[\d,]+ to {pound}", part[0]) for n in names[1:5]]
+    if rates != sorted(rates) or tops != sorted(tops) or len(re.findall(r"tax rate [\d.]+%", part[0])) != 6:
+        raise ValueError("Scottish tax bands look wrong")
+    plans = {p: find(rf"threshold for student loan plan {p} {pound} per year", emp) for p in "1245"}
+    plans["pg"] = find(rf"threshold for postgraduate loan {pound} per year", emp)
+    interest = {p: find(rf"{rate} if you're on Plan {p}\b", loan) for p in "145"}
+    interest["pg"] = find(rf"{rate} if you're on a Postgraduate Loan plan", loan)
+    interest["2"] = find(rf"Annual income Interest rate £[\d,]+ or less {rate}", loan)
+    new = {
+        "ni": [find(rf"Primary threshold £[\d,]+ per week £[\d,]+ per month {pound} per year", emp), find(rf"Upper earnings limit £[\d,]+ per week £[\d,]+ per month {pound} per year", emp), float(ni[1]), float(ni[2])],
+        "scot": [[t, r] for t, r in zip(tops + [None], rates)], "loans": plans, "interest": interest,
+        "plan2": {"top": find(rf"£[\d,]+ or more {rate}", loan), "from": find(rf"{pound} or more [\d.]+%", loan)},
+        "psa": [find(rf"{b} rate {pound}", re.search(r"Income Tax band Personal Savings Allowance.*?Additional rate £[\d,]+", sav)[0]) for b in ("Basic", "Higher", "Additional")],
+        "starter": find(rf"you can earn up to {pound} of interest and not have to pay tax", sav),
+    }
+    for n, (low, high) in zip(new["ni"], ((8000, 30000), (30000, 100000), (1, 20), (0, 10))):
+        close("National Insurance", n, 0, low, high)
+    for p, n in plans.items():
+        close("student loan limit " + p, n, old.get("loans", {}).get(p), 15000, 70000)
+    for n in [*interest.values(), new["plan2"]["top"]]:
+        close("student loan interest", n, 0, 0, 15)
+    for n in rates:
+        close("Scottish tax rate", n, 0, 10, 60)
+    close("savings starting rate", new["starter"], old.get("starter"), 1000, 15000)
+    return new
+
+
 def uk_holidays(old):
     events = json.loads(get("https://www.gov.uk/bank-holidays.json"))["england-and-wales"]["events"]
     days = sorted([e["date"], e["title"]] for e in events if e["date"][:4] >= str(date.today().year))
@@ -145,7 +184,7 @@ def currencies(old):
     return {"day": day, "rates": rates}
 
 
-PARTS = {"uk": uk_rates, "ukHolidays": uk_holidays, "us": us_limits, "fx": currencies}
+PARTS = {"uk": uk_rates, "ukWork": uk_work, "ukHolidays": uk_holidays, "us": us_limits, "fx": currencies}
 
 
 def read():

@@ -27,6 +27,7 @@ on:
           - 'Australia: super yearly limit after tax'
           - 'Australia: employer super (percent)'
           - 'Australia: lowest income tax rate (percent)'
+          - 'UK: Premium Bonds (prize rate; odds)'
           - 'India: market holidays for a year'
           - 'US: new tax year (link to the IRS PDF)'
           - 'US: Roth IRA income limits for a year'

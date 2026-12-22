@@ -18,6 +18,12 @@ class Form(unittest.TestCase):
         d = s.change({}, "Australia: lowest income tax rate (percent)", "14", today=date(2027, 7, 2))
         self.assertEqual(d["au"], {"income": {"1": {"1": 14}}, "year": "2027-28", "asOf": "July 2027"})
 
+    def test_premium_bonds(self):
+        self.assertEqual(s.change({}, "UK: Premium Bonds (prize rate; odds)", "4.1%; 22,000", today=DAY)["uk"]["work"], {"bonds": {"rate": 4.1, "odds": 22000}})
+        for bad in ("4.1", "22000; 4.1", "4.1; 22000; 5"):
+            with self.assertRaises(ValueError):
+                s.change({}, "UK: Premium Bonds (prize rate; odds)", bad, today=DAY)
+
     def test_canada(self):
         d = s.change({}, "Canada: new tax year", "7,500; 36,500; 61,000; 122,000; 189,000; 270,000", "2028", DAY)["ca"]
         self.assertEqual((d["tfsa"], d["rrsp"], d["income"]["2028"][0], d["income"]["2028"][4]), ({"2028": 7500}, {"2028": 36500}, [61000, 14], [None, 33]))

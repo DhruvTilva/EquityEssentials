@@ -32,6 +32,13 @@
       allowance: 12570, taper: 100000, basic: 37700, additional: 125140,
       income: [20, 40, 45], dividend: [10.75, 35.75, 39.35], dividendFree: 500,
       cgt: [18, 24], cgtFree: 3000, isa: 20000, lisa: { max: 4000, bonus: 25, exit: 25 }, stamp: 0.5, pension: 60000,
+      // Pay, student loans and savings. ni: [starts at, full rate up to, rate, rate above]. Loan amounts are yearly.
+      work: {
+        ni: [12570, 50270, 8, 2], scot: [[3967, 19], [16956, 20], [31092, 21], [62430, 42], [125140, 45], [X, 48]],
+        loans: { 1: 26900, 2: 29385, 4: 33795, 5: 25000, pg: 21000 }, interest: { 1: 4.1, 2: 4.1, 4: 4.1, 5: 4.1, pg: 6 }, plan2: { top: 6, from: 52885 },
+        psa: [1000, 500, 0], starter: 5000, savings: { from: '2027-04-06', before: [20, 40, 45], after: [24, 44, 49] },
+        bonds: { rate: 4.35, odds: 21000 },
+      },
     },
     ca: {
       asOf: 'December 2026',
@@ -172,6 +179,39 @@
     return { got, fair, hidden: ((amount - fee) * (market - offered)) / market, cost: (fair - got) / market };
   }
 
+  /* ---------- United Kingdom: pay, savings and student loans ---------- */
+  // how: 'net' pension taken before tax, 'sac' salary sacrifice, 'ras' taken after tax with 20% added.
+  function takeHome({ salary, pension, how, loan, pg, scot }) {
+    const U = WORLD.uk, K = U.work, put = (salary * pension) / 100, pay = salary - (how === 'sac' ? put : 0), wide = how === 'ras' ? put : 0;
+    const bands = (scot ? K.scot : [[U.basic, 20], [U.additional, 40], [X, 45]]).map(([top, r]) => [top + wide, r]);
+    const tax = bandTax(bands, Math.max(0, salary - put + wide - ukAllowance(salary - put)));
+    const [start, top, rate, above] = K.ni, ni = Math.max(0, Math.min(pay, top) - start) * pct(rate) + Math.max(0, pay - top) * pct(above);
+    const debt = (loan ? Math.max(0, pay - K.loans[loan]) * 0.09 : 0) + (pg ? Math.max(0, pay - K.loans.pg) * 0.06 : 0);
+    const mine = how === 'ras' ? put * 0.8 : how === 'net' ? put : 0;
+    return { tax, ni, loan: debt, pension: put, net: pay - tax - ni - debt - mine };
+  }
+  function savingsTax(income, interest, day = new Date().toISOString().slice(0, 10)) {
+    const U = WORLD.uk, K = U.work, free = ukAllowance(income + interest), other = Math.max(0, income - free), left = Math.max(0, interest - Math.max(0, free - income));
+    const all = other + left, psa = K.psa[all > U.additional ? 2 : all > U.basic ? 1 : 0], starter = Math.max(0, K.starter - other), zero = Math.min(left, starter + psa);
+    const r = day >= K.savings.from ? K.savings.after : K.savings.before, bands = [[U.basic, r[0]], [U.additional, r[1]], [X, r[2]]];
+    return { tax: bandTax(bands, all) - bandTax(bands, other + zero), taxed: left - zero, free: interest - left + zero, psa };
+  }
+  // Month by month until the loan is repaid or cancelled. Interest and thresholds follow today's rules.
+  function studentLoan({ balance, plan, salary, raise, lift, left, extra }) {
+    const K = WORLD.uk.work, share = plan === 'pg' ? 0.06 : 0.09, points = [{ year: 0, bal: balance }];
+    let bal = balance, pay = salary, from = K.loans[plan], high = K.plan2.from, paid = 0, months = 0;
+    for (let y = 1; y <= left && bal > 0.005; y++) {
+      const base = K.interest[plan], rate = plan === '2' ? base + (K.plan2.top - base) * Math.min(1, Math.max(0, (pay - from) / (high - from))) : base;
+      for (let m = 0; m < 12 && bal > 0.005; m++) { bal *= 1 + pct(rate) / 12; const p = Math.min(bal, (Math.max(0, pay - from) * share) / 12 + extra); bal -= p; paid += p; months++; }
+      points.push({ year: y, bal: Math.max(0, bal) }); pay *= 1 + pct(raise); from *= 1 + pct(lift); high *= 1 + pct(lift);
+    }
+    return { paid, months, cancelled: bal > 0.005 ? bal : 0, points };
+  }
+  function premiumBonds(amount) {
+    const B = WORLD.uk.work.bonds, none = (draws) => (1 - 1 / B.odds) ** (amount * draws);
+    return { average: amount * pct(B.rate), year: (1 - none(12)) * 100, month: (1 - none(1)) * 100, prizes: (amount * 12) / B.odds };
+  }
+
   /* ---------- exchange holidays, worked out from each exchange's rules ---------- */
   // Returns [date, name, 'early' if the market only closes early], weekdays only.
   function holidays(country, year, official) {
@@ -225,6 +265,8 @@
   // Values that the updater read from official pages.
   const live = root.WORLD_LIVE || {};
   Object.assign(WORLD.uk, live.uk);
+  Object.assign(WORLD.uk.work, live.ukWork);
+  WORLD.uk.work.scot = WORLD.uk.work.scot.map(([top, rate]) => [top === null ? X : top, rate]);
   for (const [y, v] of Object.entries(live.us || {})) if (WORLD.us.years[y]) Object.assign(WORLD.us.years[y], v);
   // A new tax year starts with last year's account limits until the IRS page shows the new ones.
   Object.keys(WORLD.us.years).forEach((y, i, all) => { if (i) WORLD.us.years[y] = { ...WORLD.us.years[all[i - 1]], ...WORLD.us.years[y] }; });
@@ -237,6 +279,6 @@
   // This year and the next one, by the clock.
   const comingHolidays = (country) => { const y = new Date().getFullYear(); return [y, y + 1].flatMap((n) => holidays(country, n, country === 'uk' ? live.ukHolidays : null)); };
 
-  const api = { WORLD, holidays, comingHolidays, taxYears, live, bandTax, usBands, usGains, k401Limit, k401, nowOrLater, shelter, ukAllowance, ukGains, ukDividend, ukTrade, canadaRate, auTax, auGains, franking, superannuation, reinvest, transfer };
+  const api = { WORLD, holidays, comingHolidays, taxYears, live, bandTax, usBands, usGains, k401Limit, k401, nowOrLater, shelter, ukAllowance, ukGains, ukDividend, ukTrade, canadaRate, auTax, auGains, franking, superannuation, reinvest, transfer, takeHome, savingsTax, studentLoan, premiumBonds };
   if (typeof module !== 'undefined') module.exports = api; else root.World = api;
 })(this);

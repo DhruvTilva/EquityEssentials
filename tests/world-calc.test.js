@@ -85,3 +85,27 @@ test('tax years move forward with the clock', () => {
   const k = { 2026: 1, 2027: 1, 2028: 1 };
   assert.deepEqual(W.taxYears(k, 2026), { now: 2026, show: [2026, 2027] }); assert.deepEqual(W.taxYears(k, 2028), { now: 2028, show: [2027, 2028] }); assert.deepEqual(W.taxYears(k, 2035).now, 2028);
 });
+
+test('take-home pay', () => {
+  const t = (o) => W.takeHome({ salary: 35000, pension: 0, how: 'net', loan: 0, pg: false, scot: false, ...o });
+  near(t({}).tax, 4486); near(t({}).ni, 1794.4); near(t({}).net, 28719.6);
+  near(t({ salary: 12570 }).net, 12570);
+  near(t({ salary: 60000 }).tax, 7540 + 3892); near(t({ salary: 60000 }).ni, 3016 + 194.6);
+  near(t({ salary: 125140 }).tax, 7540 + (125140 - 37700) * 0.4);
+  near(t({ scot: true }).tax, 3967 * 0.19 + 12989 * 0.2 + (22430 - 16956) * 0.21);
+  near(t({ loan: 2, pg: true }).loan, 5615 * 0.09 + 14000 * 0.06);
+  // Each way of paying 5% into a pension: before tax saves tax, salary sacrifice also saves National Insurance.
+  near(t({ pension: 5 }).net, 28719.6 - 1750 + 350); near(t({ pension: 5, how: 'sac' }).net, 28719.6 - 1750 + 350 + 140); near(t({ pension: 5, how: 'ras' }).net, 28719.6 - 1400);
+  near(t({ salary: 60000, pension: 10, how: 'ras' }).tax, t({ salary: 60000 }).tax - 6000 * 0.2);
+});
+test('tax on savings interest matches the GOV.UK examples and the 2027 rates', () => {
+  near(W.savingsTax(16000, 200, '2026-12-01').tax, 0); near(W.savingsTax(30000, 1300, '2026-12-01').tax, 60); near(W.savingsTax(30000, 1300, '2027-04-06').tax, 72);
+  near(W.savingsTax(60000, 1000, '2026-12-01').tax, 200); near(W.savingsTax(200000, 1000, '2026-12-01').tax, 450); near(W.savingsTax(0, 18570, '2026-12-01').tax, 0);
+});
+test('student loan', () => {
+  const s = (o) => W.studentLoan({ balance: 45000, plan: '5', salary: 35000, raise: 0, lift: 0, left: 1, extra: 0, ...o });
+  near(s({}).paid, 900); assert.ok(s({}).cancelled > 45000);
+  const done = s({ balance: 900, left: 10, salary: 37000 }); assert.ok(done.months < 12 && !done.cancelled && done.paid > 900 && done.paid < 920);
+  assert.equal(s({ salary: 20000, left: 40 }).paid, 0);
+});
+test('Premium Bonds chances', () => { const b = W.premiumBonds(21000); near(b.month, 63.21, 0.02); near(b.prizes, 12); near(W.premiumBonds(10000).average, 435); });
