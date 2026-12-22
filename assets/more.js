@@ -6,7 +6,6 @@
   // Two new groups. The mortgage and take-home tools move into them.
   const { stocks, value, invest, options } = CATS; for (const k in CATS) delete CATS[k];
   Object.assign(CATS, { home: 'Home', tax: 'Pay and tax', stocks, value, invest, options, daily: 'Debt and more' });
-  TOOLS.find((t) => t.id === 'mortgage').cat = 'home';
   const RATE = { us: 6.5, uk: 4.75, ca: 4.75, au: 6 }[c], TERM = { us: 30, uk: 25, ca: 25, au: 30 }[c], DOWN = { us: 'Down payment', uk: 'Deposit', ca: 'Down payment', au: 'Deposit' }[c], HOME = { us: 400000, uk: 280000, ca: 600000, au: 800000 }[c];
   const ICON = {
     card: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h4"/>', afford: '<path d="M3 12l9-8 9 8"/><path d="M6 10v10h12V10"/><path d="M9 15l2 2 4-4"/>', choose: '<path d="M2 12l5-5 5 5"/><path d="M4 11v8h6v-8"/><circle cx="17" cy="9" r="3"/><path d="M17 12v8M17 17h3"/>',
@@ -32,7 +31,7 @@
           };
         },
         about: 'Your employer takes federal tax, state tax, Social Security and Medicare from your pay. This shows what reaches your bank account. All 50 states and Washington, D.C. are included.',
-        how: `Federal bands and the standard deduction for the year you pick. Social Security is ${R.fica.ss}% up to ${F.inr(R.wageBase[2027] || Math.max(...Object.values(R.wageBase)))} of pay in 2027 (${F.inr(R.wageBase[2026])} in 2026), and Medicare is ${R.fica.medicare}%. State tax uses 2026 rules for a person with no children.`,
+        how: `Federal bands and the standard deduction for the year you pick. Social Security is ${R.fica.ss}% up to ${F.inr(R.wageBase[2027] || Math.max(...Object.values(R.wageBase)))} of pay in 2027 (${F.inr(R.wageBase[2026])} in 2026), and Medicare is ${R.fica.medicare}%. State tax is for a person with no children. For 2027 it includes the state tax changes that were final in December 2026. A few states adjust their limits later.`,
         watch: 'This is an estimate for one job. For a couple it counts only this pay. Child credits, state disability or leave insurance, bonuses and what you wrote on your W-4 change the real amount.', rel: ['pay-rate', 'budget', '401k'], more: ['give', 'health', 'local', 'year'],
       };
     },
@@ -48,7 +47,7 @@
         };
       },
       about: 'Your employer takes federal and provincial tax, CPP and EI from your salary. This shows what reaches your bank account in the province where you live.',
-      how: `Tax bands from the Canada Revenue Agency for the year you pick, with the basic personal amounts. CPP is ${R.pay[2027].cpp[0]}% in 2027 and ${R.pay[2026].cpp[0]}% in 2026, with a second part on higher pay. The Ontario surtax and health premium are counted. For Quebec, both years use its 2026 tax bands.`,
+      how: `Tax bands from the Canada Revenue Agency for the year you pick, with the basic personal amounts. CPP is ${R.pay[2027].cpp[0]}% in 2027 and ${R.pay[2026].cpp[0]}% in 2026, with a second part on higher pay. The Ontario surtax and health premium are counted. Quebec tax comes from the province’s own yearly table.`,
       watch: 'This is an estimate for one job with only the basic credits. Work benefits, union dues, children and low-income credits change the real amount.', rel: ['pay-rate', 'budget', 'rrsp'], more: ['give', 'year'],
     }),
     au: () => ({
@@ -92,7 +91,6 @@
       id: 'land-transfer-tax', name: TAX_NAME, d: 'Find the tax you pay when you buy a home.', q: 'How much tax will I pay when I buy this home?',
       f: [money('price', 'Price of the home', 650000), pick('place', 'Where the home is', { toronto: 'Toronto', on: 'Ontario, outside Toronto', bc: 'British Columbia', montreal: 'Montreal', qc: 'Quebec, outside Montreal', mb: 'Manitoba', nb: 'New Brunswick', ns: 'Halifax, Nova Scotia', pe: 'Prince Edward Island', nl: 'Newfoundland and Labrador', ab: 'Alberta', sk: 'Saskatchewan' }), pick('first', 'Is it your first home?', NO), pick('fresh', 'Is it a newly built home?', NO)],
       run(v) {
-        if (v.place === 'toronto' && v.price > 3e6) return { err: 'Toronto has extra rates for homes above $3 million. Please use the City of Toronto’s own calculator for this price.' };
         const first = v.first === 'yes', fresh = v.fresh === 'yes', t = M.landTax({ ...v, first, fresh }), fee = ['ab', 'sk', 'nl'].includes(v.place);
         return {
           main: [fee ? 'Fee to pay' : 'Tax to pay', t.total, 'inr'], rows: [...(t.city ? [['Ontario tax', t.tax, 'inr'], ['Toronto tax', t.city, 'inr']] : []), ...(t.off ? [['Taken off for you', t.off, 'inr']] : []), ['Price and tax together', v.price + t.total, 'inr'], ['Tax as a part of the price', (t.total / v.price) * 100, 'pct']],
@@ -277,6 +275,60 @@
       return { main: ['Legal minimum', r.total, 'inr'], rows: [['Weeks of pay', r.weeks, 'num'], ['Weekly pay that counts', r.pay, 'inr2'], ['Years that count', r.counted, 'num']], say: `This is tax-free. ${v.week > L.week ? `Only ${F.inr(L.week)} of your weekly pay counts by law. ` : ''}Your contract may promise more, so check it before you sign anything.` };
     },
     about: 'If your job disappears, your employer must pay you a minimum amount after 2 years of work. Each full year gives you half a week, one week, or one and a half weeks of pay, depending on your age.', how: `Each year counts for ½ week under age 22, 1 week from 22 to 40, and 1½ weeks from 41. Up to ${R.leave.years} years and ${F.inr(R.leave.week)} a week count, so the most is ${F.inr(R.leave.week * R.leave.years * 1.5)}. This is for jobs ending in ${R.year}.`, watch: 'Northern Ireland has its own weekly limit. Notice pay and unused holiday come on top, and those are taxed. ACAS gives free advice if something looks wrong.', rel: ['take-home', 'budget', 'goal'],
+  }]);
+
+  /* ---------- mortgage ---------- */
+  const LTERM = { us: 30, uk: 25, ca: 25, au: 30 }[c];
+  const extraField = money('x', 'Extra you pay every month', 0, { zero: true, more: true }), HALF = pick('half', 'How you pay', { no: 'Once a month', yes: 'Half of it every 2 weeks' }, { more: true });
+  const MORT = {
+    us: () => ({
+      more: [perc('tax', 'Property tax, per year', 1.1, { zero: true, max: 6, help: 'As a part of the home price. It is about 0.3% to 2.5%, depending on the state.' }), money('ins', 'Home insurance, per year', 2000, { zero: true }), perc('pmi', 'Mortgage insurance (PMI), per year', 0.6, { zero: true, max: 3, help: 'Only counted if you pay less than 20% down.' }), money('hoa', 'HOA fees, per month', 0, { zero: true }), extraField],
+      run(v, loan) {
+        const r = M.homeLoan({ loan, rate: v.r, years: v.n, extra: v.x }), old = M.homeLoan({ loan, rate: v.r, years: v.n }), tax = (v.price * v.tax) / 1200, ins = v.ins / 12, pmi = v.down < v.price * 0.2 ? (loan * v.pmi) / 1200 : 0, end = pmi ? r.monthAt(v.price * 0.8) : 0;
+        return { r, old, main: r.pay + v.x + tax + ins + pmi + v.hoa, label: 'You pay each month', rows: [['Loan and interest', r.pay + v.x, 'inr'], ['Property tax', tax, 'inr'], ['Home insurance', ins, 'inr'], ...(pmi ? [['Mortgage insurance (PMI)', pmi, 'inr']] : []), ...(v.hoa ? [['HOA fees', v.hoa, 'inr']] : [])], say: pmi ? `You can ask to stop paying PMI after about ${span(end)}, when you owe 80% of the price.` : 'Tax and insurance are part of your real payment, and they usually go up over the years.' };
+      },
+      how: 'The loan payment is fixed for the whole time. Property tax, insurance and any HOA fee are added for each month. Mortgage insurance is counted until you owe 80% of the price.', watch: 'Rates here are only examples. Closing costs of about 2% to 5% are not included. Your lender must drop PMI by itself when you owe 78% on schedule, but you can ask earlier.', about: 'See the full monthly cost of a home, not only the loan. It includes property tax, insurance and mortgage insurance, so there are no surprises later.',
+    }),
+    uk: () => ({
+      more: [years('fixed', 'Your rate is fixed for', 5, { max: 40 }), perc('later', 'Rate after that', 7, { zero: true, max: 25, help: 'Lenders call it the standard variable rate. Yours is on their website.' }), extraField],
+      run(v, loan) {
+        const q = { loan, rate: v.r, years: v.n, fixed: v.fixed, later: v.later }, r = M.homeLoan({ ...q, extra: v.x }), old = M.homeLoan(q);
+        return { r, old, main: r.pay + v.x, label: 'You pay each month', rows: [...(r.next ? [['If you stay on the lender’s rate after that', r.next + v.x, 'inr'], [`Still owed after ${v.fixed} ${v.fixed === 1 ? 'year' : 'years'}`, r.atChange.left, 'inr']] : []), ['Loan as a part of the price', (loan / v.price) * 100, 'pct']], say: r.next > r.pay * 1.02 ? `Look for a new deal about 6 months before the fixed rate ends. Doing nothing could cost ${F.inr(r.next - r.pay)} more each month.` : 'A bigger deposit often gets you a lower rate. The usual steps are 10%, 15%, 25% and 40%.' };
+      },
+      how: 'A normal repayment mortgage. After the fixed years, the payment is worked out again with the later rate for the time that is left.', watch: 'Many fixed deals let you overpay only 10% of the loan each year without a charge. Arrangement fees are not included. Interest-only mortgages work differently.', about: 'See what a mortgage costs each month, and what can happen when your fixed rate ends. Most people have to find a new deal every 2 to 5 years.',
+    }),
+    ca: () => ({
+      more: [years('fixed', 'Length of your term', 5, { max: 10 }), HALF, extraField],
+      run(v, bare) {
+        const least = M.caMinDown(v.price); if (v.down < least - 0.01) return { err: `For this price you need at least ${F.inr(least)} down.` };
+        const part = (bare / v.price) * 100, fee = part > 80 ? (bare * M.caFee(part, v.n)) / 100 : 0; if (fee && v.n > 30) return { err: 'With less than 20% down, the mortgage can last at most 30 years.' };
+        const loan = bare + fee, q = { loan, rate: window.World.canadaRate(v.r), years: v.n }, half = v.half === 'yes', r = M.homeLoan({ ...q, extra: v.x, half }), old = M.homeLoan(q), at = r.points[Math.min(v.fixed, r.points.length - 1)];
+        return { r, old, main: half ? r.pay / 2 + (v.x * 12) / 26 : r.pay + v.x, label: half ? 'You pay every 2 weeks' : 'You pay each month', rows: [...(fee ? [['Mortgage insurance, added to the loan', fee, 'inr']] : []), [`Still owed after ${v.fixed} ${v.fixed === 1 ? 'year' : 'years'}`, at.left, 'inr'], ['Interest paid by then', at.interest, 'inr']], say: fee ? 'With less than 20% down, you must pay for mortgage insurance. It protects the lender, not you.' : `Your rate is set again after ${v.fixed} ${v.fixed === 1 ? 'year' : 'years'}, so leave room in your budget for a higher payment.` };
+      },
+      how: 'Canadian fixed-rate mortgages add interest twice a year, so the monthly rate is worked out from that. Half payments every 2 weeks make 26 a year, which equals one extra monthly payment.', watch: 'Variable rates add interest monthly and cost slightly more. Property tax, heating and condo fees are not included. Breaking a mortgage early can bring a large charge.', about: 'See your mortgage payment, the insurance you may need, and what you still owe when your term ends and the rate is set again.',
+    }),
+    au: () => ({
+      more: [money('offset', 'Money in your offset account', 0, { zero: true, help: 'You pay no interest on this part of the loan.' }), HALF, money('fee', 'Loan fees, per month', 10, { zero: true }), extraField],
+      run(v, loan) {
+        const q = { loan, rate: v.r, years: v.n }, half = v.half === 'yes', r = M.homeLoan({ ...q, extra: v.x, half, offset: v.offset }), old = M.homeLoan(q), up = M.monthly(loan, v.r + 1, v.n * 12) - r.pay;
+        return { r, old, main: half ? r.pay / 2 + ((v.x + v.fee) * 12) / 26 : r.pay + v.x + v.fee, label: half ? 'You pay every fortnight' : 'You pay each month', rows: [['If the rate goes up by 1%, each month', r.pay + up + v.x + v.fee, 'inr'], ['Loan as a part of the price', (loan / v.price) * 100, 'pct']], say: v.down < v.price * 0.2 ? 'With less than 20% deposit, lenders usually charge mortgage insurance (LMI). It is not included here.' : `Most home loans have a variable rate. A rise of 1% would add ${F.inr(up)} a month.` };
+      },
+      how: 'The payment is worked out for the full loan. Money in an offset account and extra payments do not change it, but they end the loan sooner. Half payments every fortnight make 26 a year, which equals one extra monthly payment.', watch: 'Stamp duty and lenders mortgage insurance are not included. Ask if a cheaper loan without an offset account suits you better.', about: 'See your home loan repayment, what a rate rise would do, and how much an offset account or extra payments save you.',
+    }),
+  }[c]();
+  add([{
+    id: 'mortgage', cat: 'home', name: 'Mortgage', d: { us: 'See your full monthly payment, with tax and insurance.', uk: 'See your payment now and when your deal ends.', ca: 'See your payment, insurance and what you will owe.', au: 'See your repayment and what an offset saves.' }[c], icon: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M9 13h6M9 16h6"/>', q: 'What will my mortgage really cost each month?',
+    f: [money('price', 'Price of the home', HOME), money('down', DOWN, Math.round(HOME * 0.2), { zero: true }), perc('r', 'Interest rate', RATE, { zero: true, max: 25 }), years('n', 'For how long', LTERM, { max: 40 }), ...MORT.more],
+    run(v) {
+      if (v.down >= v.price) return { err: `Your ${DOWN.toLowerCase()} covers the whole price, so you do not need a mortgage.` };
+      const loan = v.price - v.down, a = MORT.run(v, loan); if (a.err) return a;
+      const { r, old } = a, less = old.interest - r.interest, sooner = v.n * 12 - r.months;
+      return {
+        main: [a.label, a.main, 'inr'], rows: [...a.rows, ['You borrow', r.points[0].left, 'inr'], ['Total interest', r.interest, 'inr'], ...(less > 1 ? [['Interest you save', less, 'inr'], ['Finished sooner by', span(sooner), 'x']] : [])], say: a.say,
+        chart: { x: r.points.map((p) => p.year), xl: 'Year', series: [{ n: 'Loan left', d: r.points.map((p) => p.left) }, { n: 'Interest paid so far', d: r.points.map((p) => p.interest) }] },
+      };
+    },
+    about: MORT.about, how: MORT.how, watch: MORT.watch, rel: ['affordability', 'rent-or-buy', { us: 'refinance', uk: 'stamp-duty', ca: 'land-transfer-tax', au: 'stamp-duty' }[c]],
   }]);
 
   /* ---------- family, retirement and job loss ---------- */

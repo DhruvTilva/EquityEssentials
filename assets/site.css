@@ -74,6 +74,8 @@ label,.lab{font-weight:600;font-size:15px;display:block;margin-bottom:4px}
 .out{background:var(--panel)}.checks+.out{align-self:stretch}
 .big{font-size:clamp(34px,5vw,54px);font-weight:700;line-height:1.05;margin:4px 0 12px;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
 .say{font-size:18px}
+.acts{margin-top:22px}.src{margin-top:12px}
+.versus{border:1px solid var(--line);border-left:4px solid var(--brand);border-radius:6px;background:var(--bg);padding:14px 16px;margin-top:18px}.versus h2{font-size:18px;margin-bottom:4px}.versus table{margin-top:8px}.versus td:last-child{font-weight:700}
 dl{margin:20px 0 0;display:grid}dl div{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)}
 dt{color:var(--soft)}dd{margin:0;font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 .err{font-weight:600;font-size:18px}

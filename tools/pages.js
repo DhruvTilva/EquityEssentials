@@ -53,9 +53,15 @@ function build() {
       html = swap(html, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${at}">`);
       html = swap(html, /<link rel="canonical" href="[^"]*">\n(?:<link rel="alternate" hreflang[^\n]*\n)*/, `<link rel="canonical" href="${at}">\n${alt.map(([l, k]) => `<link rel="alternate" hreflang="${l}" href="${SITE}${k}/${home ? '' : id + '/'}">\n`).join('')}`);
       // Links in the main part are already right for this page, so only the rest is moved.
-      const [a, b] = html.split(/<main id="main" tabindex="-1">[\s\S]*<\/main>/);
+      let a0; const [a, b] = html.split(/<main id="main" tabindex="-1">[\s\S]*<\/main>/);
       if (b === undefined) throw new Error('No main part in ' + c);
-      out[dir + '/index.html'] = `${move(a, c, dir)}<main id="main" tabindex="-1">${main}</main>${move(b, c, dir)}`;
+      // Tells search engines where the page belongs and, for a tool, what it is.
+      if (!home) {
+        const facts = [{ '@type': 'BreadcrumbList', itemListElement: [['Equity Essentials ' + V.PLACE, `${SITE}${c}/`], [t ? t.name : V.INFO[id][0], at]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }];
+        if (t) facts.push({ '@type': 'WebApplication', name: `${t.name} calculator`, description: short(`${t.q} ${t.about}`), url: at, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: LANG[c], isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: { in: 'INR', us: 'USD', uk: 'GBP', ca: 'CAD', au: 'AUD' }[c] } });
+        a0 = a.replace('</head>', () => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': facts }).replace(/</g, '\\u003c')}</script>\n</head>`);
+      } else a0 = a;
+      out[dir + '/index.html'] = `${move(a0, c, dir)}<main id="main" tabindex="-1">${main}</main>${move(b, c, dir)}`;
     }
   }
   // The main address: India's home page, or the country chosen on an earlier visit.

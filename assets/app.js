@@ -19,8 +19,8 @@
     if (label) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { act(); el.textContent = ''; }; el.append(b); }
     toastTimer = setTimeout(() => { el.textContent = ''; }, label ? 8000 : 3000);
   }
-  async function copy(text) {
-    try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Your browser blocked copying'); }
+  async function copy(text, done = 'Copied') {
+    try { await navigator.clipboard.writeText(text); toast(done); } catch { toast('Your browser blocked copying'); }
   }
 
   /* ---------- shared pieces ---------- */
@@ -104,9 +104,32 @@
   }
   const readable = (f, x) => (f.u === Y && Math.abs(x) >= (IN ? 1e5 : 1e6) ? words(+x) : '');
 
+  // A shared link keeps the numbers after the # sign, which browsers never send to a server.
+  const pack = (t, state) => { const q = new URLSearchParams(); for (const f of t.f) q.set(f.k, f.cols ? JSON.stringify(state[f.k]) : state[f.k]); return q.toString(); };
+  function unpack(t, hash) {
+    if (!hash.includes('=')) return null;
+    const q = new URLSearchParams(hash), out = {}, ok = (x, date) => typeof x === 'string' && x.length < 25 && (x === '' || (date ? /^\d{4}-\d\d-\d\d$/ : /^-?\d*\.?\d+$/).test(x));
+    for (const f of t.f) {
+      const x = q.get(f.k); if (x === null) continue;
+      if (f.opts) { if (Object.hasOwn(f.opts, x)) out[f.k] = x; }
+      else if (f.cols) { try { const rows = JSON.parse(x).map((r) => r.map(String)); if (rows.length && rows.length <= 100 && rows.every((r) => r.length === f.cols.length && r.every((c, j) => ok(c, f.cols[j][0] === 'date')))) out[f.k] = rows; } catch { /* not a link from here */ } }
+      else if (ok(x, f.type === 'date')) out[f.k] = x;
+    }
+    return Object.keys(out).length ? out : null;
+  }
+
   // Draws one calculator's form and live result.
   function mountTool(t, formEl, outEl) {
-    const state = saved(t);
+    const state = saved(t), sent = unpack(t, location.hash.slice(1)); let pin = null;
+    if (sent) { Object.assign(state, defaults(t), sent); history.replaceState(null, '', location.pathname + location.search); toast('These are the numbers someone shared with you'); }
+    const shown = (f, x) => (f.opts ? f.opts[x] : f.u === Y ? F.inr(+x) : f.u === '%' ? F.pct(+x) : f.u ? `${x} ${f.u}` : x);
+    // The answer you kept, next to the one on the screen now.
+    const versus = () => {
+      if (!pin) return '';
+      const old = pin.result, changed = t.f.filter((f) => JSON.stringify(pin.state[f.k]) !== JSON.stringify(state[f.k])), as = ([l, x, f]) => [l, F[f](x)];
+      const lines = [[old.main, result.main], ...old.rows.map((r) => [r, result.rows.find((n) => n[0] === r[0])])].filter(([a, b], i) => b && (!i || as(a)[1] !== as(b)[1]));
+      return `<div class="versus"><h2>Compare</h2>${changed.length ? `<p>You changed: ${changed.map((f) => (f.cols ? esc(f.l) : `${esc(f.lk && t.labelBy ? f.lk[state[t.labelBy]] : f.l)} from <b>${esc(shown(f, pin.state[f.k]))}</b> to <b>${esc(shown(f, state[f.k]))}</b>`)).join('; ')}.</p><div class="scroll">${table(['', 'Before', 'Now'], lines.map(([a, b]) => [b[0] === a[0] ? a[0] : `${a[0]} / ${b[0]}`, as(a)[1], as(b)[1]]))}</div>` : '<p>This answer is kept. Now change any number, and you will see both answers side by side.</p>'}</div>`;
+    };
     const field = (f) => {
       const id = `${t.id}-${f.k}`, name = f.lk && t.labelBy ? f.lk[state[t.labelBy]] : f.l;
       if (f.cols) return `<div><span class="lab">${esc(f.l)}</span><div class="lines"><div class="soft hint" aria-hidden="true">${f.cols.map(([, l]) => `<span>${esc(l)}</span>`).join('')}</div>${state[f.k].map((r, i) => `<div>${f.cols.map(([k, l], j) => `<input id="${id}-${i}-${k}" data-k="${f.k}" data-i="${i}" data-j="${j}" type="${k === 'date' ? 'date' : 'number'}" step="any" inputmode="decimal" placeholder="${esc(l)}" aria-label="${esc(l)}, line ${i + 1}" value="${esc(r[j])}">`).join('')}<button class="x" type="button" data-del="${i}" data-k="${f.k}" aria-label="Remove line ${i + 1}"${state[f.k].length < 2 ? ' hidden' : ''}>×</button></div>`).join('')}</div><button class="b" type="button" data-more="${f.k}" style="margin-top:10px">Add a line</button></div>`;
@@ -127,10 +150,10 @@
       if (result.err) { outEl.innerHTML = `<p class="err" role="status">${esc(result.err)}</p>`; return; }
       const [l, val, f] = result.main, cls = result.tone > 0 ? 'up' : result.tone < 0 ? 'down' : '';
       outEl.innerHTML = `<div role="status"><span class="soft">${esc(l)}</span><div class="big ${cls}">${esc(F[f](val))}</div><p class="say">${esc(result.say)}</p></div>`
-        + `<dl>${result.rows.map(([a, b, c]) => `<div><dt>${esc(a)}</dt><dd>${esc(F[c](b))}</dd></div>`).join('')}</dl><div class="chart"></div>`
+        + versus() + `<dl>${result.rows.map(([a, b, c]) => `<div><dt>${esc(a)}</dt><dd>${esc(F[c](b))}</dd></div>`).join('')}</dl><div class="chart"></div>`
           + (result.chart ? `<details><summary>See the numbers ${result.chart.xf ? 'as a table' : 'year by year'}</summary><div class="scroll">${table([result.chart.xl, ...result.chart.series.map((s) => s.n)], result.chart.x.map((x, i) => [result.chart.xf ? F[result.chart.xf](x) : F.num(x), ...result.chart.series.map((s) => F.inr(s.d[i]))]))}</div></details>` : '')
           + (result.table ? `<div class="scroll" style="margin-top:18px">${table(result.table.head, result.table.rows)}</div>` : '')
-          + '<div class="row" style="margin-top:20px"><button class="b" type="button" data-copy>Copy result</button><button class="b" type="button" data-reset>Start again</button></div>';
+          + `<div class="row acts"><button class="b" type="button" data-pin>${pin ? 'Stop comparing' : 'Compare'}</button><button class="b" type="button" data-share>Share</button><button class="b" type="button" data-copy>Copy result</button><button class="b" type="button" data-reset>Start again</button></div>`;
       if (result.chart) drawChart($('.chart', outEl), result.chart);
     };
     formEl.oninput = (e) => {
@@ -150,19 +173,25 @@
     };
     outEl.onclick = (e) => {
       if ('copy' in e.target.dataset) copy(`${t.name}\n${result.main[0]}: ${F[result.main[2]](result.main[1])}\n${result.rows.map(([a, b, c]) => `${a}: ${F[c](b)}`).join('\n')}\n\n${result.say}`);
-      if ('reset' in e.target.dataset) { const old = structuredClone(state); Object.assign(state, defaults(t)); store.set('in.' + t.id, state); fields(); update(); toast('Back to the example numbers', 'Undo', () => { Object.assign(state, old); store.set('in.' + t.id, state); if (formEl.isConnected) { fields(); update(); } }); }
+      if ('pin' in e.target.dataset) { pin = pin ? null : { state: structuredClone(state), result }; update(); $('[data-pin]', outEl).focus(); }
+      if ('share' in e.target.dataset) {
+        const url = `${V.url(t.id)}#${pack(t, state)}`;
+        if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ title: `${t.name}: ${F[result.main[2]](result.main[1])}`, url }).catch(() => {}); else copy(url, 'Link copied. It opens with your numbers.');
+      }
+      if ('reset' in e.target.dataset) { pin = null;  const old = structuredClone(state); Object.assign(state, defaults(t)); store.set('in.' + t.id, state); fields(); update(); toast('Back to the example numbers', 'Undo', () => { Object.assign(state, old); store.set('in.' + t.id, state); if (formEl.isConnected) { fields(); update(); } }); }
     };
     fields(); update();
   }
   function toolPage(t) {
     main.innerHTML = V.tool(t);
+    store.set('recent', [t.id, ...store.get('recent', []).filter((x) => x !== t.id)].slice(0, 4));
     $('.head', main).insertAdjacentHTML('beforeend', star(t));
     const form = $('form', main); form.onsubmit = () => false;
     mountTool(t, form, $('.out', main));
   }
 
   /* ---------- home and search ---------- */
-  const EXTRA = { brokerage: 'zerodha groww charges stt gst', 'capital-gains': 'ltcg stcg income tax', goal: 'child education house', retirement: 'fire pension', 'option-price': 'delta theta vega black scholes', 'option-payoff': 'call put f&o', emi: 'home car loan', lumpsum: 'fd fixed deposit mutual fund', ratios: 'pe pb roe valuation', 'position-size': 'risk reward stop loss', portfolio: 'holdings profit loss tracker', actions: 'dividend bonus split buyback rights', results: 'quarterly earnings profit q3', insider: 'promoter sebi pit', watchlist: 'asm gsm surveillance', holidays: 'closed open today timing trading hours', 'step-up-sip': 'top up increase', 'fd-or-fund': 'fixed deposit versus tax', reinvest: 'drip', transfer: 'remittance currency exchange wire', mortgage: 'home loan house car', ...CO.terms };
+  const EXTRA = { brokerage: 'zerodha groww charges stt gst', 'capital-gains': 'ltcg stcg income tax', goal: 'child education house', retirement: 'fire pension', 'option-price': 'delta theta vega black scholes', 'option-payoff': 'call put f&o', emi: 'home car loan', lumpsum: 'fd fixed deposit mutual fund', ratios: 'pe pb roe valuation', 'position-size': 'risk reward stop loss', portfolio: 'holdings profit loss tracker', actions: 'dividend bonus split buyback rights', results: 'quarterly earnings profit q3', insider: 'promoter sebi pit', watchlist: 'asm gsm surveillance', holidays: 'closed open today timing trading hours', 'step-up-sip': 'top up increase', 'fd-or-fund': 'fixed deposit versus tax', reinvest: 'drip', transfer: 'remittance currency exchange wire', mortgage: 'home loan house', loan: 'car loan personal loan', ...CO.terms };
   const INDEX = [
     ...TOOLS.map((t) => ({ id: t.id, n: t.name, d: t.q })),
     { id: 'portfolio', n: 'Portfolio tracker', d: 'See all your holdings, profit and risk together.' }, ...(IN ? [{ id: 'actions', n: 'Dividends, bonuses, splits', d: 'Upcoming and past dividends, bonuses, splits, rights and buybacks.' }] : []),
@@ -202,7 +231,8 @@
     const show = () => {
       const fav = starred(), hit = cards.filter((c) => cat === 'all' || (cat === 'fav' ? fav.includes(c[0]) : c[3] === cat));
       $$('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === cat));
-      list.innerHTML = cat === 'all' ? V.groups()
+      const used = store.get('recent', []).map((id) => cards.find((c) => c[0] === id)).filter(Boolean);
+      list.innerHTML = cat === 'all' ? (used.length ? `<h2 class="group">Used recently</h2>${sheet(used)}` : '') + V.groups()
         : hit.length ? sheet(hit) : '<ul class="cards"><li class="none">Open a calculator and tap its star to keep it here.</li></ul>';
     };
     $('.tabs').onclick = (e) => { if (e.target.dataset.cat) { cat = e.target.dataset.cat; show(); } };

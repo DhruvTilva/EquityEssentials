@@ -79,3 +79,21 @@ test('US: required withdrawals', () => {
 test('Australia: redundancy pay', () => {
   assert.deepEqual([0, 1, 5, 9, 10, 30].map((y) => M.auRedundancy(y, 1000).weeks), [0, 4, 10, 16, 12, 12]); assert.equal(M.auRedundancy(10, 1000).free, 81608);
 });
+
+test('mortgage: payment, extra, fixed deal, offset and half payments', () => {
+  const q = { loan: 320000, rate: 6.5, years: 30 }, a = M.homeLoan(q); near(a.pay, 2022.62); assert.equal(a.months, 360); assert.ok(Math.abs(a.interest - 408142) < 5); assert.equal(a.points.length, 31);
+  const e = M.homeLoan({ ...q, extra: 300 }); assert.ok(e.months < 300 && e.interest < a.interest - 90000);
+  const h = M.homeLoan({ ...q, half: true }); assert.ok(h.months > 280 && h.months < 300, h.months);
+  const f = M.homeLoan({ loan: 200000, rate: 4, years: 25, fixed: 5, later: 7 }); assert.ok(f.next > f.pay * 1.2); assert.equal(f.months, 300); near(f.next, M.monthly(f.atChange.left, 7, 240));
+  assert.ok(M.homeLoan({ ...q, offset: 50000 }).interest < a.interest - 100000); assert.equal(M.homeLoan({ ...q, rate: 0 }).interest, 0);
+  assert.equal(Math.round(M.homeLoan({ ...q, loan: 360000 }).monthAt(320000) / 12), 8);
+});
+
+test('rules that start in 2027 apply only to 2027', () => {
+  const p = (year, state, salary = 100000) => M.usPay({ year, status: 'single', salary, state }).state, y = Object.keys(M.WORLD.us.years); assert.ok(y.includes('2027'));
+  for (const k of ['CO', 'IN', 'MS', 'NC', 'MT', 'NE', 'NY', 'HI']) assert.ok(p(2027, k) < p(2026, k), k); assert.ok(p(2027, 'RI', 2e6) > p(2026, 'RI', 2e6) + 9000);
+  near(M.WORLD.us.states.NY.single[0][1], 3.8); near(M.WORLD.us.states.NY.single[4][1], 5.8); assert.equal(M.WORLD.us.states.NY.before.single[0][1], 3.9);
+  assert.ok(M.caPay({ year: 2027, salary: 80000, prov: 'qc' }).net > M.caPay({ year: 2026, salary: 80000, prov: 'qc' }).net);
+  const t = M.landTax({ place: 'toronto', price: 4e6 }); assert.equal(Math.round(t.city - M.landTax({ place: 'toronto', price: 3e6 }).city), 44000);
+  near(M.caFee(95, 25), 4); near(M.caFee(85, 30), 3); assert.equal(M.caFee(80, 30), 0);
+});

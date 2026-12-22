@@ -1,5 +1,5 @@
 /* Pay, home and pension maths for the countries other than India. No DOM access, so Node can test it.
-   Sources: US: IRS Topic 751, SSA, and each state's 2026 rules. Canada: CRA T4127 for 2026 and 2027, provincial land title pages.
+   Sources: US: IRS Topic 751, SSA, and each state's 2026 and 2027 rules. Canada: CRA T4127 for 2026 and 2027, provincial land title pages.
    UK: GOV.UK, Scottish Budget 2026-27, gov.wales. Australia: ATO 2026-27 and each state revenue office. */
 (function (root) {
   const W = typeof module !== 'undefined' ? require('./world-calc.js') : root.World, { WORLD, bandTax, usBands, put } = W, X = Infinity, pct = (n) => n / 100;
@@ -37,6 +37,16 @@
     return [k, { n, single, joint, head: of(h, joint), off, credit, rule }];
   }));
 
+  // Laws that start on 1 January 2027, checked in December 2026. The older rules stay for the 2026 tax year.
+  {
+    const next = (code, single, joint, head) => { const s = states[code]; s.before = { single: s.single, joint: s.joint, head: s.head }; s.single = B(single); s.joint = B(joint || single); s.head = B(head || single); };
+    const rates = (code, change) => { const s = states[code]; s.before = { single: s.single, joint: s.joint, head: s.head }; for (const k of ['single', 'joint', 'head']) s[k] = s[k].map(([t, r], i, all) => [t, change(r, i, all.length)]); };
+    next('CO', '25000:3.7 100000:4.2 500000:4.4 750000:7.4 1000000:7.9 :8.4'); next('IN', ':2.9'); next('MS', '10000:0 :3.75'); next('NC', ':3.49');
+    next('MT', '65000:4.7 :5.4', '130000:4.7 :5.4', '97500:4.7 :5.4'); rates('NE', (r, i, n) => (i === n - 1 ? 3.99 : r)); rates('NY', (r, i) => (i < 5 ? Math.round((r - 0.1) * 100) / 100 : r));
+    next('RI', '82050:3.75 186450:4.75 1000000:5.99 :6.99');
+    const hi = (k) => [14400, 19200, 24000, 36000, 48000, 125000, 175000, 225000, 275000, 325000, 500000].map((t, i) => `${t * k}:${[1.4, 2.5, 5, 6.4, 6.8, 7.2, 7.6, 8.25, 9, 10, 11][i]}`).join(' ') + ' :13'; next('HI', hi(1), hi(2), hi(1.5));
+  }
+
   /* ---------- Canada ---------- */
   const PROV = {
     ab: ['Alberta', 22769, '61200:8 154259:10 185111:12 246813:13 370220:14 :15', 23225, '62424:8 157344:10 188813:12 251750:13 377625:14 :15'],
@@ -45,7 +55,7 @@
     nl: ['Newfoundland and Labrador', 13094, '44678:8.7 89354:14.5 159528:15.8 223340:17.8 285319:19.8 570638:20.8 1141275:21.3 :21.8', 15495, '46152:8.7 92303:14.5 164792:15.8 230710:17.8 294734:19.8 589469:20.8 1178938:21.3 :21.8'],
     ns: ['Nova Scotia', 11932, '30995:8.79 61991:14.95 97417:16.67 157124:17.5 :21', 12350, '32080:8.79 64160:14.95 100827:16.67 162624:17.5 :21'], nt: ['Northwest Territories', 18198, '53003:5.9 106009:8.6 172346:12.2 :14.05', 18672, '54381:5.9 108765:8.6 176827:12.2 :14.05'],
     nu: ['Nunavut', 19659, '55801:4 111602:7 181439:9 :11.5', 20170, '57252:4 114503:7 186156:9 :11.5'], on: ['Ontario', 12989, '53891:5.05 107785:9.15 150000:11.16 220000:12.16 :13.16', 13261, '55023:5.05 110049:9.15 150000:11.16 220000:12.16 :13.16'],
-    pe: ['Prince Edward Island', 15000, '33928:9.5 65820:13.47 106890:16.6 142520:17.62 200000:19 :20', 15000], qc: ['Quebec', 18952, '54345:14 108680:19 132245:24 :25.75', 18952], sk: ['Saskatchewan', 20381, '54532:10.5 155805:12.5 :14.5', 21411, '55950:10.5 159856:12.5 :14.5'],
+    pe: ['Prince Edward Island', 15000, '33928:9.5 65820:13.47 106890:16.6 142520:17.62 200000:19 :20', 15000], qc: ['Quebec', 18952, '54345:14 108680:19 132245:24 :25.75', 19549, '56055:14 112105:19 136410:24 :25.75'], sk: ['Saskatchewan', 20381, '54532:10.5 155805:12.5 :14.5', 21411, '55950:10.5 159856:12.5 :14.5'],
     yt: ['Yukon', 0, '58523:6.4 117045:9 181440:10.9 500000:12.8 :15', 0, '60044:6.4 120088:9 186157:10.9 500000:12.8 :15'],
   };
   const provinces = (i) => Object.fromEntries(Object.entries(PROV).map(([k, p]) => [k, { free: p[1 + i], bands: B(p[2 + i] || p[2]) }]));
@@ -60,7 +70,7 @@
         2027: { free: [16879, 15214], job: 1540, cpp: [5.75, 76700, 87400], qpp: 6.3, ei: [1.64, 70800], eiQc: 1.29, qpip: [0.43, 106000], surtax: [5940, 7603], cut: 306, prov: provinces(2) },
       },
       sales: { ab: 5, bc: 12, mb: 12, nb: 15, nl: 15, ns: 14, nt: 5, nu: 5, on: 13, pe: 15, qc: 14.975, sk: 11, yt: 5 },
-      land: { on: B('55000:0.5 250000:1 400000:1.5 2000000:2 :2.5'), bc: B('200000:1 2000000:2 3000000:3 :5'), mb: B('30000:0 90000:0.5 150000:1 200000:1.5 :2'), qc: B('64400:0.5 322600:1 :1.5'), montreal: B('64400:0.5 322600:1 552300:1.5 1104700:2 2136500:2.5 3113000:3.5 :4'), nb: B(':1'), ns: B(':1.5'), pe: B(':1'), nl: B(':0.4'), sk: B(':0.4'), ab: B(':0.1') },
+      land: { toronto: B('55000:0.5 250000:1 400000:1.5 2000000:2 3000000:2.5 4000000:4.4 5000000:5.45 10000000:6.5 20000000:7.55 :8.6'), on: B('55000:0.5 250000:1 400000:1.5 2000000:2 :2.5'), bc: B('200000:1 2000000:2 3000000:3 :5'), mb: B('30000:0 90000:0.5 150000:1 200000:1.5 :2'), qc: B('64400:0.5 322600:1 :1.5'), montreal: B('64400:0.5 322600:1 552300:1.5 1104700:2 2136500:2.5 3113000:3.5 :4'), nb: B(':1'), ns: B(':1.5'), pe: B(':1'), nl: B(':0.4'), sk: B(':0.4'), ab: B(':0.1') },
       stress: { floor: 5.25, add: 2 }, premium: [[80, 0], [85, 2.8], [90, 3.1], [95, 4]],
     },
     uk: {
@@ -86,7 +96,7 @@
 
   /* ---------- United States ---------- */
   function stateTax(code, status, income, fed, year) {
-    const s = WORLD.us.states[code], i = { single: 0, joint: 1, head: 2 }[status], std = WORLD.us.years[year].deduction[status], at = (o) => (o === FED ? std : o ? o[i] : 0), two = i === 1 ? 2 : 1;
+    const now = WORLD.us.states[code], s = +year < 2027 && now.before ? { ...now, ...now.before } : now, i = { single: 0, joint: 1, head: 2 }[status], std = WORLD.us.years[year].deduction[status], at = (o) => (o === FED ? std : o ? o[i] : 0), two = i === 1 ? 2 : 1;
     let off = at(s.off), credit = at(s.credit), bands = s[status];
     const fade = (from, width) => 1 - Math.min(1, Math.max(0, (income - from) / width));
     if (s.rule === 'al') off += fed - Math.min([500, 3500, 2700][i], Math.max(0, Math.ceil((income - 25500) / 500)) * [25, 175, 135][i]);
@@ -149,18 +159,20 @@
   }
   function landTax({ place, price, first, fresh }) {
     const L = WORLD.ca.land, on = place === 'toronto' ? 'on' : place, tax = bandTax(L[on], price); let city = 0, off = 0;
-    if (place === 'toronto') city = tax;
+    if (place === 'toronto') city = bandTax(L.toronto, price);
     if (first && on === 'on') off = Math.min(tax, 4000) + (city ? Math.min(city, 4475) : 0);
     if (first && place === 'pe') off = tax;
     if (place === 'bc') { const fade = (from, to) => Math.min(1, Math.max(0, (to - price) / (to - from))); off = Math.max(first ? Math.min(tax, 8000) * fade(835000, 860000) : 0, fresh ? tax * fade(1100000, 1150000) : 0); }
     const fee = place === 'ab' ? 50 : place === 'nl' ? 98 : 0;
     return { tax: tax + fee, city, off, total: tax + fee + city - off };
   }
+  // CMHC premium. A mortgage longer than 25 years costs 0.2% more.
+  const caFee = (share, years) => { const f = WORLD.ca.premium.find(([top]) => share <= top + 1e-9)?.[1] ?? 99; return f ? f + (years > 25 ? 0.2 : 0) : 0; };
   const caMinDown = (price) => (price >= 1500000 ? price * 0.2 : Math.min(price, 500000) * 0.05 + Math.max(0, price - 500000) * 0.1);
   const highest = (ok, top = 1e8) => { let a = 0, b = top; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; } return a; };
   function caAfford({ income, debts, home, down, rate, years }) {
     const C = WORLD.ca, room = Math.max(0, Math.min((income / 12) * 0.39 - home, (income / 12) * 0.44 - home - debts)), test = Math.max(C.stress.floor, rate + C.stress.add);
-    const loan = (p) => { const l = Math.max(0, p - down), share = (l / p) * 100, fee = C.premium.find(([top]) => share <= top + 1e-9); return l * (1 + pct(fee ? fee[1] : 99)); };
+    const loan = (p) => { const l = Math.max(0, p - down), share = (l / p) * 100; return l * (1 + pct(caFee(share, years))); };
     const price = highest((p) => down >= caMinDown(p) - 0.01 && (p < 1500000 || down >= p * 0.2) && monthly(loan(p), W.canadaRate(test), years * 12) <= room);
     return { price, loan: loan(price || 1), fee: loan(price || 1) - Math.max(0, price - down), pay: monthly(loan(price || 1), W.canadaRate(rate), years * 12), test, room, held: price > 0 && down < caMinDown(price * 1.002) };
   }
@@ -254,6 +266,18 @@
   }
   function auRedundancy(years, week) { const K = WORLD.au.leave, weeks = years < 1 ? 0 : years >= 10 ? 12 : [4, 6, 7, 8, 10, 11, 13, 14, 16][years - 1], total = weeks * week, free = years < 1 ? 0 : K.base + K.year * years; return { weeks, total, free, taxed: Math.max(0, total - free) }; }
 
-  const api = { childUk, childCa, estateTax, rmd, auRedundancy, stateTax, usPay, ssShare, cppShare, claim, evenAge, monthly, refinance, caPay, landTax, caMinDown, caAfford, homeTax, redundancy, auPay, auDuty, auAfford, usAfford, cardPayoff, rentOrBuy, payRate, salesTax };
+  // A home loan, payment by payment. The rate can change once, as after a fixed deal. half: pay half the monthly amount every 2 weeks.
+  function homeLoan({ loan, rate, years, extra = 0, half = false, offset = 0, fixed = 0, later = 0 }) {
+    const P = half ? 26 : 12, per = (r) => (1 + r / 1200) ** (12 / P) - 1, change = fixed && fixed < years ? fixed * P : Infinity; let bal = loan, i = per(rate), base = monthly(loan, rate, years * 12), next = 0, interest = 0, k = 0, atChange = null;
+    const list = [], points = [{ year: 0, left: loan, interest: 0 }];
+    while (bal > 0.005 && k < years * P + P) {
+      if (k === change) { atChange = { left: bal, interest }; next = base = monthly(bal, later, (years - fixed) * 12); i = per(later); }
+      const add = Math.max(0, bal - offset) * i, pay = Math.min(bal + add, (half ? base / 2 : base) + (extra * 12) / P); interest += add; bal += add - pay; k++; list.push(bal);
+      if (k % P === 0 || bal <= 0.005) points.push({ year: Math.ceil(k / P), left: Math.max(0, bal), interest });
+    }
+    return { pay: monthly(loan, rate, years * 12), next, interest, atChange, months: Math.ceil((k / P) * 12 - 1e-9), points, monthAt: (target) => (list.findIndex((b) => b <= target) + 1) * (12 / P) };
+  }
+
+  const api = { homeLoan, caFee, childUk, childCa, estateTax, rmd, auRedundancy, stateTax, usPay, ssShare, cppShare, claim, evenAge, monthly, refinance, caPay, landTax, caMinDown, caAfford, homeTax, redundancy, auPay, auDuty, auAfford, usAfford, cardPayoff, rentOrBuy, payRate, salesTax };
   if (typeof module !== 'undefined') module.exports = { ...W, ...api }; else root.More = api;
 })(this);

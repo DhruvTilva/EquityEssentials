@@ -62,12 +62,12 @@
       rel: ['lumpsum', 'sip', 'capital-gains'],
     },
     {
-      id: 'mortgage', cat: 'daily', name: 'Mortgage or loan', d: 'Find your monthly payment and total interest.',
-      icon: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M9 13h6M9 16h6"/>',
+      id: 'loan', cat: 'daily', name: 'Car or personal loan', d: 'Find your monthly payment and the real cost.',
+      icon: '<path d="M3 16v-4l2.500-5h13L21 12v4z"/><path d="M3 12h18"/><circle cx="7.500" cy="17" r="2"/><circle cx="16.500" cy="17" r="2"/>',
       q: 'What will I pay every month, and what does the loan really cost?',
-      f: [money('p', 'Amount you borrow', 300000), perc('r', 'Interest rate', CO.id === 'us' ? 6.5 : CO.id === 'au' ? 6 : 4.75, { zero: true, max: 60 }), years('n', 'For how long', CO.id === 'us' || CO.id === 'au' ? 30 : 25, { max: 40 }), money('x', 'Extra you pay every month', 100, { zero: true })],
+      f: [money('p', 'Amount you borrow', 25000), perc('r', 'Interest rate', 7, { zero: true, max: 60 }), years('n', 'For how long', 5, { max: 40 }), money('x', 'Extra you pay every month', 50, { zero: true })],
       run(v) {
-        const rate = canada ? W.canadaRate(v.r) : v.r, e = C.emi(v.p, rate, v.n * 12), i = rate / 1200, pay = e.pay + v.x;
+        const rate = v.r, e = C.emi(v.p, rate, v.n * 12), i = rate / 1200, pay = e.pay + v.x;
         let bal = v.p, k = 0, cost = 0; while (bal > 0.005 && k < v.n * 12) { const add = bal * i; cost += add; bal = bal + add - Math.min(pay, bal + add); k++; }
         const sooner = v.n * 12 - k;
         return {
@@ -76,10 +76,10 @@
           chart: balance(e.points, 'Loan left'),
         };
       },
-      about: `Enter what you borrow, the interest rate and the years. You get your monthly payment and the real cost of the loan. For example, ${m(200000)} at 5% for 25 years costs about ${F.inr(C.emi(200000, canada ? W.canadaRate(5) : 5, 300).pay)} a month.`,
-      how: canada ? 'Canadian fixed-rate mortgages add interest twice a year, so the monthly rate is worked out from that. Variable rates and personal loans often add it monthly and cost slightly more.' : 'Each month you pay that month’s interest and a part of the loan. The payment stays the same, so more of it goes to the loan over time.',
-      watch: { us: 'Property tax, home insurance and mortgage insurance are not included. The interest rate shown is only a starting example.', uk: 'Most deals fix the rate for only 2 to 5 years, and it can change after that. Fees and insurance are not included.', ca: 'Most mortgages have a 5-year term, and the rate can change when you renew. Mortgage insurance and property tax are not included.', au: 'Most home loans have a variable rate, so the payment can change. Fees, stamp duty and mortgage insurance are not included.' }[CO.id],
-      rel: ['inflation', 'goal', 'percentage'],
+      about: `Enter what you borrow, the interest rate and the years. You get your monthly payment and the real cost of the loan. For example, ${m(20000)} at 7% for 5 years costs about ${F.inr(C.emi(20000, 7, 60).pay)} a month.`,
+      how: 'Each month you pay that month’s interest and a part of the loan. The payment stays the same, so more of it goes to the loan over time.',
+      watch: 'A longer loan has a smaller payment but costs more in total. Compare the full yearly cost with fees, called APR in many countries, not only the interest rate. Ask if you can pay early without a charge.',
+      rel: ['card', 'budget', 'mortgage'],
     },
     {
       id: 'transfer', cat: 'daily', name: 'Send money abroad', d: 'See the hidden cost in a transfer’s exchange rate.',
