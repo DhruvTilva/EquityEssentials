@@ -490,5 +490,6 @@
     r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('ee.theme', r.dataset.theme); } catch { /* not saved */ }
   };
   go();
+  window.EE_READY = true; // read by the check at the end of each page
   if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register(up + 'sw.js').catch(() => {});
 }

@@ -231,7 +231,7 @@
 
   // Tax years with figures: the current one, or the closest that exists, and the one after it.
   function taxYears(known, today = new Date().getFullYear()) {
-    const all = Object.keys(known).map(Number), now = Math.min(all.at(-1), Math.max(all[0], today)), i = Math.min(all.indexOf(now), Math.max(0, all.length - 2));
+    const all = Object.keys(known).map(Number), now = Math.min(all[all.length - 1], Math.max(all[0], today)), i = Math.min(all.indexOf(now), Math.max(0, all.length - 2));
     return { now, show: all.slice(i, i + 2) };
   }
   // This year and the next one, by the clock.
