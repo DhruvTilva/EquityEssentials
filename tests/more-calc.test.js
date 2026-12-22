@@ -62,3 +62,20 @@ test('card payoff, rent or buy, pay and sales tax', () => {
   const same = M.rentOrBuy({ price: 100000, down: 100000, rate: 5, term: 25, rent: 0, years: 10, grow: 5, rentUp: 0, earn: 0, keep: 0, buyCost: 0, sellCost: 0 }); near(same.buy, 162889.46); near(same.rent, 100000);
   near(M.payRate(25, 'hour', 40, 52).year, 52000); near(M.payRate(52000, 'year', 40, 52).hour, 25); near(M.salesTax(120, 20, 'take').tax, 20, 0.001); near(M.salesTax(100, 20, 'add').after, 120, 0.001);
 });
+
+test('UK: Child Benefit and Inheritance Tax', () => {
+  const two = M.childUk(2, 50000); near(two.year, 2337.4); assert.equal(two.back, 0);
+  assert.equal(M.childUk(1, 70000).share, 50); assert.equal(M.childUk(1, 60199).share, 0); assert.equal(M.childUk(3, 90000).net < 1, true);
+  const E = (estate, home = 0, two = false, gift = 0) => M.estateTax({ estate, home, two, gift }).tax;
+  assert.equal(E(500000), 70000); assert.equal(E(500000, 300000), 0); assert.equal(E(1000000, 400000, true), 0); assert.equal(E(2350000, 500000), (2350000 - 325000) * 0.4); assert.equal(E(600000, 100000), 70000); assert.equal(E(900000, 0, false, 600000), 0);
+});
+test('Canada: child benefit matches the examples on canada.ca', () => {
+  for (const [u, o, income, pay] of [[1, 0, 45000, 7683.59], [1, 0, 100000, 4485.11], [2, 0, 60000, 13376], [2, 0, 125000, 7889.28], [0, 3, 50000, 18414.03], [0, 3, 150000, 6800.76], [0, 4, 45000, 25976.51], [0, 4, 200000, 6142.47]]) assert.ok(Math.abs(M.childCa(u, o, income).year - pay) < 0.02, `${u} ${o} ${income}`);
+  assert.equal(M.childCa(1, 0, 900000).year, 0);
+});
+test('US: required withdrawals', () => {
+  const r = M.rmd(75, 246000, 0); near(r[0].take, 10000); assert.equal(r.length, 10); near(M.rmd(100, 6400, 5)[0].take, 1000); assert.equal(M.rmd(120, 100, 0)[0].life, 2);
+});
+test('Australia: redundancy pay', () => {
+  assert.deepEqual([0, 1, 5, 9, 10, 30].map((y) => M.auRedundancy(y, 1000).weeks), [0, 4, 10, 16, 12, 12]); assert.equal(M.auRedundancy(10, 1000).free, 81608);
+});

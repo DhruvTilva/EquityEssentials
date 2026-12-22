@@ -170,9 +170,10 @@
     ...PAGES.map(([id, n, d]) => ({ id, n, d })), ...T.glossary.map(([n, d, id]) => ({ id: id || 'glossary', n, d, w: 1 })),
   ];
   const search = (q) => {
-    const ws = q.toLowerCase().split(/[^a-z0-9&/%]+/).filter((w) => w.length > 1 && !['the', 'is', 'my', 'to', 'of', 'in', 'how', 'what', 'do', 'should', 'on', 'for', 'and'].includes(w));
+    const all = q.toLowerCase().trim().replace(/\s*calculator$/, '');
+    const ws = q.toLowerCase().split(/[^a-z0-9&/%]+/).filter((w) => w.length > 1 && !['the', 'is', 'my', 'to', 'of', 'in', 'how', 'what', 'do', 'should', 'on', 'for', 'and', 'calculator'].includes(w));
     if (!ws.length) return [];
-    return INDEX.map((e) => ({ e, s: ws.reduce((s, w) => s + (e.n.toLowerCase().includes(w) ? 5 : 0) + ((e.d + ' ' + (e.w ? '' : EXTRA[e.id] || '')).toLowerCase().includes(w) ? 2 : 0), 0) - (e.w || 0) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).map((r) => r.e).filter((e, i, l) => e.id === 'glossary' || l.findIndex((x) => x.id === e.id) === i).slice(0, 7);
+    return INDEX.map((e) => ({ e, s: ws.reduce((s, w) => s + (e.n.toLowerCase().includes(w) ? 5 : 0) + ((e.d + ' ' + (e.w ? '' : EXTRA[e.id] || '')).toLowerCase().includes(w) ? 2 : 0), 0) + (all.length > 2 && !e.w && ` ${e.n} ${EXTRA[e.id] || ''}`.toLowerCase().includes(' ' + all) ? 9 : 0) - (e.w || 0) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).map((r) => r.e).filter((e, i, l) => e.id === 'glossary' || l.findIndex((x) => x.id === e.id) === i).slice(0, 7);
   };
   let cat = 'all';
   /* ---------- countries ---------- */

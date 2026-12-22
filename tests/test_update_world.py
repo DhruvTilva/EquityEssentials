@@ -77,6 +77,29 @@ class Home(unittest.TestCase):
             u.us_pay({})
 
 
+class Family(unittest.TestCase):
+    PAGES = {
+        "child-benefit": "Rate (weekly) Eldest or only child £27.05 Additional children £17.90 per child",
+        "child-benefit-tax-charge": "You’ll pay back 1% of your Child Benefit for every £200 you earn over £60,000. If you earn over £80,000 you’ll pay it all back.",
+        "inheritance-tax": "the value of your estate is below the £325,000 threshold. or grandchildren your threshold can increase to £500,000. The standard Inheritance Tax rate is 40%. your estate is worth less than £2 million",
+    }
+
+    def run_with(self, page="", a="", b=""):
+        def get(url, tries=3):
+            p = url.rsplit("/", 1)[1]
+            return json.dumps({"details": {"body": self.PAGES[p].replace(a, b) if p == page else self.PAGES[p]}})
+        with mock.patch.object(u, "get", get):
+            return u.uk_family({})
+
+    def test_reads_every_value(self):
+        self.assertEqual(self.run_with(), {"child": {"first": 27.05, "next": 17.9, "from": 60000, "to": 80000}, "estate": {"free": 325000, "home": 175000, "rate": 40, "taper": 2000000}})
+
+    def test_stops_when_unsure(self):
+        for page, a, b in (("child-benefit", "27.05", "2.05"), ("child-benefit", "17.90", "37.90"), ("child-benefit-tax-charge", "£200", "£100"), ("inheritance-tax", "40%", "4%"), ("inheritance-tax", "£500,000", "£300,000"), ("inheritance-tax", "standard", "usual")):
+            with self.subTest(page=page, new=b), self.assertRaises(ValueError):
+                self.run_with(page, a, b)
+
+
 class Work(unittest.TestCase):
     EMP = ("Scotland Starter tax rate 19% Up to £3,967 Basic tax rate 20% From £3,968 to £16,956 Intermediate tax rate 21% From £16,957 to £31,092 Higher tax rate 42% From £31,093 to £62,430 Advanced tax rate 45% From £62,431 to £125,140 Top tax rate 48% Above £125,140 "
            "Primary threshold £242 per week £1,048 per month £12,570 per year Upper earnings limit £967 per week £4,189 per month £50,270 per year A 0% 8% 2% B 0% 1.85% 2% "

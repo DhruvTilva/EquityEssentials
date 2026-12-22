@@ -67,6 +67,13 @@ class Form(unittest.TestCase):
             s.change({}, name, "5.75; 90000; 79000; 1.64; 72000; 17300; 15600", "2028", DAY)
         self.assertEqual(s.change({}, "Australia: study loan limits (first; second; third)", "71000; 131000; 189000", today=DAY)["au"]["help"], {"from": 71000, "mid": 131000, "top": 189000})
 
+    def test_family_and_job_loss(self):
+        self.assertEqual(s.change({}, "Canada: child benefit (under 6; 6 to 17; first limit; second limit)", "$8,369; 7062; 39230; 85000", today=DAY)["ca"]["child"], {"under": 8369, "over": 7062, "from": 39230, "to": 85000})
+        self.assertEqual(s.change({}, "Australia: redundancy tax-free limit (base; for each year)", "14000; 7000", today=DAY)["au"]["leave"], {"base": 14000, "year": 7000})
+        for name, bad in (("Canada: child benefit (under 6; 6 to 17; first limit; second limit)", "6883; 8157; 38237; 82847"), ("Canada: child benefit (under 6; 6 to 17; first limit; second limit)", "8157; 6883"), ("Australia: redundancy tax-free limit (base; for each year)", "7000; 14000")):
+            with self.subTest(value=bad), self.assertRaises(ValueError):
+                s.change({}, name, bad, today=DAY)
+
     def test_refuses_impossible_values(self):
         for rate, value, year in (("India: PPF interest rate", "71", ""), ("India: PPF interest rate", "seven", ""), ("India: PPF interest rate", "7; 8", ""), ("Canada: new tax year", "7500; 36500", "2028"), ("Canada: new tax year", "7500; 36500; 61000; 122000; 189000; 270000", "2038"),
                                   ("US: new tax year (link to the IRS PDF)", "https://example.com/rp-26-35.pdf", ""), ("US: Roth IRA income limits for a year", "173000; 158000; 250000; 260000", "2028"), ("nothing", "1", "")):

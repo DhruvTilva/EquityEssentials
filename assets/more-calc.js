@@ -53,6 +53,7 @@
   const MORE = {
     us: { states, wageBase: { 2026: 184500, 2027: 192300 }, fica: { ss: 6.2, medicare: 1.45, extra: 0.9 } },
     ca: {
+      child: { under: 8157, over: 6883, from: 38237, to: 82847 },
       names: Object.fromEntries(Object.entries(PROV).map(([k, p]) => [k, p[0]])),
       pay: {
         2026: { free: [16452, 14829], job: 1501, cpp: [5.95, 74600, 85000], qpp: 6.3, ei: [1.63, 68900], eiQc: 1.3, qpip: [0.43, 103000], surtax: [5818, 7446], cut: 300, prov: provinces(0) },
@@ -64,10 +65,11 @@
     },
     uk: {
       home: { england: B('125000:0 250000:2 925000:5 1500000:10 :12'), first: B('300000:0 500000:5'), more: 5, scotland: B('145000:0 250000:2 325000:5 750000:10 :12'), scotFirst: 175000, scotMore: 8, wales: B('225000:0 400000:6 750000:7.5 1500000:10 :12'), walesMore: B('180000:5 250000:8.5 400000:10 750000:12.5 1500000:15 :17') },
+      child: { first: 27.05, next: 17.9, from: 60000, to: 80000 }, estate: { free: 325000, home: 175000, rate: 40, taper: 2000000 },
       leave: { week: 751, years: 20 }, vat: { main: 20, low: 5 },
     },
     au: {
-      help: { from: 69528, mid: 129717, top: 186050 }, offset: { max: 700, from: 37500, mid: 45000 }, gst: 10, buffer: 3,
+      help: { from: 69528, mid: 129717, top: 186050 }, offset: { max: 700, from: 37500, mid: 45000 }, gst: 10, buffer: 3, leave: { base: 13598, year: 6801 },
       duty: {
         nsw: B('18000:1.25 38000:1.5 103000:1.75 387000:3.5 1290000:4.5 3870000:5.5 :7'), vic: B('25000:1.4 130000:2.4 960000:6 :6.5'), vicHome: B('25000:1.4 130000:2.4 440000:5 :6'),
         qld: B('5000:0 75000:1.5 540000:3.5 1000000:4.5 :5.75'), qldHome: B('350000:1 540000:3.5 1000000:4.5 :5.75'), wa: B('120000:1.9 150000:2.85 360000:3.8 725000:4.75 :5.15'),
@@ -77,7 +79,7 @@
     },
   };
   // Values from the form and from the updater win over the ones above.
-  const live = { uk: W.live.ukHome, us: W.live.usPay };
+  const live = { uk: { ...W.live.ukHome, ...W.live.ukFamily }, us: W.live.usPay };
   for (const [c, all] of Object.entries(MORE)) for (const [k, v] of Object.entries(all)) { const set = WORLD[c][k]; WORLD[c][k] = v; if (set) put(v, set); if (live[c]?.[k]) put(v, live[c][k]); }
   // A new year starts with last year's figures until its own are entered.
   { const p = WORLD.ca.pay; Object.keys(p).forEach((y, i, all) => { if (i) { const old = p[all[i - 1]]; p[y] = { ...old, ...p[y], prov: { ...old.prov, ...p[y].prov } }; } }); }
@@ -232,6 +234,26 @@
   const payRate = (amount, per, hours, weeks) => { const year = amount * { hour: hours * weeks, day: (weeks * 5), week: weeks, month: 12, year: 1 }[per]; return { year, month: year / 12, week: year / weeks, day: year / weeks / 5, hour: year / (hours * weeks) }; };
   const salesTax = (amount, rate, how) => { const before = how === 'add' ? amount : amount / (1 + pct(rate)); return { before, tax: before * pct(rate), after: before * (1 + pct(rate)) }; };
 
-  const api = { stateTax, usPay, ssShare, cppShare, claim, evenAge, monthly, refinance, caPay, landTax, caMinDown, caAfford, homeTax, redundancy, auPay, auDuty, auAfford, usAfford, cardPayoff, rentOrBuy, payRate, salesTax };
+  /* ---------- family, retirement and job loss ---------- */
+  const childUk = (kids, income) => { const K = WORLD.uk.child, year = (K.first + K.next * (kids - 1)) * 52, step = (K.to - K.from) / 100, share = Math.min(100, Math.max(0, Math.floor((income - K.from) / step))), back = Math.floor(year * pct(share)); return { year, share, back, net: year - back }; };
+  function childCa(under, over, income) {
+    const K = WORLD.ca.child, n = Math.min(4, under + over) - 1, most = under * K.under + over * K.over, low = [7, 13.5, 19, 23][n], high = [3.2, 5.7, 8, 9.5][n];
+    const cut = income <= K.from ? 0 : income <= K.to ? (income - K.from) * pct(low) : Math.round((K.to - K.from) * pct(low)) + (income - K.to) * pct(high);
+    return { most, cut: Math.min(most, cut), year: Math.max(0, most - cut) };
+  }
+  function estateTax({ estate, home, gift, two }) {
+    const K = WORLD.uk.estate, k = two ? 2 : 1, extra = Math.min(home, Math.max(0, K.home * k - Math.max(0, estate - K.taper) / 2)), free = K.free * k + extra, taxed = Math.max(0, estate - gift - free);
+    return { free, extra, taxed, tax: taxed * pct(K.rate) };
+  }
+  // IRS Uniform Lifetime Table, ages 72 to 120.
+  const LIFE = [27.4, 26.5, 25.5, 24.6, 23.7, 22.9, 22, 21.1, 20.2, 19.4, 18.5, 17.7, 16.8, 16, 15.2, 14.4, 13.7, 12.9, 12.2, 11.5, 10.8, 10.1, 9.5, 8.9, 8.4, 7.8, 7.3, 6.8, 6.4, 6, 5.6, 5.2, 4.9, 4.6, 4.3, 4.1, 3.9, 3.7, 3.5, 3.4, 3.3, 3.1, 3, 2.9, 2.8, 2.7, 2.5, 2.3, 2];
+  function rmd(age, balance, grow, years = 10) {
+    const list = []; let left = balance;
+    for (let a = age; a < age + years && a <= 120; a++) { const life = LIFE[a - 72], take = left / life; left = (left - take) * (1 + pct(grow)); list.push({ age: a, life, take, left }); }
+    return list;
+  }
+  function auRedundancy(years, week) { const K = WORLD.au.leave, weeks = years < 1 ? 0 : years >= 10 ? 12 : [4, 6, 7, 8, 10, 11, 13, 14, 16][years - 1], total = weeks * week, free = years < 1 ? 0 : K.base + K.year * years; return { weeks, total, free, taxed: Math.max(0, total - free) }; }
+
+  const api = { childUk, childCa, estateTax, rmd, auRedundancy, stateTax, usPay, ssShare, cppShare, claim, evenAge, monthly, refinance, caPay, landTax, caMinDown, caAfford, homeTax, redundancy, auPay, auDuty, auAfford, usAfford, cardPayoff, rentOrBuy, payRate, salesTax };
   if (typeof module !== 'undefined') module.exports = { ...W, ...api }; else root.More = api;
 })(this);

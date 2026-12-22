@@ -42,7 +42,8 @@ SINGLE = {
 }
 OTHER = ["India: small savings rates (SSY; SCSS; NSC; MIS; KVP)", "India: income tax, new regime (6 band limits; tax-free up to; standard deduction)", "UK: Premium Bonds (prize rate; odds)", "India: market holidays for a year", "US: new tax year (link to the IRS PDF)", "US: Roth IRA income limits for a year", "Canada: new tax year",
          "US: income tax in a state (state; filing status; bands)", "Canada: pension and job insurance for a year (CPP %; first limit; second limit; EI %; EI limit; tax-free amount; at high income)", "Canada: income tax in a province (province; tax-free amount; bands)",
-         "UK: tax on a home in Scotland or Wales (place; bands)", "Australia: stamp duty in a state (state; bands)", "Australia: study loan limits (first; second; third)"]
+         "UK: tax on a home in Scotland or Wales (place; bands)", "Australia: stamp duty in a state (state; bands)", "Australia: study loan limits (first; second; third)",
+         "Australia: redundancy tax-free limit (base; for each year)", "Canada: child benefit (under 6; 6 to 17; first limit; second limit)"]
 STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split()
 PROVINCES = "ab bc mb nb nl ns nt nu on pe qc sk yt".split()
 HOME = {"scotland": "scotland", "wales": "wales", "wales extra home": "walesMore"}
@@ -237,6 +238,18 @@ def change(data, rate, value, year="", today=None, words=pdf_words):
         if not a < b < c:
             raise ValueError("the three limits have to go from low to high")
         put(data, "au.help", {"from": a, "mid": b, "top": c})
+    elif rate == "Australia: redundancy tax-free limit (base; for each year)":
+        country = "au"
+        a, b = numbers(value, 2, 3000, 40000)
+        if not b < a < b * 3:
+            raise ValueError("the first number has to be the base amount")
+        put(data, "au.leave", {"base": a, "year": b})
+    elif rate == "Canada: child benefit (under 6; 6 to 17; first limit; second limit)":
+        country = "ca"
+        a, b, c, d = numbers(value, 4, 5000, 200000)
+        if not b < a < 20000 or not 30000 < c < d:
+            raise ValueError("the order is: under 6; 6 to 17; first limit; second limit")
+        put(data, "ca.child", {"under": a, "over": b, "from": c, "to": d})
     else:
         raise ValueError("unknown rate")
     put(data, f"{country}.asOf", f"{today:%B %Y}")

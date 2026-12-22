@@ -219,6 +219,28 @@ def uk_home(old):
     }
 
 
+def uk_family(old):
+    """Child Benefit, the charge for high incomes, and Inheritance Tax."""
+    ben, charge, estate = gov("child-benefit"), gov("child-benefit-tax-charge"), gov("inheritance-tax")
+    pound, was, died = r"£([\d,]+)", old.get("child", {}), old.get("estate", {})
+    weekly = re.search(r"Eldest or only child £([\d.]+) Additional children £([\d.]+) per child", ben)
+    rule = re.search(rf"pay back 1% of your Child Benefit for every {pound} you earn over {pound}\. If you earn over {pound} you'll pay it all back", charge.replace("’", "'"))
+    if not weekly or not rule:
+        raise ValueError("the Child Benefit page has a new layout")
+    step, start, stop = (int(x.replace(",", "")) for x in rule.groups())
+    if stop - start != step * 100:
+        raise ValueError("the Child Benefit charge limits do not fit together")
+    first, more = float(weekly[1]), float(weekly[2])
+    if more >= first:
+        raise ValueError("the Child Benefit rates look wrong")
+    free = find(rf"value of your estate is below the {pound} threshold", estate)
+    raised = find(rf"or grandchildren your threshold can increase to {pound}", estate)
+    return {
+        "child": {"first": close("Child Benefit", first, was.get("first"), 20, 60), "next": close("Child Benefit", more, was.get("next"), 10, 50), "from": close("Child Benefit limit", start, was.get("from"), 40000, 200000), "to": stop},
+        "estate": {"free": close("Inheritance Tax limit", free, died.get("free"), 200000, 1500000), "home": close("home allowance", raised - free, died.get("home"), 50000, 1000000), "rate": close("Inheritance Tax rate", find(r"standard Inheritance Tax rate is (\d+)%", estate), died.get("rate"), 10, 60), "taper": close("home allowance limit", int(find(r"your estate is worth less than £([\d.]+) million", estate) * 1000000), died.get("taper"), 1000000, 10000000)},
+    }
+
+
 def us_pay(old):
     """The highest pay that Social Security tax is taken from."""
     m = re.findall(r"For earnings in (20\d\d), this base limit is \$([\d,]+)", text(get(TOPIC)))
@@ -243,7 +265,7 @@ def currencies(old):
     return {"day": day, "rates": rates}
 
 
-PARTS = {"uk": uk_rates, "ukWork": uk_work, "ukHolidays": uk_holidays, "us": us_limits, "ukHome": uk_home, "usPay": us_pay, "fx": currencies}
+PARTS = {"uk": uk_rates, "ukWork": uk_work, "ukHolidays": uk_holidays, "us": us_limits, "ukHome": uk_home, "ukFamily": uk_family, "usPay": us_pay, "fx": currencies}
 
 
 def read():

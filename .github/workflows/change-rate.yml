@@ -42,6 +42,8 @@ on:
           - 'UK: tax on a home in Scotland or Wales (place; bands)'
           - 'Australia: stamp duty in a state (state; bands)'
           - 'Australia: study loan limits (first; second; third)'
+          - 'Australia: redundancy tax-free limit (base; for each year)'
+          - 'Canada: child benefit (under 6; 6 to 17; first limit; second limit)'
       value:
         description: New value. For a list, put ; between the values
         required: true

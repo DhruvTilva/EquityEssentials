@@ -278,4 +278,60 @@
     },
     about: 'If your job disappears, your employer must pay you a minimum amount after 2 years of work. Each full year gives you half a week, one week, or one and a half weeks of pay, depending on your age.', how: `Each year counts for ½ week under age 22, 1 week from 22 to 40, and 1½ weeks from 41. Up to ${R.leave.years} years and ${F.inr(R.leave.week)} a week count, so the most is ${F.inr(R.leave.week * R.leave.years * 1.5)}. This is for jobs ending in ${R.year}.`, watch: 'Northern Ireland has its own weekly limit. Notice pay and unused holiday come on top, and those are taxed. ACAS gives free advice if something looks wrong.', rel: ['take-home', 'budget', 'goal'],
   }]);
+
+  /* ---------- family, retirement and job loss ---------- */
+  const KIDS = '<circle cx="9" cy="7" r="3"/><path d="M3 20v-3a6 6 0 0 1 12 0v3"/><circle cx="18" cy="12" r="2"/><path d="M18 16a3 3 0 0 1 3 3v1"/>', LEGACY = '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h4"/>', DRAW = '<path d="M4 10h16v10H4z"/><path d="M12 13v4M8 6l4-4 4 4M12 2v8"/>';
+  if (c === 'us') add([{
+    id: 'rmd', cat: 'invest', name: 'Required withdrawal (RMD)', d: 'See how much you must take from your IRA or 401(k).', icon: DRAW, q: 'How much do I have to withdraw from my IRA this year?',
+    f: [whole('age', 'Age you turn this year', 75, { min: 50, max: 110 }), money('balance', 'Account value on December 31 last year', 400000), perc('grow', 'Growth you expect, per year', 5, { max: 20 })],
+    run(v) {
+      if (v.age < 73) return { main: ['You must withdraw', 0, 'inr'], rows: [], say: 'You do not have to take money out yet. The rule starts at age 73, or at 75 if you were born in 1960 or later.' };
+      const list = M.rmd(v.age, v.balance, v.grow), a = list[0];
+      return { main: ['You must withdraw this year', a.take, 'inr'], rows: [['Per month', a.take / 12, 'inr'], ['Part of your account', (a.take / v.balance) * 100, 'pct'], ['Number from the IRS table', a.life, 'num']], say: `Take it by December 31. In the first year you can wait until April 1 of the next year, but then you take two in one year.`, table: { head: ['Age', 'Withdraw', 'Left at year end'], rows: list.map((x) => [String(x.age), F.inr(x.take), F.inr(x.left)]) } };
+    },
+    about: 'From age 73 you must take some money out of a traditional IRA or 401(k) every year. This is called a required minimum distribution, or RMD. If you take too little, you pay a penalty.', how: 'Account value on December 31 last year ÷ the number for your age in the IRS Uniform Lifetime Table.', watch: 'The penalty is up to 25% of what you did not take. The withdrawal is normally taxed as income. Roth IRAs have no required withdrawal while you live. If your spouse is your only heir and more than 10 years younger, you may take less.', rel: ['ira', '401k', 'social-security'],
+  }]);
+  if (c === 'uk') {
+    const K = R.child, E = R.estate;
+    add([{
+      id: 'child-benefit', cat: 'tax', name: 'Child Benefit', d: 'See what you get and what you may pay back.', icon: KIDS, q: 'How much Child Benefit will I get?',
+      f: [whole('kids', 'Number of children', 2, { min: 1, max: 12 }), money('income', 'Yearly income of the higher earner', 45000, { zero: true })],
+      run(v) {
+        const r = M.childUk(v.kids, v.income);
+        return { main: ['You keep each year', r.net, 'inr'], rows: [['Paid every 4 weeks', r.year / 13, 'inr2'], ['Paid in a year', r.year, 'inr'], ...(r.back ? [['Paid back as tax', r.back, 'inr']] : [])], say: !r.back ? `You keep all of it, because no one in your home earns more than ${F.inr(K.from)}.` : r.share < 100 ? 'You still gain by claiming. Paying more into a pension lowers the income that counts, so you may keep more.' : 'You pay all of it back. Still fill in the form and choose not to be paid, because it can protect your State Pension.' };
+      },
+      about: 'Child Benefit is money for anyone raising a child under 16, or under 20 if they stay in approved education. If you or your partner earns a lot, some of it is paid back as tax.', how: `${F.inr2(K.first)} a week for the first child and ${F.inr2(K.next)} for each other child, for 52 weeks. You pay back 1% for every ${F.inr((K.to - K.from) / 100)} of income over ${F.inr(K.from)}, and all of it from ${F.inr(K.to)}.`, watch: 'Only the higher income counts, not both together. Use income after pension payments and Gift Aid. Child Benefit counts towards the benefit cap. New claims are only backdated by 3 months.', rel: ['take-home', 'pension', 'budget'],
+    }, {
+      id: 'inheritance-tax', cat: 'tax', name: 'Inheritance Tax', d: 'Check if your family would pay tax, and how much.', icon: LEGACY, q: 'Will my family pay Inheritance Tax?',
+      f: [money('estate', 'Value of everything you own, minus debts', 600000), money('home', 'Part of that which is a home left to your children or grandchildren', 300000, { zero: true }), money('gift', 'Amount left to your husband, wife, civil partner or a charity', 0, { zero: true }), pick('two', 'Did a husband, wife or civil partner die before you and leave you everything?', NO)],
+      run(v) {
+        if (v.home + v.gift > v.estate) return { err: 'The home and the amount left to your partner or a charity cannot be more than everything you own.' };
+        const r = M.estateTax({ ...v, two: v.two === 'yes' });
+        return { main: ['Tax to pay', r.tax, 'inr'], rows: [['Tax-free amount', r.free, 'inr'], ['Amount that is taxed', r.taxed, 'inr'], ['Left for your family and others', v.estate - r.tax, 'inr']], say: r.tax ? `The first ${F.inr(r.free)} is free of tax. The rest is taxed at ${E.rate}%.` : 'Your family would pay no Inheritance Tax.' };
+      },
+      about: `When someone dies, tax may be due on what they leave behind. Most families pay nothing, because the first ${F.inr(E.free)} is tax-free, and more if a home goes to children or grandchildren.`, how: `${F.inr(E.free)} is tax-free, plus up to ${F.inr(E.home)} for a home left to children or grandchildren. That second part shrinks by £1 for every £2 above ${F.inr(E.taper)}. Both can double if your partner died first and used none of theirs. The rest is taxed at ${E.rate}%.`, watch: 'Gifts from the last 7 years can count too. From 6 April 2027 most unused pension money is also counted, so add it. This does not cover business or farm property, or the 36% rate for large gifts to charity. A solicitor can check your own case.', rel: ['savings-tax', 'pension', 'isa'],
+    }]);
+  }
+  if (c === 'ca') { const K = R.child; add([{
+    id: 'child-benefit', cat: 'tax', name: 'Canada Child Benefit', d: 'See what you get each month for your children.', icon: KIDS, q: 'How much Canada Child Benefit (CCB) will I get?',
+    f: [whole('under', 'Children under 6', 1, { zero: true, max: 10 }), whole('over', 'Children from 6 to 17', 1, { zero: true, max: 10 }), money('income', 'Your family income last year, after deductions', 75000, { zero: true })],
+    run(v) {
+      if (v.under + v.over < 1) return { err: 'Enter at least one child.' };
+      const r = M.childCa(v.under, v.over, v.income);
+      return { main: ['You get each month', r.year / 12, 'inr2'], rows: [['For a full year', r.year, 'inr'], ['Most you could get', r.most, 'inr'], ['Taken off because of income', r.cut, 'inr']], say: !r.year ? 'Your family income is too high for this benefit. File your taxes anyway, because it is checked again every July.' : r.cut ? 'It is tax-free. An RRSP payment lowers the income that counts, so it can raise this benefit.' : 'You get the full amount, and it is tax-free.' };
+    },
+    about: 'The Canada Child Benefit is tax-free money paid every month to families with children under 18. Families with a lower income get more. To keep getting it, you and your partner must file taxes every year.', how: `Up to ${F.inr(K.under)} a year for a child under 6 and ${F.inr(K.over)} for a child from 6 to 17. It falls once family income is over ${F.inr(K.from)}, and more slowly over ${F.inr(K.to)}.`, watch: 'Use line 23600 of both tax returns, added together. Payments change every July, based on the year before. Provinces may add their own money, and a child with a disability can get more. With shared custody, each parent gets half.', rel: ['take-home', 'rrsp', 'budget'],
+  }]); }
+  if (c === 'au') add([{
+    id: 'redundancy', cat: 'tax', name: 'Redundancy pay', d: 'Find the least you are owed if your job ends.', icon: ICON.door, q: 'How much redundancy pay should I get?',
+    f: [whole('years', 'Full years in this job', 6, { zero: true, max: 60 }), money('week', 'Your weekly base pay, before tax', 1500), pick('small', 'Does your employer have fewer than 15 workers?', NO)],
+    run(v) {
+      const none = (say) => ({ main: ['Legal minimum', 0, 'inr'], rows: [], say });
+      if (v.years < 1) return none('You need 1 full year in the job. You should still get notice and any unused annual leave.');
+      if (v.small === 'yes') return none('Small employers usually do not have to pay it. Some awards still give you something, so check yours. You should still get notice and unused annual leave.');
+      const r = M.auRedundancy(v.years, v.week);
+      return { main: ['Legal minimum', r.total, 'inr'], rows: [['Weeks of pay', r.weeks, 'num'], ['Tax-free limit for your years', r.free, 'inr'], ['Part that may be taxed', r.taxed, 'inr']], say: `${r.taxed ? `The first ${F.inr(r.free)} is tax-free in a genuine redundancy.` : 'In a genuine redundancy, all of this is tax-free.'}${v.years >= 10 ? ' It is lower from 10 years on, because long service leave is usually paid too.' : ''} Your award or contract may give you more.` };
+    },
+    about: 'If your employer no longer needs your job, you are usually owed redundancy pay after one year. It grows from 4 weeks of pay to 16 weeks, depending on how long you worked there.', how: `Weeks of pay from the National Employment Standards: 4, 6, 7, 8, 10, 11, 13, 14 and 16 weeks for 1 to 9 full years, then 12 weeks from 10 years. The tax-free limit is ${F.inr(R.leave.base)} plus ${F.inr(R.leave.year)} for each full year.`, watch: 'Casual workers and people on fixed contracts that end are usually not covered. The tax-free limit does not apply once you reach Age Pension age. The Fair Work Ombudsman helps for free.', rel: ['take-home', 'budget', 'super'],
+  }]);
 })();
