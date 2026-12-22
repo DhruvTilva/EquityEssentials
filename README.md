@@ -22,6 +22,8 @@ Then open http://localhost:8000.
 | `assets/tools.js` | Calculators every country shares, and the list of countries |
 | `assets/in.js` | Calculators and home page order for India |
 | `assets/world-calc.js` | Rates (`WORLD`) and maths for the US, UK, Canada and Australia |
+| `admin/` | The owner's page: every rate, and a button to change it. It opens only with the owner's GitHub key |
+| `admin/rates.js` | The one list of rates used by the admin page, the reminders and the before/now tables |
 | `tools/stamp.py` | Run after any change in `assets/`. It gives the files a new version, so browsers never mix old and new ones |
 | `assets/rates-set.js` | Rates the owner entered in the "Change a rate" form. They win over `calc.js`, `world-calc.js` and the Indian holiday list |
 | `assets/world-live.js` | UK rates (tax, National Insurance, student loans, savings) and holidays, US account limits and currency rates. Written by `tools/update_world.py`; its values win over `world-calc.js` |

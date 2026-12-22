@@ -26,6 +26,11 @@ jobs:
         id: world
         continue-on-error: true
       - run: node --test tests/world-calc.test.js tests/world-live.test.js
+      - name: Before and now
+        run: |
+          node tools/summary.js > table.md
+          cat table.md | tee -a "$GITHUB_STEP_SUMMARY"
+          node tools/summary.js --rates > changed.md
       - name: Save and publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -37,6 +42,11 @@ jobs:
           git commit -m 'Update world data'
           git push
           gh api -X POST "repos/${{ github.repository }}/pages/builds"
+      - name: Email the owner when a rate changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -s changed.md ]; then bash tools/open_issue.sh "Rates updated on the site: $(date +'%-d %B %Y')" changed.md; fi
       - name: Report a failed update
         if: steps.world.outcome == 'failure'
         run: exit 1
@@ -45,5 +55,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "An update did not finish, so the site keeps its last good values. One failure is often a short outage at the official website. If this happens again on the next days, a page has probably changed. [See what happened]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)" > note.md
+          echo "The site keeps its last good values. If this happens again tomorrow, an official page has probably changed. [See the run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)" > note.md
           bash tools/open_issue.sh "World data update failed" note.md

@@ -27,6 +27,10 @@ jobs:
       - run: python3 tools/update_market.py
         id: market
         continue-on-error: true
+      - name: Before and now
+        run: |
+          node tools/summary.js --india > table.md
+          cat table.md | tee -a "$GITHUB_STEP_SUMMARY"
       - name: Save and publish
         env:
           GH_TOKEN: ${{ github.token }}
@@ -47,5 +51,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          echo "An update did not finish, so the site keeps its last good values. One failure is often a short outage at the official website. If this happens again on the next days, a page has probably changed. [See what happened]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)" > note.md
+          echo "The site keeps its last good values. If this happens again tomorrow, an official page has probably changed. [See the run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)" > note.md
           bash tools/open_issue.sh "Indian market data update failed" note.md

@@ -5,11 +5,11 @@
   const C = window.Calc;
   // One entry per country. The page's <html data-country> picks one.
   const COUNTRIES = {
-    in: { name: 'India', market: 'Indian', the: 'India', path: '', sym: '₹', loc: 'en-IN' },
-    us: { name: 'United States', short: 'US', market: 'US', the: 'the United States', path: 'us/', sym: '$', loc: 'en-US' },
-    uk: { name: 'United Kingdom', short: 'UK', market: 'UK', the: 'the United Kingdom', path: 'uk/', sym: '£', loc: 'en-GB' },
-    ca: { name: 'Canada', market: 'Canadian', the: 'Canada', path: 'ca/', sym: '$', menu: 'C$', loc: 'en-CA' },
-    au: { name: 'Australia', market: 'Australian', the: 'Australia', path: 'au/', sym: '$', menu: 'A$', loc: 'en-AU' },
+    in: { name: 'India', the: 'India', path: '', sym: '₹', loc: 'en-IN' },
+    us: { name: 'United States', short: 'US', the: 'the United States', path: 'us/', sym: '$', loc: 'en-US' },
+    uk: { name: 'United Kingdom', short: 'UK', the: 'the United Kingdom', path: 'uk/', sym: '£', loc: 'en-GB' },
+    ca: { name: 'Canada', the: 'Canada', path: 'ca/', sym: '$', menu: 'C$', loc: 'en-CA' },
+    au: { name: 'Australia', the: 'Australia', path: 'au/', sym: '$', menu: 'A$', loc: 'en-AU' },
   };
   const id = document.documentElement.dataset.country || 'in', CO = { id, ...COUNTRIES[id] }, Y = CO.sym, IN = id === 'in';
   // Words that differ inside results. Longer texts for other countries are in world.js.
