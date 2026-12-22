@@ -1,5 +1,19 @@
 /* Text for the Learn pages. Glossary rows: [term, meaning, related page id]. */
 window.EE_TEXT = {
+// Weekday trading holidays. 2027 is from BSE notice 20261222-8. Add each new year when BSE publishes it, usually in December.
+holidays: [
+["2026-12-25","Christmas"],
+["2027-01-26","Republic Day"],
+["2027-03-10","Ramzan Id"],
+["2027-03-22","Holi"],
+["2027-03-26","Good Friday"],
+["2027-04-14","Dr. Babasaheb Ambedkar Jayanti"],
+["2027-04-15","Shri Ram Navami"],
+["2027-04-19","Shri Mahavir Jayanti"],
+["2027-05-17","Bakri Id"],
+["2027-06-16","Muharram"],
+["2027-10-29","Diwali Laxmi Pujan","Short Muhurat trading session, time to be announced"]
+],
 glossary: [
 ["Share","A small piece of ownership in a company. If the company has 100 shares and you own 1, you own 1% of it.","first-share"],
 ["Demat account","An online locker that holds your shares. You need one to own shares in India.","first-share"],

@@ -75,3 +75,10 @@ test('retirement corpus lasts exactly to the end', () => {
   for (let m = 0; m < 300; m++) { bal = (bal - w) * 1.08 ** (1 / 12); w *= 1.06 ** (1 / 12); }
   near(bal, 0, 1); near(C.sip(r.sip, 12, 30).value, r.corpus, 1);
 });
+
+test('FD or fund: FD is taxed yearly, the fund once at sale', () => {
+  const r = C.fdOrFund(500000, 5, 7, 11, 20);
+  near(r.fd, 659424.19); near(r.fund, 814250.3); near(r.fundTax, 28278.78);
+  near(C.fdOrFund(500000, 5, 7, r.needed, 20).fund, r.fd);
+  near(C.fdOrFund(100000, 1, 8, 5, 0).fund, 105000); // gain is inside the tax-free limit
+});

@@ -293,6 +293,44 @@
       rel: ['goal', 'swp', 'inflation'],
     },
     {
+      id: 'step-up-sip', cat: 'invest', name: 'Step-up SIP', d: 'Compare a normal SIP with one you raise every year.',
+      icon: '<path d="M4 19h4v-4h4v-4h4V7h4"/><path d="M4 12l5-5M9 7H5.500M9 7v3.500"/>',
+      q: 'What if I raise my SIP a little every year?',
+      f: [money('m', 'Every month', 5000), perc('step', 'Raise it every year by', 10, { max: 100 }), years('n', 'For how long', 15), perc('r', RET, 12, { max: 50 })],
+      run(v) {
+        const flat = C.sip(v.m, v.r, v.n), up = C.sip(v.m, v.r, v.n, v.step), extra = up.value - flat.value, last = v.m * (1 + v.step / 100) ** (v.n - 1);
+        return {
+          main: ['Step-up SIP could give you', up.value, 'inr'],
+          rows: [['Normal SIP could give you', flat.value, 'inr'], ['Extra from stepping up', extra, 'inr'], ['You put in, step-up SIP', up.invested, 'inr'], ['You put in, normal SIP', flat.invested, 'inr'], ['Monthly amount in the last year', last, 'inr']],
+          say: `You put in ${words(up.invested - flat.invested)} more and could end with ${words(extra)} more. By the last year you would be investing ${F.inr(last)} a month, so check that your income can keep up.`,
+          chart: { x: up.points.map((p) => p.year), xl: 'Year', series: [{ n: 'Step-up SIP', d: up.points.map((p) => p.value) }, { n: 'Normal SIP', d: flat.points.map((p) => p.value) }] },
+        };
+      },
+      about: 'In a step-up SIP, you raise your monthly amount a little every year, for example when your salary goes up. This compares it with a normal SIP, where the amount never changes.',
+      how: 'Both grow at the same yearly return. The step-up SIP raises the monthly amount once every 12 months.',
+      watch: 'The return is a guess, and equity can be down for years. Much of the extra also comes from putting in more money, not only from growth.',
+      rel: ['sip', 'goal', 'inflation'],
+    },
+    {
+      id: 'fd-or-fund', cat: 'invest', name: 'FD or mutual fund', d: 'Compare what you keep from each after tax.',
+      icon: '<path d="M12 4v16M8 20h8M5 7h14"/><path d="M5 7l-2.500 6h5zM19 7l-2.500 6h5z"/>',
+      q: 'After tax, will an FD or a mutual fund leave me with more?',
+      f: [money('p', 'Amount', 500000), years('n', 'For how long', 5, { max: 40 }), perc('fd', 'FD interest rate', 7, { max: 20 }), perc('mf', 'Fund return you expect, per year', 11, { max: 50 }), perc('tax', 'Your income tax slab', 20, { zero: true, max: 50 })],
+      run(v) {
+        const c = C.fdOrFund(v.p, v.n, v.fd, v.mf, v.tax), diff = c.fund - c.fd;
+        return {
+          main: [diff >= 0 ? 'Fund could leave you with more' : 'FD leaves you with more', Math.abs(diff), 'inr'],
+          rows: [['FD, after tax', c.fd, 'inr'], ['Mutual fund, after tax', c.fund, 'inr'], ['Tax on the fund', c.fundTax, 'inr'], ['Lost to tax on the FD', c.fdBeforeTax - c.fd, 'inr'], ['Fund return needed to match the FD', c.needed, 'pct']],
+          say: `If the fund earns less than ${F.pct(c.needed)} a year, the FD wins. The FD return is fixed. The fund return is only your guess, and you could even lose money.`,
+          chart: { x: c.points.map((p) => p.year), xl: 'Year', series: [{ n: 'Mutual fund', d: c.points.map((p) => p.fund) }, { n: 'FD after tax', d: c.points.map((p) => p.fd) }] },
+        };
+      },
+      about: 'FD interest is taxed every year at your income tax slab. An equity mutual fund is taxed only when you sell, usually at a lower rate. This shows what you really keep from each one.',
+      how: 'FD interest is added every 3 months and taxed yearly at your slab. The fund gain is taxed once, when you sell: 12.5% above ₹1.25 lakh. Both include 4% cess. The last point on the chart is after tax.',
+      watch: 'This is for equity funds sold after more than 12 months. Debt funds are taxed at your slab, like an FD. Money you may need within about three years is safer in an FD.',
+      rel: ['lumpsum', 'capital-gains', 'ppf'],
+    },
+    {
       id: 'goal', cat: 'invest', name: 'Goal planner', d: 'Find the monthly amount to reach your goal.',
       icon: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
       q: 'I need a certain amount by a certain year. How much should I invest?',

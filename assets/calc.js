@@ -157,6 +157,21 @@
     return { balance: bal, withdrawn: out, lasted, points };
   }
 
+  // FD: interest is added every 3 months and taxed every year. Fund: gain is taxed once, at sale after a year.
+  // slab is the income tax slab in percent. Cess is added to both taxes.
+  function fdOrFund(amount, years, fdRate, fundRate, slab) {
+    const yearly = (1 + pct(fdRate) / 4) ** 4 - 1, kept = 1 - pct(slab) * (1 + pct(RATES.cess));
+    const fdAt = (y, k) => amount * (1 + yearly * k) ** y;
+    const fund = (r) => { const value = amount * (1 + pct(r)) ** years, tax = capitalGains('long', amount, value, 0, 0).total; return { value, tax, net: value - tax }; };
+    const fd = fdAt(years, kept), f = fund(fundRate);
+    let lo = 0, hi = fdRate + 1;
+    for (let i = 0; i < 100; i++) { const mid = (lo + hi) / 2; if (fund(mid).net < fd) lo = mid; else hi = mid; }
+    const points = [];
+    for (let y = 0; y <= years; y++) points.push({ year: y, fd: fdAt(y, kept), fund: amount * (1 + pct(fundRate)) ** y });
+    points[years].fund = f.net;
+    return { fd, fdBeforeTax: fdAt(years, 1), fund: f.net, fundBeforeTax: f.value, fundTax: f.tax, needed: hi, points };
+  }
+
   const cagr = (from, to, years) => ((to / from) ** (1 / years) - 1) * 100;
 
   // flows: [{t: ms timestamp, amount}], money out negative, money in positive.
@@ -203,6 +218,6 @@
     return { atRetire, corpus, savedGrown, gap, sip: gap ? sipForGoal(gap, pre, n) : 0, years: n };
   }
 
-  const api = { RATES, average, sharesForTarget, tradeCost, breakeven, positionSize, recovery, pivots, bonusSplit, capitalGains, blackScholes, optionPnl, graham, dcf, sip, sipForGoal, lumpsum, swp, cagr, xirr, ppf, emi, retirement };
+  const api = { RATES, average, sharesForTarget, tradeCost, breakeven, positionSize, recovery, pivots, bonusSplit, capitalGains, blackScholes, optionPnl, graham, dcf, sip, sipForGoal, lumpsum, fdOrFund, swp, cagr, xirr, ppf, emi, retirement };
   if (typeof module !== 'undefined') module.exports = api; else root.Calc = api;
 })(this);

@@ -29,6 +29,7 @@
     ['results', 'Results calendar', 'See which companies announce results soon.', 'stocks', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M8 16v-2M12 16v-3M16 16v-1"/>'],
     ['insider', 'Insider trading', 'See when owners and officers buy or sell.', 'stocks', '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>'],
     ['watchlist', 'Risky share check', 'Check if a share is on the ASM or GSM list.', 'stocks', '<path d="M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6z"/><path d="M12 8v5M12 16h.01"/>'],
+    ['holidays', 'Market holidays', 'See if the market is open and when it closes next.', 'stocks', '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.500 2"/>'],
     ['scam-check', 'Scam checker', 'Check a tip, app or group before you pay.', 'learn', '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'],
     ['first-share', 'Buy your first share', 'Eight simple steps for complete beginners.', 'learn', '<path d="M5 21V4M5 5h13l-3 4 3 4H5"/>'],
     ['glossary', 'Dictionary', 'Market words explained in simple language.', 'learn', '<path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/>'],
@@ -186,11 +187,11 @@
   }
 
   /* ---------- home and search ---------- */
-  const EXTRA = { brokerage: 'zerodha groww charges stt gst', 'capital-gains': 'ltcg stcg income tax', goal: 'child education house', retirement: 'fire pension', 'option-price': 'delta theta vega black scholes', 'option-payoff': 'call put f&o', emi: 'home car loan', lumpsum: 'fd fixed deposit mutual fund', ratios: 'pe pb roe valuation', 'position-size': 'risk reward stop loss', portfolio: 'holdings profit loss tracker', actions: 'dividend bonus split buyback rights', results: 'quarterly earnings profit q3', insider: 'promoter sebi pit', watchlist: 'asm gsm surveillance' };
+  const EXTRA = { brokerage: 'zerodha groww charges stt gst', 'capital-gains': 'ltcg stcg income tax', goal: 'child education house', retirement: 'fire pension', 'option-price': 'delta theta vega black scholes', 'option-payoff': 'call put f&o', emi: 'home car loan', lumpsum: 'fd fixed deposit mutual fund', ratios: 'pe pb roe valuation', 'position-size': 'risk reward stop loss', portfolio: 'holdings profit loss tracker', actions: 'dividend bonus split buyback rights', results: 'quarterly earnings profit q3', insider: 'promoter sebi pit', watchlist: 'asm gsm surveillance', holidays: 'closed open today timing trading hours', 'step-up-sip': 'top up increase', 'fd-or-fund': 'fixed deposit versus tax' };
   const INDEX = [
     ...TOOLS.map((t) => ({ id: t.id, n: t.name, d: t.q })),
     { id: 'portfolio', n: 'Portfolio tracker', d: 'See all your holdings, profit and risk together.' }, { id: 'actions', n: 'Dividends, bonuses, splits', d: 'Upcoming and past dividends, bonuses, splits, rights and buybacks.' },
-    ...OTHER.filter(([id]) => ['results', 'insider', 'watchlist'].includes(id)).map(([id, n, d]) => ({ id, n, d })),
+    ...OTHER.filter(([id]) => ['results', 'insider', 'watchlist', 'holidays'].includes(id)).map(([id, n, d]) => ({ id, n, d })),
     ...PAGES.map(([id, n, d]) => ({ id, n, d })), ...T.glossary.map(([n, d, id]) => ({ id: id || 'glossary', n, d, w: 1 })),
   ];
   const search = (q) => {
@@ -372,6 +373,24 @@
     draw();
   }
 
+  /* ---------- market holidays ---------- */
+  function holidays() {
+    // India time as a plain clock, wherever the visitor is.
+    const now = new Date(Date.now() + 5.5 * 36e5), iso = (d) => d.toISOString().slice(0, 10), today = iso(now), mins = now.getUTCHours() * 60 + now.getUTCMinutes();
+    const off = Object.fromEntries(T.holidays.map((h) => [h[0], h[1]])), last = T.holidays.at(-1)[0].slice(0, 4), known = today.slice(0, 4) <= last;
+    const trades = (d) => d.getUTCDay() % 6 && !off[iso(d)], weekday = (s) => new Date(s + 'T00:00Z').toLocaleDateString('en-IN', { weekday: 'long', timeZone: 'UTC' });
+    const next = new Date(now); do next.setUTCDate(next.getUTCDate() + 1); while (!trades(next));
+    const opens = `It opens next on ${weekday(iso(next))}, ${day(iso(next))} at 9:15 am.`;
+    const [title, text] = !known ? ['The holiday list needs an update', `This list covers dates up to ${last}. Check the BSE or NSE website for newer dates.`]
+      : !trades(now) ? ['The market is closed today', `${off[today] ? `Today is a holiday for ${off[today]}.` : 'It does not open on Saturdays and Sundays.'} ${opens}`]
+        : mins < 555 ? ['The market opens at 9:15 am today', 'Normal trading runs until 3:30 pm.'] : mins < 930 ? ['The market is open now', 'Normal trading runs until 3:30 pm.'] : ['The market is closed for today', opens];
+    const list = T.holidays.filter((h) => h[0] >= today);
+    main.innerHTML = `<section class="band"><h1>Market holidays</h1><p style="margin-top:12px;max-width:760px">Shares trade from Monday to Friday, 9:15 am to 3:30 pm India time. On these days the market stays closed, so you cannot buy or sell.</p>
+      <div class="note"><strong style="font-size:21px">${title}</strong><p style="margin-top:4px">${esc(text)}</p></div>
+      ${list.length ? `<table class="stack" style="margin-top:28px"><thead><tr><th>Holiday</th><th>Date</th><th>Day</th></tr></thead><tbody>${list.map(([d, n, x]) => `<tr><td>${esc(n)}${x ? `<br><span class="soft">${esc(x)}</span>` : ''}</td><td data-l="Date">${day(d)}</td><td data-l="Day">${weekday(d)}</td></tr>`).join('')}</tbody></table>` : ''}
+      <p class="hint" style="margin-top:14px">Source: BSE’s holiday notice for ${last}. Exchanges sometimes change a date or open on a weekend for a special session. Holidays on Saturdays and Sundays are not listed.</p></section>`;
+  }
+
   /* ---------- learn ---------- */
   const back = '<p class="crumb"><a href="#learn">Learn</a></p>';
   const open = (id) => (id ? ` <a href="#${id}">${esc(byId(id) ? byId(id).name + ' calculator' : INDEX.find((e) => e.id === id && !e.w)?.n || 'Read more')}</a>` : '');
@@ -406,7 +425,7 @@
   /* ---------- routing ---------- */
   const VIEWS = {
     ...Object.fromEntries(Object.keys(MARKET).map((id) => [id, () => market(id)])),
-    home, calculators: home, portfolio, actions, learn: () => learn(), glossary: () => learn(true), rates, books, about, 'scam-check': scam,
+    home, calculators: home, portfolio, actions, holidays, learn: () => learn(), glossary: () => learn(true), rates, books, about, 'scam-check': scam,
     'first-share': () => steps('How to buy your first share', 'Take these in order. Nothing here needs to be done in a hurry.', T.firstShare),
     principles: () => steps('Ten principles of investing', 'Simple habits that protect you from most expensive mistakes.', T.principles),
     'mutual-funds': () => steps('Choosing a mutual fund', 'Work through these before you put money in a fund.', T.mutualFunds),
