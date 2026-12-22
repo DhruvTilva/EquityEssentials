@@ -50,6 +50,7 @@
           say: `You paid between ${F.inr2(low)} and ${F.inr2(high)}, which works out to ${F.inr2(a.avg)} a share. ` + (v.now ? (pl >= 0 ? `At ${F.inr2(v.now)} you are ahead by ${words(pl)} before charges and tax.` : `The price has to rise ${F.pct((a.avg / v.now - 1) * 100)} from ${F.inr2(v.now)} for you to get your money back.`) : 'Above this price you are in profit, before charges and tax.'),
         };
       },
+      about: 'Did you buy the same share at different prices? This gives you one average price. For example, 10 shares at ₹100 and 10 shares at ₹80 make your average ₹90.',
       how: 'Add up quantity × price for every purchase, then divide by the total number of shares.',
       watch: 'A lower average is not a profit. It only means more of your money is now in the same share. Average down only if you would buy the company today for the first time.',
       rel: ['target-average', 'recovery', 'position-size'],
@@ -69,6 +70,7 @@
           say: `Buying ${plural(n, 'more share')} costs ${words(cost)} and takes your total in this one company from ${words(v.qty * v.avg)} to ${words(total)}. If the price then drops another 10%, you lose ${words((n + v.qty) * v.price * 0.1)} instead of ${words(v.qty * v.price * 0.1)}.`,
         };
       },
+      about: 'When a share you own falls, buying more brings your average price down. For example, you hold 100 shares at ₹500 and the price is now ₹400. Buying 100 more makes your average ₹450.',
       how: 'Shares to buy = held × (current average − target) ÷ (target − price today), rounded up.',
       watch: 'The closer your target is to today’s price, the faster the number of shares explodes. Check why the stock fell before adding money.',
       rel: ['average', 'recovery', 'position-size'],
@@ -94,6 +96,7 @@
               : `Charges add ${F.inr2(t.total)} to the trade. You needed to sell above ${F.inr2(be)} just to come out even.`,
         };
       },
+      about: 'Every time you buy or sell a share, you pay brokerage, tax and small fees. This adds them all up and shows the profit that is really yours.',
       how: `NSE rates as of ${R.asOf}. STT: delivery 0.1% on both sides, intraday 0.025%, futures 0.05% and options 0.15% on the sell side. GST is 18% of brokerage, transaction charge and SEBI fee.`,
       watch: 'Brokerage starts from common discount-broker rates. Change it to match your broker. Contract notes round some charges to the nearest rupee, and BSE rates differ.',
       rel: ['capital-gains', 'position-size', 'average'],
@@ -113,6 +116,7 @@
               : t.total === 0 ? 'Your gain fits inside the ₹1.25 lakh yearly tax-free limit, so there is nothing to pay.' : `The first ${words(t.exempt)} is tax-free and the rest is taxed at 12.5%. Selling within 12 months would have cost ${F.inr(other.total)}.`,
         };
       },
+      about: 'When you sell shares at a profit, you pay a part of it as tax. Sell within 12 months and the tax is 20%. Hold for longer and it is 12.5%, with the first ₹1.25 lakh of profit each year tax-free.',
       how: 'For listed shares and equity mutual funds: 20% if held 12 months or less, 12.5% above ₹1.25 lakh a year if held longer, plus 4% cess.',
       watch: 'This leaves out surcharge on high incomes, the 31 January 2018 grandfathering rule and unused basic exemption. Intraday profit is business income and is taxed differently. Check with a tax adviser before filing.',
       rel: ['brokerage', 'dividend-yield', 'xirr'],
@@ -131,6 +135,7 @@
           say: (p.capped ? `Your money runs out before your risk limit does, so ${plural(p.qty, 'share')} is the most you can buy. ` : `If you are wrong you lose about ${F.inr(p.loss)}. Even ten such losses in a row would leave you with roughly ${F.pct(100 * (1 - v.risk / 100) ** 10)} of your money. `) + (v.target && rr > 0 ? `At this reward you need to be right more than ${F.pct(100 / (1 + rr))} of the time to make money, before charges.` : ''),
         };
       },
+      about: 'This tells you how many shares to buy, so that one wrong trade costs you only a small part of your money. For example, with ₹1 lakh and a 1% limit, a wrong trade costs you about ₹1,000.',
       how: 'Shares = (capital × risk %) ÷ (buy price − stop-loss), rounded down and limited to what you can afford.',
       watch: 'A stop-loss does not guarantee your exit price. If a stock opens far below your stop, the loss is bigger.',
       rel: ['brokerage', 'recovery', 'pivot'],
@@ -150,6 +155,7 @@
           table: { head: ['If you lose', 'You need to gain'], rows: xs.map((x) => [x + '%', F.pct(C.recovery(x))]) },
         };
       },
+      about: 'After a fall, a share has to rise by more than it fell. For example, ₹100 that falls 50% becomes ₹50, and that ₹50 must double to become ₹100 again.',
       how: 'Rise needed = 100 ÷ (100 − loss %) − 1.',
       watch: 'Do not hold a weak company only to “get back to even”. The market does not know your buying price. Ask whether this money would do better elsewhere.',
       rel: ['average', 'target-average', 'position-size'],
@@ -168,6 +174,7 @@
           say: `You go from ${F.num(v.qty)} to ${F.num(whole)} shares, but the price falls to about ${F.pct((v.qty / b.newQty) * 100)} of what it was. Your total value stays the same, so this is not a profit.${whole < b.newQty - 1e-6 ? ' The leftover fraction is normally paid in cash.' : ''}`,
         };
       },
+      about: 'In a bonus, the company gives you free extra shares. In a split, each share is cut into smaller ones. You own more shares, but the price falls to match, so your total value stays the same.',
       how: 'Bonus x:y means x free shares for every y held. In a split, shares multiply by old face value ÷ new face value.',
       watch: 'You must own the shares before the ex-date. For tax, bonus shares have a cost of zero and their own holding period, so your broker may show a different average.',
       rel: ['average', 'dividend-yield', 'capital-gains'],
@@ -185,6 +192,7 @@
           say: `Every ₹100 in this share pays you about ${F.inr2(y)} a year, or ${F.inr2(y * (1 - v.tax / 100))} after tax. ${tds ? 'A company deducts 10% TDS when it pays you more than ₹10,000 in a year. You adjust it when you file your return.' : 'This is below the ₹10,000 yearly limit at which a company deducts TDS.'}`,
         };
       },
+      about: 'A dividend is cash that a company pays you for holding its shares. The yield tells you how good that payment is. For example, ₹4 a year on a ₹100 share is a 4% yield.',
       how: 'Dividend yield = yearly dividend per share ÷ share price. Dividends are taxed at your slab rate.',
       watch: 'A very high yield often means the price has crashed or the dividend was a one-off. The price also usually drops by about the dividend on the ex-date.',
       rel: ['ratios', 'bonus-split', 'capital-gains'],
@@ -203,6 +211,7 @@
           table: { head: ['Level', ...k], rows: ['R3', 'R2', 'R1', 'Pivot', 'S1', 'S2', 'S3'].map((n, i) => [n, ...k.map((m) => F.inr2(p[m][i]))]) },
         };
       },
+      about: 'Pivot points are price levels worked out from yesterday’s high, low and closing price. Day traders use them to guess where today’s price may stop rising or falling.',
       how: 'Pivot = (high + low + close) ÷ 3. The other levels come from the previous day’s range.',
       watch: 'These levels are arithmetic, not predictions. They matter mostly because many traders watch them.',
       rel: ['position-size', 'brokerage', 'option-payoff'],
@@ -222,6 +231,7 @@
           say: `You are paying ${F.inr2(pe)} for every ₹1 of yearly profit, so the company earns ${F.pct(ey)} on your price${ey < v.fd ? `, less than the ${v.fd}% from a fixed deposit. The price only makes sense if profit grows` : `, more than the ${v.fd}% from a fixed deposit`}. ${peg <= 1 ? 'Against the growth you expect, that is on the low side.' : peg <= 2 ? 'Against the growth you expect, that is neither cheap nor extreme.' : 'Against the growth you expect, that is on the high side.'}`,
         };
       },
+      about: 'These numbers help you judge a share’s price. P/E is what you pay for ₹1 of yearly profit. P/B compares the price with what the company owns after its debts. ROE shows how much profit it makes on shareholders’ money.',
       how: 'P/E = price ÷ EPS. P/B = price ÷ book value. ROE = EPS ÷ book value. PEG = P/E ÷ growth rate.',
       watch: 'Compare only with companies in the same business. Banks, software and steel companies have very different normal ratios. A low P/E can also mean profits are about to fall.',
       rel: ['graham', 'dcf', 'dividend-yield'],
@@ -238,6 +248,7 @@
           say: m >= 0 ? `The price is ${F.pct(m)} below Benjamin Graham’s upper limit for a cautious buyer. That is a reason to study the company further, not a signal to buy.` : 'The price is above Graham’s limit for a cautious buyer. Many good, fast-growing companies are too, so use this as one check among several.',
         };
       },
+      about: 'Benjamin Graham was a famous, careful investor. His formula uses a company’s profit and book value to find the highest price he would pay. If a share costs much more than this, look more closely before you buy.',
       how: 'Graham number = √(22.5 × EPS × book value). It assumes a fair price is at most 15 times earnings and 1.5 times book value.',
       watch: 'It suits steady companies with real assets. It undervalues software, consumer brands and other businesses that need few assets.',
       rel: ['ratios', 'dcf', 'position-size'],
@@ -256,6 +267,7 @@
           say: `With these assumptions the share is worth about ${F.inr(d.perShare)}. Ask for just 1% more return and it drops to ${F.inr(hi)}. Treat the answer as a range, never as one exact price.`,
         };
       },
+      about: 'DCF means Discounted Cash Flow. It looks at the cash a company may make in the coming years and estimates what one share is worth today. You can then compare that with the market price.',
       how: 'Each future year’s cash is reduced by the return you want, then added up. Debt is subtracted and the rest is divided by the number of shares.',
       watch: 'Small changes in growth move the answer a lot. Try a pessimistic case first. Do not use this for banks or companies with unpredictable cash.',
       rel: ['graham', 'ratios', 'cagr'],
@@ -275,6 +287,7 @@
           chart: growth(s.points),
         };
       },
+      about: 'SIP means Systematic Investment Plan. You put a fixed amount into a mutual fund every month and let it grow. For example, ₹5,000 a month for 10 years is ₹6 lakh. At 12% a year it becomes about ₹11.6 lakh.',
       how: 'Each instalment is invested at the start of the month and grows at one-twelfth of the yearly return per month.',
       watch: 'Real returns jump around. Equity can be down for years and no fund can promise 12%. Try 8% too, and see if your plan still works.',
       rel: ['goal', 'swp', 'inflation'],
@@ -292,6 +305,7 @@
           chart: gap ? growth(C.sip(m, v.r, v.n, v.step, v.saved).points) : null,
         };
       },
+      about: 'Are you saving for a house, a wedding or your child’s studies? Enter what it costs today and when you need the money. This adds the rise in prices and tells you how much to invest every month.',
       how: 'The goal is raised by inflation, your existing savings are grown, and the monthly amount fills the gap.',
       watch: 'Move money you need within about three years out of shares and into safer places. A market fall just before the goal is the biggest danger.',
       rel: ['sip', 'inflation', 'retirement'],
@@ -305,6 +319,7 @@
         const s = C.lumpsum(v.p, v.r, v.n, +v.f), dbl = Math.log(2) / (+v.f * Math.log(1 + v.r / 100 / +v.f));
         return { main: ['It becomes', s.value, 'inr'], rows: [['Growth', s.value - v.p, 'inr'], ['Times your money', s.value / v.p, 'num'], ['Money doubles in', months(Math.round(dbl * 12)) || 'under a month', 'x']], say: `At ${v.r}% your money doubles about every ${months(Math.round(dbl * 12)) || 'month'}. In ${v.n} years, ${words(v.p)} becomes ${words(s.value)}.`, chart: growth(s.points) };
       },
+      about: 'A lump sum is money you invest once and leave to grow. For example, ₹1 lakh at 12% a year becomes about ₹3.11 lakh in 10 years.',
       how: 'Future value = amount × (1 + rate ÷ n) raised to (n × years), where n is how often interest is added.',
       watch: 'Bank FD interest is taxed every year at your slab, so what you keep is lower than shown.',
       rel: ['sip', 'cagr', 'inflation'],
@@ -323,9 +338,7 @@
           chart: balance(s.points, 'Savings left'),
         };
       },
-      about: ['What is SWP?', 'SWP means Systematic Withdrawal Plan. It is the reverse of a SIP: your savings stay invested in a mutual fund, and a fixed amount comes to your bank account every month.'],
-      use: 'Use it when you need regular income from savings, for example after you retire. It shows whether the money will last or run out too early.',
-      eg: 'You have ₹10 lakh earning 8% a year and take out ₹8,000 every month. After 10 years you have received ₹9.6 lakh and still have about ₹7.56 lakh left.',
+      about: 'SWP means Systematic Withdrawal Plan. Your savings stay invested, and a fixed amount comes to you every month, like a salary. This shows how long your money will last.',
       how: 'Each month the balance earns one-twelfth of the yearly return, then the withdrawal is taken out.',
       watch: 'Each withdrawal from a mutual fund is a sale, so part of it can be taxed as capital gains.',
       rel: ['retirement', 'inflation', 'sip'],
@@ -344,6 +357,7 @@
           chart: growth(C.sip(r.sip, v.pre, r.years, 0, v.saved).points),
         };
       },
+      about: 'This shows how much money you need before you stop working, so it can pay your monthly costs after that. It counts rising prices too, and tells you how much to invest every month from now.',
       how: 'Spending is raised by inflation to retirement, then the savings needed to pay it until the end age are worked out.',
       watch: 'Health costs usually rise faster than other prices. Keep health insurance separate from this plan.',
       rel: ['swp', 'goal', 'ppf'],
@@ -357,6 +371,7 @@
         const c = C.cagr(v.from, v.to, v.n), alt = v.from * (1 + v.fd / 100) ** v.n;
         return { main: ['Yearly return (CAGR)', c, 'pct'], tone: c, rows: [['Total return', (v.to / v.from - 1) * 100, 'pct'], [`Same money at ${v.fd}%`, alt, 'inr'], ['Difference', v.to - alt, 'inr']], say: `A total return of ${F.pct((v.to / v.from - 1) * 100)} sounds different from ${F.pct(c)} a year, but they are the same thing. Use the yearly number to compare investments. ${v.to >= alt ? `You earned ${words(v.to - alt)} more than ${v.fd}% would have given.` : `${v.fd}% a year would have given you ${words(alt - v.to)} more.`}` };
       },
+      about: 'CAGR means Compound Annual Growth Rate. It turns your total growth into one yearly number, so you can compare it with an FD. For example, ₹1 lakh that became ₹2 lakh in 6 years grew about 12.2% a year.',
       how: 'CAGR = (end ÷ start) raised to (1 ÷ years), minus 1.',
       watch: 'CAGR works only for one amount invested once. If you added or withdrew money along the way, use XIRR.',
       rel: ['xirr', 'lumpsum', 'inflation'],
@@ -373,9 +388,7 @@
         if (x === null) return { err: 'No sensible yearly return fits these numbers.' };
         return { main: ['Yearly return (XIRR)', x, 'pct'], tone: x, rows: [['Total put in', put, 'inr'], ['Profit or loss', v.now - put, 'inr'], ['Simple return', (v.now / put - 1) * 100, 'pct']], say: `Your money earned ${F.pct(x)} a year, counting how long each amount was actually invested. This is the number to compare with an FD or an index fund.` };
       },
-      about: ['What is XIRR?', 'XIRR means Extended Internal Rate of Return. It is your real yearly return when you invested on different dates. Money invested for longer counts for more.'],
-      use: 'Use it for a SIP, or for shares and funds you bought at different times. If you invested only once, use CAGR instead.',
-      eg: 'You invest ₹1 lakh in January 2024 and ₹1 lakh more in January 2025. In January 2026 it is worth ₹2.3 lakh. That is a 15% profit in total, but only about 9.7% a year.',
+      about: 'XIRR shows your real yearly return when you invested on different dates, as in a SIP. For example, you put in ₹1 lakh, then ₹1 lakh more a year later. If it is worth ₹2.3 lakh after two years, you earned about 9.7% a year.',
       how: 'XIRR is the single yearly rate at which all your investments, each from its own date, grow to the final value.',
       watch: 'Over periods shorter than a year XIRR exaggerates. A 5% gain in one month shows as roughly 80% a year.',
       rel: ['cagr', 'sip', 'capital-gains'],
@@ -389,6 +402,7 @@
         const k = (1 + v.inf / 100) ** v.n, real = ((1 + v.r / 100) / (1 + v.inf / 100) - 1) * 100;
         return { main: ['Same things will cost', v.p * k, 'inr'], rows: [['Buying power of today’s amount, if kept as cash', v.p / k, 'inr'], ['Your real return', real, 'pct']], tone: real, say: `Cash of ${words(v.p)} kept at home will buy only what ${words(v.p / k)} buys today. ${real > 0 ? `Earning ${v.r}%, you really get ahead by ${F.pct(real)} a year, before tax.` : `Earning ${v.r}%, you are falling behind prices.`}` };
       },
+      about: 'Inflation means prices go up every year, so the same money buys less. For example, at 6% a year, something that costs ₹100 today will cost about ₹179 in 10 years.',
       how: 'Future cost = amount × (1 + inflation) raised to the number of years.',
       watch: 'Education and medical costs often rise faster than general inflation. Use a higher rate for those.',
       rel: ['goal', 'retirement', 'sip'],
@@ -402,6 +416,7 @@
         const p = C.ppf(v.y, v.r, v.n);
         return { main: ['At the end', p.value, 'inr'], rows: [['You put in', p.invested, 'inr'], ['Interest, tax-free', p.value - p.invested, 'inr']], say: `Interest adds ${words(p.value - p.invested)}, and you pay no tax on it. Someone in the 30% slab (31.2% with cess) would need about ${F.pct(v.r / 0.688)} from an FD to match this.`, chart: growth(p.points) };
       },
+      about: 'PPF means Public Provident Fund. It is a government savings account that locks your money for 15 years and pays tax-free interest. You can put in up to ₹1.5 lakh a year.',
       how: 'Interest is added once a year. This assumes you deposit before 5 April. 7.1% is the government rate for October to December 2026.',
       watch: 'The rate is reviewed every quarter and can change. Money is locked for 15 years, apart from limited withdrawals and loans. You can extend in blocks of 5 years.',
       rel: ['sip', 'retirement', 'lumpsum'],
@@ -423,6 +438,7 @@
           chart: { x: xs, xl: 'Price at expiry', xf: 'inr', series: [{ n: 'Profit or loss', d: xs.map(pay) }], zero: true },
         };
       },
+      about: 'An option lets you bet that a price will go up (call) or down (put). The buyer pays a small amount called the premium, and can lose all of it. The seller receives the premium, but can lose much more.',
       how: 'At expiry a call is worth price − strike and a put is worth strike − price, never less than zero. Premium is then added or subtracted.',
       watch: 'SEBI studies have found that around 9 in 10 individual F&O traders lose money. Brokerage, STT and slippage are not included here.',
       rel: ['option-price', 'brokerage', 'position-size'],
@@ -439,6 +455,7 @@
           say: `If the share moves ₹1, this option moves about ${F.inr2(Math.abs(b.delta))}. Each day that passes ${b.theta <= 0 ? `costs the buyer about ${F.inr2(-b.theta)}` : `adds about ${F.inr2(b.theta)}`} per share even if nothing happens. If volatility falls by 5 points, the premium drops by about ${F.inr2(Math.min(b.price, b.vega * 5))}.`,
         };
       },
+      about: 'This estimates a fair price for an option, so you can see if the market price looks high or low. The Greeks show what moves it: Delta for the share price, Theta for passing days and Vega for bigger or smaller swings.',
       how: 'Black-Scholes model for European options, without dividends. NSE options are European style.',
       watch: 'Volatility is a guess about the future. A premium that looks “cheap” usually means the market expects less movement than you do.',
       rel: ['option-payoff', 'position-size', 'brokerage'],
@@ -454,6 +471,7 @@
         const e = C.emi(v.p, v.r, v.n * 12), s = v.n > 5 ? C.emi(v.p, v.r, (v.n - 5) * 12) : null;
         return { main: ['Monthly EMI', e.pay, 'inr'], rows: [['Total interest', e.interest, 'inr'], ['Total you repay', e.total, 'inr'], ['Interest for each ₹1 borrowed', e.interest / v.p, 'inr2']], say: `You borrow ${words(v.p)} and pay back ${words(e.total)}. ${s ? `Finishing 5 years sooner raises the EMI by ${F.inr(s.pay - e.pay)} but saves ${words(e.interest - s.interest)} in interest.` : ''}`, chart: balance(e.points, 'Loan left') };
       },
+      about: 'EMI means Equated Monthly Instalment. It is the fixed amount you pay every month until your loan is finished. For example, ₹10 lakh at 9% for 10 years costs about ₹12,668 a month.',
       how: 'EMI = P × i × (1 + i)ⁿ ÷ ((1 + i)ⁿ − 1), where i is the monthly rate and n the number of months.',
       watch: 'In the early years most of the EMI is interest, so extra payments help most at the start. Fees and insurance are not included.',
       rel: ['sip', 'inflation', 'percentage'],
@@ -470,6 +488,7 @@
         const c = ((v.b - v.a) / Math.abs(v.a)) * 100;
         return { main: [c >= 0 ? 'Up by' : 'Down by', Math.abs(c), 'pct'], tone: c, rows: [['Difference', v.b - v.a, 'num'], ['Change needed to go back', ((v.a - v.b) / Math.abs(v.b)) * 100, 'pct']], say: `Going back from ${F.num(v.b)} to ${F.num(v.a)} is a ${F.pct(Math.abs((v.a - v.b) / v.b) * 100)} change, not ${F.pct(Math.abs(c))}, because it starts from a different number.` };
       },
+      about: 'Percent means “out of every 100”. For example, if a price goes from ₹200 to ₹250, it is up 25%.',
       how: 'Change % = (new − old) ÷ old × 100.',
       watch: 'A rise from 5% to 6% is 1 percentage point, but a 20% increase. News reports often mix these up.',
       rel: ['recovery', 'cagr', 'average'],

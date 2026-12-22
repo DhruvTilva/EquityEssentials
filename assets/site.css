@@ -117,4 +117,4 @@ footer p{color:#c3c6cb;font-size:15px;margin-top:8px}footer nav{display:flex;fle
 @media(max-width:640px){.head .star span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.head .star{padding:0 4px}.head{flex-wrap:nowrap;gap:12px}}
 @media(min-width:861px){.calc>.form{position:sticky;top:62px}}
 #ca-table span{overflow-wrap:break-word}
-.about{margin:0 0 28px;max-width:760px}.about h2{margin-bottom:6px}
+.about{margin:0 0 28px;max-width:760px}
