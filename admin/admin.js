@@ -9,7 +9,7 @@
   let key = '';
 
   async function ask(url, options = {}) {
-    const res = await fetch(url, { ...options, cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + key } });
+    const res = await fetch(url, { ...options, cache: 'no-store', headers: { Accept: 'application/vnd.github+json', ...(key && { Authorization: 'Bearer ' + key }) } });
     if (!res.ok) throw Object.assign(new Error('GitHub answered ' + res.status), { status: res.status });
     return res.status === 204 ? null : res.json();
   }
@@ -62,7 +62,9 @@
     const box = make('dialog', {}, form);
     box.onclose = () => box.remove();
     form.onsubmit = async (e) => {
-      e.preventDefault(); send.disabled = true;
+      e.preventDefault();
+      if (!key) { state.textContent = 'This is only a preview, so nothing was changed. Sign in with your key to update the site.'; return; }
+      send.disabled = true;
       const say = (t, cls = '') => { state.className = cls; state.textContent = t; };
       try {
         say('Sending…');
@@ -90,4 +92,6 @@
 
   $('#sign').onsubmit = (e) => { e.preventDefault(); $('#say').textContent = ''; open($('#key').value); };
   $('#out').onclick = () => location.reload();
+  // Temporary: admin/#look shows the page without a key. It cannot change anything.
+  if (location.hash === '#look') { $('#door').hidden = true; panel.hidden = false; draw(); }
 })();
