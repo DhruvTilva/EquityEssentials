@@ -85,8 +85,8 @@
   ], { tfsa: ['r', 't'], rrsp: ['n', 'r'], 'tfsa-or-rrsp': ['r'], 'capital-gains': ['cost'], fhsa: ['r'] });
 
   Object.assign(CO, {
-    home: ['tfsa', 'rrsp', 'tfsa-or-rrsp', 'capital-gains', 'fhsa', 'mortgage', 'reinvest', 'holidays'],
-    find: 'TFSA, RRSP, tax, mortgage', terms: { tfsa: 'tax free savings account', rrsp: 'registered retirement refund', fhsa: 'first home', 'capital-gains': 'cra inclusion' },
+    home: ['mortgage', 'take-home', 'affordability', 'land-transfer-tax', 'tfsa', 'rrsp', 'fhsa', 'gst-hst', 'tfsa-or-rrsp', 'capital-gains', 'cpp', 'budget'],
+    find: 'mortgage, take-home pay, TFSA', terms: { tfsa: 'tax free savings account', rrsp: 'registered retirement refund', fhsa: 'first home', 'capital-gains': 'cra inclusion', 'take-home': 'paycheck salary after tax net pay income tax province', 'land-transfer-tax': 'ltt ptt welcome tax toronto closing', mortgage: 'home loan car loan payment prepayment', cpp: 'pension retirement oas age', 'gst-hst': 'sales tax pst qst', card: 'debt interest apr minimum payment', budget: '50 30 20 spending monthly', 'pay-rate': 'hourly wage annual salary convert', 'rent-or-buy': 'renting buying house', affordability: 'how much house borrow income loan', sip: 'savings regular invest', lumpsum: 'interest savings growth' },
     clock: { zone: 'America/Toronto', open: 570, close: 960, early: 780, name: 'Toronto time', source: 'the Toronto Stock Exchange calendar', check: 'the TSX website' },
     holidays: W.comingHolidays('ca'),
     rates: () => ({

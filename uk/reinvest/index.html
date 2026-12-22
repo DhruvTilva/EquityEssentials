@@ -19,7 +19,7 @@
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#0b45d9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../../assets/site.css?v=f2fd767b">
+<link rel="stylesheet" href="../../assets/site.css?v=f4326313">
 <script>try{const t=localStorage.getItem('ee.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -42,15 +42,17 @@
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../../assets/rates-set.js"></script>
-<script src="../../assets/calc.js?v=f2fd767b"></script>
+<script src="../../assets/calc.js?v=f4326313"></script>
 <script src="../../assets/world-live.js"></script>
-<script src="../../assets/world-calc.js?v=f2fd767b"></script>
-<script src="../../assets/tools.js?v=f2fd767b"></script>
-<script src="../../assets/content.js?v=f2fd767b"></script>
-<script src="../../assets/world.js?v=f2fd767b"></script>
-<script src="../../assets/uk.js?v=f2fd767b"></script>
-<script src="../../assets/view.js?v=f2fd767b"></script>
-<script src="../../assets/app.js?v=f2fd767b"></script>
+<script src="../../assets/world-calc.js?v=f4326313"></script>
+<script src="../../assets/more-calc.js?v=f4326313"></script>
+<script src="../../assets/tools.js?v=f4326313"></script>
+<script src="../../assets/content.js?v=f4326313"></script>
+<script src="../../assets/world.js?v=f4326313"></script>
+<script src="../../assets/more.js?v=f4326313"></script>
+<script src="../../assets/uk.js?v=f4326313"></script>
+<script src="../../assets/view.js?v=f4326313"></script>
+<script src="../../assets/app.js?v=f4326313"></script>
 <script>/* If the tools did not start, the browser may hold an old file. Get every file again, once. */
 addEventListener('load',()=>{let s;try{s=sessionStorage}catch(e){return}if(window.EE_READY){s.removeItem('ee.retry');return}if(s.getItem('ee.retry')){document.querySelector('#main p').textContent='The tools did not load. Please refresh the page, or try another browser.';return}s.setItem('ee.retry','1');Promise.all([...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(x=>fetch(x.src||x.href,{cache:'reload'}))).then(()=>location.reload())})</script>
 </body>

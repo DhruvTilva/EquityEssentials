@@ -5,7 +5,7 @@
   const later = new Date().toISOString().slice(0, 10) >= K.savings.from, sav = later ? K.savings.after : K.savings.before;
   add([
     {
-      id: 'take-home', cat: 'daily', name: 'Take-home pay', d: 'See your pay after tax, National Insurance and more.',
+      id: 'take-home', cat: 'tax', name: 'Take-home pay', d: 'See your pay after tax, National Insurance and more.',
       icon: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.500" cy="14.500" r="1.300"/>',
       q: 'How much of my salary will I really get?',
       f: [money('salary', 'Your yearly salary', 35000), perc('pension', 'You pay into a work pension', 5, { zero: true, max: 60 }), pick('loan', 'Student loan', { 0: 'None', 1: 'Plan 1', 2: 'Plan 2', 4: 'Plan 4 (Scotland)', 5: 'Plan 5' }), pick('scot', 'Where you live', { no: 'England, Wales or Northern Ireland', yes: 'Scotland' }), pick('how', 'How your pension is paid', { net: 'Before tax (most common)', sac: 'Salary sacrifice', ras: 'After tax, 20% is added' }), pick('pg', 'Postgraduate loan', { no: 'No', yes: 'Yes' })],
@@ -164,8 +164,8 @@
   ], { isa: ['r', 'band'], 'capital-gains': ['cost', 'used'], pension: ['r'], lisa: ['r'], 'take-home': ['how', 'pg'], 'student-loan': ['raise', 'lift'] });
 
   Object.assign(CO, {
-    home: ['take-home', 'isa', 'capital-gains', 'dividend-tax', 'student-loan', 'savings-tax', 'premium-bonds', 'pension', 'lisa', 'share-costs', 'mortgage', 'holidays'],
-    find: 'salary, ISA, tax, pension', terms: { isa: 'savings tax free shares', 'capital-gains': 'cgt hmrc', 'share-costs': 'broker commission', pension: 'sipp workplace relief', lisa: 'first home bonus', 'take-home': 'salary wage paye net pay after tax national insurance', 'student-loan': 'university plan 2 plan 5 repay', 'savings-tax': 'personal savings allowance psa bank', 'premium-bonds': 'ns&i nsandi ernie prize' },
+    home: ['take-home', 'stamp-duty', 'mortgage', 'affordability', 'isa', 'student-loan', 'capital-gains', 'savings-tax', 'pension', 'lisa', 'premium-bonds', 'redundancy'],
+    find: 'salary, stamp duty, ISA', terms: { isa: 'savings tax free shares', 'capital-gains': 'cgt hmrc', 'share-costs': 'broker commission', pension: 'sipp workplace relief', lisa: 'first home bonus', 'take-home': 'salary wage paye net pay after tax national insurance', 'student-loan': 'university plan 2 plan 5 repay', 'savings-tax': 'personal savings allowance psa bank', 'premium-bonds': 'ns&i nsandi ernie prize', 'stamp-duty': 'sdlt lbtt ltt house property tax first time buyer', mortgage: 'home loan car loan repayment overpayment', redundancy: 'severance lost job statutory', vat: 'add remove 20', card: 'debt interest apr minimum payment', budget: '50 30 20 spending monthly', 'pay-rate': 'hourly wage annual salary convert', 'rent-or-buy': 'renting buying house', affordability: 'how much house borrow income loan', sip: 'savings regular invest', lumpsum: 'interest savings growth' },
     clock: { zone: 'Europe/London', open: 480, close: 990, early: 750, name: 'London time', source: 'the London Stock Exchange calendar', check: 'the London Stock Exchange website' },
     holidays: W.comingHolidays('uk'),
     rates: () => ({

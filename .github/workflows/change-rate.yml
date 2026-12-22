@@ -36,6 +36,12 @@ on:
           - 'US: new tax year (link to the IRS PDF)'
           - 'US: Roth IRA income limits for a year'
           - 'Canada: new tax year'
+          - 'US: income tax in a state (state; filing status; bands)'
+          - 'Canada: pension and job insurance for a year (CPP %; first limit; second limit; EI %; EI limit; tax-free amount; at high income)'
+          - 'Canada: income tax in a province (province; tax-free amount; bands)'
+          - 'UK: tax on a home in Scotland or Wales (place; bands)'
+          - 'Australia: stamp duty in a state (state; bands)'
+          - 'Australia: study loan limits (first; second; third)'
       value:
         description: New value. For a list, put ; between the values
         required: true
@@ -64,7 +70,7 @@ jobs:
           VALUE: ${{ inputs.value }}
           YEAR: ${{ inputs.year }}
         run: python3 tools/set_rate.py
-      - run: node --test tests/world-live.test.js
+      - run: node --test tests/world-live.test.js tests/more-live.test.js
       - name: Before and now
         run: |
           node tools/summary.js > table.md

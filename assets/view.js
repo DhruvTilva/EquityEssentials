@@ -63,8 +63,9 @@
   };
   const sheet = (l) => `<ul class="cards">${l.map(([id, n, d, c, i]) => `<li><a href="${V.url(id)}">${icon(i, c)}<b>${esc(n)}</b><span>${esc(d)}</span></a></li>`).join('')}</ul>`;
   const groups = () => {
+    const small = (list) => { const few = IN ? [] : list.filter(([, l]) => l.length < 3); return [...list.filter((g) => !few.includes(g)), ['More tools', few.flatMap(([, l]) => l)]]; };
     const hit = cards(), local = (c) => CO.home.includes(c[0]), learnt = (c) => c[3] === 'learn';
-    return [[`Popular in ${CO.the}`, hit.filter(local)], ...(IN ? Object.entries(CATS).map(([k, n]) => [n, hit.filter((c) => !local(c) && c[3] === k)]) : [[`Useful everywhere, shown in ${Y}`, hit.filter((c) => !local(c) && !learnt(c))]]), ['Learn and stay safe', hit.filter((c) => !local(c) && learnt(c))]].map(([h, l]) => `<h2 class="group">${h}</h2>${sheet(l)}`).join('');
+    return [[`Popular in ${CO.the}`, hit.filter(local)], ...small(Object.entries(CATS).map(([k, n]) => [n, hit.filter((c) => !local(c) && c[3] === k)])), ['Learn and stay safe', hit.filter((c) => !local(c) && learnt(c))]].filter(([, l]) => l.length).map(([h, l]) => `<h2 class="group">${h}</h2>${sheet(l)}`).join('');
   };
   const homeTop = `<h1>Simple money tools for ${CO.short ? 'the ' + CO.short : CO.name}</h1><p>Pick a tool, enter your numbers and get a clear answer. Free, no account needed.</p>`;
   // A related tool may not exist in this country, so the gap is filled from its home page.

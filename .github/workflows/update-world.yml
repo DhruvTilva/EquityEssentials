@@ -25,7 +25,7 @@ jobs:
       - run: python3 tools/update_world.py
         id: world
         continue-on-error: true
-      - run: node --test tests/world-calc.test.js tests/world-live.test.js
+      - run: node --test tests/world-calc.test.js tests/world-live.test.js tests/more-calc.test.js tests/more-live.test.js
       - name: Before and now
         run: |
           node tools/summary.js > table.md

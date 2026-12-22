@@ -40,7 +40,13 @@ SINGLE = {
     "Australia: employer super (percent)": ("au", ["sg"], 9, 20),
     "Australia: lowest income tax rate (percent)": ("au", ["income.1.1"], 5, 25),
 }
-OTHER = ["India: small savings rates (SSY; SCSS; NSC; MIS; KVP)", "India: income tax, new regime (6 band limits; tax-free up to; standard deduction)", "UK: Premium Bonds (prize rate; odds)", "India: market holidays for a year", "US: new tax year (link to the IRS PDF)", "US: Roth IRA income limits for a year", "Canada: new tax year"]
+OTHER = ["India: small savings rates (SSY; SCSS; NSC; MIS; KVP)", "India: income tax, new regime (6 band limits; tax-free up to; standard deduction)", "UK: Premium Bonds (prize rate; odds)", "India: market holidays for a year", "US: new tax year (link to the IRS PDF)", "US: Roth IRA income limits for a year", "Canada: new tax year",
+         "US: income tax in a state (state; filing status; bands)", "Canada: pension and job insurance for a year (CPP %; first limit; second limit; EI %; EI limit; tax-free amount; at high income)", "Canada: income tax in a province (province; tax-free amount; bands)",
+         "UK: tax on a home in Scotland or Wales (place; bands)", "Australia: stamp duty in a state (state; bands)", "Australia: study loan limits (first; second; third)"]
+STATES = "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split()
+PROVINCES = "ab bc mb nb nl ns nt nu on pe qc sk yt".split()
+HOME = {"scotland": "scotland", "wales": "wales", "wales extra home": "walesMore"}
+DUTY = {"nsw": "nsw", "vic": "vic", "vic home": "vicHome", "qld": "qld", "qld home": "qldHome", "wa": "wa", "sa": "sa", "tas": "tas", "act": "act", "act home": "actHome"}
 
 
 def put(tree, path, value):
@@ -65,6 +71,26 @@ def numbers(value, count, low, high):
     if not all(low <= x <= high for x in n):
         raise ValueError(f"every number must be between {low} and {high}")
     return n
+
+
+def bands(items, top):
+    """'18000 1.25', '38000 1.5', 'rest 5.5' becomes [[18000, 1.25], [38000, 1.5], [None, 5.5]]."""
+    out = []
+    for item in items:
+        m = re.fullmatch(r"\s*(rest|[\d,.$£]+)[\s:]+([\d.]+)%?\s*", item, re.I)
+        if not m:
+            raise ValueError(f"'{item.strip()}' should look like 18000 1.25, and the last one like rest 5.5")
+        out.append([None if m[1].lower() == "rest" else number(m[1]), number(m[2])])
+    limits = [t for t, _ in out[:-1]]
+    if not out or out[-1][0] is not None or None in limits or limits != sorted(set(limits)) or len(out) > 15 or any(r > top for _, r in out):
+        raise ValueError(f"list the bands from low to high and end with rest. No rate can be over {top}")
+    return out
+
+
+def choice(name, known):
+    if name not in known:
+        raise ValueError(f"'{name}' is not one of: {', '.join(known)}")
+    return name
 
 
 def tax_year(year, today):
@@ -180,6 +206,37 @@ def change(data, rate, value, year="", today=None, words=pdf_words):
         put(data, f"ca.tfsa.{y}", tfsa)
         put(data, f"ca.rrsp.{y}", rrsp)
         put(data, f"ca.income.{y}", [[t, r] for t, r in zip(tops + [None], [14, 20.5, 26, 29, 33])])
+    elif rate == "US: income tax in a state (state; filing status; bands)":
+        country = "us"
+        code, status, *rest = [x.strip() for x in value.split(";")]
+        put(data, f"us.states.{choice(code.upper(), STATES)}.{choice(status.lower(), ['single', 'joint', 'head'])}", bands(rest, 15))
+    elif rate == "Canada: pension and job insurance for a year (CPP %; first limit; second limit; EI %; EI limit; tax-free amount; at high income)":
+        country, y = "ca", tax_year(year, today)
+        cpp, first, second, ei, limit, free, least = [number(x) for x in value.split(";") if x.strip()]
+        if not 4 < cpp < 8 or not 70000 < first < second < 200000 or not 1 < ei < 3 or not 60000 < limit < 150000 or not 12000 < least < free < 40000:
+            raise ValueError("the order is: CPP %; first limit; second limit; EI %; EI limit; tax-free amount; tax-free amount at high income")
+        put(data, f"ca.pay.{y}.cpp", [cpp, first, second])
+        put(data, f"ca.pay.{y}.ei", [ei, limit])
+        put(data, f"ca.pay.{y}.free", [free, least])
+    elif rate == "Canada: income tax in a province (province; tax-free amount; bands)":
+        country, y = "ca", tax_year(year, today)
+        code, free, *rest = [x.strip() for x in value.split(";")]
+        free = numbers(free, 1, 0, 40000)[0]
+        put(data, f"ca.pay.{y}.prov.{choice(code.lower(), PROVINCES)}", {"free": free, "bands": bands(rest, 30)})
+    elif rate == "UK: tax on a home in Scotland or Wales (place; bands)":
+        country = "uk"
+        place, *rest = [x.strip() for x in value.split(";")]
+        put(data, "uk.home." + HOME[choice(place.lower(), HOME)], bands(rest, 25))
+    elif rate == "Australia: stamp duty in a state (state; bands)":
+        country = "au"
+        place, *rest = [x.strip() for x in value.split(";")]
+        put(data, "au.duty." + DUTY[choice(place.lower(), DUTY)], bands(rest, 12))
+    elif rate == "Australia: study loan limits (first; second; third)":
+        country = "au"
+        a, b, c = numbers(value, 3, 50000, 400000)
+        if not a < b < c:
+            raise ValueError("the three limits have to go from low to high")
+        put(data, "au.help", {"from": a, "mid": b, "top": c})
     else:
         raise ValueError("unknown rate")
     put(data, f"{country}.asOf", f"{today:%B %Y}")

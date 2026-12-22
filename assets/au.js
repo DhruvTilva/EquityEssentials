@@ -68,8 +68,8 @@
   ], { super: ['extra', 'rate', 'raise'], 'capital-gains': ['cost'], franking: ['company'] });
 
   Object.assign(CO, {
-    home: ['super', 'salary-sacrifice', 'capital-gains', 'franking', 'reinvest', 'average', 'mortgage', 'holidays'],
-    find: 'super, tax, franking, home loan', terms: { super: 'superannuation retirement employer', 'capital-gains': 'cgt ato discount', franking: 'imputation dividend tax', 'salary-sacrifice': 'concessional contribution', mortgage: 'home loan' },
+    home: ['take-home', 'mortgage', 'affordability', 'stamp-duty', 'super', 'capital-gains', 'salary-sacrifice', 'franking', 'rent-or-buy', 'budget', 'card', 'pay-rate'],
+    find: 'pay, stamp duty, home loan', terms: { super: 'superannuation retirement employer', 'capital-gains': 'cgt ato discount', franking: 'imputation dividend tax', 'salary-sacrifice': 'concessional contribution', mortgage: 'home loan car loan repayment extra', 'take-home': 'salary after tax net income tax hecs help paye', 'stamp-duty': 'transfer duty property first home', gst: 'add remove 10', affordability: 'how much can i borrow borrowing power house income', card: 'debt interest apr minimum payment', budget: '50 30 20 spending monthly', 'pay-rate': 'hourly wage annual salary convert', 'rent-or-buy': 'renting buying house', sip: 'savings regular invest', lumpsum: 'interest savings growth' },
     clock: { zone: 'Australia/Sydney', open: 600, close: 960, early: 850, name: 'Sydney time', source: 'the ASX trading calendar', check: 'the ASX website', also: 'The ASX stays open on some public holidays.' },
     holidays: W.comingHolidays('au'),
     rates: () => ({

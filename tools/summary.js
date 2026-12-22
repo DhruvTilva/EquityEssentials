@@ -5,7 +5,9 @@
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path'), { execFileSync } = require('node:child_process');
 const { rows, facts, FILES } = require('../admin/rates.js'), root = path.join(__dirname, '..'), mode = process.argv[2];
 const now = (f) => fs.readFileSync(path.join(root, 'assets', f), 'utf8');
-const before = (f) => execFileSync('git', ['show', 'HEAD:assets/' + f], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28 });
+const saved = (f) => execFileSync('git', ['show', 'HEAD:assets/' + f], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
+// A file added since the last save has no older version, so today's is used.
+const before = (f) => { try { return saved(f); } catch { return fs.readFileSync(path.join(root, 'assets', f), 'utf8'); } };
 const load = (get) => { const page = vm.createContext({}); page.window = page; FILES.forEach((f) => vm.runInContext(get(f), page)); return facts(page); };
 const cell = (x) => String(x).replace(/\|/g, '/');
 const table = (list) => `| What changed | Before | Now |\n|---|---|---|\n${list.map((r) => `| ${r.map(cell).join(' | ')} |`).join('\n')}`;

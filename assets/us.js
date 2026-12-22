@@ -65,8 +65,8 @@
 
   const band = (y, s, i) => { const a = R.years[y].income[s]; return i === 6 ? `Over ${F.inr(a[5])}` : `Up to ${F.inr(a[i])}`; };
   Object.assign(CO, {
-    home: ['401k', 'ira', 'capital-gains', 'reinvest', 'average', 'lumpsum', 'mortgage', 'holidays'],
-    find: '401(k), tax, compound interest', terms: { '401k': 'retirement employer match 403b', ira: 'roth traditional retirement', 'capital-gains': 'irs long short term stocks' },
+    home: ['mortgage', 'take-home', 'affordability', 'lumpsum', 'card', '401k', 'social-security', 'rent-or-buy', 'capital-gains', 'ira', 'refinance', 'budget'],
+    find: 'mortgage, paycheck, 401(k)', terms: { '401k': 'retirement employer match 403b', ira: 'roth traditional retirement', 'capital-gains': 'irs long short term stocks', 'take-home': 'paycheck salary after tax state net pay fica', mortgage: 'home loan car loan auto payment extra', 'social-security': 'ssa retirement claim age benefits', refinance: 'refi lower rate mortgage', 'sales-tax': 'checkout price tax', card: 'debt interest apr minimum payment', budget: '50 30 20 spending monthly', 'pay-rate': 'hourly wage annual salary convert', 'rent-or-buy': 'renting buying house', affordability: 'how much house borrow income loan', sip: 'savings regular invest', lumpsum: 'interest savings growth' },
     clock: { zone: 'America/New_York', open: 570, close: 960, early: 780, name: 'New York time', source: 'the NYSE holiday calendar', check: 'the NYSE website', also: 'Nasdaq normally keeps the same days.' },
     holidays: W.comingHolidays('us'),
     rates: () => ({

@@ -45,6 +45,38 @@ class UK(unittest.TestCase):
                 self.run_with({page: PAGES[page].replace(a, b)}, good)
 
 
+class Home(unittest.TestCase):
+    PAGES = {
+        "stamp-duty-land-tax": "You usually pay 5% on top of these rates if. Property or lease premium or transfer value SDLT rate Up to £125,000 Zero The next £125,000 (the portion from £125,001 to £250,000) 2% The next £675,000 (the portion from £250,001 to £925,000) 5% The next £575,000 (the portion from £925,001 to £1.5 million) 10% The remaining amount (the portion above £1.5 million) 12% no SDLT up to £300,000 5% SDLT on the portion from £300,001 to £500,000 If the price is over £500,000, you cannot claim",
+        "redundancy-your-rights": "Length of service is capped at 20 years. on or after 6 April 2026, your weekly pay is capped at £751 and the maximum statutory redundancy pay you can get is £22,530.",
+        "vat-rates": "Standard rate 20% Most goods and services Reduced rate 5% Some goods",
+    }
+
+    def run_with(self, page="", a="", b=""):
+        def get(url, tries=3):
+            p = url.rsplit("/", 1)[1]
+            return json.dumps({"details": {"body": self.PAGES[p].replace(a, b) if p == page else self.PAGES[p]}})
+        with mock.patch.object(u, "get", get):
+            return u.uk_home({})
+
+    def test_reads_every_value(self):
+        r = self.run_with()
+        self.assertEqual(r["home"], {"england": [[125000, 0], [250000, 2], [925000, 5], [1500000, 10], [None, 12]], "first": [[300000, 0], [500000, 5]], "more": 5})
+        self.assertEqual((r["leave"], r["vat"]), ({"week": 751, "years": 20}, {"main": 20, "low": 5}))
+
+    def test_stops_when_unsure(self):
+        for page, a, b in (("stamp-duty-land-tax", "£250,001", "£260,001"), ("stamp-duty-land-tax", "above £1.5", "above £1.6"), ("stamp-duty-land-tax", ") 10%", ") 1%"), ("stamp-duty-land-tax", "Zero", "None"), ("redundancy-your-rights", "£22,530", "£23,530"), ("vat-rates", "20%", "200%")):
+            with self.subTest(page=page, new=b), self.assertRaises(ValueError):
+                self.run_with(page, a, b)
+
+    def test_wage_limit(self):
+        page = "For earnings in 2028, this base limit is $199,800."
+        with mock.patch.object(u, "get", lambda url, tries=3: page):
+            self.assertEqual(u.us_pay({"wageBase": {"2027": 192300}}), {"wageBase": {"2027": 192300, "2028": 199800}})
+        with mock.patch.object(u, "get", lambda url, tries=3: page.replace("199,800", "19,980")), self.assertRaises(ValueError):
+            u.us_pay({})
+
+
 class Work(unittest.TestCase):
     EMP = ("Scotland Starter tax rate 19% Up to £3,967 Basic tax rate 20% From £3,968 to £16,956 Intermediate tax rate 21% From £16,957 to £31,092 Higher tax rate 42% From £31,093 to £62,430 Advanced tax rate 45% From £62,431 to £125,140 Top tax rate 48% Above £125,140 "
            "Primary threshold £242 per week £1,048 per month £12,570 per year Upper earnings limit £967 per week £4,189 per month £50,270 per year A 0% 8% 2% B 0% 1.85% 2% "

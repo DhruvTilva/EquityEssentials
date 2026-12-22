@@ -279,6 +279,6 @@
   // This year and the next one, by the clock.
   const comingHolidays = (country) => { const y = new Date().getFullYear(); return [y, y + 1].flatMap((n) => holidays(country, n, country === 'uk' ? live.ukHolidays : null)); };
 
-  const api = { WORLD, holidays, comingHolidays, taxYears, live, bandTax, usBands, usGains, k401Limit, k401, nowOrLater, shelter, ukAllowance, ukGains, ukDividend, ukTrade, canadaRate, auTax, auGains, franking, superannuation, reinvest, transfer, takeHome, savingsTax, studentLoan, premiumBonds };
+  const api = { WORLD, put, holidays, comingHolidays, taxYears, live, bandTax, usBands, usGains, k401Limit, k401, nowOrLater, shelter, ukAllowance, ukGains, ukDividend, ukTrade, canadaRate, auTax, auGains, franking, superannuation, reinvest, transfer, takeHome, savingsTax, studentLoan, premiumBonds };
   if (typeof module !== 'undefined') module.exports = api; else root.World = api;
 })(this);

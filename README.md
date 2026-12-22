@@ -23,6 +23,7 @@ Then open http://localhost:8000.
 | `assets/in.js` | Calculators and home page order for India |
 | `assets/in-tools.js`, `assets/in-calc.js` | India's savings, tax, salary, loan and MTF calculators, and their maths and rates. TDS limits, the old tax regime, gratuity and leave limits are only here, so check them after each Budget |
 | `assets/world-calc.js` | Rates (`WORLD`) and maths for the US, UK, Canada and Australia |
+| `assets/more-calc.js`, `assets/more.js` | Pay, home, debt and budget tools for the US, UK, Canada and Australia, with their rates and maths. Limits for first homes, Canadian land taxes and the Australian Northern Territory are only here, so check them once a year |
 | `privacy/`, `terms/`, `contact/` | Plain pages, the same for every country. Before ads start, turn on Google's own consent message in AdSense (Privacy & messaging) and check that the privacy policy still matches |
 | `admin/` | The owner's page: every rate, and a button to change it. It opens only with the owner's GitHub key |
 | `admin/rates.js` | The one list of rates used by the admin page, the reminders and the before/now tables |

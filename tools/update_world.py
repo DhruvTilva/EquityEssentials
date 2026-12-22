@@ -3,7 +3,8 @@
     python3 tools/update_world.py
 
   UK   tax rates, allowances and bank holidays, from GOV.UK's public API
-  US   401(k) and IRA limits, from the IRS
+  UK   tax on buying a home, redundancy pay and VAT, from GOV.UK
+  US   401(k) and IRA limits and the Social Security wage limit, from the IRS
   Rates between currencies, from the European Central Bank
 
 Each part stands alone: if a page cannot be read, its last good values stay and the
@@ -24,6 +25,7 @@ OUT = "assets/world-live.js"
 HEAD = "/* Written by tools/update_world.py from official pages. Values here win over the ones in world-calc.js. Do not edit by hand. */\nwindow.WORLD_LIVE = "
 GOV = "https://www.gov.uk/api/content/"
 IRS = "https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-"
+TOPIC = "https://www.irs.gov/taxtopics/tc751"
 ECB = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
 CURRENCIES = "AUD BRL CAD CHF CNY CZK DKK EUR GBP HKD HUF IDR ILS INR JPY KRW MXN MYR NOK NZD PHP PLN RON SEK SGD THB TRY USD ZAR".split()
 
@@ -170,6 +172,63 @@ def us_limits(old):
     return {**old, y: new}
 
 
+def uk_home(old):
+    """Stamp Duty bands for England and Northern Ireland, the redundancy pay limit and the VAT rates."""
+    sdlt, leave, vat = gov("stamp-duty-land-tax"), gov("redundancy-your-rights"), gov("vat-rates")
+    pound, rate = r"£([\d,]+)", r"([\d.]+)%"
+    table = re.search(rf"Property or lease premium or transfer value SDLT rate Up to {pound} Zero (.*?) The remaining amount \(the portion above £([\d.,]+)( million)?\) {rate}", sdlt)
+    if not table:
+        raise ValueError("the Stamp Duty page has a new layout")
+
+    def money(n, million):
+        n = float(n.replace(",", ""))
+        return int(n * 1000000) if million else int(n)
+
+    bands = [[money(table[1], ""), 0]]
+    parts = re.findall(rf"\(the portion from {pound} to £([\d.,]+)( million)?\) {rate}", table[2])
+    if len(parts) != table[2].count("The next"):
+        raise ValueError("a Stamp Duty band could not be read")
+    for start, top, million, r in parts:
+        if money(start, "") != bands[-1][0] + 1:
+            raise ValueError("the Stamp Duty bands do not follow each other")
+        bands.append([money(top, million), float(r)])
+    if money(table[3], table[4]) != bands[-1][0]:
+        raise ValueError("the last Stamp Duty band does not fit")
+    bands.append([None, float(table[5])])
+    rates = [r for _, r in bands]
+    if not 3 <= len(bands) <= 8 or rates != sorted(rates) or not 0 < rates[-1] <= 20:
+        raise ValueError("the Stamp Duty rates look wrong")
+    for n, was in zip(bands[:-1], old.get("home", {}).get("england", [])):
+        close("Stamp Duty band", n[0], was[0], 40000, 5000000)
+    zero = find(rf"no SDLT up to {pound}", sdlt)
+    first = re.search(rf"{rate} SDLT on the portion from £[\d,]+ to {pound}", sdlt)
+    top = find(rf"If the price is over {pound}, you cannot claim", sdlt)
+    if not first or money(first[2], "") != top or not 100000 <= zero < top <= 2000000:
+        raise ValueError("the first-time buyer rates look wrong")
+    main, low = find(rf"Standard rate {rate} Most goods", vat), find(rf"Reduced rate {rate} Some goods", vat)
+    caps = {(int(y), int(w.replace(",", "")), int(m.replace(",", ""))) for y, w, m in re.findall(rf"on or after 6 April (20\d\d), your weekly pay is capped at {pound} and the maximum statutory redundancy pay you can get is {pound}", leave)}
+    if len(caps) != 1:
+        raise ValueError("no single redundancy limit on the page")
+    _, week, most = caps.pop()
+    if most != week * 30:
+        raise ValueError("the redundancy limits do not fit together")
+    return {
+        "home": {"england": bands, "first": [[zero, 0], [top, float(first[1])]], "more": close("extra home rate", find(rf"You usually pay {rate} on top of these rates", sdlt), old.get("home", {}).get("more"), 1, 15)},
+        "leave": {"week": close("redundancy weekly limit", week, old.get("leave", {}).get("week"), 500, 2000), "years": find(r"Length of service is capped at (\d+) years", leave)},
+        "vat": {"main": close("VAT", main, old.get("vat", {}).get("main"), 10, 30), "low": close("reduced VAT", low, old.get("vat", {}).get("low"), 1, 15)},
+    }
+
+
+def us_pay(old):
+    """The highest pay that Social Security tax is taken from."""
+    m = re.findall(r"For earnings in (20\d\d), this base limit is \$([\d,]+)", text(get(TOPIC)))
+    if len(m) != 1:
+        raise ValueError("no single wage limit on the IRS page")
+    year, n = m[0][0], int(m[0][1].replace(",", ""))
+    was = old.get("wageBase", {})
+    return {"wageBase": {**was, year: close("Social Security wage limit", n, was.get(year), 150000, 400000)}}
+
+
 def currencies(old):
     cube = {c.get("currency"): float(c.get("rate")) for c in ET.fromstring(get(ECB)).iter() if c.get("currency")}
     day = next(c.get("time") for c in ET.fromstring(get(ECB)).iter() if c.get("time"))
@@ -184,7 +243,7 @@ def currencies(old):
     return {"day": day, "rates": rates}
 
 
-PARTS = {"uk": uk_rates, "ukWork": uk_work, "ukHolidays": uk_holidays, "us": us_limits, "fx": currencies}
+PARTS = {"uk": uk_rates, "ukWork": uk_work, "ukHolidays": uk_holidays, "us": us_limits, "ukHome": uk_home, "usPay": us_pay, "fx": currencies}
 
 
 def read():

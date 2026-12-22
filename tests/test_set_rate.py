@@ -45,6 +45,28 @@ class Form(unittest.TestCase):
             with self.assertRaises(ValueError):
                 s.change({}, "India: market holidays for a year", bad, "2028", DAY)
 
+    def test_bands(self):
+        duty = "Australia: stamp duty in a state (state; bands)"
+        d = s.change({}, duty, "NSW; 18,000 1.25%; 38000: 1.5; rest 5.5", today=DAY)["au"]["duty"]
+        self.assertEqual(d, {"nsw": [[18000, 1.25], [38000, 1.5], [None, 5.5]]})
+        d = s.change({}, "US: income tax in a state (state; filing status; bands)", "co; single; rest 4.4", today=DAY)["us"]["states"]
+        self.assertEqual(d, {"CO": {"single": [[None, 4.4]]}})
+        d = s.change({}, "Canada: income tax in a province (province; tax-free amount; bands)", "on; 13500; 56000 5.05; rest 13.16", "2028", DAY)["ca"]["pay"]["2028"]["prov"]
+        self.assertEqual(d["on"], {"free": 13500, "bands": [[56000, 5.05], [None, 13.16]]})
+        d = s.change({}, "UK: tax on a home in Scotland or Wales (place; bands)", "wales extra home; 180000 5; rest 17", today=DAY)["uk"]["home"]
+        self.assertEqual(d["walesMore"][1], [None, 17])
+        for bad in ("nsw; 38000 1.5; 18000 1.25; rest 5", "nsw; 18000 1.25", "xyz; rest 5", "nsw; rest 50", "nsw", "nsw; 18000; rest 5"):
+            with self.subTest(value=bad), self.assertRaises(ValueError):
+                s.change({}, duty, bad, today=DAY)
+
+    def test_yearly_limits(self):
+        name = "Canada: pension and job insurance for a year (CPP %; first limit; second limit; EI %; EI limit; tax-free amount; at high income)"
+        d = s.change({}, name, "5.75; 79000; 90000; 1.64; 72000; 17300; 15600", "2028", DAY)["ca"]["pay"]["2028"]
+        self.assertEqual((d["cpp"], d["ei"], d["free"]), ([5.75, 79000, 90000], [1.64, 72000], [17300, 15600]))
+        with self.assertRaises(ValueError):
+            s.change({}, name, "5.75; 90000; 79000; 1.64; 72000; 17300; 15600", "2028", DAY)
+        self.assertEqual(s.change({}, "Australia: study loan limits (first; second; third)", "71000; 131000; 189000", today=DAY)["au"]["help"], {"from": 71000, "mid": 131000, "top": 189000})
+
     def test_refuses_impossible_values(self):
         for rate, value, year in (("India: PPF interest rate", "71", ""), ("India: PPF interest rate", "seven", ""), ("India: PPF interest rate", "7; 8", ""), ("Canada: new tax year", "7500; 36500", "2028"), ("Canada: new tax year", "7500; 36500; 61000; 122000; 189000; 270000", "2038"),
                                   ("US: new tax year (link to the IRS PDF)", "https://example.com/rp-26-35.pdf", ""), ("US: Roth IRA income limits for a year", "173000; 158000; 250000; 260000", "2028"), ("nothing", "1", "")):
