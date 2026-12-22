@@ -166,42 +166,42 @@ books: [
  [
   "The Millionaire Next Door",
   "\"The Millionaire Next Door\" by Thomas J. Stanley and William D. Danko is a seminal book that challenges common perceptions of wealth and reveals the true characteristics of millionaires in America. Through extensive research, the authors identify common traits and behaviors among millionaires, debunking the myth of extravagant spending and inheritance as the primary drivers of wealth. Instead, they highlight qualities such as frugality, hard work, and financial discipline as key factors in achieving millionaire status. The book provides valuable insights and practical advice for individuals aspiring to build wealth and financial independence, emphasizing the importance of living below one's means and investing wisely.",
-  "https://www.amazon.in/dp/9387496465?tag=stockaverag0c-21"
+  "https://www.amazon.in/dp/9387496465"
  ],
  [
   "Stocks To Riches: Insights On Investor Behaviour By Parag Parikh",
   "\"Stocks To Riches: Insights On Investor Behaviour\" by Parag Parikh is a comprehensive guide to understanding investor behavior and its impact on stock market outcomes. Parikh delves into the psychological aspects of investing, highlighting common biases and emotions that influence investment decisions. Through insightful analysis and real-life examples, he provides valuable insights into market trends, risk management, and long-term wealth creation strategies. The book offers practical advice for investors seeking to navigate the complexities of the stock market and achieve financial success.",
-  "https://www.amazon.in/dp/0070597715?tag=stockaverag0c-21"
+  "https://www.amazon.in/dp/0070597715"
  ],
  [
   "How to Avoid Loss and Earn Consistently in the Stock Market",
   "Many individuals still view the stock market as a form of gambling due to its perceived unpredictability and volatility. However, the reality is that investing in high-quality businesses at the right price and holding onto them for a reasonable period is a proven strategy for wealth creation. This book is written in an easy-to-understand and simple language, offering guidance on selecting fundamentally strong businesses, timing stock purchases and sales, and most importantly, minimizing or avoiding losses in the stock market. By following the principles outlined in this book, investors can approach the stock market with confidence and achieve their financial goals.",
-  "https://www.amazon.in/dp/1482850885?tag=stockaverag0c-21"
+  "https://www.amazon.in/dp/1482850885"
  ],
  [
   "Rich Dad Poor Dad by Robert Kiyosaki",
   "\"Rich Dad Poor Dad\" by Robert Kiyosaki contrasts the financial philosophies of two father figures, emphasizing the importance of financial education and mindset. Through personal anecdotes, Kiyosaki advocates for investing in assets that generate passive income to achieve financial independence. The book encourages readers to rethink their approach to money, work, and wealth accumulation, aiming to inspire a shift towards financial literacy and entrepreneurship. Despite some criticism, \"Rich Dad Poor Dad\" remains a bestselling guide for those seeking to improve their financial well-being and mindset.",
-  "https://www.amazon.in/dp/1612681131?tag=stockaverag0c-21"
+  "https://www.amazon.in/dp/1612681131"
  ],
  [
   "The Psychology of Money by Morgan Housel",
   "The Psychology of Money\" by Morgan Housel is a book that explores the complex relationship between psychology and personal finance. Housel delves into the behavioral biases, emotions, and thought patterns that influence our financial decisions. Through insightful anecdotes and research, he offers practical wisdom on how to navigate the irrationalities of money management and achieve long-term financial success and happiness.",
-  "https://www.amazon.in/dp/9390166268?tag=stockaverag0c-21"
+  "https://www.amazon.in/dp/9390166268"
  ],
  [
   "The Compound Effect by Darren Hardy",
   "\"The Compound Effect\" by Darren Hardy is a self-help book that explores how small, consistent actions can lead to significant results over time. Through practical advice and real-life examples, Hardy emphasizes the power of making small, positive changes in various aspects of life, such as health, relationships, and finances. By understanding the cumulative impact of these actions, readers can harness the compound effect to achieve their goals and create lasting success.",
-  "https://www.amazon.in/dp/9390924634?tag=stockaverag0c-21"
+  "https://www.amazon.in/dp/9390924634"
  ],
  [
   "A Random Walk Down Wall Street: The Time-Tested Strategy for Successful Investing by Burton G. Malkiel",
   "\"A Random Walk Down Wall Street\" by Burton G. Malkiel is a classic investment book that presents the efficient market hypothesis and advocates for a passive, index-based approach to investing. Malkiel argues that trying to beat the market through stock picking or market timing is futile, as stock prices follow a random walk pattern. He provides evidence to support his claims and offers practical advice on building a diversified portfolio, understanding investment risks, and maximizing long-term returns. The book has been praised for its accessible style and timeless wisdom, making it a valuable resource for both novice and experienced investors.",
-  "https://www.amazon.in/dp/0393358380?tag=stockaverag0c-21"
+  "https://www.amazon.in/dp/0393358380"
  ],
  [
   "How to Make Money With Breakout Trading by Indrazith Shantharaj",
   "\"How to Make Money With Breakout Trading by Indrazith Shantharaj is a guide that delves into the strategies and techniques for identifying trading activities of smart money in the stock market. The book aims to equip readers with the skills to differentiate between genuine breakouts and false breakouts, enabling them to make informed trading decisions. Through insightful analysis and practical examples, Shantharaj reveals the secrets behind successful breakout trading, empowering readers to maximize profits and minimize risks in their trading endeavors.",
-  "https://www.amazon.in/dp/9355430558?tag=stockaverag0c-21"
+  "https://www.amazon.in/dp/9355430558"
  ]
 ]
 };
