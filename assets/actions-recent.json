@@ -1,11 +1,11 @@
-{"updated":"2026-12-22T10:35+00:00","rows":[
+{"updated":"2026-12-22T11:16+00:00","rows":[
 {"s":"HYPERSOFT","c":"Hypersoft Technologies Ltd","t":"Split","p":"Stock Split From Rs.10/- to Rs.2/-","d":"2026-12-30"},
 {"s":"VOLKAI","c":"Kairosoft AI Solutions Ltd","t":"Rights","p":"Right Issue of Equity Shares","d":"2026-12-24"},
 {"s":"SBCL","c":"Shivalik Bimetal Controls Ltd","t":"Bonus","p":"Bonus issue 2:1","d":"2026-12-24"},
 {"s":"ISCITRUST","c":"Intelligent Supply Chain Infrastructure Trust","t":"Dividend","p":"Income Distribution (InvIT)","d":"2026-12-23"},
 {"s":"DIGIFIBRE","c":"Digital Fibre Infrastructure Trust","t":"Dividend","p":"Income Distribution (InvIT)","d":"2026-12-23"},
-{"s":"BOSCHLTD","c":"Bosch Ltd","t":"Split","p":"Stock Split From Rs.10/- to Rs.2/-","d":"2026-12-23"},
 {"s":"BOSCHLTD","c":"Bosch Ltd","t":"Bonus","p":"Bonus issue 3:1","d":"2026-12-23"},
+{"s":"BOSCHLTD","c":"Bosch Ltd","t":"Split","p":"Stock Split From Rs.10/- to Rs.2/-","d":"2026-12-23"},
 {"s":"BAMBINO","c":"Bambino Agro Industries Ltd","t":"Dividend","p":"Final Dividend - Rs 1.6","d":"2026-12-23","v":1.6},
 {"s":"GAIL","c":"Gail (India) Ltd","t":"Dividend","p":"Interim Dividend - Rs 5","d":"2026-12-22","v":5.0},
 {"s":"SOBME","c":"Sobhagya Mercantile Ltd","t":"Bonus","p":"Bonus issue 10:1","d":"2026-12-18"},
@@ -16,8 +16,8 @@
 {"s":"OMEAG","c":"Omega Ag-Seeds Punjab Ltd","t":"Rights","p":"Right Issue of Equity Shares","d":"2026-12-11"},
 {"s":"MLKFOOD","c":"Milkfood Ltd","t":"Dividend","p":"Interim Dividend - Rs 1.25","d":"2026-12-11","v":1.25},
 {"s":"JOJO","c":"JOJO Ltd","t":"Split","p":"Stock Split From Rs.5/- to Rs.1/-","d":"2026-12-11"},
-{"s":"HINDWAREAP","c":"Hindware Home Innovation Ltd","t":"Demerger","p":"Spin Off","d":"2026-12-11"},
 {"s":"HINDWAREAP","c":"Hindware Home Innovation Ltd","t":"Other","p":"Amalgamation","d":"2026-12-11"},
+{"s":"HINDWAREAP","c":"Hindware Home Innovation Ltd","t":"Demerger","p":"Spin Off","d":"2026-12-11"},
 {"s":"AVENIQUE","c":"Avenique Ltd","t":"Bonus","p":"Bonus issue 6:1","d":"2026-12-11"},
 {"s":"SPAL","c":"S.P. Apparels Ltd","t":"Split","p":"Stock Split From Rs.10/- to Rs.2/-","d":"2026-12-10"},
 {"s":"ALLDIGI","c":"Alldigi Tech Ltd","t":"Buyback","p":"Buy Back of Shares","d":"2026-12-10"},
