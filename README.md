@@ -23,6 +23,7 @@ Then open http://localhost:8000.
 | `assets/content.js` | Dictionary, guides, scam checklist and books |
 | `assets/app.js` | Pages, forms, charts and search |
 | `assets/actions-*.json` | Refreshed twice a day from BSE by `tools/update_actions.py`, run by `.github/workflows/update-actions.yml`. |
+| `assets/market-*.json` | Results calendar, big deals, insider trades and watch lists. Refreshed by `tools/update_market.py` in the same run |
 
 When tax or exchange rates change, update `RATES` in `assets/calc.js`, then check the wording in `assets/tools.js` and the profit table in `assets/app.js`.
 

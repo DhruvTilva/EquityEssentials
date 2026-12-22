@@ -26,6 +26,10 @@
   const OTHER = [
     ['portfolio', 'Portfolio tracker', 'Track your holdings, profit and biggest risk.', 'stocks', '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/>'],
     ['actions', 'Dividends, bonuses, splits', 'See upcoming dates and what companies paid before.', 'stocks', '<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/>'],
+    ['results', 'Results calendar', 'See which companies announce results soon.', 'stocks', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M8 16v-2M12 16v-3M16 16v-1"/>'],
+    ['deals', 'Big deals', 'See who bought or sold in bulk and block deals.', 'stocks', '<path d="M4 9h13l-3-4M20 15H7l3 4"/>'],
+    ['insider', 'Insider trading', 'See when owners and officers buy or sell.', 'stocks', '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>'],
+    ['watchlist', 'Risky share check', 'Check if a share is on the ASM or GSM list.', 'stocks', '<path d="M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6z"/><path d="M12 8v5M12 16h.01"/>'],
     ['scam-check', 'Scam checker', 'Check a tip, app or group before you pay.', 'learn', '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'],
     ['first-share', 'Buy your first share', 'Eight simple steps for complete beginners.', 'learn', '<path d="M5 21V4M5 5h13l-3 4 3 4H5"/>'],
     ['glossary', 'Dictionary', 'Market words explained in simple language.', 'learn', '<path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/>'],
@@ -183,10 +187,11 @@
   }
 
   /* ---------- home and search ---------- */
-  const EXTRA = { brokerage: 'zerodha groww charges stt gst', 'capital-gains': 'ltcg stcg income tax', goal: 'child education house', retirement: 'fire pension', 'option-price': 'delta theta vega black scholes', 'option-payoff': 'call put f&o', emi: 'home car loan', lumpsum: 'fd fixed deposit mutual fund', ratios: 'pe pb roe valuation', 'position-size': 'risk reward stop loss', portfolio: 'holdings profit loss tracker', actions: 'dividend bonus split buyback rights' };
+  const EXTRA = { brokerage: 'zerodha groww charges stt gst', 'capital-gains': 'ltcg stcg income tax', goal: 'child education house', retirement: 'fire pension', 'option-price': 'delta theta vega black scholes', 'option-payoff': 'call put f&o', emi: 'home car loan', lumpsum: 'fd fixed deposit mutual fund', ratios: 'pe pb roe valuation', 'position-size': 'risk reward stop loss', portfolio: 'holdings profit loss tracker', actions: 'dividend bonus split buyback rights', results: 'quarterly earnings profit q3', deals: 'bulk block', insider: 'promoter sebi pit', watchlist: 'asm gsm surveillance' };
   const INDEX = [
     ...TOOLS.map((t) => ({ id: t.id, n: t.name, d: t.q })),
     { id: 'portfolio', n: 'Portfolio tracker', d: 'See all your holdings, profit and risk together.' }, { id: 'actions', n: 'Dividends, bonuses, splits', d: 'Upcoming and past dividends, bonuses, splits, rights and buybacks.' },
+    ...OTHER.filter(([id]) => ['results', 'deals', 'insider', 'watchlist'].includes(id)).map(([id, n, d]) => ({ id, n, d })),
     ...PAGES.map(([id, n, d]) => ({ id, n, d })), ...T.glossary.map(([n, d, id]) => ({ id: id || 'glossary', n, d, w: 1 })),
   ];
   const search = (q) => {
@@ -263,8 +268,8 @@
   }
 
   /* ---------- corporate actions ---------- */
-  const actionFiles = {};
-  const loadActions = (name) => (actionFiles[name] ??= fetch(`assets/actions-${name}.json`).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch((e) => { delete actionFiles[name]; throw e; }));
+  const dataFiles = {};
+  const loadData = (name) => (dataFiles[name] ??= fetch(`assets/${name}.json`).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch((e) => { delete dataFiles[name]; throw e; }));
   let shown = [];
   const day = (d) => new Date(d + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   const MEAN = { Dividend: 'Cash paid to shareholders for each share they hold.', Bonus: 'Free extra shares. 1:2 means one free share for every two held. The price adjusts down.', Split: 'Each share is divided into smaller ones. The price adjusts down.', Buyback: 'The company offers to buy back its own shares.', Rights: 'Existing shareholders may buy new shares at a set price.', Demerger: 'A business is separated into its own company.', Meeting: 'A shareholders’ meeting. No payout by itself.', Other: 'Changes such as mergers and reductions of capital.' };
@@ -281,11 +286,11 @@
     if (/suspension/i.test(p)) return 'Trading is suspended under a rescue plan. Read the company’s notice.';
     return MEAN[r.t];
   }
-  const until = (d) => { const n = Math.round((Date.parse(d) - Date.parse(new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10))) / 864e5); return n === 0 ? 'Today: too late to qualify' : n === 1 ? 'Tomorrow' : n > 1 ? `In ${n} days` : ''; };
+  const until = (d) => { const n = Math.round((Date.parse(d) - Date.parse(new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10))) / 864e5); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 1 ? `In ${n} days` : ''; };
   async function actions() {
     main.innerHTML = '<section class="band"><h1>Dividends, bonuses and splits</h1><p style="margin-top:12px">Loading the records…</p></section>';
     let recent;
-    try { recent = await loadActions('recent'); } catch { if (route() === 'actions') $('p', main).textContent = 'The records could not be loaded. Check your connection and open this page again.'; return; }
+    try { recent = await loadData('actions-recent'); } catch { if (route() === 'actions') $('p', main).textContent = 'The records could not be loaded. Check your connection and open this page again.'; return; }
     if (route() !== 'actions') return;
     const iso = (d) => new Date(d - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), today = iso(Date.now()), back = iso(Date.now() - 30 * 864e5);
     // The archive is a much larger file, so it is only fetched when someone picks older dates.
@@ -301,7 +306,7 @@
     const draw = async () => {
       if (!whole && y.value !== 'up' && y.value !== '30') {
         box.innerHTML = '<p role="status">Loading older records…</p>';
-        try { all = [...recent.rows, ...(await loadActions('archive')).rows]; whole = true; } catch { box.innerHTML = '<p class="note">Older records could not be loaded. Check your connection and choose the dates again.</p>'; return; }
+        try { all = [...recent.rows, ...(await loadData('actions-archive')).rows]; whole = true; } catch { box.innerHTML = '<p class="note">Older records could not be loaded. Check your connection and choose the dates again.</p>'; return; }
         if (!box.isConnected) return;
       }
       const s = q.value.trim().toLowerCase();
@@ -312,13 +317,68 @@
       const pages = Math.ceil(hit.length / 25); page = Math.max(0, Math.min(page, pages - 1));
       const div = hit.filter((r) => r.v), one = s && hit.length && new Set(hit.map((r) => r.s)).size === 1;
       box.innerHTML = `<p>${one && div.length ? `<strong>${esc(hit[0].c)}</strong> ${w === 'up' ? 'has announced' : 'has'} ${div.length} dividend${div.length > 1 ? 's' : ''} in this list, ${F.inr2(div.reduce((a, r) => a + r.v, 0))} a share in total.` : `${F.num(hit.length)} record${hit.length === 1 ? '' : 's'}.`} ${t.value ? esc(MEAN[t.value]) : ''}</p>`
-        + (hit.length ? `<table class="stack" id="ca-table" style="margin-top:12px"><thead><tr><th>Company</th><th>Type</th><th>What it means</th><th class="n">Ex-date</th></tr></thead><tbody>${hit.slice(page * 25, page * 25 + 25).map((r) => `<tr><td>${esc(r.c)}<br><span class="soft">${esc(r.s)}</span></td><td data-l="Type">${r.t}</td><td data-l="What it means"><span>${esc(meaning(r))}<br><span class="soft">${esc(r.p)}</span></span></td><td class="n" data-l="Ex-date" style="white-space:nowrap"><span>${day(r.d)}${until(r.d) ? `<br><strong>${until(r.d)}</strong>` : ''}</span></td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:16px"><button class="b" data-p="-1"${page ? '' : ' disabled'}>Previous</button><span>Page ${page + 1} of ${pages}</span><button class="b" data-p="1"${page < pages - 1 ? '' : ' disabled'}>Next</button></div>` : (w === 'up' && s ? '<p class="note">Nothing upcoming for that company. Choose “All dates” to see its history.</p>' : '<p class="note">No match. Try part of the company name, or change the type or dates.</p>'));
+        + (hit.length ? `<table class="stack" id="ca-table" style="margin-top:12px"><thead><tr><th>Company</th><th>Type</th><th>What it means</th><th class="n">Ex-date</th></tr></thead><tbody>${hit.slice(page * 25, page * 25 + 25).map((r) => `<tr><td>${esc(r.c)}<br><span class="soft">${esc(r.s)}</span></td><td data-l="Type">${r.t}</td><td data-l="What it means"><span>${esc(meaning(r))}<br><span class="soft">${esc(r.p)}</span></span></td><td class="n" data-l="Ex-date" style="white-space:nowrap"><span>${day(r.d)}${until(r.d) ? `<br><strong>${until(r.d).replace('Today', 'Today: too late to qualify')}</strong>` : ''}</span></td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:16px"><button class="b" data-p="-1"${page ? '' : ' disabled'}>Previous</button><span>Page ${page + 1} of ${pages}</span><button class="b" data-p="1"${page < pages - 1 ? '' : ' disabled'}>Next</button></div>` : (w === 'up' && s ? '<p class="note">Nothing upcoming for that company. Choose “All dates” to see its history.</p>' : '<p class="note">No match. Try part of the company name, or change the type or dates.</p>'));
     };
     q.oninput = t.onchange = y.onchange = () => { page = 0; draw(); };
     box.onclick = (e) => { const p = +e.target.dataset.p; if (p) { page += p; draw(); $('.filters').scrollIntoView(); } };
     draw();
   }
   addEventListener('claude:export', (e) => { if ($('#ca-table')) e.detail.setRows('#ca-table', shown.map((r) => ({ Company: `${r.c} (${r.s})`, Type: r.t, Details: r.p, 'Ex-date': r.d }))); });
+
+  /* ---------- results, deals, insider trades, watch lists ---------- */
+  // Each page loads only its own small file. filter: [label, { key: name }, test(row, key)].
+  const side = (b) => (b === 'B' ? 'Bought' : 'Sold');
+  const STAGE = (list, stage) => `${list}, stage ${stage}`;
+  const MARKET = {
+    results: {
+      h: 'Results calendar', p: 'Companies share their sales and profit every three months. These companies will announce theirs soon. Prices can move sharply on that day.',
+      head: ['Company', 'Results on'], src: 'Dates can change, so check again a day before.',
+      keep: (r, today) => r.d >= today, row: (r) => [`<span>${day(r.d)}<br><strong>${until(r.d)}</strong></span>`],
+    },
+    deals: {
+      h: 'Big deals', p: 'When someone buys or sells a very large number of shares, the exchange publishes the name. A bulk deal happens in the normal market. A block deal is one large trade agreed between a buyer and a seller.',
+      head: ['Company', 'Who', 'What they did', 'Date'], src: 'Shows the last 10 days.',
+      filter: ['Type', { '': 'All deals', B: 'Bought', S: 'Sold', bulk: 'Bulk deals', block: 'Block deals' }, (r, k) => r.b === k || r.k === k],
+      row: (r) => [esc(r.w), `<span><strong>${side(r.b)}</strong> ${F.num(r.q)} shares at ${F.inr2(r.p)}<br><span class="soft">Worth ${words(r.q * r.p)}. ${r.k === 'bulk' ? 'Bulk' : 'Block'} deal.</span></span>`, day(r.d)],
+      note: 'A big buyer can be wrong too, and some traders buy and sell on the same day. Do not copy a deal only because it is large.',
+    },
+    insider: {
+      h: 'Insider trading', p: 'Insiders are a company’s owners (promoters), officers and employees. They must report when they buy or sell its shares. Legal trades like these are different from illegal trading on secret news.',
+      head: ['Company', 'Who', 'What they did', 'Date'], src: 'Covers the 100 biggest companies, last 60 days, trades of ₹1 crore or more. Checked once a day.',
+      filter: ['Show', { '': 'All trades', p: 'Promoters only', B: 'Bought', S: 'Sold' }, (r, k) => (k === 'p' ? r.p : r.b === k)],
+      row: (r) => [r.p ? `<span>${esc(r.w)}<br><span class="soft">Promoter group</span></span>` : 'Officer or employee', `<span><strong>${side(r.b)}</strong> ${F.num(r.q)} shares<br><span class="soft">Worth ${words(r.v)}</span></span>`, day(r.d)],
+      note: 'Buying by promoters can show confidence. Selling is harder to read, because people also sell to pay tax, buy a house or use shares they got as salary.',
+    },
+    watchlist: {
+      file: 'watch', h: 'Risky share check', p: 'Exchanges keep watch lists to protect investors. ASM is for shares with unusual price or volume moves. GSM is for shares whose price looks too high for the company’s weak finances. Search before you buy.',
+      head: ['Company', 'On which list', 'What it means'], src: 'A higher stage means stricter rules.',
+      filter: ['List', { '': 'All lists', L: 'ASM, long term', S: 'ASM, short term', G: 'GSM' }, (r, k) => k in r],
+      row: (r) => [`<span>${[r.L && STAGE('ASM long term', r.L), r.S && STAGE('ASM short term', r.S), r.G && STAGE('GSM', r.G)].filter(Boolean).join('<br>')}</span>`, r.G && r.G !== '0' ? 'The exchange has put limits on trading it. Selling later may be hard.' : r.L || r.S ? 'You may need to pay the full price upfront, and daily price moves may be limited.' : 'The exchange is watching this share. Read about the company’s finances first.'],
+      none: 'Not on these lists. That does not mean the share is safe, only that the exchange has not flagged it. Check the spelling too.',
+      note: 'Being on a list does not prove that a company did something wrong. It means you should be extra careful.',
+    },
+  };
+  async function market(id) {
+    const m = MARKET[id], title = `<h1>${m.h}</h1><p style="margin-top:12px;max-width:760px">${m.p}</p>`;
+    main.innerHTML = `<section class="band">${title}<p class="hint" role="status">Loading…</p></section>`;
+    let data;
+    try { data = await loadData('market-' + (m.file || id)); } catch { if (route() === id) $('.hint', main).textContent = 'This list could not be loaded. Check your connection and open this page again.'; return; }
+    if (route() !== id) return;
+    const today = new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), rows = m.keep ? data.rows.filter((r) => m.keep(r, today)) : data.rows;
+    let page = 0;
+    main.innerHTML = `<section class="band">${title}<p class="hint" style="margin-top:10px">Updated ${new Date(data.updated).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}. Source: BSE. ${m.src}</p>${Date.now() - Date.parse(data.updated) > 4 * 864e5 ? '<p class="note"><strong>This list may be out of date.</strong> Check the exchange website before you act.</p>' : ''}
+      <div class="filters"><div><label for="mk-q">Company or symbol</label><input id="mk-q" type="search" autocomplete="off" placeholder="Type a name"></div>${m.filter ? `<div><label for="mk-f">${m.filter[0]}</label><select id="mk-f">${Object.entries(m.filter[1]).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>` : ''}</div><div id="mk"></div>${m.note ? `<p class="note">${m.note}</p>` : ''}</section>`;
+    const q = $('#mk-q'), f = $('#mk-f'), box = $('#mk');
+    const draw = () => {
+      const s = q.value.trim().toLowerCase(), hit = rows.filter((r) => (!s || (r.s + ' ' + r.c + ' ' + (r.w || '')).toLowerCase().includes(s)) && (!f?.value || m.filter[2](r, f.value)));
+      const pages = Math.ceil(hit.length / 25); page = Math.max(0, Math.min(page, pages - 1));
+      box.innerHTML = `<p role="status">${F.num(hit.length)} ${hit.length === 1 ? 'result' : 'results'}.</p>` + (hit.length ? `<table class="stack" style="margin-top:12px"><thead><tr>${m.head.map((h) => `<th>${h}</th>`).join('')}</tr></thead><tbody>${hit.slice(page * 25, page * 25 + 25).map((r) => `<tr><td>${esc(r.c)}${r.s !== r.c ? `<br><span class="soft">${esc(r.s)}</span>` : ''}</td>${m.row(r).map((c, i) => `<td data-l="${m.head[i + 1]}">${c}</td>`).join('')}</tr>`).join('')}</tbody></table>${pages > 1 ? `<div class="row" style="margin-top:16px"><button class="b" data-p="-1"${page ? '' : ' disabled'}>Previous</button><span>Page ${page + 1} of ${pages}</span><button class="b" data-p="1"${page < pages - 1 ? '' : ' disabled'}>Next</button></div>` : ''}` : `<p class="note">${s && m.none ? m.none : 'Nothing found. Try part of the company name.'}</p>`);
+    };
+    q.oninput = () => { page = 0; draw(); };
+    if (f) f.onchange = q.oninput;
+    box.onclick = (e) => { const p = +e.target.dataset.p; if (p) { page += p; draw(); $('.filters').scrollIntoView(); } };
+    draw();
+  }
 
   /* ---------- learn ---------- */
   const back = '<p class="crumb"><a href="#learn">Learn</a></p>';
@@ -353,6 +413,7 @@
 
   /* ---------- routing ---------- */
   const VIEWS = {
+    ...Object.fromEntries(Object.keys(MARKET).map((id) => [id, () => market(id)])),
     home, calculators: home, portfolio, actions, learn: () => learn(), glossary: () => learn(true), rates, books, about, 'scam-check': scam,
     'first-share': () => steps('How to buy your first share', 'Take these in order. Nothing here needs to be done in a hurry.', T.firstShare),
     principles: () => steps('Ten principles of investing', 'Simple habits that protect you from most expensive mistakes.', T.principles),

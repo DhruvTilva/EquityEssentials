@@ -1,4 +1,4 @@
-name: Update corporate actions
+name: Update market data
 
 on:
   schedule:
@@ -19,15 +19,25 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: python3 -m unittest discover tests
+      # If one update fails, the other is still saved. The last step then reports the failure.
       - run: python3 tools/update_actions.py
+        id: actions
+        continue-on-error: true
+      - run: python3 tools/update_market.py
+        id: market
+        continue-on-error: true
       - name: Save and publish
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/actions-recent.json assets/actions-archive.json
-          git commit -m 'Update corporate actions'
+          git add assets/actions-*.json assets/market-*.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Update market data'
           git push
           # A push made by a workflow does not always rebuild the site, so ask for it.
           gh api -X POST "repos/${{ github.repository }}/pages/builds"
+      - name: Report a failed update
+        if: steps.actions.outcome == 'failure' || steps.market.outcome == 'failure'
+        run: exit 1
