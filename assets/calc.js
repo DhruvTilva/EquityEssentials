@@ -1,0 +1,208 @@
+/* Pure calculation functions. No DOM access, so they can be tested with Node. */
+(function (root) {
+  const pct = (n) => n / 100;
+
+  // Statutory and exchange rates, in percent. Update these when the rules change.
+  // STT: from 1 Apr 2026. NSE transaction charges: from 1 Mar 2026.
+  const RATES = {
+    asOf: 'December 2026',
+    gst: 18,
+    sebi: 0.0001,
+    stcg: 20, ltcg: 12.5, ltcgExempt: 125000, cess: 4,
+    seg: {
+      delivery: { name: 'Equity delivery', sttBuy: 0.1, sttSell: 0.1, txn: 0.00307, stamp: 0.015 },
+      intraday: { name: 'Equity intraday', sttBuy: 0, sttSell: 0.025, txn: 0.00307, stamp: 0.003 },
+      futures: { name: 'Futures', sttBuy: 0, sttSell: 0.05, txn: 0.00183, stamp: 0.002 },
+      options: { name: 'Options (premium)', sttBuy: 0, sttSell: 0.15, txn: 0.03553, stamp: 0.003 },
+    },
+  };
+
+  function average(rows) {
+    const qty = rows.reduce((s, r) => s + r.qty, 0);
+    const cost = rows.reduce((s, r) => s + r.qty * r.price, 0);
+    return { qty, cost, avg: cost / qty };
+  }
+
+  // Shares to buy at `price` to move the average from `avg` to `target`. Null if impossible.
+  function sharesForTarget(qty, avg, price, target) {
+    const n = (qty * (avg - target)) / (target - price);
+    return Number.isFinite(n) && n >= 0 ? n : null;
+  }
+
+  // brokerPct 0 means a flat fee of brokerCap per order.
+  function tradeCost({ seg, buy, sell, qty, brokerPct, brokerCap, dp }) {
+    const s = RATES.seg[seg];
+    const b = buy * qty, v = sell * qty, turnover = b + v;
+    const fee = (x) => (brokerPct > 0 ? Math.min(x * pct(brokerPct), brokerCap) : brokerCap);
+    const brokerage = fee(b) + fee(v);
+    const stt = b * pct(s.sttBuy) + v * pct(s.sttSell);
+    const txn = turnover * pct(s.txn);
+    const sebi = turnover * pct(RATES.sebi);
+    const stamp = b * pct(s.stamp);
+    const gst = (brokerage + txn + sebi) * pct(RATES.gst);
+    const dpFee = seg === 'delivery' ? dp : 0;
+    const total = brokerage + stt + txn + sebi + stamp + gst + dpFee;
+    return { turnover, brokerage, stt, txn, sebi, stamp, gst, dp: dpFee, total, gross: v - b, net: v - b - total };
+  }
+  function breakeven(t) {
+    let lo = 0, hi = t.buy * 2 + 1000 + (t.dp + 2 * t.brokerCap) * 2;
+    for (let i = 0; i < 100; i++) {
+      const mid = (lo + hi) / 2;
+      if (tradeCost({ ...t, sell: mid }).net < 0) lo = mid; else hi = mid;
+    }
+    return hi;
+  }
+
+  function positionSize(capital, riskPct, entry, stop) {
+    const perShare = Math.abs(entry - stop), risk = capital * pct(riskPct);
+    const byRisk = Math.floor(risk / perShare + 1e-9), byCash = Math.floor(capital / entry + 1e-9);
+    const qty = Math.min(byRisk, byCash);
+    return { perShare, risk, qty, capped: byCash < byRisk, value: qty * entry, loss: qty * perShare };
+  }
+
+  const recovery = (lossPct) => (100 / (100 - lossPct) - 1) * 100;
+
+  function pivots(h, l, c) {
+    const p = (h + l + c) / 3, r = h - l;
+    return {
+      Classic: [h + 2 * (p - l), p + r, 2 * p - l, p, 2 * p - h, p - r, l - 2 * (h - p)],
+      Fibonacci: [p + r, p + 0.618 * r, p + 0.382 * r, p, p - 0.382 * r, p - 0.618 * r, p - r],
+      Camarilla: [c + (r * 1.1) / 4, c + (r * 1.1) / 6, c + (r * 1.1) / 12, p, c - (r * 1.1) / 12, c - (r * 1.1) / 6, c - (r * 1.1) / 4],
+    };
+  }
+
+  function bonusSplit(kind, qty, avg, x, y) {
+    const newQty = kind === 'bonus' ? qty * (1 + x / y) : (qty * x) / y;
+    return { newQty, newAvg: (qty * avg) / newQty };
+  }
+
+  function capitalGains(term, buy, sell, cost, used) {
+    const gain = sell - buy - cost;
+    if (gain <= 0) return { gain, exempt: 0, taxable: 0, tax: 0, cess: 0, total: 0 };
+    const exempt = term === 'long' ? Math.min(gain, Math.max(0, RATES.ltcgExempt - used)) : 0;
+    const taxable = gain - exempt;
+    const tax = taxable * pct(term === 'long' ? RATES.ltcg : RATES.stcg);
+    const cess = tax * pct(RATES.cess);
+    return { gain, exempt, taxable, tax, cess, total: tax + cess };
+  }
+
+  function normCdf(x) {
+    const t = 1 / (1 + 0.2316419 * Math.abs(x));
+    const d = 0.3989422804014327 * Math.exp((-x * x) / 2);
+    const p = d * t * (0.31938153 + t * (-0.356563782 + t * (1.781477937 + t * (-1.821255978 + t * 1.330274429))));
+    return x >= 0 ? 1 - p : p;
+  }
+  function blackScholes(type, S, K, days, vol, r) {
+    const T = days / 365, v = pct(vol), q = pct(r), rt = Math.sqrt(T);
+    const d1 = (Math.log(S / K) + (q + (v * v) / 2) * T) / (v * rt), d2 = d1 - v * rt;
+    const n1 = Math.exp((-d1 * d1) / 2) / Math.sqrt(2 * Math.PI), disc = K * Math.exp(-q * T);
+    const call = type === 'call', s = call ? 1 : -1;
+    return {
+      price: s * (S * normCdf(s * d1) - disc * normCdf(s * d2)),
+      delta: call ? normCdf(d1) : normCdf(d1) - 1,
+      gamma: n1 / (S * v * rt),
+      theta: (-(S * n1 * v) / (2 * rt) - s * q * disc * normCdf(s * d2)) / 365,
+      vega: (S * n1 * rt) / 100,
+      rho: (s * T * disc * normCdf(s * d2)) / 100,
+    };
+  }
+  function optionPnl(type, side, K, premium, units, spot) {
+    const value = Math.max(0, type === 'call' ? spot - K : K - spot);
+    return (side === 'buy' ? value - premium : premium - value) * units;
+  }
+
+  const graham = (eps, bv) => Math.sqrt(22.5 * eps * bv);
+  function dcf(fcf, growth, years, terminal, discount, netDebt, shares) {
+    let pv = 0, f = fcf;
+    for (let y = 1; y <= years; y++) { f *= 1 + pct(growth); pv += f / (1 + pct(discount)) ** y; }
+    const tv = (f * (1 + pct(terminal))) / pct(discount - terminal) / (1 + pct(discount)) ** years;
+    return { pv, tv, ev: pv + tv, equity: pv + tv - netDebt, perShare: (pv + tv - netDebt) / shares };
+  }
+
+  // Instalment at the start of each month, rate/12 per month.
+  function sip(monthly, rate, years, step = 0, start = 0) {
+    const i = pct(rate) / 12;
+    let value = start, invested = start, m = monthly;
+    const points = [{ year: 0, invested, value }];
+    for (let y = 1; y <= years; y++) {
+      for (let k = 0; k < 12; k++) { value = (value + m) * (1 + i); invested += m; }
+      points.push({ year: y, invested, value });
+      m *= 1 + pct(step);
+    }
+    return { invested, value, points };
+  }
+  const sipForGoal = (goal, rate, years, step = 0) => goal / sip(1, rate, years, step).value;
+
+  function lumpsum(amount, rate, years, perYear = 1) {
+    const points = [];
+    for (let y = 0; y <= years; y++) points.push({ year: y, invested: amount, value: amount * (1 + pct(rate) / perYear) ** (y * perYear) });
+    return { invested: amount, value: amount * (1 + pct(rate) / perYear) ** (years * perYear), points };
+  }
+
+  // Withdrawal at the end of each month, optionally rising every year.
+  function swp(corpus, monthly, rate, years, step = 0) {
+    const i = pct(rate) / 12;
+    let bal = corpus, out = 0, w = monthly, lasted = null;
+    const points = [{ year: 0, value: corpus }];
+    for (let y = 1; y <= years; y++) {
+      for (let k = 1; k <= 12; k++) {
+        bal *= 1 + i;
+        const take = Math.min(w, bal);
+        bal -= take; out += take;
+        if (bal <= 1e-6 && lasted === null) lasted = (y - 1) * 12 + k;
+      }
+      points.push({ year: y, value: bal });
+      w *= 1 + pct(step);
+    }
+    return { balance: bal, withdrawn: out, lasted, points };
+  }
+
+  const cagr = (from, to, years) => ((to / from) ** (1 / years) - 1) * 100;
+
+  // flows: [{t: ms timestamp, amount}], money out negative, money in positive.
+  function xirr(flows) {
+    if (!flows.some((f) => f.amount < 0) || !flows.some((f) => f.amount > 0)) return null;
+    const t0 = Math.min(...flows.map((f) => f.t));
+    const npv = (r) => flows.reduce((s, f) => s + f.amount / (1 + r) ** ((f.t - t0) / 31536e6), 0);
+    let lo = -0.9999, hi = 1;
+    while (npv(lo) * npv(hi) > 0 && hi < 1e6) hi *= 4;
+    if (npv(lo) * npv(hi) > 0) return null;
+    for (let i = 0; i < 200; i++) {
+      const mid = (lo + hi) / 2;
+      if (npv(lo) * npv(mid) <= 0) hi = mid; else lo = mid;
+    }
+    return ((lo + hi) / 2) * 100;
+  }
+
+  function ppf(yearly, rate, years) {
+    let value = 0, invested = 0;
+    const points = [{ year: 0, invested, value }];
+    for (let y = 1; y <= years; y++) { value = (value + yearly) * (1 + pct(rate)); invested += yearly; points.push({ year: y, invested, value }); }
+    return { invested, value, points };
+  }
+
+  function emi(principal, rate, months) {
+    const i = pct(rate) / 12;
+    const pay = i === 0 ? principal / months : (principal * i * (1 + i) ** months) / ((1 + i) ** months - 1);
+    let bal = principal;
+    const points = [{ year: 0, value: principal }];
+    for (let m = 1; m <= months; m++) {
+      bal = Math.max(0, bal * (1 + i) - pay);
+      if (m % 12 === 0 || m === months) points.push({ year: Math.round((m / 12) * 100) / 100, value: bal < 0.01 ? 0 : bal });
+    }
+    return { pay, total: pay * months, interest: pay * months - principal, points };
+  }
+
+  function retirement({ expense, age, retire, life, inflation, pre, post, saved }) {
+    const n = retire - age, months = (life - retire) * 12;
+    const atRetire = expense * (1 + pct(inflation)) ** n;
+    const real = ((1 + pct(post)) / (1 + pct(inflation))) ** (1 / 12) - 1;
+    const corpus = Math.abs(real) < 1e-9 ? atRetire * months : (atRetire * (1 - (1 + real) ** -months) * (1 + real)) / real;
+    const savedGrown = saved * (1 + pct(pre) / 12) ** (n * 12);
+    const gap = Math.max(0, corpus - savedGrown);
+    return { atRetire, corpus, savedGrown, gap, sip: gap ? sipForGoal(gap, pre, n) : 0, years: n };
+  }
+
+  const api = { RATES, average, sharesForTarget, tradeCost, breakeven, positionSize, recovery, pivots, bonusSplit, capitalGains, blackScholes, optionPnl, graham, dcf, sip, sipForGoal, lumpsum, swp, cagr, xirr, ppf, emi, retirement };
+  if (typeof module !== 'undefined') module.exports = api; else root.Calc = api;
+})(this);

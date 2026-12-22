@@ -1,0 +1,338 @@
+/* Pages, routing and forms. Each page is chosen by the address after #, e.g. #sip. */
+{
+  const { TOOLS, CATS, F, words } = window.EE, T = window.EE_TEXT, RATES = window.Calc.RATES;
+  const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+  const main = $('#main');
+  const store = {
+    get(k, d) { try { const v = JSON.parse(localStorage.getItem('ee.' + k)); return v ?? d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem('ee.' + k, JSON.stringify(v)); } catch { /* private mode: work without saving */ } },
+  };
+  const byId = (id) => TOOLS.find((t) => t.id === id);
+
+  let toastTimer;
+  function toast(text, label, act) {
+    const el = $('#toast'); clearTimeout(toastTimer); el.textContent = text;
+    if (label) { const b = document.createElement('button'); b.textContent = label; b.onclick = () => { act(); el.textContent = ''; }; el.append(b); }
+    toastTimer = setTimeout(() => { el.textContent = ''; }, label ? 8000 : 3000);
+  }
+  async function copy(text) {
+    try { await navigator.clipboard.writeText(text); toast('Copied'); } catch { toast('Your browser blocked copying'); }
+  }
+
+  /* ---------- shared pieces ---------- */
+  const PAGES = [
+    ['first-share', 'How to buy your first share', 'Eight steps, from opening an account to checking results.'],
+    ['scam-check', 'Is this tip a scam?', 'Tick what applies to a tip, app or group and see how risky it looks.'],
+    ['rates', 'Tax and charge rates', 'STT, stamp duty, exchange charges and capital gains in one place.'],
+    ['principles', 'Ten principles of investing', 'The habits that matter more than picking the perfect share.'],
+    ['mutual-funds', 'Choosing a mutual fund', 'What to check before you put money in a fund.'],
+    ['books', 'Books worth reading', 'Well-known books on money and investing.'],
+  ];
+  const starred = () => store.get('stars', []);
+  const star = (t) => `<button class="star" type="button" data-star="${t.id}" aria-pressed="${starred().includes(t.id)}" aria-label="Save ${esc(t.name)} to your favourites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg></button>`;
+  const ask = (list, st = true) => `<ul class="ask">${list.map((t) => `<li><a href="#${t.id}"><b>${esc(t.q)}</b><span>${esc(t.name)}</span></a>${st ? star(t) : ''}</li>`).join('')}</ul>`;
+  const pages = (list) => `<ul class="ask">${list.map(([id, n, d]) => `<li><a href="#${id}"><b>${esc(n)}</b><span>${esc(d)}</span></a></li>`).join('')}</ul>`;
+  const table = (head, rows, cls = '') => `<table class="${cls}"><thead><tr>${head.map((h, i) => `<th${i ? ' class="n"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td data-l="${esc(head[i])}"${i ? ' class="n"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-star]'); if (!b) return;
+    const s = starred(), id = b.dataset.star, on = !s.includes(id);
+    store.set('stars', on ? [...s, id] : s.filter((x) => x !== id));
+    $$(`[data-star="${id}"]`).forEach((x) => x.setAttribute('aria-pressed', on));
+    toast(on ? 'Saved to your favourites' : 'Removed from favourites');
+  });
+
+  /* ---------- line chart ---------- */
+  let observer;
+  function drawChart(box, ch) {
+    const col = ['var(--s1)', 'var(--s2)'], fx = (v) => (ch.xf ? F[ch.xf](v) : F.num(v));
+    box.innerHTML = `${ch.series.length > 1 ? `<div class="keys">${ch.series.map((s, i) => `<span><i style="background:${col[i]}"></i>${s.n}</span>`).join('')}</div>` : `<div class="keys"><span>${ch.series[0].n}</span></div>`}<svg tabindex="0" role="img" aria-label="${ch.series.map((s) => s.n).join(' and ')} by ${ch.xl.toLowerCase()}. Use the arrow keys to read values."></svg><div class="tip" hidden></div>`;
+    const svg = $('svg', box), tip = $('.tip', box);
+    let pos = [], at = ch.x.length - 1, line;
+    const draw = () => {
+      const W = svg.clientWidth, H = 240; if (!W) return;
+      const all = ch.series.flatMap((s) => s.d), rawMin = Math.min(0, ...all), rawMax = Math.max(0, ...all) || 1;
+      const rough = (rawMax - rawMin) / 4, mag = 10 ** Math.floor(Math.log10(rough)), step = [1, 2, 2.5, 5, 10].find((m) => m * mag >= rough) * mag;
+      const lo = Math.floor(rawMin / step) * step, hi = Math.ceil(rawMax / step - 1e-9) * step;
+      const L = 74, x0 = ch.x[0], x1 = ch.x.at(-1), X = (v) => L + ((v - x0) / (x1 - x0 || 1)) * (W - L - 16), Y = (v) => 10 + ((hi - v) / (hi - lo)) * (H - 44);
+      pos = ch.x.map(X);
+      const short = (v) => words(v).replace(' crore', ' Cr').replace(' lakh', ' L');
+      let g = '';
+      for (let v = lo; v <= hi + step / 2; v += step) g += `<line x1="${L}" x2="${W - 16}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"${Math.abs(v) < step / 1e6 ? ' stroke-width="2"' : ''}/><text x="${L - 8}" y="${Y(v) + 4}" text-anchor="end">${short(Math.abs(v) < step / 1e6 ? 0 : v)}</text>`;
+      const n = W < 420 ? 2 : 4, last = ch.x.length - 1, ticks = [...new Set([...Array(n + 1)].map((_, i) => Math.round((i * last) / n)))];
+      g += ticks.map((i) => `<text x="${pos[i]}" y="${H - 14}" text-anchor="${i === last ? 'end' : 'middle'}">${ch.xf ? fx(ch.x[i]) : (i ? '' : ch.xl + ' ') + fx(ch.x[i])}</text>`).join('');
+      g += [...ch.series].map((s, i) => `<path d="M${s.d.map((v, j) => `${pos[j].toFixed(1)},${Y(v).toFixed(1)}`).join('L')}" fill="none" stroke="${col[i]}" stroke-width="2.5" stroke-linejoin="round"/>`).reverse().join('');
+      svg.innerHTML = g + '<g></g>'; line = $('g', svg);
+      svg.show = (i) => {
+        at = Math.max(0, Math.min(last, i));
+        line.innerHTML = `<line x1="${pos[at]}" x2="${pos[at]}" y1="10" y2="${H - 34}" stroke="var(--soft)"/>` + ch.series.map((s, k) => `<circle cx="${pos[at]}" cy="${Y(s.d[at])}" r="5" fill="${col[k]}" stroke="var(--panel)" stroke-width="2"/>`).join('');
+        tip.innerHTML = `${ch.xl} ${fx(ch.x[at])}${ch.series.map((s, k) => `<br><i style="background:${col[k]}"></i><b>${F.inr(s.d[at])}</b> ${s.n}`).join('')}`;
+        tip.hidden = false; tip.style.left = Math.max(0, pos[at] > W / 2 ? pos[at] - tip.offsetWidth - 12 : pos[at] + 12) + 'px';
+      };
+      tip.hidden = true;
+    };
+    const hide = () => { tip.hidden = true; if (line) line.innerHTML = ''; };
+    svg.onpointermove = svg.onpointerdown = (e) => { const x = e.clientX - svg.getBoundingClientRect().left; svg.show(pos.reduce((b, p, i) => (Math.abs(p - x) < Math.abs(pos[b] - x) ? i : b), 0)); };
+    svg.onpointerleave = hide; svg.onblur = hide; svg.onfocus = () => svg.matches(':focus-visible') && svg.show(at);
+    svg.onkeydown = (e) => { const d = { ArrowLeft: -1, ArrowRight: 1 }[e.key]; if (d) { e.preventDefault(); svg.show(at + d); } };
+    observer?.disconnect(); observer = new ResizeObserver(draw); observer.observe(svg);
+  }
+
+  /* ---------- calculators ---------- */
+  const defaults = (t) => Object.fromEntries(t.f.map((f) => [f.k, f.cols ? f.d.map((r) => [...r]) : f.d]));
+  const saved = (t) => {
+    const d = defaults(t), s = store.get('in.' + t.id, {});
+    for (const f of t.f) if (s[f.k] !== undefined && (!f.cols || (Array.isArray(s[f.k]) && s[f.k].length)) && (!f.opts || s[f.k] in f.opts)) d[f.k] = s[f.k];
+    return d;
+  };
+  // Turns what was typed into numbers, or says which field needs attention.
+  function parse(t, raw) {
+    const v = {}, bad = (k, m) => ({ k, err: m });
+    const num = (x) => (x === '' || x === null ? NaN : Number(x));
+    for (const f of t.f) {
+      const name = f.lk && t.labelBy ? f.lk[raw[t.labelBy]] : f.l, x = raw[f.k];
+      if (f.opts) v[f.k] = x;
+      else if (f.type === 'date') { if (!Date.parse(x)) return bad(f.k, `Enter a date for “${name}”.`); v[f.k] = x; }
+      else if (f.cols) {
+        const rows = x.filter((r) => r.some((c) => c !== ''));
+        v[f.k] = rows.map((r) => Object.fromEntries(f.cols.map(([k], i) => [k, k === 'date' ? r[i] : num(r[i])])));
+        if (!rows.length || v[f.k].some((r) => Object.values(r).some((c) => (typeof c === 'number' ? !(c > 0) : !Date.parse(c))))) return bad(f.k, `Fill in every line under “${name}”, or remove the empty one.`);
+      } else {
+        const n = num(x);
+        if (f.opt && x === '') { v[f.k] = 0; continue; }
+        if (Number.isNaN(n)) return bad(f.k, `Enter a number for “${name}”.`);
+        if (!f.neg && (f.zero ? n < 0 : n <= 0)) return bad(f.k, `“${name}” has to be ${f.zero ? 'zero or more' : 'more than zero'}.`);
+        if (f.int && n % 1) return bad(f.k, `“${name}” has to be a whole number.`);
+        if (f.min !== undefined && n < f.min) return bad(f.k, `“${name}” has to be at least ${F.num(f.min)}.`);
+        if (f.max !== undefined && n > f.max) return bad(f.k, `“${name}” can be at most ${F.num(f.max)}.`);
+        v[f.k] = n;
+      }
+    }
+    return { v };
+  }
+  const readable = (f, x) => (f.u === '₹' && Math.abs(x) >= 1e5 ? words(+x) : '');
+
+  // Draws one calculator's form and live result. `mini` is the short version on the home page.
+  function mountTool(t, formEl, outEl, mini) {
+    const state = saved(t);
+    const field = (f) => {
+      const id = `${t.id}-${f.k}`, name = f.lk && t.labelBy ? f.lk[state[t.labelBy]] : f.l;
+      if (f.cols) return `<div><span class="lab">${esc(f.l)}</span><div class="lines"><div class="soft hint" aria-hidden="true">${f.cols.map(([, l]) => `<span>${esc(l)}</span>`).join('')}</div>${state[f.k].map((r, i) => `<div>${f.cols.map(([k, l], j) => `<input id="${id}-${i}-${k}" data-k="${f.k}" data-i="${i}" data-j="${j}" type="${k === 'date' ? 'date' : 'number'}" step="any" inputmode="decimal" placeholder="${esc(l)}" aria-label="${esc(l)}, line ${i + 1}" value="${esc(r[j])}">`).join('')}<button class="x" type="button" data-del="${i}" data-k="${f.k}" aria-label="Remove line ${i + 1}"${state[f.k].length < 2 ? ' hidden' : ''}>×</button></div>`).join('')}</div><button class="b" type="button" data-more="${f.k}" style="margin-top:10px">Add a line</button></div>`;
+      if (f.opts) return `<div><label for="${id}">${esc(f.l)}</label><select id="${id}" data-k="${f.k}">${Object.entries(f.opts).map(([k, l]) => `<option value="${k}"${String(state[f.k]) === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`;
+      if (f.type === 'date') return `<div><label for="${id}">${esc(f.l)}</label><input type="date" id="${id}" data-k="${f.k}" value="${esc(state[f.k])}"></div>`;
+      return `<div><label for="${id}">${esc(name)}${f.opt ? ' <span class="soft">(optional)</span>' : ''}</label><div class="in${f.u === '₹' ? ' pre' : ''}"><input type="number" step="any" inputmode="decimal" id="${id}" data-k="${f.k}" value="${esc(state[f.k])}">${f.u ? `<i>${f.u}</i>` : ''}</div><div class="hint">${esc(f.help || readable(f, state[f.k]))}</div></div>`;
+    };
+    const fields = () => { formEl.innerHTML = (mini ? t.f.slice(0, 1) : t.f).map(field).join(''); };
+    let result;
+    const update = () => {
+      const p = parse(t, state); if (mini && p.v) p.v.now = 0; // the price field is only on the full page
+      result = p.v ? t.run(p.v) : p;
+      $$('[aria-invalid]', formEl).forEach((e) => e.removeAttribute('aria-invalid'));
+      if (p.k) $(`[data-k="${p.k}"]`, formEl)?.setAttribute('aria-invalid', 'true');
+      if (!result.err && (!Number.isFinite(result.main[1]) && result.main[2] !== 'x')) result = { err: 'These numbers do not give a sensible answer. Check them and try again.' };
+      if (result.err) { outEl.innerHTML = `<p class="err" role="status">${esc(result.err)}</p>`; return; }
+      const [l, val, f] = result.main, cls = result.tone > 0 ? 'up' : result.tone < 0 ? 'down' : '';
+      outEl.innerHTML = `<div role="status"><span class="soft">${esc(l)}</span><div class="big ${mini ? '' : cls}">${esc(F[f](val))}</div><p class="say">${esc(result.say)}</p></div>`
+        + (mini ? '' : `<dl>${result.rows.map(([a, b, c]) => `<div><dt>${esc(a)}</dt><dd>${esc(F[c](b))}</dd></div>`).join('')}</dl><div class="chart"></div>`
+          + (result.chart ? `<details><summary>See the numbers ${result.chart.xf ? 'as a table' : 'year by year'}</summary><div class="scroll">${table([result.chart.xl, ...result.chart.series.map((s) => s.n)], result.chart.x.map((x, i) => [result.chart.xf ? F[result.chart.xf](x) : F.num(x), ...result.chart.series.map((s) => F.inr(s.d[i]))]))}</div></details>` : '')
+          + (result.table ? `<div class="scroll" style="margin-top:18px">${table(result.table.head, result.table.rows)}</div>` : '')
+          + '<div class="row" style="margin-top:20px"><button class="b" type="button" data-copy>Copy result</button><button class="b" type="button" data-reset>Start again</button></div>');
+      if (!mini && result.chart) drawChart($('.chart', outEl), result.chart);
+    };
+    formEl.oninput = (e) => {
+      const el = e.target, k = el.dataset.k; if (!k) return;
+      const f = t.f.find((q) => q.k === k);
+      if (f.cols) state[k][+el.dataset.i][+el.dataset.j] = el.value; else state[k] = el.value;
+      if (t.preset?.k === k) Object.assign(state, t.preset.map[el.value]);
+      if (f.opts && (t.preset?.k === k || t.labelBy === k)) { fields(); $(`#${t.id}-${k}`, formEl).focus(); }
+      else if (!f.help && el.closest('.in')) el.closest('.in').nextElementSibling.textContent = readable(f, el.value);
+      store.set('in.' + t.id, state); update();
+    };
+    formEl.onclick = (e) => {
+      const more = e.target.dataset.more, del = e.target.dataset.del;
+      if (more) { state[more].push(['', '']); fields(); $$(`[data-k="${more}"][data-j="0"]`, formEl).at(-1).focus(); }
+      else if (del) { state[e.target.dataset.k].splice(+del, 1); fields(); $('input', formEl).focus(); } else return;
+      store.set('in.' + t.id, state); update();
+    };
+    outEl.onclick = (e) => {
+      if ('copy' in e.target.dataset) copy(`${t.name}\n${result.main[0]}: ${F[result.main[2]](result.main[1])}\n${result.rows.map(([a, b, c]) => `${a}: ${F[c](b)}`).join('\n')}\n\n${result.say}`);
+      if ('reset' in e.target.dataset) { const old = structuredClone(state); Object.assign(state, defaults(t)); store.set('in.' + t.id, state); fields(); update(); toast('Back to the example numbers', 'Undo', () => { Object.assign(state, old); store.set('in.' + t.id, state); if (formEl.isConnected) { fields(); update(); } }); }
+    };
+    fields(); update();
+  }
+  function toolPage(t) {
+    main.innerHTML = `<section class="band"><p class="crumb"><a href="#calculators">All calculators</a></p><div class="head"><div><h1>${esc(t.name)}</h1><p>${esc(t.q)}</p></div>${star(t)}</div>
+      <div class="calc"><form class="form" onsubmit="return false" autocomplete="off"></form><div class="out"></div></div></section>
+      <section class="band" style="background:var(--panel)"><div class="notes"><div><h2>Watch out</h2><p>${esc(t.watch)}</p></div><div><h2>How it is worked out</h2><p>${esc(t.how)}</p></div></div></section>
+      <section class="band"><h2>Useful next</h2>${ask(t.rel.map(byId), false)}</section>`;
+    const form = $('form', main); form.onsubmit = () => false;
+    mountTool(t, form, $('.out', main));
+  }
+
+  /* ---------- home and search ---------- */
+  const EXTRA = { brokerage: 'zerodha groww charges stt gst', 'capital-gains': 'ltcg stcg income tax', goal: 'child education house', retirement: 'fire pension', 'option-price': 'delta theta vega black scholes', 'option-payoff': 'call put f&o', emi: 'home car loan', lumpsum: 'fd fixed deposit mutual fund', ratios: 'pe pb roe valuation', 'position-size': 'risk reward stop loss', portfolio: 'holdings profit loss tracker', actions: 'dividend bonus split buyback rights' };
+  const INDEX = [
+    ...TOOLS.map((t) => ({ id: t.id, n: t.name, d: t.q })),
+    { id: 'portfolio', n: 'Portfolio tracker', d: 'See all your holdings, profit and risk together.' }, { id: 'actions', n: 'Corporate actions', d: 'Past dividends, bonuses, splits, rights and buybacks.' },
+    ...PAGES.map(([id, n, d]) => ({ id, n, d })), ...T.glossary.map(([n, d, id]) => ({ id: id || 'glossary', n, d, w: 1 })),
+  ];
+  const search = (q) => {
+    const ws = q.toLowerCase().split(/[^a-z0-9&/%]+/).filter((w) => w.length > 1 && !['the', 'is', 'my', 'to', 'of', 'in', 'how', 'what', 'do', 'should', 'on', 'for', 'and'].includes(w));
+    if (!ws.length) return [];
+    return INDEX.map((e) => ({ e, s: ws.reduce((s, w) => s + (e.n.toLowerCase().includes(w) ? 5 : 0) + ((e.d + ' ' + (e.w ? '' : EXTRA[e.id] || '')).toLowerCase().includes(w) ? 2 : 0), 0) - (e.w || 0) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).slice(0, 7).map((r) => r.e);
+  };
+  function marketStatus() {
+    const n = new Date(Date.now() + 330 * 6e4), m = n.getUTCHours() * 60 + n.getUTCMinutes(), d = n.getUTCDay();
+    const on = d > 0 && d < 6 && m >= 555 && m < 930;
+    return `${on ? 'Within' : 'Outside'} NSE share trading hours (Monday to Friday, 9:15 am to 3:30 pm). Exchange holidays are not included.`;
+  }
+  function home() {
+    const s = starred().map(byId).filter(Boolean);
+    main.innerHTML = `<section class="band hero"><div><h1>The stock market, worked out and explained</h1><p>Ask your question, enter your numbers, and read what the answer means for you.</p>
+      <div class="find"><input id="q" type="search" autocomplete="off" aria-label="Search calculators and terms" placeholder="Try “averaging”, “tax” or “what is P/E”"><div class="hits" id="hits"></div></div><p class="clock">${marketStatus()}</p></div>
+      <div class="slip"><h2>What is my average price?</h2><form class="form"></form><div style="margin-top:16px" class="res"></div><p style="margin-top:12px;font-size:16px"><a href="#average">Open the full calculator</a></p></div></section>
+      ${s.length ? `<section class="band"><h2>Your favourites</h2>${ask(s)}</section>` : ''}
+      <section class="band"><h2>What do you want to know?</h2>${ask(['target-average', 'brokerage', 'capital-gains', 'position-size', 'recovery', 'ratios', 'sip', 'goal', 'xirr'].map(byId))}<a class="b main" href="#calculators">See all ${TOOLS.length} calculators</a></section>
+      <section class="band sun"><h2>New to all this? Start here</h2><div class="three"><div><h3>Buy your first share</h3><p>Eight steps, from opening an account to knowing when to sell.</p><a class="big" style="font-size:17px" href="#first-share">Read the steps</a></div><div><h3>Check a tip before you pay</h3><p>Answer ten quick questions about a tip, app or group.</p><a class="big" style="font-size:17px" href="#scam-check">Check it now</a></div><div><h3>Understand the words</h3><p>${T.glossary.length} market terms, each explained in a sentence or two.</p><a class="big" style="font-size:17px" href="#glossary">Open the dictionary</a></div></div></section>
+      <section class="band"><h2>Keep track</h2>${pages([['portfolio', 'Portfolio tracker', 'Your holdings, profit and biggest risk. Saved only on this device.'], ['actions', 'Corporate actions', 'Search past dividends, bonuses, splits, rights and buybacks.'], ['rates', 'Tax and charge rates', 'What the government and exchange take on each trade.']])}</section>`;
+    const form = $('.slip form'); form.onsubmit = () => false;
+    mountTool(byId('average'), form, $('.res'), true);
+    const q = $('#q'), hits = $('#hits');
+    q.oninput = () => {
+      const r = search(q.value);
+      hits.innerHTML = r.map((e) => `<a href="#${e.id}">${esc(e.n)}<span>${esc(e.d)}</span></a>`).join('') || (q.value.trim().length > 1 ? '<p>Nothing found. Try one word, such as “dividend” or “loan”.</p>' : '');
+    };
+    q.onkeydown = (e) => { if (e.key === 'Enter') { const a = $('a', hits); if (a) location.hash = a.hash; } if (e.key === 'Escape') { q.value = ''; hits.innerHTML = ''; } };
+  }
+  const calculators = () => { main.innerHTML = `<section class="band"><h1>All calculators</h1><p style="margin:12px 0 36px">Pick the question closest to yours. Star the ones you use often and they appear on your home page.</p>${Object.entries(CATS).map(([k, n]) => `<h2>${n}</h2>${ask(TOOLS.filter((t) => t.cat === k))}`).join('')}</section>`; };
+
+  /* ---------- portfolio ---------- */
+  function portfolio() {
+    let list = store.get('folio', []), edit = null;
+    const save = () => { store.set('folio', list); draw(); };
+    main.innerHTML = `<section class="band"><h1>Portfolio</h1><p style="margin-top:12px">Add what you own to see your real profit and where your risk is. Prices are the ones you type in, not live. Everything stays on this device.</p>
+      <form class="add"><div><label for="pf-name">Company</label><input id="pf-name" maxlength="60" autocomplete="off"></div><div><label for="pf-qty">Quantity</label><input id="pf-qty" type="number" step="any" min="0" inputmode="decimal"></div><div><label for="pf-avg">Average price ₹</label><input id="pf-avg" type="number" step="any" min="0" inputmode="decimal"></div><div><label for="pf-now">Price now ₹</label><input id="pf-now" type="number" step="any" min="0" inputmode="decimal"></div><button class="b main" style="min-height:48px">Add</button></form><p class="hint down" id="pf-err" role="alert"></p><div id="pf"></div></section>`;
+    const form = $('form', main), box = $('#pf'), I = ['name', 'qty', 'avg', 'now'].map((k) => $('#pf-' + k));
+    const valid = (r) => r.name && r.qty > 0 && r.avg > 0 && r.now >= 0 && [r.qty, r.avg, r.now].every(Number.isFinite);
+    function draw() {
+      $('button', form).textContent = edit === null ? 'Add' : 'Save';
+      const tools = `<details><summary>Back up or move to another device</summary><p>Copy your holdings as text, then paste them here on the other device. One holding per line: company, quantity, average price, price now.</p><label for="pf-csv" style="margin-top:12px">Holdings</label><textarea id="pf-csv" rows="4" placeholder="Example Ltd, 50, 1200, 1350"></textarea><div class="row" style="margin-top:10px"><button class="b" data-a="in">Add these holdings</button>${list.length ? '<button class="b" data-a="out">Copy my holdings</button>' : ''}</div></details>`;
+      if (!list.length) { box.innerHTML = `<div class="note"><p>Nothing here yet. Add your first holding above, or load made-up numbers to see how it works.</p><button class="b" data-a="demo" style="margin-top:12px">Load an example</button></div>${tools}`; return; }
+      const cost = list.reduce((s, r) => s + r.qty * r.avg, 0), val = list.reduce((s, r) => s + r.qty * r.now, 0), pl = val - cost;
+      const rows = list.map((r, i) => ({ ...r, i, v: r.qty * r.now, pl: r.qty * (r.now - r.avg) })).sort((a, b) => b.v - a.v), top = rows[0], share = val ? (top.v / val) * 100 : 0, worst = [...rows].sort((a, b) => a.pl - b.pl)[0];
+      const tone = (n) => (n >= 0 ? 'up' : 'down'), sg = (n) => (n > 0 ? '+' : '');
+      box.innerHTML = `<div class="sum"><div>Worth now<b>${F.inr(val)}</b></div><div>You invested<b>${F.inr(cost)}</b></div><div>Profit or loss<b class="${tone(pl)}">${sg(pl)}${F.inr(pl)}</b></div><div>Return<b class="${tone(pl)}">${sg(pl)}${F.pct((pl / cost) * 100)}</b></div></div>
+        <p class="say">${list.length === 1 ? 'All of this money is in one company. If it does badly, there is nothing to soften the fall.' : share > 25 ? `${esc(top.name)} is ${F.pct(share)} of your portfolio. If it fell 30%, you would lose ${F.inr(top.v * 0.3)}, or ${F.pct(share * 0.3)} of everything here.` : `No single company is more than ${F.pct(share)} of your portfolio, so one bad result will not sink you.`}${worst.pl < 0 ? ` ${esc(worst.name)} is your biggest loss, at ${F.inr(worst.pl)}.` : ''}</p>
+        <table class="stack" style="margin-top:20px"><thead><tr><th>Company</th><th class="n">Quantity</th><th class="n">Average</th><th class="n">Now</th><th class="n">Worth</th><th class="n">Profit or loss</th><th>Share of total</th><th></th></tr></thead><tbody>${rows.map((r) => `<tr><td>${esc(r.name)}</td><td class="n" data-l="Quantity">${F.num(r.qty)}</td><td class="n" data-l="Average">${F.inr2(r.avg)}</td><td class="n" data-l="Now">${F.inr2(r.now)}</td><td class="n" data-l="Worth">${F.inr(r.v)}</td><td class="n ${tone(r.pl)}" data-l="Profit or loss">${sg(r.pl)}${F.inr(r.pl)} (${sg(r.pl)}${F.pct((r.now / r.avg - 1) * 100)})</td><td data-l="Share of total"><div style="min-width:90px">${F.pct(val ? (r.v / val) * 100 : 0)}<div class="bar"><i style="width:${val ? (r.v / val) * 100 : 0}%"></i></div></div></td><td data-l=""><div class="row" style="flex-wrap:nowrap"><button class="b" data-a="edit" data-i="${r.i}" aria-label="Edit ${esc(r.name)}">Edit</button><button class="b" data-a="del" data-i="${r.i}" aria-label="Remove ${esc(r.name)}">Remove</button></div></td></tr>`).join('')}</tbody></table>${tools}`;
+    }
+    form.onsubmit = (e) => {
+      e.preventDefault();
+      const r = { name: I[0].value.trim(), qty: +I[1].value, avg: +I[2].value, now: I[3].value === '' ? NaN : +I[3].value };
+      if (!valid(r)) { $('#pf-err').textContent = 'Fill in the company, quantity, average price and price now.'; return; }
+      $('#pf-err').textContent = ''; if (edit === null) list.push(r); else list[edit] = r;
+      edit = null; form.reset(); save(); I[0].focus();
+    };
+    box.onclick = (e) => {
+      const { a, i } = e.target.dataset; if (!a) return;
+      if (a === 'demo') { list = [['Example Bank', 60, 1500, 1720], ['Example Motors', 40, 820, 690], ['Example Foods', 25, 2300, 2510], ['Example Software', 30, 1400, 1465]].map(([name, qty, avg, now]) => ({ name, qty, avg, now })); save(); toast('Example loaded', 'Clear it', () => { list = []; save(); }); }
+      if (a === 'edit') { edit = +i; const r = list[edit]; I.forEach((el, k) => { el.value = [r.name, r.qty, r.avg, r.now][k]; }); draw(); I[3].focus(); I[3].select(); }
+      if (a === 'del') { const before = [...list], [r] = list.splice(+i, 1); edit = null; form.reset(); save(); toast(`Removed ${r.name}`, 'Undo', () => { list = before; store.set('folio', list); if (box.isConnected) draw(); }); }
+      if (a === 'out') copy(list.map((r) => [r.name.replace(/,/g, ' '), r.qty, r.avg, r.now].join(', ')).join('\n'));
+      if (a === 'in') {
+        const add = $('#pf-csv').value.split('\n').filter((l) => l.trim()).map((l) => { const c = l.split(/[,\t]/).map((x) => x.trim()); return { name: c[0].slice(0, 60), qty: parseFloat(c[1]), avg: parseFloat(c[2]), now: parseFloat(c[3]) }; });
+        if (!add.length || !add.every(valid)) { toast('Each line needs a company and three numbers'); return; }
+        edit = null; list.push(...add); save(); toast(`Added ${add.length}`);
+      }
+    };
+    draw();
+  }
+
+  /* ---------- corporate actions ---------- */
+  let actionsData;
+  const day = (d) => new Date(d + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const MEAN = { Dividend: 'Cash paid to shareholders for each share they hold.', Bonus: 'Free extra shares. 1:2 means one free share for every two held. The price adjusts down.', Split: 'Each share is divided into smaller ones. The price adjusts down.', Buyback: 'The company offers to buy back its own shares.', Rights: 'Existing shareholders may buy new shares at a set price.', Demerger: 'A business is separated into its own company.', Meeting: 'A shareholders’ meeting. No payout by itself.' };
+  async function actions() {
+    main.innerHTML = '<section class="band"><h1>Corporate actions</h1><p style="margin-top:12px">Loading the records…</p></section>';
+    try { if (!actionsData) { const r = await fetch('assets/corporate-actions.json'); if (!r.ok) throw 0; actionsData = await r.json(); } } catch { if (route() === 'actions') $('p', main).textContent = 'The records could not be loaded. Check your connection and open this page again.'; return; }
+    if (route() !== 'actions') return;
+    const all = actionsData, from = all.at(-1).d, to = all[0].d;
+    let page = 0;
+    main.innerHTML = `<section class="band"><h1>Corporate actions</h1><p style="margin-top:12px">Look up what a company has paid or announced: dividends, bonuses, splits, rights and buybacks.</p><p class="note"><strong>Past records only.</strong> These NSE records run from ${day(from)} to ${day(to)}. For upcoming dates, check the NSE website.</p>
+      <div class="filters"><div><label for="ca-q">Company or symbol</label><input id="ca-q" type="search" autocomplete="off" placeholder="For example, TCS"></div><div><label for="ca-t">Type</label><select id="ca-t"><option value="">All except meetings</option>${Object.keys(MEAN).map((t) => `<option>${t}</option>`).join('')}</select></div><div><label for="ca-y">Year</label><select id="ca-y"><option value="">All</option><option>2024</option><option>2023</option></select></div></div><div id="ca"></div></section>`;
+    const q = $('#ca-q'), t = $('#ca-t'), y = $('#ca-y'), box = $('#ca');
+    const draw = () => {
+      const s = q.value.trim().toLowerCase();
+      let hit = all.filter((r) => (t.value ? r.t === t.value : r.t !== 'Meeting') && r.d.startsWith(y.value));
+      if (s) { const exact = hit.filter((r) => r.s.toLowerCase() === s); hit = exact.length ? exact : hit.filter((r) => (r.s + ' ' + r.c).toLowerCase().includes(s)); }
+      const pages = Math.ceil(hit.length / 25); page = Math.max(0, Math.min(page, pages - 1));
+      const div = hit.filter((r) => r.v), one = s && hit.length && new Set(hit.map((r) => r.s)).size === 1;
+      box.innerHTML = `<p>${one && div.length ? `<strong>${esc(hit[0].c)}</strong> paid ${div.length} dividend${div.length > 1 ? 's' : ''} in these records, ${F.inr2(div.reduce((a, r) => a + r.v, 0))} a share in total.` : `${F.num(hit.length)} record${hit.length === 1 ? '' : 's'}.`} ${t.value ? esc(MEAN[t.value]) : ''}</p>`
+        + (hit.length ? `<table class="stack" id="ca-table" style="margin-top:12px"><thead><tr><th>Company</th><th>Type</th><th>Details</th><th class="n">Ex-date</th></tr></thead><tbody>${hit.slice(page * 25, page * 25 + 25).map((r) => `<tr><td>${esc(r.c)}<br><span class="soft">${esc(r.s)}</span></td><td data-l="Type">${r.t}</td><td data-l="Details">${esc(r.p)}</td><td class="n" data-l="Ex-date" style="white-space:nowrap">${day(r.d)}</td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:16px"><button class="b" data-p="-1"${page ? '' : ' disabled'}>Newer</button><span>Page ${page + 1} of ${pages}</span><button class="b" data-p="1"${page < pages - 1 ? '' : ' disabled'}>Older</button></div>` : '<p class="note">No match. Try part of the company name, or change the type or year.</p>');
+    };
+    q.oninput = t.onchange = y.onchange = () => { page = 0; draw(); };
+    box.onclick = (e) => { const p = +e.target.dataset.p; if (p) { page += p; draw(); $('.filters').scrollIntoView(); } };
+    draw();
+  }
+  addEventListener('claude:export', (e) => { if (actionsData && $('#ca-table')) e.detail.setRows('#ca-table', actionsData.map((r) => ({ Company: `${r.c} (${r.s})`, Type: r.t, Details: r.p, 'Ex-date': r.d }))); });
+
+  /* ---------- learn ---------- */
+  const back = '<p class="crumb"><a href="#learn">Learn</a></p>';
+  const open = (id) => (id ? ` <a href="#${id}">${esc(byId(id) ? byId(id).name + ' calculator' : INDEX.find((e) => e.id === id && !e.w)?.n || 'Read more')}</a>` : '');
+  function learn(focus) {
+    main.innerHTML = `<section class="band"><h1>Learn</h1><p style="margin-top:12px">Short, practical guides. No jargon without an explanation.</p><div style="margin-top:20px">${pages(PAGES)}</div></section>
+      <section class="band" style="background:var(--panel)" id="gl"><h2>Dictionary</h2><div style="max-width:420px;margin-top:16px"><label for="gl-q">Find a term</label><input id="gl-q" type="search" autocomplete="off" placeholder="For example, ex-date"></div><dl class="terms"></dl></section>`;
+    const q = $('#gl-q'), box = $('.terms', main), list = [...T.glossary].sort((a, b) => a[0].localeCompare(b[0]));
+    q.oninput = () => { const s = q.value.trim().toLowerCase(), m = list.filter((g) => (g[0] + g[1]).toLowerCase().includes(s)); box.innerHTML = m.map(([n, d, id]) => `<div><dt>${esc(n)}</dt><dd>${esc(d)}${open(id)}</dd></div>`).join('') || '<div><dd>That term is not here yet.</dd></div>'; };
+    q.oninput(); if (focus) $('#gl').scrollIntoView();
+  }
+  const steps = (title, intro, list) => { main.innerHTML = `<section class="band">${back}<h1>${title}</h1><p style="margin-top:12px">${intro}</p><ol class="steps">${list.map(([h, d, id]) => `<li><h3>${esc(h)}</h3><p>${esc(d)}${open(id)}</p></li>`).join('')}</ol></section>`; };
+  function scam() {
+    main.innerHTML = `<section class="band">${back}<h1>Is this tip a scam?</h1><p style="margin-top:12px">Think of the tip, app, group or adviser. Tick everything that is true.</p><div class="calc"><fieldset class="checks" style="margin-top:0" aria-label="Warning signs">${T.scam.map(([s], i) => `<label><input type="checkbox" id="sc-${i}" value="${i}">${esc(s)}</label>`).join('')}</fieldset><div class="out" role="status"></div></div></section>
+      <section class="band sun"><h2>Already sent money?</h2><p style="margin-top:12px;font-size:18px">Call the national cyber fraud helpline on <strong>1930</strong> straight away and report it at <strong>cybercrime.gov.in</strong>. Tell your bank too. The first few hours matter most. Complaints about registered brokers and advisers go to SEBI at <strong>scores.sebi.gov.in</strong>.</p></section>`;
+    const out = $('.out', main), box = $('.checks', main);
+    const draw = () => {
+      const on = $$('input:checked', box).map((e) => T.scam[e.value]), top = Math.max(0, ...on.map((s) => s[1])), sum = on.reduce((a, s) => a + s[1], 0);
+      const [h, p, c] = !on.length ? ['No warning signs ticked', 'That does not prove it is safe. Look up the adviser or broker on SEBI’s website, by registration number, before paying anything.', ''] : top === 3 ? ['Very likely a scam', 'At least one thing you ticked is something genuine brokers and advisers do not do. Do not send money or share any code. Leave the group.', 'down'] : sum >= 4 ? ['Strong warning signs', 'Several common tricks appear together. Do not pay until you have checked the SEBI registration yourself.', 'down'] : ['Be careful', 'One warning sign is enough to slow down. Wait a day, and check the SEBI registration yourself.', ''];
+      out.innerHTML = `<div class="big ${c}" style="font-size:clamp(28px,4vw,40px)">${h}</div><p class="say">${p}</p>`;
+    };
+    box.onchange = draw; draw();
+  }
+  function rates() {
+    const p = (n) => (n ? n + '%' : 'None'), g = Object.values(RATES.seg);
+    main.innerHTML = `<section class="band">${back}<h1>Tax and charge rates</h1><p style="margin:12px 0 28px">As of ${RATES.asOf}, for NSE. The calculators here use these same numbers.</p><h2 style="margin-bottom:12px">On every trade</h2>${table(['Type of trade', 'STT when you buy', 'STT when you sell', 'NSE transaction charge', 'Stamp duty when you buy'], g.map((s) => [s.name, p(s.sttBuy), p(s.sttSell), p(s.txn), p(s.stamp)]), 'stack')}
+      <p style="margin:14px 0 40px">Also: SEBI fee of ₹10 per crore, and 18% GST on brokerage, transaction charge and SEBI fee. If you hold an option that ends in profit at expiry, STT is 0.15% of its settlement value.</p>
+      <h2 style="margin-bottom:12px">On your profit</h2>${table(['What you earned', 'Tax', 'Good to know'], [['Shares held 12 months or less', '20%', 'Plus 4% cess'], ['Shares held more than 12 months', '12.5%', 'First ₹1.25 lakh a year is tax-free'], ['Dividends', 'Your income slab', '10% TDS above ₹10,000 a year from one company'], ['Intraday trading', 'Your income slab', 'Treated as speculative business income'], ['Futures and options', 'Your income slab', 'Treated as business income'], ['Buybacks', 'As capital gains', 'Since 1 April 2026']], 'stack')}<p style="margin-top:20px">Rates change, often with the Union Budget. Confirm with your broker or a tax adviser before you rely on them.</p><p style="margin-top:20px"><a class="b main" href="#brokerage">Work out my charges</a></p></section>`;
+  }
+  const books = () => { main.innerHTML = `<section class="band">${back}<h1>Books worth reading</h1><p style="margin:12px 0 28px">Links go to Amazon and are affiliate links, which may earn a commission at no extra cost to you.</p><div class="three">${T.books.map(([n, d, u]) => `<div><h3>${esc(n)}</h3><p class="soft">${esc(d.length > 230 ? d.slice(0, d.lastIndexOf('. ', 330) + 1 || 230) : d)}</p><a href="${esc(u)}" target="_blank" rel="noopener sponsored">See on Amazon</a></div>`).join('')}</div></section>`; };
+  const about = () => { main.innerHTML = `<section class="band"><h1>About</h1><div style="display:grid;gap:16px;margin-top:20px;font-size:18px"><p>Equity Essentials is built by Dhruv for people who want to understand the stock market, not just follow tips.</p><p>Each calculator starts from a question people really ask, shows the answer, says what it means and points out the common mistake.</p><p>What you type is saved only in your own browser. There is no account and nothing is sent to a server.</p><p>Found a mistake, or need a calculator that is missing? Write to <a href="mailto:mr.perfect@gmail.com">mr.perfect@gmail.com</a>.</p></div></section>`; };
+
+  /* ---------- routing ---------- */
+  const VIEWS = {
+    home, calculators, portfolio, actions, learn: () => learn(), glossary: () => learn(true), rates, books, about, 'scam-check': scam,
+    'first-share': () => steps('How to buy your first share', 'Take these in order. Nothing here needs to be done in a hurry.', T.firstShare),
+    principles: () => steps('Ten principles of investing', 'Simple habits that protect you from most expensive mistakes.', T.principles),
+    'mutual-funds': () => steps('Choosing a mutual fund', 'Work through these before you put money in a fund.', T.mutualFunds),
+  };
+  const route = () => location.hash.slice(1) || 'home';
+  let first = true;
+  function go() {
+    const id = route(), t = byId(id);
+    if (id === 'main') { main.focus(); return; }
+    $('#toast').textContent = '';
+    scrollTo({ top: 0, behavior: 'instant' });
+    observer?.disconnect();
+    if (t) toolPage(t); else (VIEWS[id] || home)();
+    const h = $('h1', main).textContent; document.title = id === 'home' || (!t && !VIEWS[id]) ? 'Equity Essentials' : `${h} | Equity Essentials`;
+    const sec = t ? 'calculators' : PAGES.some((p) => p[0] === id) || id === 'glossary' ? 'learn' : id;
+    $$('.top nav a').forEach((a) => (a.hash === '#' + sec ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    if (!first) main.focus({ preventScroll: true }); first = false;
+  }
+  addEventListener('hashchange', go);
+  $('#skip').onclick = (e) => { e.preventDefault(); main.focus(); };
+  $('#theme').onclick = () => {
+    const r = document.documentElement, dark = r.dataset.theme ? r.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    r.dataset.theme = dark ? 'light' : 'dark'; try { localStorage.setItem('ee.theme', r.dataset.theme); } catch { /* not saved */ }
+  };
+  go();
+  if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+}

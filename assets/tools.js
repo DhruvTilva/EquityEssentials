@@ -1,0 +1,427 @@
+/* Every calculator: its inputs, its result, and a plain-language reading of the result.
+   run(v) returns { err } or { main:[label, value, format], rows, say, chart?, table?, tone? }.
+   Formats: inr (₹, whole), inr2 (₹, paise), num, pct, x (text as is). */
+(function () {
+  const C = window.Calc, R = C.RATES;
+  const nf = (n, d = 0) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
+  const F = {
+    inr: (n) => (n < 0 && Math.round(n) ? '−' : '') + '₹' + nf(Math.abs(Math.round(n))),
+    inr2: (n) => (n < -0.004 ? '−' : '') + '₹' + nf(Math.abs(n), 2),
+    num: (n) => n.toLocaleString('en-IN', { maximumFractionDigits: 2 }),
+    pct: (n) => nf(n, 2) + '%',
+    x: String,
+  };
+  // ₹1,25,00,000 reads as "₹1.25 crore" in sentences.
+  const words = (n) => {
+    const a = Math.abs(n), s = n < 0 ? '−₹' : '₹';
+    const t = (x) => x.toLocaleString('en-IN', { maximumFractionDigits: 2 });
+    return a >= 1e7 ? s + t(a / 1e7) + ' crore' : a >= 1e5 ? s + t(a / 1e5) + ' lakh' : F.inr(n);
+  };
+  const months = (m) => [Math.floor(m / 12) && `${Math.floor(m / 12)} year${m >= 24 ? 's' : ''}`, m % 12 && `${m % 12} month${m % 12 > 1 ? 's' : ''}`].filter(Boolean).join(' ');
+  const plural = (n, w) => `${F.num(n)} ${w}${n === 1 ? '' : 's'}`;
+
+  // Field helpers: key, label, default, extras
+  const money = (k, l, d, o) => ({ k, l, d, u: '₹', ...o });
+  const perc = (k, l, d, o) => ({ k, l, d, u: '%', ...o });
+  const count = (k, l, d, o) => ({ k, l, d, ...o });
+  const whole = (k, l, d, o) => ({ k, l, d, int: true, ...o });
+  const years = (k, l, d, o) => ({ k, l, d, u: 'years', int: true, min: 1, max: 60, ...o });
+  const pick = (k, l, opts, o) => ({ k, l, opts, d: Object.keys(opts)[0], ...o });
+  const RET = 'Expected yearly return';
+  const growth = (p) => ({ x: p.map((q) => q.year), xl: 'Year', series: [{ n: 'Value', d: p.map((q) => q.value) }, { n: 'You put in', d: p.map((q) => q.invested) }] });
+  const balance = (p, n) => ({ x: p.map((q) => q.year), xl: 'Year', series: [{ n, d: p.map((q) => q.value) }] });
+
+  const CATS = {
+    stocks: 'Buying and selling shares', value: 'Is the price fair?', invest: 'Growing money',
+    options: 'Futures and options', daily: 'Loans and everyday',
+  };
+
+  const TOOLS = [
+    /* ---------- shares ---------- */
+    {
+      id: 'average', cat: 'stocks', name: 'Stock average', q: 'I bought the same share at different prices. What is my average?',
+      f: [{ k: 'rows', l: 'Your purchases', cols: [['qty', 'Quantity'], ['price', 'Price ₹']], d: [[50, 1200], [30, 1050], [40, 940]] }, money('now', 'Price today', 1100, { opt: true })],
+      run(v) {
+        const a = C.average(v.rows), low = Math.min(...v.rows.map((r) => r.price)), high = Math.max(...v.rows.map((r) => r.price));
+        const pl = v.now * a.qty - a.cost;
+        return {
+          main: ['Average price', a.avg, 'inr2'],
+          rows: [['Total shares', a.qty, 'num'], ['Total invested', a.cost, 'inr'], ...(v.now ? [['Worth today', v.now * a.qty, 'inr'], ['Profit or loss', pl, 'inr'], ['Return', (pl / a.cost) * 100, 'pct']] : [])],
+          tone: v.now ? pl : 0,
+          say: `You paid between ${F.inr2(low)} and ${F.inr2(high)}, which works out to ${F.inr2(a.avg)} a share. ` + (v.now ? (pl >= 0 ? `At ${F.inr2(v.now)} you are ahead by ${words(pl)} before charges and tax.` : `The price has to rise ${F.pct((a.avg / v.now - 1) * 100)} from ${F.inr2(v.now)} for you to get your money back.`) : 'Above this price you are in profit, before charges and tax.'),
+        };
+      },
+      how: 'Add up quantity × price for every purchase, then divide by the total number of shares.',
+      watch: 'A lower average is not a profit. It only means more of your money is now in the same share. Average down only if you would buy the company today for the first time.',
+      rel: ['target-average', 'recovery', 'position-size'],
+    },
+    {
+      id: 'target-average', cat: 'stocks', name: 'Averaging down', q: 'My stock has fallen. How many more shares bring my average down?',
+      f: [count('qty', 'Shares you hold', 100), money('avg', 'Your average price', 500), money('price', 'Price today', 400), money('target', 'Average you want', 450)],
+      run(v) {
+        const raw = C.sharesForTarget(v.qty, v.avg, v.price, v.target);
+        if (raw === null) return { err: `An average of ${F.inr2(v.target)} is not reachable. It has to sit between today's price (${F.inr2(v.price)}) and your current average (${F.inr2(v.avg)}).` };
+        const n = Math.ceil(raw - 1e-9), cost = n * v.price, total = cost + v.qty * v.avg;
+        return {
+          main: ['Shares to buy', n, 'num'],
+          rows: [['Extra money needed', cost, 'inr'], ['Total shares after', n + v.qty, 'num'], ['Total invested after', total, 'inr'], ['New average', total / (n + v.qty), 'inr2'], ['Loss today on what you hold', (v.price - v.avg) * v.qty, 'inr']],
+          say: `Buying ${plural(n, 'more share')} costs ${words(cost)} and takes your total in this one company from ${words(v.qty * v.avg)} to ${words(total)}. If the price then drops another 10%, you lose ${words((n + v.qty) * v.price * 0.1)} instead of ${words(v.qty * v.price * 0.1)}.`,
+        };
+      },
+      how: 'Shares to buy = held × (current average − target) ÷ (target − price today), rounded up.',
+      watch: 'The closer your target is to today’s price, the faster the number of shares explodes. Check why the stock fell before adding money.',
+      rel: ['average', 'recovery', 'position-size'],
+    },
+    {
+      id: 'brokerage', cat: 'stocks', name: 'Brokerage and charges', q: 'What will I actually keep after brokerage, STT and other charges?',
+      f: [
+        pick('seg', 'Type of trade', { delivery: 'Delivery: keep overnight or longer', intraday: 'Intraday: same-day shares', futures: 'Futures', options: 'Options (enter premium)' }),
+        money('buy', 'Buy price', 1000), money('sell', 'Sell price', 1100), whole('qty', 'Quantity', 100),
+        perc('brokerPct', 'Brokerage rate', 0, { zero: true, help: 'Put 0 for a flat fee per order.' }), money('brokerCap', 'Brokerage per order (flat, or maximum)', 0, { zero: true }),
+        money('dp', 'DP charge when you sell', 15.34, { zero: true, help: 'Delivery only. Includes GST. Varies by broker.' }),
+      ],
+      preset: { k: 'seg', map: { delivery: { brokerPct: 0, brokerCap: 0 }, intraday: { brokerPct: 0.03, brokerCap: 20 }, futures: { brokerPct: 0.03, brokerCap: 20 }, options: { brokerPct: 0, brokerCap: 20 } } },
+      run(v) {
+        const t = C.tradeCost(v), be = C.breakeven(v);
+        return {
+          main: [t.net >= 0 ? 'You keep' : 'You lose', Math.abs(t.net), 'inr2'], tone: t.net,
+          rows: [['Profit before charges', t.gross, 'inr2'], ['Brokerage', t.brokerage, 'inr2'], ['STT', t.stt, 'inr2'], ['NSE transaction charge', t.txn, 'inr2'], ['GST', t.gst, 'inr2'], ['Stamp duty', t.stamp, 'inr2'], ['SEBI fee', t.sebi, 'inr2'], ['DP charge', t.dp, 'inr2'], ['Total charges', t.total, 'inr2'], ['Price where you break even', be, 'inr2']],
+          say: t.gross > 0 && t.net < 0 ? `The price went your way, but charges of ${F.inr2(t.total)} turned a ${F.inr2(t.gross)} gain into a loss. You needed to sell above ${F.inr2(be)}.`
+            : t.gross > 0 ? `Charges take ${F.inr2(t.total)}, or ${F.pct((t.total / t.gross) * 100)} of your profit. Income tax on the gain is separate.`
+              : `Charges add ${F.inr2(t.total)} to the trade. You needed to sell above ${F.inr2(be)} just to come out even.`,
+        };
+      },
+      how: `NSE rates as of ${R.asOf}. STT: delivery 0.1% on both sides, intraday 0.025%, futures 0.05% and options 0.15% on the sell side. GST is 18% of brokerage, transaction charge and SEBI fee.`,
+      watch: 'Brokerage starts from common discount-broker rates. Change it to match your broker. Contract notes round some charges to the nearest rupee, and BSE rates differ.',
+      rel: ['capital-gains', 'position-size', 'average'],
+    },
+    {
+      id: 'capital-gains', cat: 'stocks', name: 'Capital gains tax', q: 'I sold shares at a profit. How much tax will I pay?',
+      f: [pick('term', 'How long did you hold?', { long: 'More than 12 months', short: '12 months or less' }), money('buy', 'Total bought for', 500000), money('sell', 'Total sold for', 800000), money('cost', 'Charges, except STT', 0, { zero: true }), money('used', 'Long-term gains already booked this year', 0, { zero: true })],
+      run(v) {
+        const t = C.capitalGains(v.term, v.buy, v.sell, v.cost, v.used), other = C.capitalGains(v.term === 'long' ? 'short' : 'long', v.buy, v.sell, v.cost, v.used);
+        return {
+          main: ['Tax to pay', t.total, 'inr'],
+          rows: [['Gain or loss', t.gain, 'inr'], ['Tax-free part', t.exempt, 'inr'], ['Taxable gain', t.taxable, 'inr'], ['Tax', t.tax, 'inr'], ['Cess (4%)', t.cess, 'inr'], ['Left after tax', t.gain - t.total, 'inr']],
+          say: t.gain <= 0 ? 'There is no gain, so there is no tax. You can usually set this loss off against other capital gains, and carry it forward if you file your return on time.'
+            : v.term === 'short' ? `Because you sold within 12 months, the whole gain is taxed at 20%. The same gain after 12 months would cost ${F.inr(other.total)}, which is ${F.inr(t.total - other.total)} less.`
+              : t.total === 0 ? 'Your gain fits inside the ₹1.25 lakh yearly tax-free limit, so there is nothing to pay.' : `The first ${words(t.exempt)} is tax-free and the rest is taxed at 12.5%. Selling within 12 months would have cost ${F.inr(other.total)}.`,
+        };
+      },
+      how: 'For listed shares and equity mutual funds: 20% if held 12 months or less, 12.5% above ₹1.25 lakh a year if held longer, plus 4% cess.',
+      watch: 'This leaves out surcharge on high incomes, the 31 January 2018 grandfathering rule and unused basic exemption. Intraday profit is business income and is taxed differently. Check with a tax adviser before filing.',
+      rel: ['brokerage', 'dividend-yield', 'xirr'],
+    },
+    {
+      id: 'position-size', cat: 'stocks', name: 'Position size', q: 'How many shares should I buy so one bad trade does not hurt me?',
+      f: [money('capital', 'Money you trade with', 500000), perc('risk', 'Most you will lose on this trade', 1, { max: 100 }), money('entry', 'Buy price', 500), money('stop', 'Stop-loss price', 480), money('target', 'Target price', 550, { opt: true })],
+      run(v) {
+        if (v.stop >= v.entry) return { err: 'For a buy trade, the stop-loss has to be below the buy price.' };
+        const p = C.positionSize(v.capital, v.risk, v.entry, v.stop), rr = (v.target - v.entry) / p.perShare;
+        return {
+          main: ['Shares to buy', p.qty, 'num'],
+          rows: [['Money used', p.value, 'inr'], ['Share of your capital', (p.value / v.capital) * 100, 'pct'], ['Loss if the stop is hit', p.loss, 'inr'], ...(v.target ? [['Profit at target', (v.target - v.entry) * p.qty, 'inr'], ['Reward for each ₹1 risked', rr, 'inr2']] : [])],
+          say: (p.capped ? `Your money runs out before your risk limit does, so ${plural(p.qty, 'share')} is the most you can buy. ` : `If you are wrong you lose about ${F.inr(p.loss)}. Even ten such losses in a row would leave you with roughly ${F.pct(100 * (1 - v.risk / 100) ** 10)} of your money. `) + (v.target && rr > 0 ? `At this reward you need to be right more than ${F.pct(100 / (1 + rr))} of the time to make money, before charges.` : ''),
+        };
+      },
+      how: 'Shares = (capital × risk %) ÷ (buy price − stop-loss), rounded down and limited to what you can afford.',
+      watch: 'A stop-loss does not guarantee your exit price. If a stock opens far below your stop, the loss is bigger.',
+      rel: ['brokerage', 'recovery', 'pivot'],
+    },
+    {
+      id: 'recovery', cat: 'stocks', name: 'Loss recovery', q: 'My investment is down. How much must it rise to get back to even?',
+      f: [money('put', 'Money invested', 100000), money('now', 'Worth now', 65000), perc('rate', 'Return you expect from here, per year', 12)],
+      run(v) {
+        if (v.now >= v.put) return { err: 'You are not in a loss, so there is nothing to recover.' };
+        const loss = (1 - v.now / v.put) * 100, need = C.recovery(loss), y = Math.log(v.put / v.now) / Math.log(1 + v.rate / 100);
+        const xs = [10, 20, 30, 40, 50, 60, 70, 80, 90];
+        return {
+          main: ['Rise needed', need, 'pct'], rows: [['Loss so far', loss, 'pct'], ['Money lost', v.put - v.now, 'inr'], ['Time to recover at that return', months(Math.ceil(y * 12)), 'x']],
+          say: `A ${F.pct(loss)} fall needs a ${F.pct(need)} rise, because the climb starts from a smaller amount. At ${v.rate}% a year that takes about ${months(Math.ceil(y * 12))}.`,
+          table: { head: ['If you lose', 'You need to gain'], rows: xs.map((x) => [x + '%', F.pct(C.recovery(x))]) },
+        };
+      },
+      how: 'Rise needed = 100 ÷ (100 − loss %) − 1.',
+      watch: 'Do not hold a weak company only to “get back to even”. The market does not know your buying price. Ask whether this money would do better elsewhere.',
+      rel: ['average', 'target-average', 'position-size'],
+    },
+    {
+      id: 'bonus-split', cat: 'stocks', name: 'Bonus and split', q: 'The company announced a bonus or split. What happens to my shares?',
+      f: [pick('kind', 'What was announced?', { bonus: 'Bonus shares', split: 'Stock split' }), whole('qty', 'Shares you hold', 100), money('avg', 'Your average price', 1500), count('x', 'New shares', 1, { lk: { bonus: 'Bonus shares you get', split: 'Old face value ₹' } }), count('y', 'For every', 2, { lk: { bonus: 'For every … shares held', split: 'New face value ₹' } })],
+      labelBy: 'kind', preset: { k: 'kind', map: { bonus: { x: 1, y: 2 }, split: { x: 10, y: 2 } } },
+      run(v) {
+        const b = C.bonusSplit(v.kind, v.qty, v.avg, v.x, v.y), whole = Math.floor(b.newQty + 1e-9);
+        return {
+          main: ['Shares you will have', whole, 'num'],
+          rows: [['New average price', b.newAvg, 'inr2'], ['Extra shares', whole - v.qty, 'num'], ['Total cost', v.qty * v.avg, 'inr'], ['Price adjusts to', (v.qty / b.newQty) * 100, 'pct']],
+          say: `You go from ${F.num(v.qty)} to ${F.num(whole)} shares, but the price falls to about ${F.pct((v.qty / b.newQty) * 100)} of what it was. Your total value stays the same, so this is not a profit.${whole < b.newQty - 1e-6 ? ' The leftover fraction is normally paid in cash.' : ''}`,
+        };
+      },
+      how: 'Bonus x:y means x free shares for every y held. In a split, shares multiply by old face value ÷ new face value.',
+      watch: 'You must own the shares before the ex-date. For tax, bonus shares have a cost of zero and their own holding period, so your broker may show a different average.',
+      rel: ['average', 'dividend-yield', 'capital-gains'],
+    },
+    {
+      id: 'dividend-yield', cat: 'stocks', name: 'Dividend income', q: 'How much dividend will I receive, and is it a good yield?',
+      f: [money('price', 'Share price', 400), money('dps', 'Dividend per share in a year', 16), whole('qty', 'Shares you hold', 250), perc('tax', 'Your income tax slab', 20, { zero: true, max: 50 })],
+      run(v) {
+        const y = (v.dps / v.price) * 100, inc = v.dps * v.qty, tds = inc > 10000 ? inc * 0.1 : 0;
+        return {
+          main: ['Dividend yield', y, 'pct'],
+          rows: [['Dividend in a year', inc, 'inr'], ['Tax at your slab', (inc * v.tax) / 100, 'inr'], ['Left after tax', inc * (1 - v.tax / 100), 'inr'], ['TDS the company may deduct', tds, 'inr'], ['Yield after tax', y * (1 - v.tax / 100), 'pct']],
+          say: `Every ₹100 in this share pays you about ${F.inr2(y)} a year, or ${F.inr2(y * (1 - v.tax / 100))} after tax. ${tds ? 'A company deducts 10% TDS when it pays you more than ₹10,000 in a year. You adjust it when you file your return.' : 'This is below the ₹10,000 yearly limit at which a company deducts TDS.'}`,
+        };
+      },
+      how: 'Dividend yield = yearly dividend per share ÷ share price. Dividends are taxed at your slab rate.',
+      watch: 'A very high yield often means the price has crashed or the dividend was a one-off. The price also usually drops by about the dividend on the ex-date.',
+      rel: ['ratios', 'bonus-split', 'capital-gains'],
+    },
+    {
+      id: 'pivot', cat: 'stocks', name: 'Pivot points', q: 'Where are today’s support and resistance levels?',
+      f: [money('h', 'Previous day high', 1250), money('l', 'Previous day low', 1200), money('c', 'Previous day close', 1235)],
+      run(v) {
+        if (v.h < v.l || v.c > v.h || v.c < v.l) return { err: 'The close has to be between the low and the high.' };
+        const p = C.pivots(v.h, v.l, v.c), k = Object.keys(p);
+        return {
+          main: ['Pivot', p.Classic[3], 'inr2'], rows: [['First resistance', p.Classic[2], 'inr2'], ['First support', p.Classic[4], 'inr2'], ['Previous day range', v.h - v.l, 'inr2']],
+          say: `Many intraday traders treat a price above ${F.inr2(p.Classic[3])} as strength and below it as weakness. ${F.inr2(p.Classic[2])} is the first level where a rise may pause, and ${F.inr2(p.Classic[4])} where a fall may pause.`,
+          table: { head: ['Level', ...k], rows: ['R3', 'R2', 'R1', 'Pivot', 'S1', 'S2', 'S3'].map((n, i) => [n, ...k.map((m) => F.inr2(p[m][i]))]) },
+        };
+      },
+      how: 'Pivot = (high + low + close) ÷ 3. The other levels come from the previous day’s range.',
+      watch: 'These levels are arithmetic, not predictions. They matter mostly because many traders watch them.',
+      rel: ['position-size', 'brokerage', 'option-payoff'],
+    },
+
+    /* ---------- valuation ---------- */
+    {
+      id: 'ratios', cat: 'value', name: 'P/E, P/B and ROE', q: 'Is this share cheap or expensive?',
+      f: [money('price', 'Share price', 1500), money('eps', 'Earnings per share (EPS), last 12 months', 60), money('bv', 'Book value per share', 400), perc('g', 'Expected yearly profit growth', 15), perc('fd', 'Fixed deposit rate, to compare', 7)],
+      run(v) {
+        const pe = v.price / v.eps, ey = 100 / pe, peg = pe / v.g;
+        return {
+          main: ['P/E ratio', pe, 'num'],
+          rows: [['Earnings yield', ey, 'pct'], ['P/B ratio', v.price / v.bv, 'num'], ['Return on equity (ROE)', (v.eps / v.bv) * 100, 'pct'], ['PEG ratio', peg, 'num']],
+          say: `You are paying ${F.inr2(pe)} for every ₹1 of yearly profit, so the company earns ${F.pct(ey)} on your price${ey < v.fd ? `, less than the ${v.fd}% from a fixed deposit. The price only makes sense if profit grows` : `, more than the ${v.fd}% from a fixed deposit`}. ${peg <= 1 ? 'Against the growth you expect, that is on the low side.' : peg <= 2 ? 'Against the growth you expect, that is neither cheap nor extreme.' : 'Against the growth you expect, that is on the high side.'}`,
+        };
+      },
+      how: 'P/E = price ÷ EPS. P/B = price ÷ book value. ROE = EPS ÷ book value. PEG = P/E ÷ growth rate.',
+      watch: 'Compare only with companies in the same business. Banks, software and steel companies have very different normal ratios. A low P/E can also mean profits are about to fall.',
+      rel: ['graham', 'dcf', 'dividend-yield'],
+    },
+    {
+      id: 'graham', cat: 'value', name: 'Graham number', q: 'What is the most a careful investor would pay?',
+      f: [money('eps', 'Earnings per share (EPS)', 60), money('bv', 'Book value per share', 400), money('price', 'Share price', 900)],
+      run(v) {
+        const g = C.graham(v.eps, v.bv), m = (1 - v.price / g) * 100;
+        return {
+          main: ['Graham number', g, 'inr2'], rows: [['Price today', v.price, 'inr2'], [m >= 0 ? 'Discount to Graham number' : 'Above Graham number by', Math.abs(m >= 0 ? m : (v.price / g - 1) * 100), 'pct']],
+          say: m >= 0 ? `The price is ${F.pct(m)} below Benjamin Graham’s upper limit for a cautious buyer. That is a reason to study the company further, not a signal to buy.` : 'The price is above Graham’s limit for a cautious buyer. Many good, fast-growing companies are too, so use this as one check among several.',
+        };
+      },
+      how: 'Graham number = √(22.5 × EPS × book value). It assumes a fair price is at most 15 times earnings and 1.5 times book value.',
+      watch: 'It suits steady companies with real assets. It undervalues software, consumer brands and other businesses that need few assets.',
+      rel: ['ratios', 'dcf', 'position-size'],
+    },
+    {
+      id: 'dcf', cat: 'value', name: 'Fair value (DCF)', q: 'What is the whole business worth, based on the cash it makes?',
+      f: [money('fcf', 'Free cash flow last year, ₹ crore', 500), perc('g', 'Growth for the next years', 12, { neg: true, zero: true }), years('n', 'For how many years', 10, { max: 30 }), perc('tg', 'Growth after that', 5, { zero: true }), perc('r', 'Return you want', 12), money('debt', 'Debt minus cash, ₹ crore', 300, { neg: true, zero: true }), count('sh', 'Number of shares, crore', 20), money('price', 'Share price', 550)],
+      run(v) {
+        if (v.r <= v.tg) return { err: 'The return you want has to be higher than the growth after the first years.' };
+        const d = C.dcf(v.fcf, v.g, v.n, v.tg, v.r, v.debt, v.sh), hi = C.dcf(v.fcf, v.g, v.n, v.tg, v.r + 1, v.debt, v.sh).perShare, m = (d.perShare / v.price - 1) * 100;
+        return {
+          main: ['Estimated value per share', d.perShare, 'inr2'], tone: m,
+          rows: [['Compared with price today', m, 'pct'], ['Value of the first years, ₹ crore', d.pv, 'inr'], ['Value of everything after, ₹ crore', d.tv, 'inr'], ['Part that depends on the far future', (d.tv / d.ev) * 100, 'pct']],
+          say: `With these assumptions the share is worth about ${F.inr(d.perShare)}. Ask for just 1% more return and it drops to ${F.inr(hi)}. Treat the answer as a range, never as one exact price.`,
+        };
+      },
+      how: 'Each future year’s cash is reduced by the return you want, then added up. Debt is subtracted and the rest is divided by the number of shares.',
+      watch: 'Small changes in growth move the answer a lot. Try a pessimistic case first. Do not use this for banks or companies with unpredictable cash.',
+      rel: ['graham', 'ratios', 'cagr'],
+    },
+
+    /* ---------- investing ---------- */
+    {
+      id: 'sip', cat: 'invest', name: 'SIP', q: 'If I invest every month, how much will I have?',
+      f: [money('m', 'Every month', 10000), perc('r', RET, 12, { max: 50 }), years('n', 'For how long', 15), perc('step', 'Raise the amount every year by', 10, { zero: true, max: 100 }), perc('inf', 'Inflation', 6, { zero: true, max: 30 })],
+      run(v) {
+        const s = C.sip(v.m, v.r, v.n, v.step), flat = C.sip(v.m, v.r, v.n), real = s.value / (1 + v.inf / 100) ** v.n;
+        return {
+          main: ['You could have', s.value, 'inr'], rows: [['You put in', s.invested, 'inr'], ['Growth', s.value - s.invested, 'inr'], ['Worth in today’s money', real, 'inr']],
+          say: `${words(s.value)} in ${v.n} years will buy what ${words(real)} buys today. ` + (v.step ? `Raising the amount by ${v.step}% each year adds ${words(s.value - flat.value)} compared with a fixed ${F.inr(v.m)}.` : 'Try raising the amount by 10% each year. It makes a large difference.'),
+          chart: growth(s.points),
+        };
+      },
+      how: 'Each instalment is invested at the start of the month and grows at one-twelfth of the yearly return per month.',
+      watch: 'Real returns jump around. Equity can be down for years and no fund can promise 12%. Try 8% too, and see if your plan still works.',
+      rel: ['goal', 'swp', 'inflation'],
+    },
+    {
+      id: 'goal', cat: 'invest', name: 'Goal planner', q: 'I need a certain amount by a certain year. How much should I invest?',
+      f: [money('goal', 'What it costs today', 2000000), years('n', 'Years until you need it', 12), perc('inf', 'Price rise per year', 6, { zero: true, max: 30 }), perc('r', RET, 11, { max: 50 }), money('saved', 'Already saved for this', 200000, { zero: true }), perc('step', 'Raise the amount every year by', 5, { zero: true, max: 100 })],
+      run(v) {
+        const need = v.goal * (1 + v.inf / 100) ** v.n, have = C.sip(0, v.r, v.n, 0, v.saved).value, gap = Math.max(0, need - have), m = C.sipForGoal(gap, v.r, v.n, v.step), late = v.n > 2 ? C.sipForGoal(Math.max(0, need - C.sip(0, v.r, v.n - 2, 0, v.saved).value), v.r, v.n - 2, v.step) : 0;
+        return {
+          main: ['Invest every month', m, 'inr'], rows: [['What it will cost then', need, 'inr'], ['Your savings will grow to', have, 'inr'], ['Still needed', gap, 'inr'], ...(late && gap ? [['Per month if you start 2 years later', late, 'inr']] : [])],
+          say: gap === 0 ? 'What you have already saved is enough, if it earns this return.' : `Rising prices turn ${words(v.goal)} into ${words(need)}. Start with ${F.inr(m)} a month${v.step ? `, raised ${v.step}% each year` : ''}.${late ? ` Waiting two years pushes that to ${F.inr(late)}.` : ''}`,
+          chart: gap ? growth(C.sip(m, v.r, v.n, v.step, v.saved).points) : null,
+        };
+      },
+      how: 'The goal is raised by inflation, your existing savings are grown, and the monthly amount fills the gap.',
+      watch: 'Move money you need within about three years out of shares and into safer places. A market fall just before the goal is the biggest danger.',
+      rel: ['sip', 'inflation', 'retirement'],
+    },
+    {
+      id: 'lumpsum', cat: 'invest', name: 'Lump sum', q: 'If I invest once and leave it, what does it become?',
+      f: [money('p', 'Amount', 100000), perc('r', RET, 12, { max: 50 }), years('n', 'For how long', 10), pick('f', 'Interest added', { 1: 'Once a year (mutual funds, shares)', 4: 'Every 3 months (most bank FDs)', 12: 'Every month' })],
+      run(v) {
+        const s = C.lumpsum(v.p, v.r, v.n, +v.f), dbl = Math.log(2) / (+v.f * Math.log(1 + v.r / 100 / +v.f));
+        return { main: ['It becomes', s.value, 'inr'], rows: [['Growth', s.value - v.p, 'inr'], ['Times your money', s.value / v.p, 'num'], ['Money doubles in', months(Math.round(dbl * 12)) || 'under a month', 'x']], say: `At ${v.r}% your money doubles about every ${months(Math.round(dbl * 12)) || 'month'}. In ${v.n} years, ${words(v.p)} becomes ${words(s.value)}.`, chart: growth(s.points) };
+      },
+      how: 'Future value = amount × (1 + rate ÷ n) raised to (n × years), where n is how often interest is added.',
+      watch: 'Bank FD interest is taxed every year at your slab, so what you keep is lower than shown.',
+      rel: ['sip', 'cagr', 'inflation'],
+    },
+    {
+      id: 'swp', cat: 'invest', name: 'Monthly income (SWP)', q: 'If I take money out every month, how long will my savings last?',
+      f: [money('c', 'Your savings', 5000000), money('w', 'Take out every month', 35000), perc('r', RET, 8, { zero: true, max: 50 }), years('n', 'Check for how long', 25), perc('step', 'Raise the withdrawal every year by', 5, { zero: true, max: 100 })],
+      run(v) {
+        const s = C.swp(v.c, v.w, v.r, v.n, v.step), first = ((v.w * 12) / v.c) * 100;
+        return {
+          main: s.lasted ? ['Money lasts', months(s.lasted), 'x'] : [`Left after ${v.n} years`, s.balance, 'inr'], tone: s.lasted ? -1 : 0,
+          rows: [['Total taken out', s.withdrawn, 'inr'], ['First-year withdrawal rate', first, 'pct'], ['Balance at the end', s.balance, 'inr']],
+          say: s.lasted ? `Your savings run out after ${months(s.lasted)}, before the ${v.n} years you wanted. Take out less, or start with more.` : `Your savings survive ${v.n} years. You start by taking out ${F.pct(first)} of them a year. A bad market in the first few years could still cut this short, so keep a margin.`,
+          chart: balance(s.points, 'Savings left'),
+        };
+      },
+      how: 'Each month the balance earns one-twelfth of the yearly return, then the withdrawal is taken out.',
+      watch: 'Each withdrawal from a mutual fund is a sale, so part of it can be taxed as capital gains.',
+      rel: ['retirement', 'inflation', 'sip'],
+    },
+    {
+      id: 'retirement', cat: 'invest', name: 'Retirement', q: 'How much do I need to stop working?',
+      f: [money('expense', 'Monthly spending today', 50000), whole('age', 'Your age', 30, { max: 99 }), whole('retire', 'Stop working at', 60, { max: 99 }), whole('life', 'Plan until age', 85, { max: 110 }), money('saved', 'Already saved', 500000, { zero: true }), perc('inflation', 'Inflation', 6, { zero: true, max: 30 }), perc('pre', 'Return before retirement', 11, { max: 50 }), perc('post', 'Return after retirement', 7, { max: 50 })],
+      run(v) {
+        if (!(v.age < v.retire && v.retire < v.life)) return { err: 'The ages have to go in order: your age, retirement age, then plan-until age.' };
+        const r = C.retirement(v);
+        return {
+          main: ['You need', r.corpus, 'inr'], rows: [['Monthly spending at retirement', r.atRetire, 'inr'], ['Your savings will grow to', r.savedGrown, 'inr'], ['Invest every month from now', r.sip, 'inr']],
+          say: `Because prices rise, today’s ${F.inr(v.expense)} a month becomes ${words(r.atRetire)} by the time you are ${v.retire}. ${words(r.corpus)} covers that until ${v.life}. ${r.gap ? `Investing ${F.inr(r.sip)} a month gets you there.` : 'What you have saved is already enough at this return.'}`,
+          chart: growth(C.sip(r.sip, v.pre, r.years, 0, v.saved).points),
+        };
+      },
+      how: 'Spending is raised by inflation to retirement, then the savings needed to pay it until the end age are worked out.',
+      watch: 'Health costs usually rise faster than other prices. Keep health insurance separate from this plan.',
+      rel: ['swp', 'goal', 'ppf'],
+    },
+    {
+      id: 'cagr', cat: 'invest', name: 'CAGR', q: 'My money grew over some years. What was the yearly return?',
+      f: [money('from', 'Started with', 100000), money('to', 'Became', 250000), count('n', 'Years', 6, { u: 'years' }), perc('fd', 'Compare with', 7)],
+      run(v) {
+        const c = C.cagr(v.from, v.to, v.n), alt = v.from * (1 + v.fd / 100) ** v.n;
+        return { main: ['Yearly return (CAGR)', c, 'pct'], tone: c, rows: [['Total return', (v.to / v.from - 1) * 100, 'pct'], [`Same money at ${v.fd}%`, alt, 'inr'], ['Difference', v.to - alt, 'inr']], say: `A total return of ${F.pct((v.to / v.from - 1) * 100)} sounds different from ${F.pct(c)} a year, but they are the same thing. Use the yearly number to compare investments. ${v.to >= alt ? `You earned ${words(v.to - alt)} more than ${v.fd}% would have given.` : `${v.fd}% a year would have given you ${words(alt - v.to)} more.`}` };
+      },
+      how: 'CAGR = (end ÷ start) raised to (1 ÷ years), minus 1.',
+      watch: 'CAGR works only for one amount invested once. If you added or withdrew money along the way, use XIRR.',
+      rel: ['xirr', 'lumpsum', 'inflation'],
+    },
+    {
+      id: 'xirr', cat: 'invest', name: 'XIRR', q: 'I invested at different times. What is my real return?',
+      f: [{ k: 'rows', l: 'Money you put in', cols: [['date', 'Date'], ['amount', 'Amount ₹']], d: [['2023-01-10', 50000], ['2023-09-15', 30000], ['2024-06-20', 40000]] }, money('now', 'Worth now, plus anything you took out', 165000), { k: 'on', l: 'As of', type: 'date', d: '2026-12-01' }],
+      run(v) {
+        const last = Date.parse(v.on), flows = v.rows.map((r) => ({ t: Date.parse(r.date), amount: -r.amount }));
+        if (flows.some((f) => f.t >= last)) return { err: 'Every investment date has to be before the “as of” date.' };
+        const x = C.xirr([...flows, { t: last, amount: v.now }]), put = v.rows.reduce((s, r) => s + r.amount, 0);
+        if (x === null) return { err: 'No sensible yearly return fits these numbers.' };
+        return { main: ['Yearly return (XIRR)', x, 'pct'], tone: x, rows: [['Total put in', put, 'inr'], ['Profit or loss', v.now - put, 'inr'], ['Simple return', (v.now / put - 1) * 100, 'pct']], say: `Your money earned ${F.pct(x)} a year, counting how long each amount was actually invested. This is the number to compare with an FD or an index fund.` };
+      },
+      how: 'XIRR is the single yearly rate at which all your investments, each from its own date, grow to the final value.',
+      watch: 'Over periods shorter than a year XIRR exaggerates. A 5% gain in one month shows as roughly 80% a year.',
+      rel: ['cagr', 'sip', 'capital-gains'],
+    },
+    {
+      id: 'inflation', cat: 'invest', name: 'Inflation', q: 'What will today’s money be worth later?',
+      f: [money('p', 'Amount today', 100000), perc('inf', 'Inflation', 6, { max: 50 }), years('n', 'Years from now', 20), perc('r', 'Return on your savings', 7, { zero: true, max: 50 })],
+      run(v) {
+        const k = (1 + v.inf / 100) ** v.n, real = ((1 + v.r / 100) / (1 + v.inf / 100) - 1) * 100;
+        return { main: ['Same things will cost', v.p * k, 'inr'], rows: [['Buying power of today’s amount, if kept as cash', v.p / k, 'inr'], ['Your real return', real, 'pct']], tone: real, say: `Cash of ${words(v.p)} kept at home will buy only what ${words(v.p / k)} buys today. ${real > 0 ? `Earning ${v.r}%, you really get ahead by ${F.pct(real)} a year, before tax.` : `Earning ${v.r}%, you are falling behind prices.`}` };
+      },
+      how: 'Future cost = amount × (1 + inflation) raised to the number of years.',
+      watch: 'Education and medical costs often rise faster than general inflation. Use a higher rate for those.',
+      rel: ['goal', 'retirement', 'sip'],
+    },
+    {
+      id: 'ppf', cat: 'invest', name: 'PPF', q: 'What will my PPF account grow to?',
+      f: [money('y', 'Every year', 150000, { max: 150000, min: 500 }), perc('r', 'Interest rate', 7.1), years('n', 'Years', 15, { min: 15, max: 50 })],
+      run(v) {
+        const p = C.ppf(v.y, v.r, v.n);
+        return { main: ['At the end', p.value, 'inr'], rows: [['You put in', p.invested, 'inr'], ['Interest, tax-free', p.value - p.invested, 'inr']], say: `Interest adds ${words(p.value - p.invested)}, and you pay no tax on it. Someone in the 30% slab (31.2% with cess) would need about ${F.pct(v.r / 0.688)} from an FD to match this.`, chart: growth(p.points) };
+      },
+      how: 'Interest is added once a year. This assumes you deposit before 5 April. 7.1% is the government rate for October to December 2026.',
+      watch: 'The rate is reviewed every quarter and can change. Money is locked for 15 years, apart from limited withdrawals and loans. You can extend in blocks of 5 years.',
+      rel: ['sip', 'retirement', 'lumpsum'],
+    },
+
+    /* ---------- options ---------- */
+    {
+      id: 'option-payoff', cat: 'options', name: 'Option profit', q: 'If the price moves, what do I make or lose on this option?',
+      f: [pick('type', 'Option', { call: 'Call (price goes up)', put: 'Put (price goes down)' }), pick('side', 'You are', { buy: 'Buying', sell: 'Selling (writing)' }), money('k', 'Strike price', 1000), money('p', 'Premium per share', 25), whole('lot', 'Lot size', 500), whole('lots', 'Lots', 1), money('spot', 'Price at expiry, your guess', 1050)],
+      run(v) {
+        const u = v.lot * v.lots, call = v.type === 'call', buy = v.side === 'buy', be = call ? v.k + v.p : v.k - v.p, pay = (s) => C.optionPnl(v.type, v.side, v.k, v.p, u, s), cost = v.p * u, now = pay(v.spot);
+        const span = Math.max(v.p * 4, v.k * 0.12, Math.abs(v.spot - v.k) * 1.2), lo = Math.max(0, v.k - span), xs = [...Array(41)].map((_, i) => lo + ((v.k + span - lo) * i) / 40), far = call ? null : (v.k - v.p) * u;
+        return {
+          main: [now >= 0 ? 'Profit at that price' : 'Loss at that price', Math.abs(now), 'inr'], tone: now,
+          rows: [['Break-even price', be, 'inr2'], ['Most you can make', buy ? (call ? 'No limit' : F.inr(far)) : F.inr(cost), 'x'], ['Most you can lose', buy ? F.inr(cost) : call ? 'No limit' : F.inr(far), 'x'], [buy ? 'Premium you pay' : 'Premium you receive', cost, 'inr']],
+          say: buy ? `You need the price ${call ? 'above' : 'below'} ${F.inr2(be)} at expiry to make money. If it ends ${call ? 'below' : 'above'} ${F.inr2(v.k)}, you lose the full ${F.inr(cost)}.` : `You keep up to ${F.inr(cost)}, but your loss ${call ? 'has no limit' : `can reach ${F.inr(far)}`} if the price moves against you. You also need margin money.`,
+          chart: { x: xs, xl: 'Price at expiry', xf: 'inr', series: [{ n: 'Profit or loss', d: xs.map(pay) }], zero: true },
+        };
+      },
+      how: 'At expiry a call is worth price − strike and a put is worth strike − price, never less than zero. Premium is then added or subtracted.',
+      watch: 'SEBI studies have found that around 9 in 10 individual F&O traders lose money. Brokerage, STT and slippage are not included here.',
+      rel: ['option-price', 'brokerage', 'position-size'],
+    },
+    {
+      id: 'option-price', cat: 'options', name: 'Option price and Greeks', q: 'Is this option’s premium fair, and what moves it?',
+      f: [pick('type', 'Option', { call: 'Call', put: 'Put' }), money('s', 'Price now', 1000), money('k', 'Strike price', 1020), count('days', 'Days to expiry', 20), perc('vol', 'Implied volatility', 24), perc('r', 'Risk-free rate', 6.5, { zero: true })],
+      run(v) {
+        const b = C.blackScholes(v.type, v.s, v.k, v.days, v.vol, v.r);
+        return {
+          main: ['Theoretical premium', b.price, 'inr2'], rows: [['Delta', b.delta.toFixed(3), 'x'], ['Gamma', b.gamma.toFixed(5), 'x'], ['Theta, per day', b.theta, 'inr2'], ['Vega, per 1% volatility', b.vega, 'inr2'], ['Rho, per 1% rate', b.rho, 'inr2']],
+          say: `If the share moves ₹1, this option moves about ${F.inr2(Math.abs(b.delta))}. Each day that passes ${b.theta <= 0 ? `costs the buyer about ${F.inr2(-b.theta)}` : `adds about ${F.inr2(b.theta)}`} per share even if nothing happens. If volatility falls by 5 points, the premium drops by about ${F.inr2(Math.min(b.price, b.vega * 5))}.`,
+        };
+      },
+      how: 'Black-Scholes model for European options, without dividends. NSE options are European style.',
+      watch: 'Volatility is a guess about the future. A premium that looks “cheap” usually means the market expects less movement than you do.',
+      rel: ['option-payoff', 'position-size', 'brokerage'],
+    },
+
+    /* ---------- everyday ---------- */
+    {
+      id: 'emi', cat: 'daily', name: 'Loan EMI', q: 'What will my monthly instalment be, and what does the loan really cost?',
+      f: [money('p', 'Loan amount', 3000000), perc('r', 'Interest rate', 8.5, { zero: true, max: 60 }), years('n', 'For how long', 20, { max: 40 })],
+      run(v) {
+        const e = C.emi(v.p, v.r, v.n * 12), s = v.n > 5 ? C.emi(v.p, v.r, (v.n - 5) * 12) : null;
+        return { main: ['Monthly EMI', e.pay, 'inr'], rows: [['Total interest', e.interest, 'inr'], ['Total you repay', e.total, 'inr'], ['Interest for each ₹1 borrowed', e.interest / v.p, 'inr2']], say: `You borrow ${words(v.p)} and pay back ${words(e.total)}. ${s ? `Finishing 5 years sooner raises the EMI by ${F.inr(s.pay - e.pay)} but saves ${words(e.interest - s.interest)} in interest.` : ''}`, chart: balance(e.points, 'Loan left') };
+      },
+      how: 'EMI = P × i × (1 + i)ⁿ ÷ ((1 + i)ⁿ − 1), where i is the monthly rate and n the number of months.',
+      watch: 'In the early years most of the EMI is interest, so extra payments help most at the start. Fees and insurance are not included.',
+      rel: ['sip', 'inflation', 'percentage'],
+    },
+    {
+      id: 'percentage', cat: 'daily', name: 'Percentage', q: 'What percent is that, or how much has it changed?',
+      f: [pick('mode', 'Work out', { change: 'Change from one number to another', of: 'A percent of a number', is: 'One number as a percent of another' }), count('a', 'From', 250, { neg: true, lk: { change: 'From', of: 'Percent', is: 'Number' } }), count('b', 'To', 310, { neg: true, lk: { change: 'To', of: 'Of', is: 'Out of' } })],
+      labelBy: 'mode',
+      run(v) {
+        if (v.mode === 'of') return { main: ['Answer', (v.a * v.b) / 100, 'num'], rows: [['Number plus that', v.b * (1 + v.a / 100), 'num'], ['Number minus that', v.b * (1 - v.a / 100), 'num']], say: `${F.num(v.a)}% of ${F.num(v.b)} is ${F.num((v.a * v.b) / 100)}.` };
+        if (v.mode === 'is') return { main: ['Answer', (v.a / v.b) * 100, 'pct'], rows: [['Remaining', 100 - (v.a / v.b) * 100, 'pct']], say: `${F.num(v.a)} is ${F.pct((v.a / v.b) * 100)} of ${F.num(v.b)}.` };
+        const c = ((v.b - v.a) / Math.abs(v.a)) * 100;
+        return { main: [c >= 0 ? 'Up by' : 'Down by', Math.abs(c), 'pct'], tone: c, rows: [['Difference', v.b - v.a, 'num'], ['Change needed to go back', ((v.a - v.b) / Math.abs(v.b)) * 100, 'pct']], say: `Going back from ${F.num(v.b)} to ${F.num(v.a)} is a ${F.pct(Math.abs((v.a - v.b) / v.b) * 100)} change, not ${F.pct(Math.abs(c))}, because it starts from a different number.` };
+      },
+      how: 'Change % = (new − old) ÷ old × 100.',
+      watch: 'A rise from 5% to 6% is 1 percentage point, but a 20% increase. News reports often mix these up.',
+      rel: ['recovery', 'cagr', 'average'],
+    },
+  ];
+
+  window.EE = { TOOLS, CATS, F, words, months };
+})();

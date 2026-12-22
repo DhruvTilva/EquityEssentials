@@ -1,2 +1,33 @@
-# EquityEssentials
-Virtual Manager of Stock Market &amp; Equity Manager
+# Equity Essentials
+
+Stock market calculators and guides for Indian investors that explain the answer in plain words.
+
+Live site: https://dhruvtilva.github.io/EquityEssentials/
+
+## Run it
+
+There is nothing to build or install.
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000.
+
+## Where things are
+
+| File | What it holds |
+|---|---|
+| `assets/calc.js` | The maths, plus all tax and charge rates in `RATES` |
+| `assets/tools.js` | Each calculator's inputs, results and explanations |
+| `assets/content.js` | Dictionary, guides, scam checklist and books |
+| `assets/app.js` | Pages, forms, charts and search |
+| `assets/corporate-actions.json` | Built from the NSE exports by `tools/build-data.py` |
+
+When tax or exchange rates change, update `RATES` in `assets/calc.js`, then check the wording in `assets/tools.js` and the profit table in `assets/app.js`.
+
+## Test
+
+```bash
+node --test tests/calc.test.js
+```
