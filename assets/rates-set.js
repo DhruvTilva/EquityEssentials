@@ -1,2 +1,2 @@
 /* Written by tools/set_rate.py when the owner uses the "Change a rate" form on GitHub. Do not edit by hand. */
-window.RATES_SET = {"in":{"ppf":{"rate":7.1,"quarter":"October to December 2026"},"asOf":"December 2026"}};
+window.RATES_SET = {"in":{"ppf":{"rate":7.1,"quarter":"October to December 2026"},"asOf":"December 2026"},"us":{"years":{"2027":{"income":{"joint":[25600,104050,218250,416650,529100,793650,null],"head":[18250,69650,109100,208300,264550,661350,null],"single":[12800,52025,109125,208325,264550,661375,null]},"gains":{"joint":[102100,633600],"head":[68350,598400],"single":[51050,563200]},"deduction":{"joint":33200,"head":24925,"single":16600}}},"asOf":"December 2026"}};
