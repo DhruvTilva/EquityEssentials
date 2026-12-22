@@ -1,0 +1,30 @@
+name: Rate reminder
+
+on:
+  schedule:
+    # 2 January, February, April, July and October, and 28 December
+    - cron: '11 9 2 1,2,4,7,10 *'
+    - cron: '11 9 28 12 *'
+  workflow_dispatch:
+    inputs:
+      date:
+        description: Show the reminder for this date (YYYY-MM-DD). It is only printed and no issue is opened
+        required: true
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          DAY: ${{ inputs.date }}
+        run: |
+          node tools/reminder.js "${DAY:-$(date +%F)}" "$GITHUB_REPOSITORY" > note.md
+          cat note.md >> "$GITHUB_STEP_SUMMARY"; cat note.md
+          if [ -s note.md ] && [ -z "$DAY" ]; then bash tools/open_issue.sh "Check the rates: $(date +'%B %Y')" note.md; fi

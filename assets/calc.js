@@ -19,6 +19,9 @@
       options: { name: 'Options (premium)', sttBuy: 0, sttSell: 0.15, txn: 0.03553, stamp: 0.003 },
     },
   };
+  // Values that the owner entered in the form on GitHub. In a list, null means no upper limit.
+  const put = (to, from) => { for (const [k, v] of Object.entries(from || {})) { if (v && typeof v === 'object' && !Array.isArray(v) && to[k]) put(to[k], v); else to[k] = JSON.parse(JSON.stringify(v), (_, x) => (x === null ? Infinity : x)); } };
+  put(RATES, root.RATES_SET?.in);
 
   function average(rows) {
     const qty = rows.reduce((s, r) => s + r.qty, 0);

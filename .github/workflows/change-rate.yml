@@ -1,0 +1,74 @@
+name: Change a rate
+
+# The form on the Actions page. Only people who can write to this repository can use it.
+on:
+  workflow_dispatch:
+    inputs:
+      rate:
+        description: What changed?
+        type: choice
+        required: true
+        options:
+          - 'India: PPF interest rate'
+          - 'India: tax on shares held up to 12 months'
+          - 'India: tax on shares held over 12 months'
+          - 'India: tax-free gain each year (rupees)'
+          - 'India: STT on delivery (percent)'
+          - 'India: STT on intraday sell (percent)'
+          - 'India: STT on futures sell (percent)'
+          - 'India: STT on options sell (percent)'
+          - 'India: NSE charge on shares (percent)'
+          - 'India: NSE charge on futures (percent)'
+          - 'India: NSE charge on options (percent)'
+          - 'India: GST (percent)'
+          - 'UK: pension yearly limit'
+          - 'Canada: taxed part of a profit (percent)'
+          - 'Australia: super yearly limit before tax'
+          - 'Australia: super yearly limit after tax'
+          - 'Australia: employer super (percent)'
+          - 'Australia: lowest income tax rate (percent)'
+          - 'India: market holidays for a year'
+          - 'US: new tax year (link to the IRS PDF)'
+          - 'US: Roth IRA income limits for a year'
+          - 'Canada: new tax year'
+      value:
+        description: New value. For a list, put ; between the values
+        required: true
+      year:
+        description: Year, only if the choice says "year"
+        required: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: update-actions
+
+jobs:
+  change:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the PDF reader
+        if: contains(inputs.rate, 'IRS PDF')
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - name: Check and save the value
+        env:
+          RATE: ${{ inputs.rate }}
+          VALUE: ${{ inputs.value }}
+          YEAR: ${{ inputs.year }}
+        run: python3 tools/set_rate.py
+      - run: node --test tests/world-live.test.js
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RATE: ${{ inputs.rate }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/rates-set.js
+          git diff --cached --quiet && exit 0
+          git commit -m "Change a rate: $RATE"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

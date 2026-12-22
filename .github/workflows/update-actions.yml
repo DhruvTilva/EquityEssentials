@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   pages: write
+  issues: write
 
 concurrency: update-actions
 
@@ -41,3 +42,10 @@ jobs:
       - name: Report a failed update
         if: steps.actions.outcome == 'failure' || steps.market.outcome == 'failure'
         run: exit 1
+      - name: Tell the owner
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "An update did not finish, so the site keeps its last good values. One failure is often a short outage at the official website. If this happens again on the next days, a page has probably changed. [See what happened]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)" > note.md
+          bash tools/open_issue.sh "Indian market data update failed" note.md

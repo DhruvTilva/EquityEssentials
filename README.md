@@ -22,6 +22,7 @@ Then open http://localhost:8000.
 | `assets/tools.js` | Calculators every country shares, and the list of countries |
 | `assets/in.js` | Calculators and home page order for India |
 | `assets/world-calc.js` | Rates (`WORLD`) and maths for the US, UK, Canada and Australia |
+| `assets/rates-set.js` | Rates the owner entered in the "Change a rate" form. They win over `calc.js`, `world-calc.js` and the Indian holiday list |
 | `assets/world-live.js` | UK rates and holidays, US account limits and currency rates. Written by `tools/update_world.py`; its values win over `world-calc.js` |
 | `assets/world.js` | Wording, starting numbers and extra tools for every country except India |
 | `assets/us.js`, `uk.js`, `ca.js`, `au.js` | Each country's own calculators, holidays, rates page and safety contacts |
@@ -31,7 +32,11 @@ Then open http://localhost:8000.
 | `assets/actions-*.json` | Refreshed twice a day from BSE by `tools/update_actions.py`, run by `.github/workflows/update-actions.yml`. |
 | `assets/market-*.json` | Results calendar, insider trades and watch lists. Refreshed by `tools/update_market.py` in the same run |
 
-When tax or exchange rates change, update `RATES` in `assets/calc.js`. The calculators and their wording both use it. Trading holidays are at the top of `assets/content.js`. For the other countries, GitHub Actions runs `tools/update_world.py` on working days, and holidays are worked out in `assets/world-calc.js`. US tax brackets and all rates for Canada and Australia are in `WORLD` in the same file and are updated by hand.
+When tax or exchange rates change, update `RATES` in `assets/calc.js`. The calculators and their wording both use it. Trading holidays are at the top of `assets/content.js`. For the other countries, GitHub Actions runs `tools/update_world.py` on working days, and holidays are worked out in `assets/world-calc.js`. The rest cannot be read automatically:
+
+- **Rate reminder** (GitHub Action) opens an issue on fixed dates with the rates to check and their official pages.
+- **Change a rate** (GitHub Action) is a form. Pick the rate, type the new value and run it. The value is checked, tested and published.
+- If a scheduled update fails, an issue is opened too, and the site keeps its last good values.
 
 ## Test
 

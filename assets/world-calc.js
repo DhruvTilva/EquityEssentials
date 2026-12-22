@@ -218,10 +218,16 @@
     return [...list.filter((x) => x[2] && !real.some((r) => r[0] === x[0])), ...real.map(([d, n]) => [d, names[d] || n])].sort((x, y) => (x[0] < y[0] ? -1 : 1));
   }
 
+  // Values that the owner entered in the form on GitHub. In a list, null means no upper limit.
+  const put = (to, from) => { for (const [k, v] of Object.entries(from || {})) { if (v && typeof v === 'object' && !Array.isArray(v) && to[k]) put(to[k], v); else to[k] = JSON.parse(JSON.stringify(v), (_, x) => (x === null ? Infinity : x)); } };
+  put(WORLD, Object.fromEntries(Object.entries(root.RATES_SET || {}).filter(([c]) => WORLD[c])));
+
   // Values that the updater read from official pages.
   const live = root.WORLD_LIVE || {};
   Object.assign(WORLD.uk, live.uk);
   for (const [y, v] of Object.entries(live.us || {})) if (WORLD.us.years[y]) Object.assign(WORLD.us.years[y], v);
+  // A new tax year starts with last year's account limits until the IRS page shows the new ones.
+  Object.keys(WORLD.us.years).forEach((y, i, all) => { if (i) WORLD.us.years[y] = { ...WORLD.us.years[all[i - 1]], ...WORLD.us.years[y] }; });
 
   // Tax years with figures: the current one, or the closest that exists, and the one after it.
   function taxYears(known, today = new Date().getFullYear()) {

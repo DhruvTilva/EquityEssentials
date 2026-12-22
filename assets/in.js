@@ -107,4 +107,7 @@
     find: 'average, tax, SIP, P/E',
     clock: { zone: 'Asia/Kolkata', open: 555, close: 930, name: 'India time', source: 'BSE’s holiday notice', check: 'the BSE or NSE website' },
   });
+  // Holiday lists entered in the form on GitHub replace the list for that year.
+  const set = window.RATES_SET.holidays || {}, T = window.EE_TEXT;
+  T.holidays = [...T.holidays.filter((h) => !set[h[0].slice(0, 4)]), ...Object.values(set).flat()].sort((a, b) => (a[0] < b[0] ? -1 : 1));
 })();

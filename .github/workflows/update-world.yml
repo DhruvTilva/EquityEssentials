@@ -9,6 +9,7 @@ on:
 permissions:
   contents: write
   pages: write
+  issues: write
 
 # Shares a queue with the Indian update, so the two never push at the same time
 concurrency: update-actions
@@ -39,3 +40,10 @@ jobs:
       - name: Report a failed update
         if: steps.world.outcome == 'failure'
         run: exit 1
+      - name: Tell the owner
+        if: failure() && github.event_name == 'schedule'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "An update did not finish, so the site keeps its last good values. One failure is often a short outage at the official website. If this happens again on the next days, a page has probably changed. [See what happened]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)" > note.md
+          bash tools/open_issue.sh "World data update failed" note.md

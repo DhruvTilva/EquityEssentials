@@ -1,0 +1,183 @@
+"""Save one rate that the owner entered in the "Change a rate" form on GitHub.
+
+    RATE='India: PPF interest rate' VALUE=7.1 python3 tools/set_rate.py
+
+It writes assets/rates-set.js. A value outside the possible range is refused.
+"""
+import json
+import os
+import re
+import subprocess
+import sys
+import urllib.request
+from datetime import date
+
+OUT = "assets/rates-set.js"
+HEAD = '/* Written by tools/set_rate.py when the owner uses the "Change a rate" form on GitHub. Do not edit by hand. */\nwindow.RATES_SET = '
+IRS_PDF = r"https://www\.irs\.gov/pub/irs-drop/rp-\d\d-\d+\.pdf"
+HOLIDAY_NOTE = "Short Muhurat trading session, time to be announced"
+
+# Form choice: (country, [path of each number], lowest, highest)
+SINGLE = {
+    "India: PPF interest rate": ("in", ["ppf.rate"], 4, 13),
+    "India: tax on shares held up to 12 months": ("in", ["stcg"], 5, 45),
+    "India: tax on shares held over 12 months": ("in", ["ltcg"], 5, 45),
+    "India: tax-free gain each year (rupees)": ("in", ["ltcgExempt"], 0, 2000000),
+    "India: STT on delivery (percent)": ("in", ["seg.delivery.sttBuy", "seg.delivery.sttSell"], 0, 1),
+    "India: STT on intraday sell (percent)": ("in", ["seg.intraday.sttSell"], 0, 1),
+    "India: STT on futures sell (percent)": ("in", ["seg.futures.sttSell"], 0, 1),
+    "India: STT on options sell (percent)": ("in", ["seg.options.sttSell"], 0, 2),
+    "India: NSE charge on shares (percent)": ("in", ["seg.delivery.txn", "seg.intraday.txn"], 0.0001, 0.05),
+    "India: NSE charge on futures (percent)": ("in", ["seg.futures.txn"], 0.0001, 0.05),
+    "India: NSE charge on options (percent)": ("in", ["seg.options.txn"], 0.0001, 0.5),
+    "India: GST (percent)": ("in", ["gst"], 5, 40),
+    "UK: pension yearly limit": ("uk", ["pension"], 10000, 200000),
+    "Canada: taxed part of a profit (percent)": ("ca", ["inclusion"], 25, 100),
+    "Australia: super yearly limit before tax": ("au", ["cap"], 20000, 100000),
+    "Australia: super yearly limit after tax": ("au", ["afterTaxCap"], 80000, 400000),
+    "Australia: employer super (percent)": ("au", ["sg"], 9, 20),
+    "Australia: lowest income tax rate (percent)": ("au", ["income.1.1"], 5, 25),
+}
+OTHER = ["India: market holidays for a year", "US: new tax year (link to the IRS PDF)", "US: Roth IRA income limits for a year", "Canada: new tax year"]
+
+
+def put(tree, path, value):
+    *way, last = path.split(".")
+    for k in way:
+        tree = tree.setdefault(k, {})
+    tree[last] = value
+
+
+def number(s):
+    s = re.sub(r"[₹$£%,\s]", "", s)
+    if not re.fullmatch(r"\d+(\.\d+)?", s):
+        raise ValueError(f"'{s}' is not a number")
+    n = float(s)
+    return int(n) if n == int(n) else n
+
+
+def numbers(value, count, low, high):
+    n = [number(x) for x in value.split(";") if x.strip()]
+    if len(n) != count:
+        raise ValueError(f"expected {count} numbers with ; between them, got {len(n)}")
+    if not all(low <= x <= high for x in n):
+        raise ValueError(f"every number must be between {low} and {high}")
+    return n
+
+
+def tax_year(year, today):
+    if not re.fullmatch(r"20\d\d", year) or not today.year - 1 <= int(year) <= today.year + 1:
+        raise ValueError("type the year, for example " + str(today.year))
+    return year
+
+
+def irs(words):
+    """Income tax bands, long-term gains limits and standard deduction from an IRS inflation document."""
+    t = re.sub(r"\s+", " ", words)
+    m = re.search(r"Tax Rate Tables\. For taxable years beginning in (20\d\d), the tax rate tables", t)
+    if not m:
+        raise ValueError("this PDF does not hold the yearly tax tables")
+    year, usd = m[1], r"\$([\d,]+)"
+    new = {"income": {}, "gains": {}, "deduction": {}}
+    for key, table, nxt in (("joint", 1, 2), ("head", 2, 3), ("single", 3, 4)):
+        part = re.search(rf"TABLE {table} - Section.*?TABLE {nxt} - Section", t)[0]
+        tops = [number(x) for x in re.findall(rf"\bOver {usd}", part)]
+        rates = [int(x) for x in re.findall(r"(\d+)% of", part)]
+        if len(tops) != 6 or tops != sorted(tops) or rates != [10, 12, 22, 24, 32, 35, 37] or not 8000 < tops[0] < 60000:
+            raise ValueError(f"the {key} table looks different from other years")
+        new["income"][key] = tops + [None]
+    gains = re.search(rf"beginning in {year}, the maximum zero rate amounts.*?Estates and Trusts", t)[0]
+    ded = re.search(rf"beginning in {year}, the standard deduction amounts.*?Married Individuals Filing Separate", t)[0]
+    for key, name in (("joint", "Married Individuals Filing Joint Returns and"), ("head", "Heads of Household"), ("single", "All Other Individuals")):
+        new["gains"][key] = [number(x) for x in re.search(rf"{name}[^$]*{usd}[^$]*{usd}", gains).groups()]
+    for key, name in (("joint", "Married Individuals Filing Joint Returns"), ("head", "Heads of Household"), ("single", r"Unmarried Individuals \(other")):
+        new["deduction"][key] = number(re.search(rf"{name}[^$]*{usd}", ded)[1])
+    for key, (zero, fifteen) in new["gains"].items():
+        if not 30000 < zero < 250000 < fifteen < 1500000 or not 10000 < new["deduction"][key] < 100000:
+            raise ValueError("a number in the PDF looks wrong")
+    return year, new
+
+
+def pdf_words(url):
+    if not re.fullmatch(IRS_PDF, url):
+        raise ValueError("paste the full link of the IRS PDF, like https://www.irs.gov/pub/irs-drop/rp-26-35.pdf")
+    req = urllib.request.Request(url, headers={"User-Agent": "EquityEssentials-rate-check/1.0"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        data = r.read()
+    return subprocess.run(["pdftotext", "-layout", "-", "-"], input=data, capture_output=True, check=True).stdout.decode("utf-8", "replace")
+
+
+def holidays(value, year):
+    rows = []
+    for item in (x.strip() for x in value.split(";") if x.strip()):
+        m = re.fullmatch(r"(\d{4}-\d\d-\d\d)\s+(\w[\w .,'’()/&-]{1,60})", item)
+        if not m or not m[1].startswith(year):
+            raise ValueError(f"'{item}' should look like {year}-01-26 Republic Day")
+        if date.fromisoformat(m[1]).weekday() > 4:
+            raise ValueError(f"{m[1]} is a Saturday or Sunday. List weekday holidays only")
+        rows.append([m[1], m[2]] + ([HOLIDAY_NOTE] if re.search("la[kx]+?s?h?mi pujan", m[2], re.I) else []))
+    if not 8 <= len(rows) <= 25 or len({r[0] for r in rows}) != len(rows):
+        raise ValueError("give the whole list for the year, each date once")
+    return sorted(rows)
+
+
+def change(data, rate, value, year="", today=None, words=pdf_words):
+    today = today or date.today()
+    value, year = value.strip(), year.strip()
+    if rate in SINGLE:
+        country, paths, low, high = SINGLE[rate]
+        n = numbers(value, 1, low, high)[0]
+        for p in paths:
+            put(data, f"{country}.{p}", n)
+        if rate == "India: PPF interest rate":
+            q = (today.month - 1) // 3
+            put(data, "in.ppf.quarter", f"{['January to March', 'April to June', 'July to September', 'October to December'][q]} {today.year}")
+        if country == "au":
+            y = today.year - (today.month < 7)
+            put(data, "au.year", f"{y}-{(y + 1) % 100:02d}")
+    elif rate == "India: market holidays for a year":
+        y = tax_year(year, today)
+        data.setdefault("holidays", {})[y] = holidays(value, y)
+        return data
+    elif rate == "US: new tax year (link to the IRS PDF)":
+        country = "us"
+        y, new = irs(words(value))
+        tax_year(y, today)
+        data.setdefault("us", {}).setdefault("years", {}).setdefault(y, {}).update(new)
+    elif rate == "US: Roth IRA income limits for a year":
+        country, y = "us", tax_year(year, today)
+        a, b, c, d = numbers(value, 4, 100000, 600000)
+        if not a < b < d or not c < d:
+            raise ValueError("the order is: single start; single end; couple start; couple end")
+        put(data, f"us.years.{y}.roth", {"single": [a, b], "joint": [c, d]})
+    elif rate == "Canada: new tax year":
+        country, y = "ca", tax_year(year, today)
+        tfsa, rrsp, *tops = numbers(value, 6, 5000, 600000)
+        if tops != sorted(tops) or tfsa > 15000 or not 25000 < rrsp < 80000 or tops[0] < 40000:
+            raise ValueError("the order is: TFSA; RRSP; and the top of the first 4 federal tax bands")
+        put(data, f"ca.tfsa.{y}", tfsa)
+        put(data, f"ca.rrsp.{y}", rrsp)
+        put(data, f"ca.income.{y}", [[t, r] for t, r in zip(tops + [None], [14, 20.5, 26, 29, 33])])
+    else:
+        raise ValueError("unknown rate")
+    put(data, f"{country}.asOf", f"{today:%B %Y}")
+    return data
+
+
+def main():
+    with open(OUT, encoding="utf-8") as f:
+        data = json.loads(f.read().split("window.RATES_SET = ", 1)[1].rstrip().rstrip(";"))
+    try:
+        data = change(data, os.environ["RATE"], os.environ["VALUE"], os.environ.get("YEAR", ""))
+    except (ValueError, TypeError, AttributeError, OSError, subprocess.CalledProcessError) as e:
+        # GitHub shows this line at the top of the run.
+        print(f"::error title=Nothing was changed::{str(e).splitlines()[0]}")
+        return 1
+    with open(OUT, "w", encoding="utf-8") as f:
+        f.write(HEAD + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n")
+    print("saved", os.environ["RATE"])
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
