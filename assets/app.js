@@ -173,9 +173,9 @@
     fields(); update();
   }
   function toolPage(t) {
-    main.innerHTML = `<section class="band tool"><div class="head">${icon(t.icon, t.cat)}<div><h1>${esc(t.name)}</h1><p>${esc(t.d)}</p></div></div>
+    main.innerHTML = `<section class="band tool"><div class="head">${icon(t.icon, t.cat)}<div><h1>${esc(t.name)}</h1><p>${esc(t.d)}</p></div></div>${t.about ? `<div class="about"><h2>${esc(t.about[0])}</h2><p>${esc(t.about[1])}</p></div>` : ''}
       <div class="calc"><form class="form" autocomplete="off"></form><div class="out"></div></div>
-      <div class="notes"><div><h2>Watch out</h2><p>${esc(t.watch)}</p></div><div><h2>How it is worked out</h2><p>${esc(t.how)}</p></div></div>
+      <div class="notes">${t.about ? `<div><h2>When to use it</h2><p>${esc(t.use)}</p></div><div><h2>Example</h2><p>${esc(t.eg)}</p></div>` : ''}<div><h2>Watch out</h2><p>${esc(t.watch)}</p></div><div><h2>How it is worked out</h2><p>${esc(t.how)}</p></div></div>
       <h2 class="next">Try next</h2><ul class="cards three-up">${t.rel.map(byId).map((r) => `<li><a href="#${r.id}">${icon(r.icon, r.cat)}<b>${esc(r.name)}</b><span>${esc(r.d)}</span></a></li>`).join('')}</ul></section>`;
     $('.head', main).insertAdjacentHTML('beforeend', star(t));
     const form = $('form', main); form.onsubmit = () => false;

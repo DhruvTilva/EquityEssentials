@@ -323,6 +323,9 @@
           chart: balance(s.points, 'Savings left'),
         };
       },
+      about: ['What is SWP?', 'SWP means Systematic Withdrawal Plan. It is the reverse of a SIP: your savings stay invested in a mutual fund, and a fixed amount comes to your bank account every month.'],
+      use: 'Use it when you need regular income from savings, for example after you retire. It shows whether the money will last or run out too early.',
+      eg: 'You have ₹10 lakh earning 8% a year and take out ₹8,000 every month. After 10 years you have received ₹9.6 lakh and still have about ₹7.56 lakh left.',
       how: 'Each month the balance earns one-twelfth of the yearly return, then the withdrawal is taken out.',
       watch: 'Each withdrawal from a mutual fund is a sale, so part of it can be taxed as capital gains.',
       rel: ['retirement', 'inflation', 'sip'],
@@ -370,6 +373,9 @@
         if (x === null) return { err: 'No sensible yearly return fits these numbers.' };
         return { main: ['Yearly return (XIRR)', x, 'pct'], tone: x, rows: [['Total put in', put, 'inr'], ['Profit or loss', v.now - put, 'inr'], ['Simple return', (v.now / put - 1) * 100, 'pct']], say: `Your money earned ${F.pct(x)} a year, counting how long each amount was actually invested. This is the number to compare with an FD or an index fund.` };
       },
+      about: ['What is XIRR?', 'XIRR means Extended Internal Rate of Return. It is your real yearly return when you invested on different dates. Money invested for longer counts for more.'],
+      use: 'Use it for a SIP, or for shares and funds you bought at different times. If you invested only once, use CAGR instead.',
+      eg: 'You invest ₹1 lakh in January 2024 and ₹1 lakh more in January 2025. In January 2026 it is worth ₹2.3 lakh. That is a 15% profit in total, but only about 9.7% a year.',
       how: 'XIRR is the single yearly rate at which all your investments, each from its own date, grow to the final value.',
       watch: 'Over periods shorter than a year XIRR exaggerates. A 5% gain in one month shows as roughly 80% a year.',
       rel: ['cagr', 'sip', 'capital-gains'],

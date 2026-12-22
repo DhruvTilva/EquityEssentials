@@ -83,7 +83,7 @@ dt{color:var(--soft)}dd{margin:0;font-weight:600;text-align:right;font-variant-n
 .tip{position:absolute;top:26px;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;white-space:nowrap;box-shadow:0 4px 14px #0003}
 .tip b{font-size:16px}
 details{margin-top:16px}summary{cursor:pointer;font-weight:600;padding-block:10px}
-.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:24px 56px;margin-top:36px}.notes h2{margin-bottom:6px}
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:24px 56px;margin-top:36px}.notes h2{margin-bottom:6px}
 /* tables */
 .scroll{overflow-x:auto}
 table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
@@ -117,3 +117,4 @@ footer p{color:#c3c6cb;font-size:15px;margin-top:8px}footer nav{display:flex;fle
 @media(max-width:640px){.head .star span{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}.head .star{padding:0 4px}.head{flex-wrap:nowrap;gap:12px}}
 @media(min-width:861px){.calc>.form{position:sticky;top:62px}}
 #ca-table span{overflow-wrap:break-word}
+.about{margin:0 0 28px;max-width:760px}.about h2{margin-bottom:6px}

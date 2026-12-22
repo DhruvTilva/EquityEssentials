@@ -42,6 +42,7 @@ glossary: [
 ["SIP","Investing a fixed amount every month, automatically.","sip"],
 ["CAGR","The steady yearly rate that would turn your starting amount into your final amount.","cagr"],
 ["XIRR","Your yearly return when you put money in on different dates.","xirr"],
+["SWP","Systematic Withdrawal Plan: a fixed amount paid to you every month from money that stays invested.","swp"],
 ["Capital gains","Profit from selling an investment. How long you held it decides the tax rate.","capital-gains"],
 ["Diversification","Not keeping all your money in one place, so one failure cannot ruin you.","portfolio"],
 ["Futures","A contract to buy or sell later at a price fixed today. Losses can be larger than the money you put in.","option-payoff"],
