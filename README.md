@@ -1,6 +1,6 @@
 # Equity Essentials
 
-Stock market calculators and guides for Indian investors that explain the answer in plain words.
+Stock market calculators and guides for investors in India, the US, the UK, Canada and Australia that explain the answer in plain words.
 
 Live site: https://dhruvtilva.github.io/EquityEssentials/
 
@@ -19,17 +19,22 @@ Then open http://localhost:8000.
 | File | What it holds |
 |---|---|
 | `assets/calc.js` | The maths, plus all tax and charge rates in `RATES` |
-| `assets/tools.js` | Each calculator's inputs, results and explanations |
+| `assets/tools.js` | Calculators every country shares, and the list of countries |
+| `assets/in.js` | Calculators and home page order for India |
+| `assets/world-calc.js` | Rates (`WORLD`) and maths for the US, UK, Canada and Australia |
+| `assets/world.js` | Wording, starting numbers and extra tools for every country except India |
+| `assets/us.js`, `uk.js`, `ca.js`, `au.js` | Each country's own calculators, holidays, rates page and safety contacts |
+| `index.html`, `us/`, `uk/`, `ca/`, `au/` | One page per country. `data-country` picks the country |
 | `assets/content.js` | Dictionary, guides, scam checklist and books |
 | `assets/app.js` | Pages, forms, charts and search |
 | `assets/actions-*.json` | Refreshed twice a day from BSE by `tools/update_actions.py`, run by `.github/workflows/update-actions.yml`. |
 | `assets/market-*.json` | Results calendar, insider trades and watch lists. Refreshed by `tools/update_market.py` in the same run |
 
-When tax or exchange rates change, update `RATES` in `assets/calc.js`. The calculators and their wording both use it. Trading holidays are at the top of `assets/content.js`.
+When tax or exchange rates change, update `RATES` in `assets/calc.js`. The calculators and their wording both use it. Trading holidays are at the top of `assets/content.js`. For the other countries, update `WORLD` in `assets/world-calc.js` and `holidays` in the country's own file.
 
 ## Test
 
 ```bash
-node --test tests/calc.test.js
+node --test tests/calc.test.js tests/world-calc.test.js
 python3 -m unittest discover tests
 ```

@@ -118,3 +118,15 @@ footer p{color:#c3c6cb;font-size:15px;margin-top:8px}footer nav{display:flex;fle
 @media(min-width:861px){.calc>.form{position:sticky;top:62px}}
 #ca-table span{overflow-wrap:break-word}
 .about{margin:0 0 28px;max-width:760px}
+
+/* countries */
+.country{position:relative;margin:0}
+.country summary{list-style:none;display:flex;align-items:center;gap:8px;height:40px;padding:0 14px;border:1px solid light-dark(#8b8f96,#6d727a);border-radius:6px;font-size:15px;white-space:nowrap}
+.country summary::-webkit-details-marker{display:none}.country summary:hover{background:var(--panel)}
+.country i{font-style:normal;font-weight:500;color:var(--soft)}.country .short{display:none}
+.country div{position:absolute;right:0;top:46px;width:268px;padding:8px;background:var(--bg);border:1px solid light-dark(#8b8f96,#6d727a);border-radius:8px;box-shadow:0 14px 36px #0002}
+.country div a{justify-content:space-between;padding:0 12px;border-radius:5px}.country div a:hover{background:var(--panel)}
+.country div a[aria-current]{background:var(--panel);font-weight:700}
+.group{font-size:22px;margin:40px 0 16px;text-align:left}
+.home>.suggest{font-size:16px}.suggest a{display:inline-block;padding-block:8px}
+@media(max-width:700px){.top .country{margin-left:auto}.top .country~button{margin-left:0;width:40px;padding:10px}.country summary{height:36px;padding:0 11px}.country .full{display:none}.country .short{display:inline}.top{column-gap:10px}.brand{font-size:18px}}
