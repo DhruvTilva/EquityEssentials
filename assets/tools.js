@@ -31,15 +31,14 @@
   const growth = (p) => ({ x: p.map((q) => q.year), xl: 'Year', series: [{ n: 'Value', d: p.map((q) => q.value) }, { n: 'You put in', d: p.map((q) => q.invested) }] });
   const balance = (p, n) => ({ x: p.map((q) => q.year), xl: 'Year', series: [{ n, d: p.map((q) => q.value) }] });
 
-  const CATS = {
-    stocks: 'Buying and selling shares', value: 'Is the price fair?', invest: 'Growing money',
-    options: 'Futures and options', daily: 'Loans and everyday',
-  };
+  const CATS = { stocks: 'Shares', value: 'Fair price', invest: 'Investing', options: 'F&O', daily: 'Loans and more' };
 
   const TOOLS = [
     /* ---------- shares ---------- */
     {
-      id: 'average', cat: 'stocks', name: 'Stock average', q: 'I bought the same share at different prices. What is my average?',
+      id: 'average', cat: 'stocks', name: 'Stock average', d: 'Find your average price when you bought at different rates.',
+      icon: '<path d="M4 8h16M4 16h16"/><circle cx="8" cy="8" r="2.4"/><circle cx="16" cy="16" r="2.4"/>',
+      q: 'I bought the same share at different prices. What is my average?',
       f: [{ k: 'rows', l: 'Your purchases', cols: [['qty', 'Quantity'], ['price', 'Price ₹']], d: [[50, 1200], [30, 1050], [40, 940]] }, money('now', 'Price today', 1100, { opt: true })],
       run(v) {
         const a = C.average(v.rows), low = Math.min(...v.rows.map((r) => r.price)), high = Math.max(...v.rows.map((r) => r.price));
@@ -56,7 +55,9 @@
       rel: ['target-average', 'recovery', 'position-size'],
     },
     {
-      id: 'target-average', cat: 'stocks', name: 'Averaging down', q: 'My stock has fallen. How many more shares bring my average down?',
+      id: 'target-average', cat: 'stocks', name: 'Averaging down', d: 'See how many more shares bring your average down.',
+      icon: '<path d="M4 5l6 6 4-3 6 8"/><path d="M20 10v6h-6"/>',
+      q: 'My stock has fallen. How many more shares bring my average down?',
       f: [count('qty', 'Shares you hold', 100), money('avg', 'Your average price', 500), money('price', 'Price today', 400), money('target', 'Average you want', 450)],
       run(v) {
         const raw = C.sharesForTarget(v.qty, v.avg, v.price, v.target);
@@ -73,7 +74,9 @@
       rel: ['average', 'recovery', 'position-size'],
     },
     {
-      id: 'brokerage', cat: 'stocks', name: 'Brokerage and charges', q: 'What will I actually keep after brokerage, STT and other charges?',
+      id: 'brokerage', cat: 'stocks', name: 'Brokerage and charges', d: 'Know what you really keep after all charges.',
+      icon: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+      q: 'What will I actually keep after brokerage, STT and other charges?',
       f: [
         pick('seg', 'Type of trade', { delivery: 'Delivery: keep overnight or longer', intraday: 'Intraday: same-day shares', futures: 'Futures', options: 'Options (enter premium)' }),
         money('buy', 'Buy price', 1000), money('sell', 'Sell price', 1100), whole('qty', 'Quantity', 100),
@@ -96,7 +99,9 @@
       rel: ['capital-gains', 'position-size', 'average'],
     },
     {
-      id: 'capital-gains', cat: 'stocks', name: 'Capital gains tax', q: 'I sold shares at a profit. How much tax will I pay?',
+      id: 'capital-gains', cat: 'stocks', name: 'Capital gains tax', d: 'Check the tax on shares you sold at a profit.',
+      icon: '<path d="M5 19L19 5"/><circle cx="7.5" cy="7.5" r="2.5"/><circle cx="16.5" cy="16.5" r="2.5"/>',
+      q: 'I sold shares at a profit. How much tax will I pay?',
       f: [pick('term', 'How long did you hold?', { long: 'More than 12 months', short: '12 months or less' }), money('buy', 'Total bought for', 500000), money('sell', 'Total sold for', 800000), money('cost', 'Charges, except STT', 0, { zero: true }), money('used', 'Long-term gains already booked this year', 0, { zero: true })],
       run(v) {
         const t = C.capitalGains(v.term, v.buy, v.sell, v.cost, v.used), other = C.capitalGains(v.term === 'long' ? 'short' : 'long', v.buy, v.sell, v.cost, v.used);
@@ -113,7 +118,9 @@
       rel: ['brokerage', 'dividend-yield', 'xirr'],
     },
     {
-      id: 'position-size', cat: 'stocks', name: 'Position size', q: 'How many shares should I buy so one bad trade does not hurt me?',
+      id: 'position-size', cat: 'stocks', name: 'Position size', d: 'Decide how many shares are safe to buy.',
+      icon: '<path d="M12 3l7 3v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
+      q: 'How many shares should I buy so one bad trade does not hurt me?',
       f: [money('capital', 'Money you trade with', 500000), perc('risk', 'Most you will lose on this trade', 1, { max: 100 }), money('entry', 'Buy price', 500), money('stop', 'Stop-loss price', 480), money('target', 'Target price', 550, { opt: true })],
       run(v) {
         if (v.stop >= v.entry) return { err: 'For a buy trade, the stop-loss has to be below the buy price.' };
@@ -129,7 +136,9 @@
       rel: ['brokerage', 'recovery', 'pivot'],
     },
     {
-      id: 'recovery', cat: 'stocks', name: 'Loss recovery', q: 'My investment is down. How much must it rise to get back to even?',
+      id: 'recovery', cat: 'stocks', name: 'Loss recovery', d: 'See how much a fallen share must rise to break even.',
+      icon: '<path d="M4 6l5 9 4-4 7 7"/><path d="M4 20h16" stroke-dasharray="2 3"/>',
+      q: 'My investment is down. How much must it rise to get back to even?',
       f: [money('put', 'Money invested', 100000), money('now', 'Worth now', 65000), perc('rate', 'Return you expect from here, per year', 12)],
       run(v) {
         if (v.now >= v.put) return { err: 'You are not in a loss, so there is nothing to recover.' };
@@ -146,7 +155,9 @@
       rel: ['average', 'target-average', 'position-size'],
     },
     {
-      id: 'bonus-split', cat: 'stocks', name: 'Bonus and split', q: 'The company announced a bonus or split. What happens to my shares?',
+      id: 'bonus-split', cat: 'stocks', name: 'Bonus and split', d: 'See your shares and price after a bonus or split.',
+      icon: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><path d="M16.5 13.500v6M13.5 16.500h6"/>',
+      q: 'The company announced a bonus or split. What happens to my shares?',
       f: [pick('kind', 'What was announced?', { bonus: 'Bonus shares', split: 'Stock split' }), whole('qty', 'Shares you hold', 100), money('avg', 'Your average price', 1500), count('x', 'New shares', 1, { lk: { bonus: 'Bonus shares you get', split: 'Old face value ₹' } }), count('y', 'For every', 2, { lk: { bonus: 'For every … shares held', split: 'New face value ₹' } })],
       labelBy: 'kind', preset: { k: 'kind', map: { bonus: { x: 1, y: 2 }, split: { x: 10, y: 2 } } },
       run(v) {
@@ -162,7 +173,9 @@
       rel: ['average', 'dividend-yield', 'capital-gains'],
     },
     {
-      id: 'dividend-yield', cat: 'stocks', name: 'Dividend income', q: 'How much dividend will I receive, and is it a good yield?',
+      id: 'dividend-yield', cat: 'stocks', name: 'Dividend income', d: 'Work out the dividend income from your shares.',
+      icon: '<circle cx="12" cy="12" r="8"/><path d="M9 8h6M9 11h6M13 8c2 5-2 5-4 5l4 4"/>',
+      q: 'How much dividend will I receive, and is it a good yield?',
       f: [money('price', 'Share price', 400), money('dps', 'Dividend per share in a year', 16), whole('qty', 'Shares you hold', 250), perc('tax', 'Your income tax slab', 20, { zero: true, max: 50 })],
       run(v) {
         const y = (v.dps / v.price) * 100, inc = v.dps * v.qty, tds = inc > 10000 ? inc * 0.1 : 0;
@@ -177,7 +190,9 @@
       rel: ['ratios', 'bonus-split', 'capital-gains'],
     },
     {
-      id: 'pivot', cat: 'stocks', name: 'Pivot points', q: 'Where are today’s support and resistance levels?',
+      id: 'pivot', cat: 'stocks', name: 'Pivot points', d: 'Get today’s support and resistance levels.',
+      icon: '<path d="M4 5h16M4 19h16" stroke-dasharray="3 3"/><path d="M4 14l5-4 4 4 7-5"/>',
+      q: 'Where are today’s support and resistance levels?',
       f: [money('h', 'Previous day high', 1250), money('l', 'Previous day low', 1200), money('c', 'Previous day close', 1235)],
       run(v) {
         if (v.h < v.l || v.c > v.h || v.c < v.l) return { err: 'The close has to be between the low and the high.' };
@@ -195,7 +210,9 @@
 
     /* ---------- valuation ---------- */
     {
-      id: 'ratios', cat: 'value', name: 'P/E, P/B and ROE', q: 'Is this share cheap or expensive?',
+      id: 'ratios', cat: 'value', name: 'P/E, P/B and ROE', d: 'Check if a share is cheap or expensive.',
+      icon: '<path d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.5 6h5zM19 7l-2.5 6h5z"/>',
+      q: 'Is this share cheap or expensive?',
       f: [money('price', 'Share price', 1500), money('eps', 'Earnings per share (EPS), last 12 months', 60), money('bv', 'Book value per share', 400), perc('g', 'Expected yearly profit growth', 15), perc('fd', 'Fixed deposit rate, to compare', 7)],
       run(v) {
         const pe = v.price / v.eps, ey = 100 / pe, peg = pe / v.g;
@@ -210,7 +227,9 @@
       rel: ['graham', 'dcf', 'dividend-yield'],
     },
     {
-      id: 'graham', cat: 'value', name: 'Graham number', q: 'What is the most a careful investor would pay?',
+      id: 'graham', cat: 'value', name: 'Graham number', d: 'Find the most a careful investor would pay.',
+      icon: '<path d="M3 12l3 0 3 7 5-14h7"/>',
+      q: 'What is the most a careful investor would pay?',
       f: [money('eps', 'Earnings per share (EPS)', 60), money('bv', 'Book value per share', 400), money('price', 'Share price', 900)],
       run(v) {
         const g = C.graham(v.eps, v.bv), m = (1 - v.price / g) * 100;
@@ -224,7 +243,9 @@
       rel: ['ratios', 'dcf', 'position-size'],
     },
     {
-      id: 'dcf', cat: 'value', name: 'Fair value (DCF)', q: 'What is the whole business worth, based on the cash it makes?',
+      id: 'dcf', cat: 'value', name: 'Fair value (DCF)', d: 'Estimate what the whole business is worth.',
+      icon: '<path d="M4 20V9l8-5 8 5v11z"/><path d="M9 20v-6h6v6"/>',
+      q: 'What is the whole business worth, based on the cash it makes?',
       f: [money('fcf', 'Free cash flow last year, ₹ crore', 500), perc('g', 'Growth for the next years', 12, { neg: true, zero: true }), years('n', 'For how many years', 10, { max: 30 }), perc('tg', 'Growth after that', 5, { zero: true }), perc('r', 'Return you want', 12), money('debt', 'Debt minus cash, ₹ crore', 300, { neg: true, zero: true }), count('sh', 'Number of shares, crore', 20), money('price', 'Share price', 550)],
       run(v) {
         if (v.r <= v.tg) return { err: 'The return you want has to be higher than the growth after the first years.' };
@@ -242,7 +263,9 @@
 
     /* ---------- investing ---------- */
     {
-      id: 'sip', cat: 'invest', name: 'SIP', q: 'If I invest every month, how much will I have?',
+      id: 'sip', cat: 'invest', name: 'SIP', d: 'See what investing every month can grow into.',
+      icon: '<path d="M5 20v-4M10 20v-7M15 20V9M20 20V4"/>',
+      q: 'If I invest every month, how much will I have?',
       f: [money('m', 'Every month', 10000), perc('r', RET, 12, { max: 50 }), years('n', 'For how long', 15), perc('step', 'Raise the amount every year by', 10, { zero: true, max: 100 }), perc('inf', 'Inflation', 6, { zero: true, max: 30 })],
       run(v) {
         const s = C.sip(v.m, v.r, v.n, v.step), flat = C.sip(v.m, v.r, v.n), real = s.value / (1 + v.inf / 100) ** v.n;
@@ -257,7 +280,9 @@
       rel: ['goal', 'swp', 'inflation'],
     },
     {
-      id: 'goal', cat: 'invest', name: 'Goal planner', q: 'I need a certain amount by a certain year. How much should I invest?',
+      id: 'goal', cat: 'invest', name: 'Goal planner', d: 'Find the monthly amount to reach your goal.',
+      icon: '<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/>',
+      q: 'I need a certain amount by a certain year. How much should I invest?',
       f: [money('goal', 'What it costs today', 2000000), years('n', 'Years until you need it', 12), perc('inf', 'Price rise per year', 6, { zero: true, max: 30 }), perc('r', RET, 11, { max: 50 }), money('saved', 'Already saved for this', 200000, { zero: true }), perc('step', 'Raise the amount every year by', 5, { zero: true, max: 100 })],
       run(v) {
         const need = v.goal * (1 + v.inf / 100) ** v.n, have = C.sip(0, v.r, v.n, 0, v.saved).value, gap = Math.max(0, need - have), m = C.sipForGoal(gap, v.r, v.n, v.step), late = v.n > 2 ? C.sipForGoal(Math.max(0, need - C.sip(0, v.r, v.n - 2, 0, v.saved).value), v.r, v.n - 2, v.step) : 0;
@@ -272,7 +297,9 @@
       rel: ['sip', 'inflation', 'retirement'],
     },
     {
-      id: 'lumpsum', cat: 'invest', name: 'Lump sum', q: 'If I invest once and leave it, what does it become?',
+      id: 'lumpsum', cat: 'invest', name: 'Lump sum', d: 'See what a one-time investment becomes.',
+      icon: '<ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.500v11c0 1.7 3 3 7 3s7-1.3 7-3v-11M5 12c0 1.7 3 3 7 3s7-1.3 7-3"/>',
+      q: 'If I invest once and leave it, what does it become?',
       f: [money('p', 'Amount', 100000), perc('r', RET, 12, { max: 50 }), years('n', 'For how long', 10), pick('f', 'Interest added', { 1: 'Once a year (mutual funds, shares)', 4: 'Every 3 months (most bank FDs)', 12: 'Every month' })],
       run(v) {
         const s = C.lumpsum(v.p, v.r, v.n, +v.f), dbl = Math.log(2) / (+v.f * Math.log(1 + v.r / 100 / +v.f));
@@ -283,7 +310,9 @@
       rel: ['sip', 'cagr', 'inflation'],
     },
     {
-      id: 'swp', cat: 'invest', name: 'Monthly income (SWP)', q: 'If I take money out every month, how long will my savings last?',
+      id: 'swp', cat: 'invest', name: 'Monthly income (SWP)', d: 'Check how long your savings last with monthly income.',
+      icon: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M12 13v4M10 15.500l2 2 2-2"/>',
+      q: 'If I take money out every month, how long will my savings last?',
       f: [money('c', 'Your savings', 5000000), money('w', 'Take out every month', 35000), perc('r', RET, 8, { zero: true, max: 50 }), years('n', 'Check for how long', 25), perc('step', 'Raise the withdrawal every year by', 5, { zero: true, max: 100 })],
       run(v) {
         const s = C.swp(v.c, v.w, v.r, v.n, v.step), first = ((v.w * 12) / v.c) * 100;
@@ -299,7 +328,9 @@
       rel: ['retirement', 'inflation', 'sip'],
     },
     {
-      id: 'retirement', cat: 'invest', name: 'Retirement', q: 'How much do I need to stop working?',
+      id: 'retirement', cat: 'invest', name: 'Retirement', d: 'Find how much you need to stop working.',
+      icon: '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.600L7 7M17 17l1.4 1.400M5.6 18.400L7 17M17 7l1.4-1.4"/>',
+      q: 'How much do I need to stop working?',
       f: [money('expense', 'Monthly spending today', 50000), whole('age', 'Your age', 30, { max: 99 }), whole('retire', 'Stop working at', 60, { max: 99 }), whole('life', 'Plan until age', 85, { max: 110 }), money('saved', 'Already saved', 500000, { zero: true }), perc('inflation', 'Inflation', 6, { zero: true, max: 30 }), perc('pre', 'Return before retirement', 11, { max: 50 }), perc('post', 'Return after retirement', 7, { max: 50 })],
       run(v) {
         if (!(v.age < v.retire && v.retire < v.life)) return { err: 'The ages have to go in order: your age, retirement age, then plan-until age.' };
@@ -315,7 +346,9 @@
       rel: ['swp', 'goal', 'ppf'],
     },
     {
-      id: 'cagr', cat: 'invest', name: 'CAGR', q: 'My money grew over some years. What was the yearly return?',
+      id: 'cagr', cat: 'invest', name: 'CAGR', d: 'Turn total growth into a yearly return.',
+      icon: '<path d="M4 19c8 0 12-5 15-13"/><path d="M14 6h5v5"/>',
+      q: 'My money grew over some years. What was the yearly return?',
       f: [money('from', 'Started with', 100000), money('to', 'Became', 250000), count('n', 'Years', 6, { u: 'years' }), perc('fd', 'Compare with', 7)],
       run(v) {
         const c = C.cagr(v.from, v.to, v.n), alt = v.from * (1 + v.fd / 100) ** v.n;
@@ -326,7 +359,9 @@
       rel: ['xirr', 'lumpsum', 'inflation'],
     },
     {
-      id: 'xirr', cat: 'invest', name: 'XIRR', q: 'I invested at different times. What is my real return?',
+      id: 'xirr', cat: 'invest', name: 'XIRR', d: 'Get your true return when you invested on different dates.',
+      icon: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 16l2-2 1.5 1.500L15 13"/>',
+      q: 'I invested at different times. What is my real return?',
       f: [{ k: 'rows', l: 'Money you put in', cols: [['date', 'Date'], ['amount', 'Amount ₹']], d: [['2023-01-10', 50000], ['2023-09-15', 30000], ['2024-06-20', 40000]] }, money('now', 'Worth now, plus anything you took out', 165000), { k: 'on', l: 'As of', type: 'date', d: '2026-12-01' }],
       run(v) {
         const last = Date.parse(v.on), flows = v.rows.map((r) => ({ t: Date.parse(r.date), amount: -r.amount }));
@@ -340,7 +375,9 @@
       rel: ['cagr', 'sip', 'capital-gains'],
     },
     {
-      id: 'inflation', cat: 'invest', name: 'Inflation', q: 'What will today’s money be worth later?',
+      id: 'inflation', cat: 'invest', name: 'Inflation', d: 'See what today’s money will be worth later.',
+      icon: '<path d="M6 8h12l-1 12H7zM9 8a3 3 0 0 1 6 0"/><path d="M12 17v-5M10 14l2-2 2 2"/>',
+      q: 'What will today’s money be worth later?',
       f: [money('p', 'Amount today', 100000), perc('inf', 'Inflation', 6, { max: 50 }), years('n', 'Years from now', 20), perc('r', 'Return on your savings', 7, { zero: true, max: 50 })],
       run(v) {
         const k = (1 + v.inf / 100) ** v.n, real = ((1 + v.r / 100) / (1 + v.inf / 100) - 1) * 100;
@@ -351,7 +388,9 @@
       rel: ['goal', 'retirement', 'sip'],
     },
     {
-      id: 'ppf', cat: 'invest', name: 'PPF', q: 'What will my PPF account grow to?',
+      id: 'ppf', cat: 'invest', name: 'PPF', d: 'Work out how your PPF account will grow.',
+      icon: '<path d="M4 10l8-6 8 6zM6 10v8M10 10v8M14 10v8M18 10v8M4 20h16"/>',
+      q: 'What will my PPF account grow to?',
       f: [money('y', 'Every year', 150000, { max: 150000, min: 500 }), perc('r', 'Interest rate', 7.1), years('n', 'Years', 15, { min: 15, max: 50 })],
       run(v) {
         const p = C.ppf(v.y, v.r, v.n);
@@ -364,7 +403,9 @@
 
     /* ---------- options ---------- */
     {
-      id: 'option-payoff', cat: 'options', name: 'Option profit', q: 'If the price moves, what do I make or lose on this option?',
+      id: 'option-payoff', cat: 'options', name: 'Option profit', d: 'See the profit or loss on a call or put.',
+      icon: '<path d="M3 16h8l9-10"/><path d="M3 12h18" stroke-dasharray="2 3"/>',
+      q: 'If the price moves, what do I make or lose on this option?',
       f: [pick('type', 'Option', { call: 'Call (price goes up)', put: 'Put (price goes down)' }), pick('side', 'You are', { buy: 'Buying', sell: 'Selling (writing)' }), money('k', 'Strike price', 1000), money('p', 'Premium per share', 25), whole('lot', 'Lot size', 500), whole('lots', 'Lots', 1), money('spot', 'Price at expiry, your guess', 1050)],
       run(v) {
         const u = v.lot * v.lots, call = v.type === 'call', buy = v.side === 'buy', be = call ? v.k + v.p : v.k - v.p, pay = (s) => C.optionPnl(v.type, v.side, v.k, v.p, u, s), cost = v.p * u, now = pay(v.spot);
@@ -381,7 +422,9 @@
       rel: ['option-price', 'brokerage', 'position-size'],
     },
     {
-      id: 'option-price', cat: 'options', name: 'Option price and Greeks', q: 'Is this option’s premium fair, and what moves it?',
+      id: 'option-price', cat: 'options', name: 'Option price and Greeks', d: 'Check a fair premium, with Delta, Theta and Vega.',
+      icon: '<path d="M3 19c5 0 5-13 9-13s4 13 9 13"/><path d="M12 6v13"/>',
+      q: 'Is this option’s premium fair, and what moves it?',
       f: [pick('type', 'Option', { call: 'Call', put: 'Put' }), money('s', 'Price now', 1000), money('k', 'Strike price', 1020), count('days', 'Days to expiry', 20), perc('vol', 'Implied volatility', 24), perc('r', 'Risk-free rate', 6.5, { zero: true })],
       run(v) {
         const b = C.blackScholes(v.type, v.s, v.k, v.days, v.vol, v.r);
@@ -397,7 +440,9 @@
 
     /* ---------- everyday ---------- */
     {
-      id: 'emi', cat: 'daily', name: 'Loan EMI', q: 'What will my monthly instalment be, and what does the loan really cost?',
+      id: 'emi', cat: 'daily', name: 'Loan EMI', d: 'Find your monthly instalment and total interest.',
+      icon: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 12h4M10 15h4"/>',
+      q: 'What will my monthly instalment be, and what does the loan really cost?',
       f: [money('p', 'Loan amount', 3000000), perc('r', 'Interest rate', 8.5, { zero: true, max: 60 }), years('n', 'For how long', 20, { max: 40 })],
       run(v) {
         const e = C.emi(v.p, v.r, v.n * 12), s = v.n > 5 ? C.emi(v.p, v.r, (v.n - 5) * 12) : null;
@@ -408,7 +453,9 @@
       rel: ['sip', 'inflation', 'percentage'],
     },
     {
-      id: 'percentage', cat: 'daily', name: 'Percentage', q: 'What percent is that, or how much has it changed?',
+      id: 'percentage', cat: 'daily', name: 'Percentage', d: 'Work out any percentage or change.',
+      icon: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/>',
+      q: 'What percent is that, or how much has it changed?',
       f: [pick('mode', 'Work out', { change: 'Change from one number to another', of: 'A percent of a number', is: 'One number as a percent of another' }), count('a', 'From', 250, { neg: true, lk: { change: 'From', of: 'Percent', is: 'Number' } }), count('b', 'To', 310, { neg: true, lk: { change: 'To', of: 'Of', is: 'Out of' } })],
       labelBy: 'mode',
       run(v) {
@@ -422,6 +469,10 @@
       rel: ['recovery', 'cagr', 'average'],
     },
   ];
+
+  // Fields that start hidden under “More options”, so each form opens short.
+  const MORE = {'brokerage': ['brokerPct', 'brokerCap', 'dp'], 'capital-gains': ['cost', 'used'], 'position-size': ['target'], 'recovery': ['rate'], 'dividend-yield': ['tax'], 'ratios': ['g', 'fd'], 'dcf': ['tg', 'r', 'debt'], 'sip': ['step', 'inf'], 'goal': ['inf', 'saved', 'step'], 'lumpsum': ['f'], 'swp': ['step', 'n'], 'retirement': ['life', 'inflation', 'pre', 'post'], 'cagr': ['fd'], 'inflation': ['r'], 'ppf': ['r', 'n'], 'option-price': ['r']};
+  for (const t of TOOLS) for (const f of t.f) f.more = (MORE[t.id] || []).includes(f.k);
 
   window.EE = { TOOLS, CATS, F, words, months };
 })();

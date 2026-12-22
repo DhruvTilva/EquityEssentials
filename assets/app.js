@@ -21,6 +21,17 @@
   }
 
   /* ---------- shared pieces ---------- */
+  const icon = (path, cat) => `<svg class="ic ${cat}" viewBox="0 0 24 24" aria-hidden="true">${path.replace(/<path d="([^z"]*)"/g, '<path fill="none" d="$1"')}</svg>`; // only closed shapes get the light tint
+  // Tools on the home page that are not calculators: [id, name, card text, category, icon]
+  const OTHER = [
+    ['portfolio', 'Portfolio tracker', 'Track your holdings, profit and biggest risk.', 'stocks', '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/>'],
+    ['actions', 'Dividend and bonus history', 'Search past dividends, bonuses, splits and buybacks.', 'stocks', '<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/>'],
+    ['scam-check', 'Scam checker', 'Check a tip, app or group before you pay.', 'learn', '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'],
+    ['first-share', 'Buy your first share', 'Eight simple steps for complete beginners.', 'learn', '<path d="M5 21V4M5 5h13l-3 4 3 4H5"/>'],
+    ['glossary', 'Dictionary', 'Market words explained in simple language.', 'learn', '<path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/>'],
+    ['rates', 'Tax and charge rates', 'All current STT, stamp duty and tax rates.', 'learn', '<path d="M4 5h16v14H4zM4 10h16M10 10v9"/>'],
+    ['mutual-funds', 'Choose a mutual fund', 'What to check before you invest in a fund.', 'learn', '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5M8.5 12l2-2 1.5 1.5 2-2"/>'],
+  ];
   const PAGES = [
     ['first-share', 'How to buy your first share', 'Eight steps, from opening an account to checking results.'],
     ['scam-check', 'Is this tip a scam?', 'Tick what applies to a tip, app or group and see how risky it looks.'],
@@ -30,8 +41,7 @@
     ['books', 'Books worth reading', 'Well-known books on money and investing.'],
   ];
   const starred = () => store.get('stars', []);
-  const star = (t) => `<button class="star" type="button" data-star="${t.id}" aria-pressed="${starred().includes(t.id)}" aria-label="Save ${esc(t.name)} to your favourites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg></button>`;
-  const ask = (list, st = true) => `<ul class="ask">${list.map((t) => `<li><a href="#${t.id}"><b>${esc(t.q)}</b><span>${esc(t.name)}</span></a>${st ? star(t) : ''}</li>`).join('')}</ul>`;
+  const star = (t) => `<button class="star" type="button" data-star="${t.id}" aria-pressed="${starred().includes(t.id)}" aria-label="Save ${esc(t.name)} to your favourites"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.3L12 17.4l-5.6 3 1.1-6.3L3 9.7l6.2-.9z"/></svg><span>Favourite</span></button>`;
   const pages = (list) => `<ul class="ask">${list.map(([id, n, d]) => `<li><a href="#${id}"><b>${esc(n)}</b><span>${esc(d)}</span></a></li>`).join('')}</ul>`;
   const table = (head, rows, cls = '') => `<table class="${cls}"><thead><tr>${head.map((h, i) => `<th${i ? ' class="n"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td data-l="${esc(head[i])}"${i ? ' class="n"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   document.addEventListener('click', (e) => {
@@ -112,8 +122,8 @@
   }
   const readable = (f, x) => (f.u === '₹' && Math.abs(x) >= 1e5 ? words(+x) : '');
 
-  // Draws one calculator's form and live result. `mini` is the short version on the home page.
-  function mountTool(t, formEl, outEl, mini) {
+  // Draws one calculator's form and live result.
+  function mountTool(t, formEl, outEl) {
     const state = saved(t);
     const field = (f) => {
       const id = `${t.id}-${f.k}`, name = f.lk && t.labelBy ? f.lk[state[t.labelBy]] : f.l;
@@ -122,22 +132,24 @@
       if (f.type === 'date') return `<div><label for="${id}">${esc(f.l)}</label><input type="date" id="${id}" data-k="${f.k}" value="${esc(state[f.k])}"></div>`;
       return `<div><label for="${id}">${esc(name)}${f.opt ? ' <span class="soft">(optional)</span>' : ''}</label><div class="in${f.u === '₹' ? ' pre' : ''}"><input type="number" step="any" inputmode="decimal" id="${id}" data-k="${f.k}" value="${esc(state[f.k])}">${f.u ? `<i>${f.u}</i>` : ''}</div><div class="hint">${esc(f.help || readable(f, state[f.k]))}</div></div>`;
     };
-    const fields = () => { formEl.innerHTML = (mini ? t.f.slice(0, 1) : t.f).map(field).join(''); };
+    const fields = () => { 
+      const more = t.f.filter((f) => f.more), open = $('details', formEl)?.open;
+      formEl.innerHTML = t.f.filter((f) => !f.more).map(field).join('') + (more.length ? `<details class="more"${open ? ' open' : ''}><summary>More options</summary><div class="form">${more.map(field).join('')}</div></details>` : '');
+    };
     let result;
     const update = () => {
-      const p = parse(t, state); if (mini && p.v) p.v.now = 0; // the price field is only on the full page
-      result = p.v ? t.run(p.v) : p;
+      const p = parse(t, state); result = p.v ? t.run(p.v) : p;
       $$('[aria-invalid]', formEl).forEach((e) => e.removeAttribute('aria-invalid'));
-      if (p.k) $(`[data-k="${p.k}"]`, formEl)?.setAttribute('aria-invalid', 'true');
+      if (p.k) { const el = $(`[data-k="${p.k}"]`, formEl); el.setAttribute('aria-invalid', 'true'); const d = el.closest('details'); if (d) d.open = true; }
       if (!result.err && (!Number.isFinite(result.main[1]) && result.main[2] !== 'x')) result = { err: 'These numbers do not give a sensible answer. Check them and try again.' };
       if (result.err) { outEl.innerHTML = `<p class="err" role="status">${esc(result.err)}</p>`; return; }
       const [l, val, f] = result.main, cls = result.tone > 0 ? 'up' : result.tone < 0 ? 'down' : '';
-      outEl.innerHTML = `<div role="status"><span class="soft">${esc(l)}</span><div class="big ${mini ? '' : cls}">${esc(F[f](val))}</div><p class="say">${esc(result.say)}</p></div>`
-        + (mini ? '' : `<dl>${result.rows.map(([a, b, c]) => `<div><dt>${esc(a)}</dt><dd>${esc(F[c](b))}</dd></div>`).join('')}</dl><div class="chart"></div>`
+      outEl.innerHTML = `<div role="status"><span class="soft">${esc(l)}</span><div class="big ${cls}">${esc(F[f](val))}</div><p class="say">${esc(result.say)}</p></div>`
+        + `<dl>${result.rows.map(([a, b, c]) => `<div><dt>${esc(a)}</dt><dd>${esc(F[c](b))}</dd></div>`).join('')}</dl><div class="chart"></div>`
           + (result.chart ? `<details><summary>See the numbers ${result.chart.xf ? 'as a table' : 'year by year'}</summary><div class="scroll">${table([result.chart.xl, ...result.chart.series.map((s) => s.n)], result.chart.x.map((x, i) => [result.chart.xf ? F[result.chart.xf](x) : F.num(x), ...result.chart.series.map((s) => F.inr(s.d[i]))]))}</div></details>` : '')
           + (result.table ? `<div class="scroll" style="margin-top:18px">${table(result.table.head, result.table.rows)}</div>` : '')
-          + '<div class="row" style="margin-top:20px"><button class="b" type="button" data-copy>Copy result</button><button class="b" type="button" data-reset>Start again</button></div>');
-      if (!mini && result.chart) drawChart($('.chart', outEl), result.chart);
+          + '<div class="row" style="margin-top:20px"><button class="b" type="button" data-copy>Copy result</button><button class="b" type="button" data-reset>Start again</button></div>';
+      if (result.chart) drawChart($('.chart', outEl), result.chart);
     };
     formEl.oninput = (e) => {
       const el = e.target, k = el.dataset.k; if (!k) return;
@@ -161,10 +173,11 @@
     fields(); update();
   }
   function toolPage(t) {
-    main.innerHTML = `<section class="band"><p class="crumb"><a href="#calculators">All calculators</a></p><div class="head"><div><h1>${esc(t.name)}</h1><p>${esc(t.q)}</p></div>${star(t)}</div>
-      <div class="calc"><form class="form" onsubmit="return false" autocomplete="off"></form><div class="out"></div></div></section>
-      <section class="band" style="background:var(--panel)"><div class="notes"><div><h2>Watch out</h2><p>${esc(t.watch)}</p></div><div><h2>How it is worked out</h2><p>${esc(t.how)}</p></div></div></section>
-      <section class="band"><h2>Useful next</h2>${ask(t.rel.map(byId), false)}</section>`;
+    main.innerHTML = `<section class="band tool"><div class="head">${icon(t.icon, t.cat)}<div><h1>${esc(t.name)}</h1><p>${esc(t.d)}</p></div></div>
+      <div class="calc"><form class="form" autocomplete="off"></form><div class="out"></div></div>
+      <div class="notes"><div><h2>Watch out</h2><p>${esc(t.watch)}</p></div><div><h2>How it is worked out</h2><p>${esc(t.how)}</p></div></div>
+      <h2 class="next">Try next</h2><ul class="cards three-up">${t.rel.map(byId).map((r) => `<li><a href="#${r.id}">${icon(r.icon, r.cat)}<b>${esc(r.name)}</b><span>${esc(r.d)}</span></a></li>`).join('')}</ul></section>`;
+    $('.head', main).insertAdjacentHTML('beforeend', star(t));
     const form = $('form', main); form.onsubmit = () => false;
     mountTool(t, form, $('.out', main));
   }
@@ -173,7 +186,7 @@
   const EXTRA = { brokerage: 'zerodha groww charges stt gst', 'capital-gains': 'ltcg stcg income tax', goal: 'child education house', retirement: 'fire pension', 'option-price': 'delta theta vega black scholes', 'option-payoff': 'call put f&o', emi: 'home car loan', lumpsum: 'fd fixed deposit mutual fund', ratios: 'pe pb roe valuation', 'position-size': 'risk reward stop loss', portfolio: 'holdings profit loss tracker', actions: 'dividend bonus split buyback rights' };
   const INDEX = [
     ...TOOLS.map((t) => ({ id: t.id, n: t.name, d: t.q })),
-    { id: 'portfolio', n: 'Portfolio tracker', d: 'See all your holdings, profit and risk together.' }, { id: 'actions', n: 'Corporate actions', d: 'Past dividends, bonuses, splits, rights and buybacks.' },
+    { id: 'portfolio', n: 'Portfolio tracker', d: 'See all your holdings, profit and risk together.' }, { id: 'actions', n: 'Dividend and bonus history', d: 'Past dividends, bonuses, splits, rights and buybacks.' },
     ...PAGES.map(([id, n, d]) => ({ id, n, d })), ...T.glossary.map(([n, d, id]) => ({ id: id || 'glossary', n, d, w: 1 })),
   ];
   const search = (q) => {
@@ -181,22 +194,25 @@
     if (!ws.length) return [];
     return INDEX.map((e) => ({ e, s: ws.reduce((s, w) => s + (e.n.toLowerCase().includes(w) ? 5 : 0) + ((e.d + ' ' + (e.w ? '' : EXTRA[e.id] || '')).toLowerCase().includes(w) ? 2 : 0), 0) - (e.w || 0) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).slice(0, 7).map((r) => r.e);
   };
-  function marketStatus() {
-    const n = new Date(Date.now() + 330 * 6e4), m = n.getUTCHours() * 60 + n.getUTCMinutes(), d = n.getUTCDay();
-    const on = d > 0 && d < 6 && m >= 555 && m < 930;
-    return `${on ? 'Within' : 'Outside'} NSE share trading hours (Monday to Friday, 9:15 am to 3:30 pm). Exchange holidays are not included.`;
-  }
+  let cat = 'all';
   function home() {
-    const s = starred().map(byId).filter(Boolean);
-    main.innerHTML = `<section class="band hero"><div><h1>The stock market, worked out and explained</h1><p>Ask your question, enter your numbers, and read what the answer means for you.</p>
-      <div class="find"><input id="q" type="search" autocomplete="off" aria-label="Search calculators and terms" placeholder="Try “averaging”, “tax” or “what is P/E”"><div class="hits" id="hits"></div></div><p class="clock">${marketStatus()}</p></div>
-      <div class="slip"><h2>What is my average price?</h2><form class="form"></form><div style="margin-top:16px" class="res"></div><p style="margin-top:12px;font-size:16px"><a href="#average">Open the full calculator</a></p></div></section>
-      ${s.length ? `<section class="band"><h2>Your favourites</h2>${ask(s)}</section>` : ''}
-      <section class="band"><h2>What do you want to know?</h2>${ask(['target-average', 'brokerage', 'capital-gains', 'position-size', 'recovery', 'ratios', 'sip', 'goal', 'xirr'].map(byId))}<a class="b main" href="#calculators">See all ${TOOLS.length} calculators</a></section>
-      <section class="band sun"><h2>New to all this? Start here</h2><div class="three"><div><h3>Buy your first share</h3><p>Eight steps, from opening an account to knowing when to sell.</p><a class="big" style="font-size:17px" href="#first-share">Read the steps</a></div><div><h3>Check a tip before you pay</h3><p>Answer ten quick questions about a tip, app or group.</p><a class="big" style="font-size:17px" href="#scam-check">Check it now</a></div><div><h3>Understand the words</h3><p>${T.glossary.length} market terms, each explained in a sentence or two.</p><a class="big" style="font-size:17px" href="#glossary">Open the dictionary</a></div></div></section>
-      <section class="band"><h2>Keep track</h2>${pages([['portfolio', 'Portfolio tracker', 'Your holdings, profit and biggest risk. Saved only on this device.'], ['actions', 'Corporate actions', 'Search past dividends, bonuses, splits, rights and buybacks.'], ['rates', 'Tax and charge rates', 'What the government and exchange take on each trade.']])}</section>`;
-    const form = $('.slip form'); form.onsubmit = () => false;
-    mountTool(byId('average'), form, $('.res'), true);
+    const cards = [...TOOLS.map((t) => [t.id, t.name, t.d, t.cat, t.icon]), ...OTHER];
+    const order = ['average', 'brokerage', 'sip', 'capital-gains', 'target-average', 'portfolio', 'position-size', 'ratios', 'scam-check', 'first-share'];
+    const rank = (c) => (order.indexOf(c[0]) + 1 || 99);
+    cards.sort((x, y) => rank(x) - rank(y));
+    const tabs = { all: 'All', fav: 'Favourites', ...CATS, learn: 'Learn' };
+    main.innerHTML = `<section class="band home"><h1>Simple tools for the stock market</h1><p>Pick a tool, enter your numbers and get a clear answer. Free, no account needed.</p>
+      <div class="find"><input id="q" type="search" autocomplete="off" aria-label="Search tools and market words" placeholder="Search: average, tax, SIP, P/E…"><div class="hits" id="hits"></div></div>
+      <div class="tabs" role="group" aria-label="Filter tools">${Object.entries(tabs).map(([k, n]) => `<button type="button" data-cat="${k}">${esc(n)}</button>`).join('')}</div>
+      <ul class="cards"></ul></section>`;
+    const list = $('.cards');
+    const show = () => {
+      const fav = starred(), hit = cards.filter((c) => cat === 'all' || (cat === 'fav' ? fav.includes(c[0]) : c[3] === cat));
+      $$('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === cat));
+      list.innerHTML = hit.map(([id, n, d, c, i]) => `<li><a href="#${id}">${icon(i, c)}<b>${esc(n)}</b><span>${esc(d)}</span></a></li>`).join('') || '<li class="none">Open a calculator and tap its star to keep it here.</li>';
+    };
+    $('.tabs').onclick = (e) => { if (e.target.dataset.cat) { cat = e.target.dataset.cat; show(); } };
+    show();
     const q = $('#q'), hits = $('#hits');
     q.oninput = () => {
       const r = search(q.value);
@@ -204,7 +220,6 @@
     };
     q.onkeydown = (e) => { if (e.key === 'Enter') { const a = $('a', hits); if (a) location.hash = a.hash; } if (e.key === 'Escape') { q.value = ''; hits.innerHTML = ''; } };
   }
-  const calculators = () => { main.innerHTML = `<section class="band"><h1>All calculators</h1><p style="margin:12px 0 36px">Pick the question closest to yours. Star the ones you use often and they appear on your home page.</p>${Object.entries(CATS).map(([k, n]) => `<h2>${n}</h2>${ask(TOOLS.filter((t) => t.cat === k))}`).join('')}</section>`; };
 
   /* ---------- portfolio ---------- */
   function portfolio() {
@@ -252,12 +267,12 @@
   const day = (d) => new Date(d + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
   const MEAN = { Dividend: 'Cash paid to shareholders for each share they hold.', Bonus: 'Free extra shares. 1:2 means one free share for every two held. The price adjusts down.', Split: 'Each share is divided into smaller ones. The price adjusts down.', Buyback: 'The company offers to buy back its own shares.', Rights: 'Existing shareholders may buy new shares at a set price.', Demerger: 'A business is separated into its own company.', Meeting: 'A shareholders’ meeting. No payout by itself.' };
   async function actions() {
-    main.innerHTML = '<section class="band"><h1>Corporate actions</h1><p style="margin-top:12px">Loading the records…</p></section>';
+    main.innerHTML = '<section class="band"><h1>Dividend and bonus history</h1><p style="margin-top:12px">Loading the records…</p></section>';
     try { if (!actionsData) { const r = await fetch('assets/corporate-actions.json'); if (!r.ok) throw 0; actionsData = await r.json(); } } catch { if (route() === 'actions') $('p', main).textContent = 'The records could not be loaded. Check your connection and open this page again.'; return; }
     if (route() !== 'actions') return;
     const all = actionsData, from = all.at(-1).d, to = all[0].d;
     let page = 0;
-    main.innerHTML = `<section class="band"><h1>Corporate actions</h1><p style="margin-top:12px">Look up what a company has paid or announced: dividends, bonuses, splits, rights and buybacks.</p><p class="note"><strong>Past records only.</strong> These NSE records run from ${day(from)} to ${day(to)}. For upcoming dates, check the NSE website.</p>
+    main.innerHTML = `<section class="band"><h1>Dividend and bonus history</h1><p style="margin-top:12px">Look up what a company has paid or announced: dividends, bonuses, splits, rights and buybacks.</p><p class="note"><strong>Past records only.</strong> These NSE records run from ${day(from)} to ${day(to)}. For upcoming dates, check the NSE website.</p>
       <div class="filters"><div><label for="ca-q">Company or symbol</label><input id="ca-q" type="search" autocomplete="off" placeholder="For example, TCS"></div><div><label for="ca-t">Type</label><select id="ca-t"><option value="">All except meetings</option>${Object.keys(MEAN).map((t) => `<option>${t}</option>`).join('')}</select></div><div><label for="ca-y">Year</label><select id="ca-y"><option value="">All</option><option>2024</option><option>2023</option></select></div></div><div id="ca"></div></section>`;
     const q = $('#ca-q'), t = $('#ca-t'), y = $('#ca-y'), box = $('#ca');
     const draw = () => {
@@ -287,7 +302,7 @@
   }
   const steps = (title, intro, list) => { main.innerHTML = `<section class="band">${back}<h1>${title}</h1><p style="margin-top:12px">${intro}</p><ol class="steps">${list.map(([h, d, id]) => `<li><h3>${esc(h)}</h3><p>${esc(d)}${open(id)}</p></li>`).join('')}</ol></section>`; };
   function scam() {
-    main.innerHTML = `<section class="band">${back}<h1>Is this tip a scam?</h1><p style="margin-top:12px">Think of the tip, app, group or adviser. Tick everything that is true.</p><div class="calc"><fieldset class="checks" style="margin-top:0" aria-label="Warning signs">${T.scam.map(([s], i) => `<label><input type="checkbox" id="sc-${i}" value="${i}">${esc(s)}</label>`).join('')}</fieldset><div class="out" role="status"></div></div></section>
+    main.innerHTML = `<section class="band">${back}<h1>Is this tip a scam?</h1><p style="margin-top:12px">Think of the tip, app, group or adviser. Tick everything that is true.</p><div class="calc"><fieldset class="checks" style="margin:0" aria-label="Warning signs">${T.scam.map(([s], i) => `<label><input type="checkbox" id="sc-${i}" value="${i}">${esc(s)}</label>`).join('')}</fieldset><div class="out" role="status"></div></div></section>
       <section class="band sun"><h2>Already sent money?</h2><p style="margin-top:12px;font-size:18px">Call the national cyber fraud helpline on <strong>1930</strong> straight away and report it at <strong>cybercrime.gov.in</strong>. Tell your bank too. The first few hours matter most. Complaints about registered brokers and advisers go to SEBI at <strong>scores.sebi.gov.in</strong>.</p></section>`;
     const out = $('.out', main), box = $('.checks', main);
     const draw = () => {
@@ -308,7 +323,7 @@
 
   /* ---------- routing ---------- */
   const VIEWS = {
-    home, calculators, portfolio, actions, learn: () => learn(), glossary: () => learn(true), rates, books, about, 'scam-check': scam,
+    home, calculators: home, portfolio, actions, learn: () => learn(), glossary: () => learn(true), rates, books, about, 'scam-check': scam,
     'first-share': () => steps('How to buy your first share', 'Take these in order. Nothing here needs to be done in a hurry.', T.firstShare),
     principles: () => steps('Ten principles of investing', 'Simple habits that protect you from most expensive mistakes.', T.principles),
     'mutual-funds': () => steps('Choosing a mutual fund', 'Work through these before you put money in a fund.', T.mutualFunds),
@@ -322,8 +337,8 @@
     scrollTo({ top: 0, behavior: 'instant' });
     observer?.disconnect();
     if (t) toolPage(t); else (VIEWS[id] || home)();
-    const h = $('h1', main).textContent; document.title = id === 'home' || (!t && !VIEWS[id]) ? 'Equity Essentials' : `${h} | Equity Essentials`;
-    const sec = t ? 'calculators' : PAGES.some((p) => p[0] === id) || id === 'glossary' ? 'learn' : id;
+    const h = $('h1', main).textContent; document.title = id === 'home' || id === 'calculators' || (!t && !VIEWS[id]) ? 'Equity Essentials' : `${h} | Equity Essentials`;
+    const sec = t || id === 'calculators' ? 'home' : PAGES.some((p) => p[0] === id) || id === 'glossary' ? 'learn' : id;
     $$('.top nav a').forEach((a) => (a.hash === '#' + sec ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     if (!first) main.focus({ preventScroll: true }); first = false;
   }
