@@ -1,0 +1,33 @@
+name: Update corporate actions
+
+on:
+  schedule:
+    # 8:23 am and 6:23 pm India time, every day
+    - cron: '53 2,12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: update-actions
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover tests
+      - run: python3 tools/update_actions.py
+      - name: Save and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/actions-recent.json assets/actions-archive.json
+          git commit -m 'Update corporate actions'
+          git push
+          # A push made by a workflow does not always rebuild the site, so ask for it.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"

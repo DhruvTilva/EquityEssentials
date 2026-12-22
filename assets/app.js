@@ -25,7 +25,7 @@
   // Tools on the home page that are not calculators: [id, name, card text, category, icon]
   const OTHER = [
     ['portfolio', 'Portfolio tracker', 'Track your holdings, profit and biggest risk.', 'stocks', '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/>'],
-    ['actions', 'Dividend and bonus history', 'Search past dividends, bonuses, splits and buybacks.', 'stocks', '<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/>'],
+    ['actions', 'Dividends, bonuses, splits', 'See upcoming dates and what companies paid before.', 'stocks', '<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/>'],
     ['scam-check', 'Scam checker', 'Check a tip, app or group before you pay.', 'learn', '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'],
     ['first-share', 'Buy your first share', 'Eight simple steps for complete beginners.', 'learn', '<path d="M5 21V4M5 5h13l-3 4 3 4H5"/>'],
     ['glossary', 'Dictionary', 'Market words explained in simple language.', 'learn', '<path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/>'],
@@ -186,7 +186,7 @@
   const EXTRA = { brokerage: 'zerodha groww charges stt gst', 'capital-gains': 'ltcg stcg income tax', goal: 'child education house', retirement: 'fire pension', 'option-price': 'delta theta vega black scholes', 'option-payoff': 'call put f&o', emi: 'home car loan', lumpsum: 'fd fixed deposit mutual fund', ratios: 'pe pb roe valuation', 'position-size': 'risk reward stop loss', portfolio: 'holdings profit loss tracker', actions: 'dividend bonus split buyback rights' };
   const INDEX = [
     ...TOOLS.map((t) => ({ id: t.id, n: t.name, d: t.q })),
-    { id: 'portfolio', n: 'Portfolio tracker', d: 'See all your holdings, profit and risk together.' }, { id: 'actions', n: 'Dividend and bonus history', d: 'Past dividends, bonuses, splits, rights and buybacks.' },
+    { id: 'portfolio', n: 'Portfolio tracker', d: 'See all your holdings, profit and risk together.' }, { id: 'actions', n: 'Dividends, bonuses, splits', d: 'Upcoming and past dividends, bonuses, splits, rights and buybacks.' },
     ...PAGES.map(([id, n, d]) => ({ id, n, d })), ...T.glossary.map(([n, d, id]) => ({ id: id || 'glossary', n, d, w: 1 })),
   ];
   const search = (q) => {
@@ -263,32 +263,62 @@
   }
 
   /* ---------- corporate actions ---------- */
-  let actionsData;
+  const actionFiles = {};
+  const loadActions = (name) => (actionFiles[name] ??= fetch(`assets/actions-${name}.json`).then((r) => { if (!r.ok) throw 0; return r.json(); }).catch((e) => { delete actionFiles[name]; throw e; }));
+  let shown = [];
   const day = (d) => new Date(d + 'T00:00').toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-  const MEAN = { Dividend: 'Cash paid to shareholders for each share they hold.', Bonus: 'Free extra shares. 1:2 means one free share for every two held. The price adjusts down.', Split: 'Each share is divided into smaller ones. The price adjusts down.', Buyback: 'The company offers to buy back its own shares.', Rights: 'Existing shareholders may buy new shares at a set price.', Demerger: 'A business is separated into its own company.', Meeting: 'A shareholders’ meeting. No payout by itself.' };
+  const MEAN = { Dividend: 'Cash paid to shareholders for each share they hold.', Bonus: 'Free extra shares. 1:2 means one free share for every two held. The price adjusts down.', Split: 'Each share is divided into smaller ones. The price adjusts down.', Buyback: 'The company offers to buy back its own shares.', Rights: 'Existing shareholders may buy new shares at a set price.', Demerger: 'A business is separated into its own company.', Meeting: 'A shareholders’ meeting. No payout by itself.', Other: 'Changes such as mergers and reductions of capital.' };
+  // Says in one sentence what an entry means for someone who owns the share.
+  function meaning(r) {
+    const p = r.p, ratio = p.match(/(\d+)\s*:\s*(\d+)/), rs = p.match(/from\s+r[se]\.?\s*([\d.]+).*?to\s+r[se]\.?\s*([\d.]+)/i);
+    if (r.v) return `You get ${F.inr2(r.v).replace(/\.00$/, '')} for every share you own.`;
+    if (r.t === 'Bonus' && ratio) return `You get ${ratio[1]} free share${ratio[1] === '1' ? '' : 's'} for every ${ratio[2]} you own. The price adjusts down.`;
+    if (r.t === 'Split' && rs && +rs[1] % +rs[2] === 0) return `Each share becomes ${+rs[1] / +rs[2]} shares. The price adjusts down.`;
+    if (/income distribution/i.test(p)) return 'The trust pays out income for every unit you own.';
+    if (/consolidation/i.test(p)) return 'Several shares are combined into one. The price adjusts up.';
+    if (/amalgamation/i.test(p)) return 'The company is merging with another one.';
+    if (/reduction of capital/i.test(p)) return 'The company is cancelling some of its share capital. Read its notice.';
+    if (/suspension/i.test(p)) return 'Trading is suspended under a rescue plan. Read the company’s notice.';
+    return MEAN[r.t];
+  }
+  const until = (d) => { const n = Math.round((Date.parse(d) - Date.parse(new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10))) / 864e5); return n === 0 ? 'Today: too late to qualify' : n === 1 ? 'Tomorrow' : n > 1 ? `In ${n} days` : ''; };
   async function actions() {
-    main.innerHTML = '<section class="band"><h1>Dividend and bonus history</h1><p style="margin-top:12px">Loading the records…</p></section>';
-    try { if (!actionsData) { const r = await fetch('assets/corporate-actions.json'); if (!r.ok) throw 0; actionsData = await r.json(); } } catch { if (route() === 'actions') $('p', main).textContent = 'The records could not be loaded. Check your connection and open this page again.'; return; }
+    main.innerHTML = '<section class="band"><h1>Dividends, bonuses and splits</h1><p style="margin-top:12px">Loading the records…</p></section>';
+    let recent;
+    try { recent = await loadActions('recent'); } catch { if (route() === 'actions') $('p', main).textContent = 'The records could not be loaded. Check your connection and open this page again.'; return; }
     if (route() !== 'actions') return;
-    const all = actionsData, from = all.at(-1).d, to = all[0].d;
+    const iso = (d) => new Date(d - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), today = iso(Date.now()), back = iso(Date.now() - 30 * 864e5);
+    // The archive is a much larger file, so it is only fetched when someone picks older dates.
+    let all = recent.rows, whole = false;
+    const up = all.filter((r) => r.d >= today).reverse(), years = [];
+    for (let n = +today.slice(0, 4); n >= 2023; n--) years.push(n);
+    const { updated } = recent, age = updated ? (Date.now() - Date.parse(updated)) / 864e5 : Infinity;
     let page = 0;
-    main.innerHTML = `<section class="band"><h1>Dividend and bonus history</h1><p style="margin-top:12px">Look up what a company has paid or announced: dividends, bonuses, splits, rights and buybacks.</p><p class="note"><strong>Past records only.</strong> These NSE records run from ${day(from)} to ${day(to)}. For upcoming dates, check the NSE website.</p>
-      <div class="filters"><div><label for="ca-q">Company or symbol</label><input id="ca-q" type="search" autocomplete="off" placeholder="For example, TCS"></div><div><label for="ca-t">Type</label><select id="ca-t"><option value="">All except meetings</option>${Object.keys(MEAN).map((t) => `<option>${t}</option>`).join('')}</select></div><div><label for="ca-y">Year</label><select id="ca-y"><option value="">All</option><option>2024</option><option>2023</option></select></div></div><div id="ca"></div></section>`;
+    main.innerHTML = `<section class="band"><h1>Dividends, bonuses and splits</h1><p style="margin-top:12px">See what companies have announced and what they paid before. To receive a benefit, buy the share before its ex-date.</p>
+      <p class="hint" style="margin-top:10px">${updated ? `Updated ${new Date(updated).toLocaleString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}. ` : ''}Source: BSE. Checked twice a day.</p>${age > 4 ? `<p class="note"><strong>These records may be out of date.</strong> Check the exchange website before you act.</p>` : ''}
+      <div class="filters"><div><label for="ca-q">Company or symbol</label><input id="ca-q" type="search" autocomplete="off" placeholder="For example, TCS"></div><div><label for="ca-t">Type</label><select id="ca-t"><option value="">All types</option>${Object.keys(MEAN).map((t) => `<option>${t}</option>`).join('')}</select></div><div><label for="ca-y">When</label><select id="ca-y">${up.length ? '<option value="up">Upcoming</option><option value="30">Last 30 days</option>' : ''}<option value="">All dates</option>${years.map((y) => `<option>${y}</option>`).join('')}</select></div></div><div id="ca"></div></section>`;
     const q = $('#ca-q'), t = $('#ca-t'), y = $('#ca-y'), box = $('#ca');
-    const draw = () => {
+    const draw = async () => {
+      if (!whole && y.value !== 'up' && y.value !== '30') {
+        box.innerHTML = '<p role="status">Loading older records…</p>';
+        try { all = [...recent.rows, ...(await loadActions('archive')).rows]; whole = true; } catch { box.innerHTML = '<p class="note">Older records could not be loaded. Check your connection and choose the dates again.</p>'; return; }
+        if (!box.isConnected) return;
+      }
       const s = q.value.trim().toLowerCase();
-      let hit = all.filter((r) => (t.value ? r.t === t.value : r.t !== 'Meeting') && r.d.startsWith(y.value));
+      const w = y.value, pool = w === 'up' ? up : w === '30' ? all.filter((r) => r.d < today && r.d >= back) : all.filter((r) => r.d.startsWith(w));
+      let hit = pool.filter((r) => (t.value ? r.t === t.value : r.t !== 'Meeting' && r.t !== 'Other'));
       if (s) { const exact = hit.filter((r) => r.s.toLowerCase() === s); hit = exact.length ? exact : hit.filter((r) => (r.s + ' ' + r.c).toLowerCase().includes(s)); }
+      shown = hit;
       const pages = Math.ceil(hit.length / 25); page = Math.max(0, Math.min(page, pages - 1));
       const div = hit.filter((r) => r.v), one = s && hit.length && new Set(hit.map((r) => r.s)).size === 1;
-      box.innerHTML = `<p>${one && div.length ? `<strong>${esc(hit[0].c)}</strong> paid ${div.length} dividend${div.length > 1 ? 's' : ''} in these records, ${F.inr2(div.reduce((a, r) => a + r.v, 0))} a share in total.` : `${F.num(hit.length)} record${hit.length === 1 ? '' : 's'}.`} ${t.value ? esc(MEAN[t.value]) : ''}</p>`
-        + (hit.length ? `<table class="stack" id="ca-table" style="margin-top:12px"><thead><tr><th>Company</th><th>Type</th><th>Details</th><th class="n">Ex-date</th></tr></thead><tbody>${hit.slice(page * 25, page * 25 + 25).map((r) => `<tr><td>${esc(r.c)}<br><span class="soft">${esc(r.s)}</span></td><td data-l="Type">${r.t}</td><td data-l="Details">${esc(r.p)}</td><td class="n" data-l="Ex-date" style="white-space:nowrap">${day(r.d)}</td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:16px"><button class="b" data-p="-1"${page ? '' : ' disabled'}>Newer</button><span>Page ${page + 1} of ${pages}</span><button class="b" data-p="1"${page < pages - 1 ? '' : ' disabled'}>Older</button></div>` : '<p class="note">No match. Try part of the company name, or change the type or year.</p>');
+      box.innerHTML = `<p>${one && div.length ? `<strong>${esc(hit[0].c)}</strong> ${w === 'up' ? 'has announced' : 'has'} ${div.length} dividend${div.length > 1 ? 's' : ''} in this list, ${F.inr2(div.reduce((a, r) => a + r.v, 0))} a share in total.` : `${F.num(hit.length)} record${hit.length === 1 ? '' : 's'}.`} ${t.value ? esc(MEAN[t.value]) : ''}</p>`
+        + (hit.length ? `<table class="stack" id="ca-table" style="margin-top:12px"><thead><tr><th>Company</th><th>Type</th><th>What it means</th><th class="n">Ex-date</th></tr></thead><tbody>${hit.slice(page * 25, page * 25 + 25).map((r) => `<tr><td>${esc(r.c)}<br><span class="soft">${esc(r.s)}</span></td><td data-l="Type">${r.t}</td><td data-l="What it means"><span>${esc(meaning(r))}<br><span class="soft">${esc(r.p)}</span></span></td><td class="n" data-l="Ex-date" style="white-space:nowrap"><span>${day(r.d)}${until(r.d) ? `<br><strong>${until(r.d)}</strong>` : ''}</span></td></tr>`).join('')}</tbody></table><div class="row" style="margin-top:16px"><button class="b" data-p="-1"${page ? '' : ' disabled'}>Previous</button><span>Page ${page + 1} of ${pages}</span><button class="b" data-p="1"${page < pages - 1 ? '' : ' disabled'}>Next</button></div>` : (w === 'up' && s ? '<p class="note">Nothing upcoming for that company. Choose “All dates” to see its history.</p>' : '<p class="note">No match. Try part of the company name, or change the type or dates.</p>'));
     };
     q.oninput = t.onchange = y.onchange = () => { page = 0; draw(); };
     box.onclick = (e) => { const p = +e.target.dataset.p; if (p) { page += p; draw(); $('.filters').scrollIntoView(); } };
     draw();
   }
-  addEventListener('claude:export', (e) => { if (actionsData && $('#ca-table')) e.detail.setRows('#ca-table', actionsData.map((r) => ({ Company: `${r.c} (${r.s})`, Type: r.t, Details: r.p, 'Ex-date': r.d }))); });
+  addEventListener('claude:export', (e) => { if ($('#ca-table')) e.detail.setRows('#ca-table', shown.map((r) => ({ Company: `${r.c} (${r.s})`, Type: r.t, Details: r.p, 'Ex-date': r.d }))); });
 
   /* ---------- learn ---------- */
   const back = '<p class="crumb"><a href="#learn">Learn</a></p>';

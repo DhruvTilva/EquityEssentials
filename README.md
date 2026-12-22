@@ -22,7 +22,7 @@ Then open http://localhost:8000.
 | `assets/tools.js` | Each calculator's inputs, results and explanations |
 | `assets/content.js` | Dictionary, guides, scam checklist and books |
 | `assets/app.js` | Pages, forms, charts and search |
-| `assets/corporate-actions.json` | Built from the NSE exports by `tools/build-data.py` |
+| `assets/actions-*.json` | Refreshed twice a day from BSE by `tools/update_actions.py`, run by `.github/workflows/update-actions.yml`. |
 
 When tax or exchange rates change, update `RATES` in `assets/calc.js`, then check the wording in `assets/tools.js` and the profit table in `assets/app.js`.
 
@@ -30,4 +30,5 @@ When tax or exchange rates change, update `RATES` in `assets/calc.js`, then chec
 
 ```bash
 node --test tests/calc.test.js
+python3 -m unittest discover tests
 ```
