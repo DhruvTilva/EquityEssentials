@@ -73,7 +73,7 @@
         for (let i = 0; i < 60; i++) { await wait(4000); run = await lastRun(FORM, '&event=workflow_dispatch'); if (run && run.id !== before && run.status === 'completed') break; run = null; }
         if (!run) say('This is taking longer than usual. Look at the Actions page on GitHub in a few minutes.', 'bad');
         else if (run.conclusion === 'success') say(`Done. Before: ${r.v(P)}. Now: ${value.value.trim()}. The site shows it in a few minutes.`, 'good');
-        else say('Nothing was changed. ' + (await why(run)), 'bad');
+        else say('Nothing was changed. ' + (run.conclusion === 'cancelled' ? 'Another update was running. Please try again.' : await why(run)), 'bad');
       } catch (x) { say(x.status === 403 || x.status === 404 ? 'Nothing was changed. This key may not update the site. It needs “Actions: Read and write” for EquityEssentials.' : 'Something went wrong. Check your connection, then look at the site before you try again.', 'bad'); }
       send.disabled = false;
     };
