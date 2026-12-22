@@ -22,6 +22,7 @@ Then open http://localhost:8000.
 | `assets/tools.js` | Calculators every country shares, and the list of countries |
 | `assets/in.js` | Calculators and home page order for India |
 | `assets/world-calc.js` | Rates (`WORLD`) and maths for the US, UK, Canada and Australia |
+| `privacy/`, `terms/`, `contact/` | Plain pages, the same for every country. Before ads start, turn on Google's own consent message in AdSense (Privacy & messaging) and check that the privacy policy still matches |
 | `admin/` | The owner's page: every rate, and a button to change it. It opens only with the owner's GitHub key |
 | `admin/rates.js` | The one list of rates used by the admin page, the reminders and the before/now tables |
 | `tools/stamp.py` | Run after any change in `assets/`. It gives the files a new version, so browsers never mix old and new ones |

@@ -9,7 +9,8 @@ Actions rewrite have no version, because they change without the pages changing.
 import hashlib
 import re
 
-PAGES = ["index.html", "us/index.html", "uk/index.html", "ca/index.html", "au/index.html", "admin/index.html"]
+PAGES = ["index.html", "us/index.html", "uk/index.html", "ca/index.html", "au/index.html", "admin/index.html",
+         "privacy/index.html", "terms/index.html", "contact/index.html"]
 LIVE = {"rates-set.js", "world-live.js"}
 LINK = re.compile(r'((?:src|href)="(?:\.\./)?assets/)([\w-]+\.(?:js|css))(?:\?v=\w+)?"')
 

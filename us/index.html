@@ -21,7 +21,7 @@
 <link rel="manifest" href="../manifest.webmanifest">
 <meta name="theme-color" content="#0b45d9">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../assets/site.css?v=27ab6c96">
+<link rel="stylesheet" href="../assets/site.css?v=68178bb6">
 <script>try{const t=localStorage.getItem('ee.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
@@ -37,18 +37,18 @@
 <main id="main" tabindex="-1"><section class="band"><h1>Equity Essentials</h1><p>Stock market calculators that explain the answer in plain words.</p><noscript>Please turn on JavaScript to use the calculators.</noscript></section></main>
 <footer>
   <div><strong>Equity Essentials</strong><p>For learning and planning. This is not investment or tax advice, and Equity Essentials is not a registered adviser. Nothing you type leaves your device.</p></div>
-  <nav aria-label="More"><a href="#rates">Tax rates and limits</a><a href="#scam-check">Scam check</a><a href="#holidays">Market holidays</a><a href="#about">About</a><a href="mailto:mr.perfect@gmail.com">mr.perfect@gmail.com</a></nav>
+  <nav aria-label="More"><a href="#rates">Tax rates and limits</a><a href="#scam-check">Scam check</a><a href="#holidays">Market holidays</a><a href="#about">About</a><a href="../contact/">Contact</a><a href="../privacy/">Privacy</a><a href="../terms/">Terms</a></nav>
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../assets/rates-set.js"></script>
-<script src="../assets/calc.js?v=27ab6c96"></script>
+<script src="../assets/calc.js?v=68178bb6"></script>
 <script src="../assets/world-live.js"></script>
-<script src="../assets/world-calc.js?v=27ab6c96"></script>
-<script src="../assets/tools.js?v=27ab6c96"></script>
-<script src="../assets/content.js?v=27ab6c96"></script>
-<script src="../assets/world.js?v=27ab6c96"></script>
-<script src="../assets/us.js?v=27ab6c96"></script>
-<script src="../assets/app.js?v=27ab6c96"></script>
+<script src="../assets/world-calc.js?v=68178bb6"></script>
+<script src="../assets/tools.js?v=68178bb6"></script>
+<script src="../assets/content.js?v=68178bb6"></script>
+<script src="../assets/world.js?v=68178bb6"></script>
+<script src="../assets/us.js?v=68178bb6"></script>
+<script src="../assets/app.js?v=68178bb6"></script>
 <script>/* If the tools did not start, the browser may hold an old file. Get every file again, once. */
 addEventListener('load',()=>{let s;try{s=sessionStorage}catch(e){return}if(window.EE_READY){s.removeItem('ee.retry');return}if(s.getItem('ee.retry')){document.querySelector('#main p').textContent='The tools did not load. Please refresh the page, or try another browser.';return}s.setItem('ee.retry','1');Promise.all([...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(x=>fetch(x.src||x.href,{cache:'reload'}))).then(()=>location.reload())})</script>
 </body>
