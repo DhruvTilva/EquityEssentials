@@ -2,14 +2,16 @@
 
     python3 tools/stamp.py
 
-Run it after any change to a file in assets/. A new version makes browsers fetch
+Run it after any change to a file in assets/ or to a menu. It also writes the page of every
+tool (tools/pages.js). A new version makes browsers fetch
 all the files again, so old and new ones are never mixed. The files that GitHub
 Actions rewrite have no version, because they change without the pages changing.
 """
 import hashlib
 import re
+import subprocess
 
-PAGES = ["index.html", "us/index.html", "uk/index.html", "ca/index.html", "au/index.html", "admin/index.html",
+PAGES = ["in/index.html", "us/index.html", "uk/index.html", "ca/index.html", "au/index.html", "admin/index.html",
          "privacy/index.html", "terms/index.html", "contact/index.html"]
 LIVE = {"rates-set.js", "world-live.js"}
 LINK = re.compile(r'((?:src|href)="(?:\.\./)?assets/)([\w-]+\.(?:js|css))(?:\?v=\w+)?"')
@@ -33,3 +35,4 @@ if __name__ == "__main__":
             with open(p, "w", encoding="utf-8") as f:
                 f.write(new)
             print("updated", p)
+    subprocess.run(["node", "tools/pages.js"], check=True)

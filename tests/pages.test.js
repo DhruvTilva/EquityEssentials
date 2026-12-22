@@ -1,0 +1,30 @@
+const { test } = require('node:test');
+const assert = require('node:assert');
+const fs = require('fs'), path = require('path');
+const { build } = require('../tools/pages.js');
+const out = build(), pages = Object.entries(out).filter(([f]) => f.endsWith('.html')), DIR = path.join(__dirname, '..');
+
+test('every page on disk is current (run python3 tools/stamp.py)', () => {
+  assert.deepEqual(Object.keys(out).filter((f) => !fs.existsSync(path.join(DIR, f)) || fs.readFileSync(path.join(DIR, f), 'utf8') !== out[f]), []);
+});
+test('every link and file on every page exists', () => {
+  const bad = new Set();
+  for (const [f, html] of pages) for (const [, link] of html.matchAll(/\s(?:href|src)="(?!https?:|mailto:|#)([^"?#]*)[^"]*"/g)) {
+    const to = path.posix.join(path.posix.dirname(f), link), file = link.endsWith('/') ? path.posix.join(to, 'index.html') : to;
+    if (!out[file] && !fs.existsSync(path.join(DIR, file))) bad.add(`${f} -> ${link}`);
+  }
+  assert.deepEqual([...bad], []);
+});
+test('titles, addresses and texts are each page’s own', () => {
+  const own = pages.filter(([f]) => f !== 'index.html' && !f.includes('glossary'));
+  for (const find of [/<title>([^<]*)/, /rel="canonical" href="([^"]*)/]) { const all = own.map(([, h]) => h.match(find)[1]); assert.deepEqual(all.filter((x, i) => all.indexOf(x) !== i), []); }
+  for (const [f, h] of own) {
+    assert.ok(/<h1>[^<]+<\/h1>/.test(h), f); const d = h.match(/name="description" content="([^"]*)/)[1]; assert.ok(d.length > 25, f + d);
+    assert.ok(!/undefined|NaN|\[object/.test(h.replace(/<script[\s\S]*?<\/script>/g, '')), f);
+    assert.ok(h.includes(`<link rel="canonical" href="https://dhruvtilva.github.io/EquityEssentials/${path.posix.dirname(f)}/">`), f);
+  }
+});
+test('language links point both ways', () => {
+  const by = Object.fromEntries(pages.map(([f, h]) => [f, [...h.matchAll(/hreflang="en-\w+" href="https:\/\/dhruvtilva\.github\.io\/EquityEssentials\/([^"]*)"/g)].map((m) => m[1] + 'index.html')]));
+  for (const [f, l] of Object.entries(by)) if (f !== 'index.html') for (const x of l) assert.ok(by[x]?.includes(f), `${f} ${x}`);
+});

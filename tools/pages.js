@@ -1,0 +1,75 @@
+/* Write one real page for every tool and guide of every country, so each has its own address and Google can list it.
+
+     node tools/pages.js            write the pages
+     node tools/pages.js --check    only report pages that are out of date
+
+   in/index.html, us/index.html and so on are the patterns: their head, menu and footer are copied to every page of that
+   country. The words come from the same files as the site itself. The main address (index.html) shows India's home page.
+   tools/stamp.py runs this too. */
+const fs = require('fs'), path = require('path'), vm = require('vm');
+const DIR = path.join(__dirname, '..'), SITE = 'https://dhruvtilva.github.io/EquityEssentials/';
+const LANG = { in: 'en-IN', us: 'en-US', uk: 'en-GB', ca: 'en-CA', au: 'en-AU' };
+const read = (f) => (fs.existsSync(path.join(DIR, f)) ? fs.readFileSync(path.join(DIR, f), 'utf8') : null);
+
+// The country's own scripts, run without a browser.
+function load(c, html) {
+  const box = { document: { documentElement: { dataset: { country: c } } }, console };
+  box.window = box; vm.createContext(box);
+  for (const [, f] of html.matchAll(/<script src="\.\.\/assets\/([\w-]+\.js)/g)) if (f !== 'app.js') vm.runInContext(read('assets/' + f), box, { filename: f });
+  return box.window.EE;
+}
+function swap(html, find, to) {
+  if (!find.test(html)) throw new Error('Not found in the pattern: ' + find);
+  return html.replace(find, () => to);
+}
+// Whole sentences, up to about the length Google shows.
+const short = (text) => { let out = ''; for (const s of text.match(/[^.?!]+[.?!]+(?=\s|$)\s*/g) || [text]) { if (out && (out + s).trim().length > 165) break; out += s; } return out.trim(); };
+// Links are written for in/index.html and the like, one folder deep. Change them for a page in another folder.
+const move = (html, from, to) => html.replace(/(\s(?:href|src)=")(?!https?:|mailto:|#)([^"]*)"/g, (_, a, link) => {
+  const [, p, rest] = link.match(/^([^?#]*)(.*)$/), full = path.posix.join('/', from, p), folder = p === '' || /(^|\/)$/.test(p) || p === '.';
+  let r = path.posix.relative('/' + to, full) || '.'; if (folder && !r.endsWith('/')) r += '/';
+  return a + r + rest + '"';
+});
+
+function build() {
+  const out = {}, C = Object.keys(LANG), src = {}, EE = {}, ids = {}, urls = [];
+  for (const c of C) { src[c] = read(c + '/index.html'); EE[c] = load(c, src[c]); ids[c] = [...EE[c].TOOLS.map((t) => t.id), ...Object.keys(EE[c].V.INFO)]; }
+  for (const c of C) {
+    const { V, TOOLS } = EE[c], homeInfo = src[c].match(/<meta name="description" content="([^"]*)">/)[1];
+    for (const id of ['home', ...ids[c]]) {
+      const t = TOOLS.find((x) => x.id === id), home = id === 'home', dir = home ? c : `${c}/${id}`;
+      V.base = home ? './' : '../';
+      const main = home ? `<section class="band home">${V.homeTop}<div id="list">${V.groups()}</div></section>` : t ? V.tool(t).replace('</form>', '<noscript>Please turn on JavaScript to use this calculator.</noscript></form>') : V.TEXT[id] ? V.TEXT[id]()
+        : `<section class="band"><h1>${V.esc(V.INFO[id][0])}</h1><p style="margin-top:12px">${V.esc(V.INFO[id][1])}</p><noscript>Please turn on JavaScript to use this page.</noscript></section>`;
+      // The dictionary is part of the Learn page, so Google is pointed there.
+      const at = `${SITE}${c}/${home ? '' : (id === 'glossary' ? 'learn' : id) + '/'}`, title = V.esc(V.title(id)), info = home ? homeInfo : V.esc(short(t ? `${t.q} ${t.about}` : V.INFO[id][1]));
+      const same = C.filter((k) => home || ids[k].includes(id)), alt = [...same.map((k) => [LANG[k], k]), ...(home ? [['x-default', 'in']] : [])];
+      if (id !== 'glossary') urls.push(at);
+      let html = src[c];
+      html = swap(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`);
+      html = swap(html, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${info}">`);
+      html = swap(html, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${title}">`);
+      html = swap(html, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${info}">`);
+      html = swap(html, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${at}">`);
+      html = swap(html, /<link rel="canonical" href="[^"]*">\n(?:<link rel="alternate" hreflang[^\n]*\n)*/, `<link rel="canonical" href="${at}">\n${alt.map(([l, k]) => `<link rel="alternate" hreflang="${l}" href="${SITE}${k}/${home ? '' : id + '/'}">\n`).join('')}`);
+      // Links in the main part are already right for this page, so only the rest is moved.
+      const [a, b] = html.split(/<main id="main" tabindex="-1">[\s\S]*<\/main>/);
+      if (b === undefined) throw new Error('No main part in ' + c);
+      out[dir + '/index.html'] = `${move(a, c, dir)}<main id="main" tabindex="-1">${main}</main>${move(b, c, dir)}`;
+    }
+  }
+  // The main address: India's home page, or the country chosen on an earlier visit.
+  out['index.html'] = swap(move(out['in/index.html'], 'in', ''), /<script>try\{/, "<script>try{const c=localStorage.getItem('ee.country');if(!location.hash&&/^(us|uk|ca|au)$/.test(c))location.replace(c+'/');");
+  out['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls, ...['contact/', 'privacy/', 'terms/'].map((x) => SITE + x)].map((u) => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`;
+  return out;
+}
+
+if (require.main === module) {
+  const out = build(), check = process.argv.includes('--check'), wrong = Object.keys(out).filter((f) => read(f) !== out[f]);
+  const extra = Object.keys(LANG).flatMap((c) => fs.readdirSync(path.join(DIR, c), { withFileTypes: true }).filter((d) => d.isDirectory() && !out[`${c}/${d.name}/index.html`]).map((d) => `${c}/${d.name}/`));
+  if (!check) for (const f of wrong) { fs.mkdirSync(path.dirname(path.join(DIR, f)), { recursive: true }); fs.writeFileSync(path.join(DIR, f), out[f]); }
+  console.log(`${Object.keys(out).length - 1} pages, ${wrong.length} ${check ? 'out of date' : 'written'}`);
+  if (extra.length) console.log('No longer used, please delete: ' + extra.join(' '));
+  if (check && (wrong.length || extra.length)) process.exit(1);
+}
+module.exports = { build };

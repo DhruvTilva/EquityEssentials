@@ -37,7 +37,8 @@ jobs:
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add assets/world-live.js
+          node tools/pages.js
+          git add assets/world-live.js index.html sitemap.xml in us uk ca au
           git diff --cached --quiet && exit 0
           git commit -m 'Update world data'
           git push

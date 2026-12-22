@@ -6,7 +6,7 @@ Live site: https://dhruvtilva.github.io/EquityEssentials/
 
 ## Run it
 
-There is nothing to build or install.
+There is nothing to install.
 
 ```bash
 python3 -m http.server 8000
@@ -26,14 +26,16 @@ Then open http://localhost:8000.
 | `privacy/`, `terms/`, `contact/` | Plain pages, the same for every country. Before ads start, turn on Google's own consent message in AdSense (Privacy & messaging) and check that the privacy policy still matches |
 | `admin/` | The owner's page: every rate, and a button to change it. It opens only with the owner's GitHub key |
 | `admin/rates.js` | The one list of rates used by the admin page, the reminders and the before/now tables |
-| `tools/stamp.py` | Run after any change in `assets/`. It gives the files a new version, so browsers never mix old and new ones |
+| `tools/stamp.py` | Run after any change in `assets/`. It gives the files a new version, so browsers never mix old and new ones, and runs `tools/pages.js` |
+| `tools/pages.js` | Writes a real page for every tool and guide of every country, such as `in/epf/` and `us/401k/`, plus `index.html` and `sitemap.xml`. Do not edit those pages by hand |
 | `assets/rates-set.js` | Rates the owner entered in the "Change a rate" form. They win over `calc.js`, `world-calc.js` and the Indian holiday list |
 | `assets/world-live.js` | UK rates (tax, National Insurance, student loans, savings) and holidays, US account limits and currency rates. Written by `tools/update_world.py`; its values win over `world-calc.js` |
 | `assets/world.js` | Wording, starting numbers and extra tools for every country except India |
 | `assets/us.js`, `uk.js`, `ca.js`, `au.js` | Each country's own calculators, holidays, rates page and safety contacts |
-| `index.html`, `us/`, `uk/`, `ca/`, `au/` | One page per country. `data-country` picks the country |
+| `in/index.html`, `us/index.html`, `uk/index.html`, `ca/index.html`, `au/index.html` | One pattern per country. Edit the menu and footer here. `data-country` picks the country |
 | `assets/content.js` | Dictionary, guides, scam checklist and books |
-| `assets/app.js` | Pages, forms, charts and search |
+| `assets/view.js` | The HTML of the home, tool and guide pages, shared by the browser and `tools/pages.js` |
+| `assets/app.js` | Forms, charts, search and moving between pages |
 | `assets/actions-*.json` | Refreshed twice a day from BSE by `tools/update_actions.py`, run by `.github/workflows/update-actions.yml`. |
 | `assets/market-*.json` | Results calendar, insider trades and watch lists. Refreshed by `tools/update_market.py` in the same run |
 

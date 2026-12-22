@@ -5,7 +5,7 @@
   const C = window.Calc;
   // One entry per country. The page's <html data-country> picks one.
   const COUNTRIES = {
-    in: { name: 'India', the: 'India', path: '', sym: '₹', loc: 'en-IN' },
+    in: { name: 'India', the: 'India', path: 'in/', sym: '₹', loc: 'en-IN' },
     us: { name: 'United States', short: 'US', the: 'the United States', path: 'us/', sym: '$', loc: 'en-US' },
     uk: { name: 'United Kingdom', short: 'UK', the: 'the United Kingdom', path: 'uk/', sym: '£', loc: 'en-GB' },
     ca: { name: 'Canada', the: 'Canada', path: 'ca/', sym: '$', menu: 'C$', loc: 'en-CA' },
