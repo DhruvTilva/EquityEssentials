@@ -197,7 +197,7 @@
   let cat = 'all';
   function home() {
     const cards = [...TOOLS.map((t) => [t.id, t.name, t.d, t.cat, t.icon]), ...OTHER];
-    const order = ['average', 'brokerage', 'sip', 'capital-gains', 'target-average', 'portfolio', 'position-size', 'ratios', 'scam-check', 'first-share'];
+    const order = ['average', 'brokerage', 'sip', 'actions', 'capital-gains', 'target-average', 'portfolio', 'position-size', 'ratios', 'scam-check', 'first-share'];
     const rank = (c) => (order.indexOf(c[0]) + 1 || 99);
     cards.sort((x, y) => rank(x) - rank(y));
     const tabs = { all: 'All', fav: 'Favourites', ...CATS, learn: 'Learn' };
