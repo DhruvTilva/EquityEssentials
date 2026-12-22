@@ -25,7 +25,7 @@ Then open http://localhost:8000.
 | `assets/actions-*.json` | Refreshed twice a day from BSE by `tools/update_actions.py`, run by `.github/workflows/update-actions.yml`. |
 | `assets/market-*.json` | Results calendar, insider trades and watch lists. Refreshed by `tools/update_market.py` in the same run |
 
-When tax or exchange rates change, update `RATES` in `assets/calc.js`, then check the wording in `assets/tools.js` and the profit table in `assets/app.js`.
+When tax or exchange rates change, update `RATES` in `assets/calc.js`. The calculators and their wording both use it. Trading holidays are at the top of `assets/content.js`.
 
 ## Test
 

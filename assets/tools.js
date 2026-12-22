@@ -2,7 +2,7 @@
    run(v) returns { err } or { main:[label, value, format], rows, say, chart?, table?, tone? }.
    Formats: inr (₹, whole), inr2 (₹, paise), num, pct, x (text as is). */
 (function () {
-  const C = window.Calc, R = C.RATES;
+  const C = window.Calc, R = C.RATES, S = R.seg;
   const nf = (n, d = 0) => (n || 0).toLocaleString('en-IN', { minimumFractionDigits: d, maximumFractionDigits: d });
   const F = {
     inr: (n) => (n < 0 && Math.round(n) ? '−' : '') + '₹' + nf(Math.abs(Math.round(n))),
@@ -97,7 +97,7 @@
         };
       },
       about: 'Every time you buy or sell a share, you pay brokerage, tax and small fees. This adds them all up and shows the profit that is really yours.',
-      how: `NSE rates as of ${R.asOf}. STT: delivery 0.1% on both sides, intraday 0.025%, futures 0.05% and options 0.15% on the sell side. GST is 18% of brokerage, transaction charge and SEBI fee.`,
+      how: `NSE rates as of ${R.asOf}. STT: delivery ${S.delivery.sttBuy}% on both sides, intraday ${S.intraday.sttSell}%, futures ${S.futures.sttSell}% and options ${S.options.sttSell}% on the sell side. GST is ${R.gst}% of brokerage, transaction charge and SEBI fee.`,
       watch: 'Brokerage starts from common discount-broker rates. Change it to match your broker. Contract notes round some charges to the nearest rupee, and BSE rates differ.',
       rel: ['capital-gains', 'position-size', 'average'],
     },
@@ -112,12 +112,12 @@
           main: ['Tax to pay', t.total, 'inr'],
           rows: [['Gain or loss', t.gain, 'inr'], ['Tax-free part', t.exempt, 'inr'], ['Taxable gain', t.taxable, 'inr'], ['Tax', t.tax, 'inr'], ['Cess (4%)', t.cess, 'inr'], ['Left after tax', t.gain - t.total, 'inr']],
           say: t.gain <= 0 ? 'There is no gain, so there is no tax. You can usually set this loss off against other capital gains, and carry it forward if you file your return on time.'
-            : v.term === 'short' ? `Because you sold within 12 months, the whole gain is taxed at 20%. The same gain after 12 months would cost ${F.inr(other.total)}, which is ${F.inr(t.total - other.total)} less.`
-              : t.total === 0 ? 'Your gain fits inside the ₹1.25 lakh yearly tax-free limit, so there is nothing to pay.' : `The first ${words(t.exempt)} is tax-free and the rest is taxed at 12.5%. Selling within 12 months would have cost ${F.inr(other.total)}.`,
+            : v.term === 'short' ? `Because you sold within 12 months, the whole gain is taxed at ${R.stcg}%. The same gain after 12 months would cost ${F.inr(other.total)}, which is ${F.inr(t.total - other.total)} less.`
+              : t.total === 0 ? `Your gain fits inside the ${words(R.ltcgExempt)} yearly tax-free limit, so there is nothing to pay.` : `The first ${words(t.exempt)} is tax-free and the rest is taxed at ${R.ltcg}%. Selling within 12 months would have cost ${F.inr(other.total)}.`,
         };
       },
-      about: 'When you sell shares at a profit, you pay a part of it as tax. Sell within 12 months and the tax is 20%. Hold for longer and it is 12.5%, with the first ₹1.25 lakh of profit each year tax-free.',
-      how: 'For listed shares and equity mutual funds: 20% if held 12 months or less, 12.5% above ₹1.25 lakh a year if held longer, plus 4% cess.',
+      about: `When you sell shares at a profit, you pay a part of it as tax. Sell within 12 months and the tax is ${R.stcg}%. Hold for longer and it is ${R.ltcg}%, with the first ${words(R.ltcgExempt)} of profit each year tax-free.`,
+      how: `For listed shares and equity mutual funds: ${R.stcg}% if held 12 months or less, ${R.ltcg}% above ${words(R.ltcgExempt)} a year if held longer, plus ${R.cess}% cess.`,
       watch: 'This leaves out surcharge on high incomes, the 31 January 2018 grandfathering rule and unused basic exemption. Intraday profit is business income and is taxed differently. Check with a tax adviser before filing.',
       rel: ['brokerage', 'dividend-yield', 'xirr'],
     },
@@ -185,11 +185,11 @@
       q: 'How much dividend will I receive, and is it a good yield?',
       f: [money('price', 'Share price', 400), money('dps', 'Dividend per share in a year', 16), whole('qty', 'Shares you hold', 250), perc('tax', 'Your income tax slab', 20, { zero: true, max: 50 })],
       run(v) {
-        const y = (v.dps / v.price) * 100, inc = v.dps * v.qty, tds = inc > 10000 ? inc * 0.1 : 0;
+        const y = (v.dps / v.price) * 100, inc = v.dps * v.qty, tds = inc > R.tds.above ? (inc * R.tds.rate) / 100 : 0;
         return {
           main: ['Dividend yield', y, 'pct'],
           rows: [['Dividend in a year', inc, 'inr'], ['Tax at your slab', (inc * v.tax) / 100, 'inr'], ['Left after tax', inc * (1 - v.tax / 100), 'inr'], ['TDS the company may deduct', tds, 'inr'], ['Yield after tax', y * (1 - v.tax / 100), 'pct']],
-          say: `Every ₹100 in this share pays you about ${F.inr2(y)} a year, or ${F.inr2(y * (1 - v.tax / 100))} after tax. ${tds ? 'A company deducts 10% TDS when it pays you more than ₹10,000 in a year. You adjust it when you file your return.' : 'This is below the ₹10,000 yearly limit at which a company deducts TDS.'}`,
+          say: `Every ₹100 in this share pays you about ${F.inr2(y)} a year, or ${F.inr2(y * (1 - v.tax / 100))} after tax. ${tds ? `A company deducts ${R.tds.rate}% TDS when it pays you more than ${F.inr(R.tds.above)} in a year. You adjust it when you file your return.` : `This is below the ${F.inr(R.tds.above)} yearly limit at which a company deducts TDS.`}`,
         };
       },
       about: 'A dividend is cash that a company pays you for holding its shares. The yield tells you how good that payment is. For example, ₹4 a year on a ₹100 share is a 4% yield.',
@@ -326,7 +326,7 @@
         };
       },
       about: 'FD interest is taxed every year at your income tax slab. An equity mutual fund is taxed only when you sell, usually at a lower rate. This shows what you really keep from each one.',
-      how: 'FD interest is added every 3 months and taxed yearly at your slab. The fund gain is taxed once, when you sell: 12.5% above ₹1.25 lakh. Both include 4% cess. The last point on the chart is after tax.',
+      how: `FD interest is added every 3 months and taxed yearly at your slab. The fund gain is taxed once, when you sell: ${R.ltcg}% above ${words(R.ltcgExempt)}. Both include ${R.cess}% cess. The last point on the chart is after tax.`,
       watch: 'This is for equity funds sold after more than 12 months. Debt funds are taxed at your slab, like an FD. Money you may need within about three years is safer in an FD.',
       rel: ['lumpsum', 'capital-gains', 'ppf'],
     },
@@ -418,7 +418,7 @@
       id: 'xirr', cat: 'invest', name: 'XIRR', d: 'Get your true return when you invested on different dates.',
       icon: '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M9 16l2-2 1.5 1.500L15 13"/>',
       q: 'I invested at different times. What is my real return?',
-      f: [{ k: 'rows', l: 'Money you put in', cols: [['date', 'Date'], ['amount', 'Amount ₹']], d: [['2023-01-10', 50000], ['2023-09-15', 30000], ['2024-06-20', 40000]] }, money('now', 'Worth now, plus anything you took out', 165000), { k: 'on', l: 'As of', type: 'date', d: '2026-12-01' }],
+      f: [{ k: 'rows', l: 'Money you put in', cols: [['date', 'Date'], ['amount', 'Amount ₹']], d: [['2023-01-10', 50000], ['2023-09-15', 30000], ['2024-06-20', 40000]] }, money('now', 'Worth now, plus anything you took out', 165000), { k: 'on', l: 'As of', type: 'date', d: new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10) }],
       run(v) {
         const last = Date.parse(v.on), flows = v.rows.map((r) => ({ t: Date.parse(r.date), amount: -r.amount }));
         if (flows.some((f) => f.t >= last)) return { err: 'Every investment date has to be before the “as of” date.' };
@@ -449,13 +449,13 @@
       id: 'ppf', cat: 'invest', name: 'PPF', d: 'Work out how your PPF account will grow.',
       icon: '<path d="M4 10l8-6 8 6zM6 10v8M10 10v8M14 10v8M18 10v8M4 20h16"/>',
       q: 'What will my PPF account grow to?',
-      f: [money('y', 'Every year', 150000, { max: 150000, min: 500 }), perc('r', 'Interest rate', 7.1), years('n', 'Years', 15, { min: 15, max: 50 })],
+      f: [money('y', 'Every year', R.ppf.max, { max: R.ppf.max, min: R.ppf.min }), perc('r', 'Interest rate', R.ppf.rate), years('n', 'Years', 15, { min: 15, max: 50 })],
       run(v) {
         const p = C.ppf(v.y, v.r, v.n);
-        return { main: ['At the end', p.value, 'inr'], rows: [['You put in', p.invested, 'inr'], ['Interest, tax-free', p.value - p.invested, 'inr']], say: `Interest adds ${words(p.value - p.invested)}, and you pay no tax on it. Someone in the 30% slab (31.2% with cess) would need about ${F.pct(v.r / 0.688)} from an FD to match this.`, chart: growth(p.points) };
+        return { main: ['At the end', p.value, 'inr'], rows: [['You put in', p.invested, 'inr'], ['Interest, tax-free', p.value - p.invested, 'inr']], say: `Interest adds ${words(p.value - p.invested)}, and you pay no tax on it. Someone in the 30% slab (${F.num(30 * (1 + R.cess / 100))}% with cess) would need about ${F.pct(v.r / (1 - 0.3 * (1 + R.cess / 100)))} from an FD to match this.`, chart: growth(p.points) };
       },
-      about: 'PPF means Public Provident Fund. It is a government savings account that locks your money for 15 years and pays tax-free interest. You can put in up to ₹1.5 lakh a year.',
-      how: 'Interest is added once a year. This assumes you deposit before 5 April. 7.1% is the government rate for October to December 2026.',
+      about: `PPF means Public Provident Fund. It is a government savings account that locks your money for 15 years and pays tax-free interest. You can put in up to ${words(R.ppf.max)} a year.`,
+      how: `Interest is added once a year. This assumes you deposit before 5 April. ${R.ppf.rate}% is the government rate for ${R.ppf.quarter}.`,
       watch: 'The rate is reviewed every quarter and can change. Money is locked for 15 years, apart from limited withdrawals and loans. You can extend in blocks of 5 years.',
       rel: ['sip', 'retirement', 'lumpsum'],
     },

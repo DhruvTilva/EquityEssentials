@@ -2,13 +2,16 @@
 (function (root) {
   const pct = (n) => n / 100;
 
-  // Statutory and exchange rates, in percent. Update these when the rules change.
+  // Every official rate on the site, in percent or rupees. The wording on the pages is built from these too.
   // STT: from 1 Apr 2026. NSE transaction charges: from 1 Mar 2026.
   const RATES = {
     asOf: 'December 2026',
     gst: 18,
     sebi: 0.0001,
+    sttExercise: 0.15, // options that end in profit, on settlement value
     stcg: 20, ltcg: 12.5, ltcgExempt: 125000, cess: 4,
+    tds: { rate: 10, above: 10000 }, // on dividends, per company per year
+    ppf: { rate: 7.1, quarter: 'October to December 2026', min: 500, max: 150000 },
     seg: {
       delivery: { name: 'Equity delivery', sttBuy: 0.1, sttSell: 0.1, txn: 0.00307, stamp: 0.015 },
       intraday: { name: 'Equity intraday', sttBuy: 0, sttSell: 0.025, txn: 0.00307, stamp: 0.003 },
