@@ -232,7 +232,7 @@
     const rank = (c) => (order.indexOf(c[0]) + 1 || 99);
     cards.sort((x, y) => rank(x) - rank(y));
     const tabs = { all: 'All', fav: 'Favourites', ...CATS, learn: 'Learn' };
-    main.innerHTML = `<section class="band home"><h1>Simple tools for the stock market</h1><p>Pick a tool, enter your numbers and get a clear answer. Free, no account needed.</p>${suggest()}
+    main.innerHTML = `<section class="band home"><h1>Simple tools for the ${CO.market} stock market</h1><p>Pick a tool, enter your numbers and get a clear answer. Free, no account needed.</p>${suggest()}
       <div class="find"><input id="q" type="search" autocomplete="off" aria-label="Search tools and market words" placeholder="Search: ${CO.find}…"><div class="hits" id="hits"></div></div>
       <div class="tabs" role="group" aria-label="Filter tools">${Object.entries(tabs).map(([k, n]) => `<button type="button" data-cat="${k}">${esc(n)}</button>`).join('')}</div>
       <div id="list"></div></section>`;

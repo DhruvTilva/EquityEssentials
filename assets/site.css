@@ -130,3 +130,6 @@ footer p{color:#c3c6cb;font-size:15px;margin-top:8px}footer nav{display:flex;fle
 .group{font-size:22px;margin:40px 0 16px;text-align:left}
 .home>.suggest{font-size:16px}.suggest a{display:inline-block;padding-block:8px}
 @media(max-width:700px){.top .country{margin-left:auto}.top .country~button{margin-left:0;width:40px;padding:10px}.country summary{height:36px;padding:0 11px}.country .full{display:none}.country .short{display:inline}.top{column-gap:10px}.brand{font-size:18px}}
+@media(max-width:400px){.country summary i{display:none}.top{column-gap:8px}.brand{font-size:16px}}
+@media(max-width:350px){.brand svg{display:none}}
+@media(min-width:701px) and (max-width:860px){.country .full{display:none}.country .short{display:inline}.country summary{padding:0 11px}.top{column-gap:10px}.top nav{gap:12px}.brand{font-size:18px}}
