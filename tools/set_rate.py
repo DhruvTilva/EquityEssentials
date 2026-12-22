@@ -31,6 +31,8 @@ SINGLE = {
     "India: NSE charge on futures (percent)": ("in", ["seg.futures.txn"], 0.0001, 0.05),
     "India: NSE charge on options (percent)": ("in", ["seg.options.txn"], 0.0001, 0.5),
     "India: GST (percent)": ("in", ["gst"], 5, 40),
+    "India: EPF interest rate": ("in", ["epf.rate"], 5, 13),
+    "India: EPF monthly pay limit (rupees)": ("in", ["epf.limit"], 15000, 100000),
     "UK: pension yearly limit": ("uk", ["pension"], 10000, 200000),
     "Canada: taxed part of a profit (percent)": ("ca", ["inclusion"], 25, 100),
     "Australia: super yearly limit before tax": ("au", ["cap"], 20000, 100000),
@@ -38,7 +40,7 @@ SINGLE = {
     "Australia: employer super (percent)": ("au", ["sg"], 9, 20),
     "Australia: lowest income tax rate (percent)": ("au", ["income.1.1"], 5, 25),
 }
-OTHER = ["UK: Premium Bonds (prize rate; odds)", "India: market holidays for a year", "US: new tax year (link to the IRS PDF)", "US: Roth IRA income limits for a year", "Canada: new tax year"]
+OTHER = ["India: small savings rates (SSY; SCSS; NSC; MIS; KVP)", "India: income tax, new regime (6 band limits; tax-free up to; standard deduction)", "UK: Premium Bonds (prize rate; odds)", "India: market holidays for a year", "US: new tax year (link to the IRS PDF)", "US: Roth IRA income limits for a year", "Canada: new tax year"]
 
 
 def put(tree, path, value):
@@ -121,6 +123,10 @@ def holidays(value, year):
     return sorted(rows)
 
 
+def quarter(today):
+    return f"{['January to March', 'April to June', 'July to September', 'October to December'][(today.month - 1) // 3]} {today.year}"
+
+
 def change(data, rate, value, year="", today=None, words=pdf_words):
     today = today or date.today()
     value, year = value.strip(), year.strip()
@@ -130,11 +136,22 @@ def change(data, rate, value, year="", today=None, words=pdf_words):
         for p in paths:
             put(data, f"{country}.{p}", n)
         if rate == "India: PPF interest rate":
-            q = (today.month - 1) // 3
-            put(data, "in.ppf.quarter", f"{['January to March', 'April to June', 'July to September', 'October to December'][q]} {today.year}")
+            put(data, "in.ppf.quarter", quarter(today))
+        if rate == "India: EPF interest rate":
+            y = today.year - (1 if today.month > 1 else 2)
+            put(data, "in.epf.year", f"{y}-{(y + 1) % 100:02d}")
         if country == "au":
             y = today.year - (today.month < 7)
             put(data, "au.year", f"{y}-{(y + 1) % 100:02d}")
+    elif rate == "India: small savings rates (SSY; SCSS; NSC; MIS; KVP)":
+        country = "in"
+        put(data, "in.post", dict(zip(("ssy", "scss", "nsc", "mis", "kvp"), numbers(value, 5, 4, 13)), quarter=quarter(today)))
+    elif rate == "India: income tax, new regime (6 band limits; tax-free up to; standard deduction)":
+        country = "in"
+        *tops, free, std = numbers(value, 8, 10000, 20000000)
+        if tops != sorted(set(tops)) or not tops[0] < free < tops[5] or std > 500000:
+            raise ValueError("the order is: the top of the 0, 5, 10, 15, 20 and 25% bands; tax-free up to; standard deduction")
+        put(data, "in.tax", {"tops": tops, "free": free, "std": std})
     elif rate == "UK: Premium Bonds (prize rate; odds)":
         country = "uk"
         prize = numbers(value.split(";")[0], 1, 0.5, 15)[0]

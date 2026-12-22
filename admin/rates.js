@@ -12,6 +12,10 @@
 
   add('India', [
     { n: 'PPF interest rate', v: (P) => `${P.R.ppf.rate}% (${P.R.ppf.quarter})`, form: 'India: PPF interest rate', page: 'https://www.nsiindia.gov.in/', due: [1, 4, 7, 10], note: 'Enter it every quarter, even if it is the same.' },
+    { n: 'SSY, SCSS, NSC, MIS, KVP', v: (P) => ['ssy', 'scss', 'nsc', 'mis', 'kvp'].map((k) => P.R.post[k] + '%').join(', ') + ` (${P.R.post.quarter})`, form: 'India: small savings rates (SSY; SCSS; NSC; MIS; KVP)', page: 'https://www.nsiindia.gov.in/', hint: '8.2; 8.2; 7.7; 7.4; 7.5', due: [1, 4, 7, 10], note: 'Type all five in this order: SSY; SCSS; NSC; MIS; KVP. Enter them every quarter, even if they are the same.' },
+    { n: 'EPF interest rate', v: (P) => `${P.R.epf.rate}% (${P.R.epf.year})`, form: 'India: EPF interest rate', page: 'https://www.epfindia.gov.in/', due: [4, 7] },
+    { n: 'EPF monthly pay limit', v: (P) => rs(P.R.epf.limit), form: 'India: EPF monthly pay limit (rupees)', page: 'https://www.epfindia.gov.in/', due: [4] },
+    { n: 'Income tax, new regime', v: (P) => `${P.R.tax.tops.map((x) => n(x / 1e5)).join(', ')} lakh; tax-free up to ${n(P.R.tax.free / 1e5)} lakh; standard deduction ${rs(P.R.tax.std)}`, form: 'India: income tax, new regime (6 band limits; tax-free up to; standard deduction)', page: TAX, long: true, hint: '400000; 800000; 1200000; 1600000; 2000000; 2400000; 1200000; 75000', note: 'If the rates themselves change (0, 5, 10, 15, 20, 25 and 30%), the calculator needs a code change.', due: [2, 4] },
     { n: 'Tax, shares held up to 12 months', v: (P) => P.R.stcg + '%', form: 'India: tax on shares held up to 12 months', page: TAX, due: [2, 4] },
     { n: 'Tax, shares held over 12 months', v: (P) => P.R.ltcg + '%', form: 'India: tax on shares held over 12 months', page: TAX, due: [2, 4] },
     { n: 'Tax-free gain each year', v: (P) => rs(P.R.ltcgExempt), form: 'India: tax-free gain each year (rupees)', page: TAX, due: [2, 4] },
@@ -71,6 +75,6 @@
 
   // Everything the rows read, from a window that has loaded the site's rate files.
   const facts = (w) => { const set = w.RATES_SET.holidays || {}; return { R: w.Calc.RATES, W: w.World.WORLD, live: w.WORLD_LIVE || {}, holidays: [...w.EE_TEXT.holidays.filter((h) => !set[h[0].slice(0, 4)]), ...Object.values(set).flat()].sort((a, b) => (a[0] < b[0] ? -1 : 1)) }; };
-  const api = { rows, facts, FILES: ['rates-set.js', 'world-live.js', 'calc.js', 'world-calc.js', 'content.js'] };
+  const api = { rows, facts, FILES: ['rates-set.js', 'world-live.js', 'calc.js', 'in-calc.js', 'world-calc.js', 'content.js'] };
   if (typeof module !== 'undefined') module.exports = api; else root.Rates = api;
 })(this);

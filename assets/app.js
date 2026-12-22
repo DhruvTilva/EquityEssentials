@@ -34,13 +34,13 @@
     ['scam-check', 'Scam checker', 'Check a tip, app or group before you pay.', 'learn', '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'],
     ['first-share', 'Buy your first share', 'Eight simple steps for complete beginners.', 'learn', '<path d="M5 21V4M5 5h13l-3 4 3 4H5"/>'],
     ['glossary', 'Dictionary', 'Market words explained in simple language.', 'learn', '<path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/>'],
-    ['rates', 'Tax and charge rates', 'All current STT, stamp duty and tax rates.', 'learn', '<path d="M4 5h16v14H4zM4 10h16M10 10v9"/>'],
+    ['rates', 'Tax and charge rates', 'All current charges, tax and savings rates.', 'learn', '<path d="M4 5h16v14H4zM4 10h16M10 10v9"/>'],
     ['mutual-funds', 'Choose a mutual fund', 'What to check before you invest in a fund.', 'learn', '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l5 5M8.5 12l2-2 1.5 1.5 2-2"/>'],
   ];
   let PAGES = [
     ['first-share', 'How to buy your first share', 'Eight steps, from opening an account to checking results.'],
     ['scam-check', 'Is this tip a scam?', 'Tick what applies to a tip, app or group and see how risky it looks.'],
-    ['rates', 'Tax and charge rates', 'STT, stamp duty, exchange charges and capital gains in one place.'],
+    ['rates', 'Tax and charge rates', 'Charges on trades, income tax and government savings rates in one place.'],
     ['principles', 'Ten principles of investing', 'The habits that matter more than picking the perfect share.'],
     ['mutual-funds', 'Choosing a mutual fund', 'What to check before you put money in a fund.'],
     ['books', 'Books worth reading', 'Well-known books on money and investing.'],
@@ -207,7 +207,7 @@
   const search = (q) => {
     const ws = q.toLowerCase().split(/[^a-z0-9&/%]+/).filter((w) => w.length > 1 && !['the', 'is', 'my', 'to', 'of', 'in', 'how', 'what', 'do', 'should', 'on', 'for', 'and'].includes(w));
     if (!ws.length) return [];
-    return INDEX.map((e) => ({ e, s: ws.reduce((s, w) => s + (e.n.toLowerCase().includes(w) ? 5 : 0) + ((e.d + ' ' + (e.w ? '' : EXTRA[e.id] || '')).toLowerCase().includes(w) ? 2 : 0), 0) - (e.w || 0) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).slice(0, 7).map((r) => r.e);
+    return INDEX.map((e) => ({ e, s: ws.reduce((s, w) => s + (e.n.toLowerCase().includes(w) ? 5 : 0) + ((e.d + ' ' + (e.w ? '' : EXTRA[e.id] || '')).toLowerCase().includes(w) ? 2 : 0), 0) - (e.w || 0) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).map((r) => r.e).filter((e, i, l) => e.id === 'glossary' || l.findIndex((x) => x.id === e.id) === i).slice(0, 7);
   };
   let cat = 'all';
   /* ---------- countries ---------- */
@@ -241,7 +241,7 @@
       const fav = starred(), hit = cards.filter((c) => cat === 'all' || (cat === 'fav' ? fav.includes(c[0]) : c[3] === cat));
       $$('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === cat));
       const local = (c) => CO.home.includes(c[0]), learnt = (c) => c[3] === 'learn';
-      list.innerHTML = cat === 'all' ? [[`Popular in ${CO.the}`, hit.filter(local)], [`Useful everywhere, shown in ${Y}`, hit.filter((c) => !local(c) && !learnt(c))], ['Learn and stay safe', hit.filter((c) => !local(c) && learnt(c))]].map(([h, l]) => `<h2 class="group">${h}</h2>${sheet(l)}`).join('')
+      list.innerHTML = cat === 'all' ? [[`Popular in ${CO.the}`, hit.filter(local)], ...(IN ? Object.entries(CATS).map(([k, n]) => [n, hit.filter((c) => !local(c) && c[3] === k)]) : [[`Useful everywhere, shown in ${Y}`, hit.filter((c) => !local(c) && !learnt(c))]]), ['Learn and stay safe', hit.filter((c) => !local(c) && learnt(c))]].map(([h, l]) => `<h2 class="group">${h}</h2>${sheet(l)}`).join('')
         : hit.length ? sheet(hit) : '<ul class="cards"><li class="none">Open a calculator and tap its star to keep it here.</li></ul>';
     };
     $('.tabs').onclick = (e) => { if (e.target.dataset.cat) { cat = e.target.dataset.cat; show(); } };
@@ -456,7 +456,7 @@
     const p = (n) => (n ? n + '%' : 'None'), g = Object.values(RATES.seg);
     main.innerHTML = `<section class="band">${back}<h1>Tax and charge rates</h1><p style="margin:12px 0 28px">As of ${RATES.asOf}, for NSE. The calculators here use these same numbers.</p><h2 style="margin-bottom:12px">On every trade</h2>${table(['Type of trade', 'STT when you buy', 'STT when you sell', 'NSE transaction charge', 'Stamp duty when you buy'], g.map((s) => [s.name, p(s.sttBuy), p(s.sttSell), p(s.txn), p(s.stamp)]), 'stack')}
       <p style="margin:14px 0 40px">Also: SEBI fee of ${F.inr(RATES.sebi * 1e5)} per crore, and ${RATES.gst}% GST on brokerage, transaction charge and SEBI fee. If you hold an option that ends in profit at expiry, STT is ${RATES.sttExercise}% of its settlement value.</p>
-      <h2 style="margin-bottom:12px">On your profit</h2>${table(['What you earned', 'Tax', 'Good to know'], [['Shares held 12 months or less', RATES.stcg + '%', `Plus ${RATES.cess}% cess`], ['Shares held more than 12 months', RATES.ltcg + '%', `First ${words(RATES.ltcgExempt)} a year is tax-free`], ['Dividends', 'Your income slab', `${RATES.tds.rate}% TDS above ${F.inr(RATES.tds.above)} a year from one company`], ['Intraday trading', 'Your income slab', 'Treated as speculative business income'], ['Futures and options', 'Your income slab', 'Treated as business income'], ['Buybacks', 'As capital gains', 'Since 1 April 2026']], 'stack')}<p style="margin-top:20px">Rates change, often with the Union Budget. Confirm with your broker or a tax adviser before you rely on them.</p><p style="margin-top:20px"><a class="b main" href="#brokerage">Work out my charges</a></p></section>`;
+      <h2 style="margin-bottom:12px">On your profit</h2>${table(['What you earned', 'Tax', 'Good to know'], [['Shares held 12 months or less', RATES.stcg + '%', `Plus ${RATES.cess}% cess`], ['Shares held more than 12 months', RATES.ltcg + '%', `First ${words(RATES.ltcgExempt)} a year is tax-free`], ['Dividends', 'Your income slab', `${RATES.tds.rate}% TDS above ${F.inr(RATES.tds.above)} a year from one company`], ['Intraday trading', 'Your income slab', 'Treated as speculative business income'], ['Futures and options', 'Your income slab', 'Treated as business income'], ['Buybacks', 'As capital gains', 'Since 1 April 2026']], 'stack')}${CO.rateTables().map(([h, head, rows]) => `<h2 style="margin:36px 0 12px">${esc(h)}</h2>${table(head, rows, 'stack')}`).join('')}<p style="margin-top:20px">Rates change, often with the Union Budget. Confirm with your broker or a tax adviser before you rely on them.</p><p style="margin-top:20px"><a class="b main" href="#brokerage">Work out my charges</a></p></section>`;
   }
   const books = () => { main.innerHTML = `<section class="band">${back}<h1>Books worth reading</h1><p style="margin:12px 0 28px">Links go to Amazon. We earn nothing from them.</p><div class="three">${T.books.map(([n, d, u]) => `<div><h3>${esc(n)}</h3><p class="soft">${esc(d.length > 230 ? d.slice(0, d.lastIndexOf('. ', 330) + 1 || 230) : d)}</p><a href="${esc(u)}" target="_blank" rel="noopener">See on Amazon</a></div>`).join('')}</div></section>`; };
   const about = () => { main.innerHTML = `<section class="band"><h1>About</h1><div style="display:grid;gap:16px;margin-top:20px;font-size:18px"><p>Equity Essentials is built by Dhruv for people who want to understand the stock market, not just follow tips.</p><p>Each calculator starts from a question people really ask, shows the answer, says what it means and points out the common mistake.</p><p>What you type is saved only in your own browser. There is no account and nothing is sent to a server.</p><p>Found a mistake, or need a calculator that is missing? Write to <a href="mailto:mr.perfect@gmail.com">mr.perfect@gmail.com</a>.</p></div></section>`; };

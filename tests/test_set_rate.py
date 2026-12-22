@@ -24,6 +24,15 @@ class Form(unittest.TestCase):
             with self.assertRaises(ValueError):
                 s.change({}, "UK: Premium Bonds (prize rate; odds)", bad, today=DAY)
 
+    def test_india_savings_and_tax(self):
+        d = s.change({}, "India: small savings rates (SSY; SCSS; NSC; MIS; KVP)", "8.1; 8.2; 7.7; 7.4; 7.5", today=DAY)["in"]["post"]
+        self.assertEqual((d["ssy"], d["kvp"]), (8.1, 7.5))
+        good = "400000; 800000; 1200000; 1600000; 2000000; 2400000; 1200000; 75000"
+        self.assertEqual(s.change({}, "India: income tax, new regime (6 band limits; tax-free up to; standard deduction)", good, today=DAY)["in"]["tax"]["free"], 1200000)
+        for bad in (good.replace("800000;", "300000;", 1), "400000; 800000", good.replace("; 75000", "; 750000")):
+            with self.assertRaises(ValueError):
+                s.change({}, "India: income tax, new regime (6 band limits; tax-free up to; standard deduction)", bad, today=DAY)
+
     def test_canada(self):
         d = s.change({}, "Canada: new tax year", "7,500; 36,500; 61,000; 122,000; 189,000; 270,000", "2028", DAY)["ca"]
         self.assertEqual((d["tfsa"], d["rrsp"], d["income"]["2028"][0], d["income"]["2028"][4]), ({"2028": 7500}, {"2028": 36500}, [61000, 14], [None, 33]))

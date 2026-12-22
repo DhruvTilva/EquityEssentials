@@ -10,6 +10,10 @@ on:
         required: true
         options:
           - 'India: PPF interest rate'
+          - 'India: small savings rates (SSY; SCSS; NSC; MIS; KVP)'
+          - 'India: EPF interest rate'
+          - 'India: EPF monthly pay limit (rupees)'
+          - 'India: income tax, new regime (6 band limits; tax-free up to; standard deduction)'
           - 'India: tax on shares held up to 12 months'
           - 'India: tax on shares held over 12 months'
           - 'India: tax-free gain each year (rupees)'
