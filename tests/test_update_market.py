@@ -14,15 +14,6 @@ class UpdateMarket(unittest.TestCase):
         r = u.results([{"short_name": "TCS", "Long_Name": "Tata Consultancy ", "meeting_date": "09 Jan 2027"}])
         self.assertEqual(r, [{"s": "TCS", "c": "Tata Consultancy", "d": "2027-01-09"}])
 
-    def test_deals(self):
-        raw = {"Table": [{"DEAL_DATE": "21/12/2026", "SCRIP_CODE": 500325, "ScripName": "RIL", "CLIENT_NAME": "A  FUND", "TRANSACTION_TYPE": "B", "QUANTITY": 100.0, "PRICE": 17.95}]}
-        self.assertEqual(u.deals(raw, "bulk", KNOWN), [{"s": "RELIANCE", "c": "Reliance Industries Ltd", "k": "bulk", "w": "A FUND", "b": "B", "q": 100, "p": 17.95, "d": "2026-12-21"}])
-
-    def test_keep_deals(self):
-        row = lambda q, d: {"k": "bulk", "q": q, "p": 1, "d": d}
-        got = u.keep_deals([row(1, "2026-12-01"), row(2, "2026-12-18"), row(3, "2026-12-21")], [row(4, "2026-12-21")], date(2026, 12, 22))
-        self.assertEqual([r["q"] for r in got], [4, 2])
-
     def test_watch_joins_lists(self):
         files = {"L": "Sr. No.,Scrip Code,ISIN,Security Name,ASM Stage\n1,500325,X,RIL,II\n", "G": "Sr. No.,Scrip Code,Scrip Name,ISIN,GSM Stage\n1,500325,RIL,X,0\n2,1,Other Ltd,Y,IV\n"}
         self.assertEqual(u.watch(files, KNOWN), [{"s": "Other Ltd", "c": "Other Ltd", "G": "IV"}, {"s": "RELIANCE", "c": "Reliance Industries Ltd", "L": "II", "G": "0"}])

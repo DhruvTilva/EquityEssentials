@@ -3,7 +3,6 @@
     python3 tools/update_market.py
 
   assets/market-results.json  companies about to announce results
-  assets/market-deals.json    bulk and block deals of the last KEEP_DEALS days
   assets/market-watch.json    shares on the ASM and GSM watch lists
   assets/market-insider.json  large recent insider trades in the TOP biggest companies
 
@@ -25,7 +24,6 @@ from datetime import datetime, timedelta, timezone
 
 API = "https://api.bseindia.com/BseIndiaAPI/api/"
 SITE = "https://www.bseindia.com"
-KEEP_DEALS = 10  # days
 KEEP_INSIDER = 60  # days
 TOP = 100  # companies checked for insider trades
 MIN_VALUE = 10_000_000  # ₹1 crore. Smaller insider trades are left out.
@@ -77,20 +75,6 @@ def name(companies, code, fallback):
 
 def results(raw):
     return sorted(({"s": r["short_name"].strip(), "c": r["Long_Name"].strip(), "d": datetime.strptime(r["meeting_date"], "%d %b %Y").date().isoformat()} for r in raw), key=lambda r: (r["d"], r["c"]))
-
-
-def deals(raw, kind, companies):
-    rows = []
-    for r in raw["Table"]:
-        rows.append({**name(companies, r["SCRIP_CODE"], r["ScripName"]), "k": kind, "w": " ".join(r["CLIENT_NAME"].split()), "b": r["TRANSACTION_TYPE"], "q": number(r["QUANTITY"]), "p": number(r["PRICE"]), "d": datetime.strptime(r["DEAL_DATE"], "%d/%m/%Y").date().isoformat()})
-    return rows
-
-
-def keep_deals(old, new, today):
-    """Add new deals to the saved ones. A day that is sent again replaces the saved day."""
-    cut, days = (today - timedelta(days=KEEP_DEALS)).isoformat(), {(r["k"], r["d"]) for r in new}
-    rows = [r for r in [*(r for r in old if (r["k"], r["d"]) not in days), *new] if r["d"] >= cut]
-    return sorted(rows, key=lambda r: (r["d"], r["q"] * r["p"]), reverse=True)
 
 
 def watch(files, companies):
@@ -156,12 +140,6 @@ def main():
     def do_results():
         save("results", results(feed("Corpforthresults")))
 
-    def do_deals():
-        new = deals(feed("BulkDeal_Beta"), "bulk", companies) + deals(feed("BlockDeal_Beta"), "block", companies)
-        if not new:
-            raise ValueError("no deals were sent")
-        save("deals", keep_deals(load("deals")["rows"], new, today))
-
     def do_watch():
         asm, gsm = feed("add_surv_data"), feed("Mkt_eqt_eq_report_graded_serveil_GSM_ng")
         files = {"L": asm["Table"], "S": asm["Table1"], "G": gsm["Table"]}
@@ -190,13 +168,13 @@ def main():
         save("insider", sorted((r for g in got if g for r in g), key=lambda r: (r["d"], r["v"]), reverse=True))
 
     problems = 0
-    for job in (do_results, do_deals, do_watch, do_insider):
+    for job in (do_results, do_watch, do_insider):
         try:
             job()
         except Exception as error:  # one bad feed must not stop the others
             problems += 1
             print(f"::warning::{job.__name__} was skipped: {type(error).__name__}: {error}")
-    if problems == 4:
+    if problems == 3:
         raise SystemExit("Every feed failed.")
 
 

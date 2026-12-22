@@ -27,7 +27,6 @@
     ['portfolio', 'Portfolio tracker', 'Track your holdings, profit and biggest risk.', 'stocks', '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5V12l6 6"/>'],
     ['actions', 'Dividends, bonuses, splits', 'See upcoming dates and what companies paid before.', 'stocks', '<path d="M5 3h10l4 4v14H5z"/><path d="M9 11h6M9 15h6"/>'],
     ['results', 'Results calendar', 'See which companies announce results soon.', 'stocks', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M8 16v-2M12 16v-3M16 16v-1"/>'],
-    ['deals', 'Big deals', 'See who bought or sold in bulk and block deals.', 'stocks', '<path d="M4 9h13l-3-4M20 15H7l3 4"/>'],
     ['insider', 'Insider trading', 'See when owners and officers buy or sell.', 'stocks', '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>'],
     ['watchlist', 'Risky share check', 'Check if a share is on the ASM or GSM list.', 'stocks', '<path d="M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6z"/><path d="M12 8v5M12 16h.01"/>'],
     ['scam-check', 'Scam checker', 'Check a tip, app or group before you pay.', 'learn', '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'],
@@ -187,11 +186,11 @@
   }
 
   /* ---------- home and search ---------- */
-  const EXTRA = { brokerage: 'zerodha groww charges stt gst', 'capital-gains': 'ltcg stcg income tax', goal: 'child education house', retirement: 'fire pension', 'option-price': 'delta theta vega black scholes', 'option-payoff': 'call put f&o', emi: 'home car loan', lumpsum: 'fd fixed deposit mutual fund', ratios: 'pe pb roe valuation', 'position-size': 'risk reward stop loss', portfolio: 'holdings profit loss tracker', actions: 'dividend bonus split buyback rights', results: 'quarterly earnings profit q3', deals: 'bulk block', insider: 'promoter sebi pit', watchlist: 'asm gsm surveillance' };
+  const EXTRA = { brokerage: 'zerodha groww charges stt gst', 'capital-gains': 'ltcg stcg income tax', goal: 'child education house', retirement: 'fire pension', 'option-price': 'delta theta vega black scholes', 'option-payoff': 'call put f&o', emi: 'home car loan', lumpsum: 'fd fixed deposit mutual fund', ratios: 'pe pb roe valuation', 'position-size': 'risk reward stop loss', portfolio: 'holdings profit loss tracker', actions: 'dividend bonus split buyback rights', results: 'quarterly earnings profit q3', insider: 'promoter sebi pit', watchlist: 'asm gsm surveillance' };
   const INDEX = [
     ...TOOLS.map((t) => ({ id: t.id, n: t.name, d: t.q })),
     { id: 'portfolio', n: 'Portfolio tracker', d: 'See all your holdings, profit and risk together.' }, { id: 'actions', n: 'Dividends, bonuses, splits', d: 'Upcoming and past dividends, bonuses, splits, rights and buybacks.' },
-    ...OTHER.filter(([id]) => ['results', 'deals', 'insider', 'watchlist'].includes(id)).map(([id, n, d]) => ({ id, n, d })),
+    ...OTHER.filter(([id]) => ['results', 'insider', 'watchlist'].includes(id)).map(([id, n, d]) => ({ id, n, d })),
     ...PAGES.map(([id, n, d]) => ({ id, n, d })), ...T.glossary.map(([n, d, id]) => ({ id: id || 'glossary', n, d, w: 1 })),
   ];
   const search = (q) => {
@@ -325,7 +324,7 @@
   }
   addEventListener('claude:export', (e) => { if ($('#ca-table')) e.detail.setRows('#ca-table', shown.map((r) => ({ Company: `${r.c} (${r.s})`, Type: r.t, Details: r.p, 'Ex-date': r.d }))); });
 
-  /* ---------- results, deals, insider trades, watch lists ---------- */
+  /* ---------- results, insider trades, watch lists ---------- */
   // Each page loads only its own small file. filter: [label, { key: name }, test(row, key)].
   const side = (b) => (b === 'B' ? 'Bought' : 'Sold');
   const STAGE = (list, stage) => `${list}, stage ${stage}`;
@@ -334,13 +333,6 @@
       h: 'Results calendar', p: 'Companies share their sales and profit every three months. These companies will announce theirs soon. Prices can move sharply on that day.',
       head: ['Company', 'Results on'], src: 'Dates can change, so check again a day before.',
       keep: (r, today) => r.d >= today, row: (r) => [`<span>${day(r.d)}<br><strong>${until(r.d)}</strong></span>`],
-    },
-    deals: {
-      h: 'Big deals', p: 'When someone buys or sells a very large number of shares, the exchange publishes the name. A bulk deal happens in the normal market. A block deal is one large trade agreed between a buyer and a seller.',
-      head: ['Company', 'Who', 'What they did', 'Date'], src: 'Shows the last 10 days.',
-      filter: ['Type', { '': 'All deals', B: 'Bought', S: 'Sold', bulk: 'Bulk deals', block: 'Block deals' }, (r, k) => r.b === k || r.k === k],
-      row: (r) => [esc(r.w), `<span><strong>${side(r.b)}</strong> ${F.num(r.q)} shares at ${F.inr2(r.p)}<br><span class="soft">Worth ${words(r.q * r.p)}. ${r.k === 'bulk' ? 'Bulk' : 'Block'} deal.</span></span>`, day(r.d)],
-      note: 'A big buyer can be wrong too, and some traders buy and sell on the same day. Do not copy a deal only because it is large.',
     },
     insider: {
       h: 'Insider trading', p: 'Insiders are a company’s owners (promoters), officers and employees. They must report when they buy or sell its shares. Legal trades like these are different from illegal trading on secret news.',
