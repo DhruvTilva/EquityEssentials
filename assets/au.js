@@ -71,7 +71,7 @@
     home: ['super', 'salary-sacrifice', 'capital-gains', 'franking', 'reinvest', 'average', 'mortgage', 'holidays'],
     find: 'super, tax, franking, home loan', terms: { super: 'superannuation retirement employer', 'capital-gains': 'cgt ato discount', franking: 'imputation dividend tax', 'salary-sacrifice': 'concessional contribution', mortgage: 'home loan' },
     clock: { zone: 'Australia/Sydney', open: 600, close: 960, early: 850, name: 'Sydney time', source: 'the ASX trading calendar', check: 'the ASX website', also: 'The ASX stays open on some public holidays.' },
-    holidays: [['2026-12-24', 'Christmas Eve', 'early'], ['2026-12-25', 'Christmas Day'], ['2026-12-28', 'Boxing Day, moved'], ['2026-12-31', 'New Year’s Eve', 'early'], ['2027-01-01', 'New Year’s Day'], ['2027-01-26', 'Australia Day'], ['2027-03-26', 'Good Friday'], ['2027-03-29', 'Easter Monday'], ['2027-06-14', 'King’s Birthday'], ['2027-12-24', 'Christmas Eve', 'early'], ['2027-12-27', 'Christmas Day, moved'], ['2027-12-28', 'Boxing Day, moved'], ['2027-12-31', 'New Year’s Eve', 'early']],
+    holidays: W.comingHolidays('au'),
     rates: () => ({
       intro: `Rates for people who live in Australia, for the ${R.year} tax year. As of ${R.asOf}. ${old}`,
       tables: [

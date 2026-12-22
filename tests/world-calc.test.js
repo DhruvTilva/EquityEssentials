@@ -60,3 +60,28 @@ test('Reinvested dividends and money transfers', () => {
   const t = W.transfer(1000, 10, 0.9, 1); near(t.got, 891); near(t.hidden, 99); near(t.cost, 109);
 });
 test('A tax-free account beats a taxed one by the tax on the gain', () => { const s = W.shelter(1000, 2, 10, (g) => g * 0.2); near(s.value, 2310); near(s.tax, 62); });
+
+// Copied from the calendars on the NYSE, London Stock Exchange, TSX and ASX websites in December 2026. * means an early close.
+const CALENDARS = {
+  us: '2026-12-24* 2026-12-25 2027-01-01 2027-01-18 2027-02-15 2027-03-26 2027-05-31 2027-06-18 2027-07-05 2027-09-06 2027-11-25 2027-11-26* 2027-12-24 2028-01-17 2028-02-21 2028-04-14 2028-05-29 2028-06-19 2028-07-03* 2028-07-04 2028-09-04 2028-11-23 2028-11-24* 2028-12-25',
+  uk: '2026-12-24* 2026-12-25 2026-12-28 2026-12-31* 2027-01-01 2027-03-26 2027-03-29 2027-05-03 2027-05-31 2027-08-30 2027-12-24* 2027-12-27 2027-12-28 2027-12-31*',
+  ca: '2026-12-24* 2026-12-25 2026-12-28 2027-01-01 2027-02-15 2027-03-26 2027-05-24 2027-07-01 2027-08-02 2027-09-06 2027-10-11 2027-12-24* 2027-12-27 2027-12-28',
+  au: '2026-12-24* 2026-12-25 2026-12-28 2026-12-31* 2027-01-01 2027-01-26 2027-03-26 2027-03-29 2027-06-14 2027-12-24* 2027-12-27 2027-12-28 2027-12-31*',
+};
+test('holiday rules match every date the four exchanges have published', () => {
+  for (const [c, text] of Object.entries(CALENDARS)) {
+    const want = text.split(' '), last = want.at(-1).slice(0, 4), got = [2026, 2027, 2028].flatMap((y) => W.holidays(c, y)).filter((x) => x[0] >= '2026-12-22' && x[0].slice(0, 4) <= last).map((x) => x[0] + (x[2] ? '*' : ''));
+    assert.deepEqual(got, want, c);
+  }
+});
+test('holiday rules never give a weekend or the same day twice', () => {
+  for (const c of ['us', 'uk', 'ca', 'au']) for (let y = 2026; y < 2060; y++) { const l = W.holidays(c, y).map((x) => x[0]); assert.equal(new Set(l).size, l.length, c + y); for (const d of l) assert.ok(new Date(d).getUTCDay() % 6, c + d); }
+});
+test('an official UK list adds one-off holidays', () => {
+  const base = W.holidays('uk', 2028), list = base.filter((x) => !x[2]).map((x) => [x[0], x[1]]);
+  assert.deepEqual(W.holidays('uk', 2028, list), base); assert.equal(W.holidays('uk', 2028, [...list, ['2028-06-05', 'Special day']]).length, base.length + 1);
+});
+test('tax years move forward with the clock', () => {
+  const k = { 2026: 1, 2027: 1, 2028: 1 };
+  assert.deepEqual(W.taxYears(k, 2026), { now: 2026, show: [2026, 2027] }); assert.deepEqual(W.taxYears(k, 2028), { now: 2028, show: [2027, 2028] }); assert.deepEqual(W.taxYears(k, 2035).now, 2028);
+});

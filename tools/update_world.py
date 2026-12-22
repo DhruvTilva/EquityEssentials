@@ -1,0 +1,175 @@
+"""Refresh assets/world-live.js for the countries other than India.
+
+    python3 tools/update_world.py
+
+  UK   tax rates, allowances and bank holidays, from GOV.UK's public API
+  US   401(k) and IRA limits, from the IRS
+  Rates between currencies, from the European Central Bank
+
+Each part stands alone: if a page cannot be read, its last good values stay and the
+others are still refreshed. A value is saved only when the page's wording is the
+expected one and the number is close to the last one. Anything else stops with an
+error, so a wrong tax rate never reaches the site.
+"""
+import html
+import json
+import re
+import sys
+import time
+import urllib.request
+import xml.etree.ElementTree as ET
+from datetime import date
+
+OUT = "assets/world-live.js"
+HEAD = "/* Written by tools/update_world.py from official pages. Values here win over the ones in world-calc.js. Do not edit by hand. */\nwindow.WORLD_LIVE = "
+GOV = "https://www.gov.uk/api/content/"
+IRS = "https://www.irs.gov/retirement-plans/plan-participant-employee/retirement-topics-"
+ECB = "https://www.ecb.europa.eu/stats/eurofxref/eurofxref-daily.xml"
+CURRENCIES = "AUD BRL CAD CHF CNY CZK DKK EUR GBP HKD HUF IDR ILS INR JPY KRW MXN MYR NOK NZD PHP PLN RON SEK SGD THB TRY USD ZAR".split()
+
+
+def get(url, tries=3):
+    for n in range(tries):
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "EquityEssentials-rate-check/1.0"})
+            with urllib.request.urlopen(req, timeout=30) as r:
+                return r.read().decode("utf-8", "replace")
+        except OSError:
+            if n == tries - 1:
+                raise
+            time.sleep(3 * (n + 1))
+
+
+def text(markup):
+    markup = re.sub(r"(?s)<(script|style).*?</\1>", "", markup)
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", markup))).replace("’", "'")
+
+
+def gov(page):
+    """The words of a GOV.UK page, all its parts together."""
+    d = json.loads(get(GOV + page))["details"]
+    return text(" ".join(p["body"] for p in d["parts"]) if d.get("parts") else d["body"])
+
+
+def find(pattern, words):
+    """Every number the pattern finds must be the same one. Returns it."""
+    hits = {m.replace(",", "") for m in re.findall(pattern, words)}
+    if len(hits) != 1:
+        raise ValueError(f"expected one value for {pattern!r}, found {sorted(hits) or 'none'}")
+    n = float(hits.pop())
+    return int(n) if n == int(n) else n
+
+
+def close(name, new, old, low, high):
+    """Stops when a number is outside the range that such a value can have, or jumps too far."""
+    if not low <= new <= high or (old and not 0.4 <= new / old <= 2.5):
+        raise ValueError(f"{name} looks wrong: {new} (was {old})")
+    return new
+
+
+def uk_rates(old):
+    inc, cgt, div, isa, lisa, buy = (gov(p) for p in ("income-tax-rates", "capital-gains-tax", "tax-on-dividends", "individual-savings-accounts", "lifetime-isa", "tax-buy-shares"))
+    pound, rate = r"£([\d,]+)", r"([\d.]+)%"
+    allowance = find(r"standard Personal Allowance is " + pound, inc)
+    top = find(rf"Basic rate £[\d,]+ to {pound}", inc)
+    for band, want in (("Basic rate £[\\d,]+ to £[\\d,]+", 20), ("Higher rate £[\\d,]+ to £[\\d,]+", 40), ("Additional rate over £[\\d,]+", 45)):
+        if find(band + " " + rate, inc) != want:
+            raise ValueError("UK income tax rates changed. The pension tool and the rates page need editing too")
+    new = {
+        "allowance": allowance, "basic": top - allowance, "additional": find(rf"Higher rate £[\d,]+ to {pound}", inc),
+        "taper": find(rf"If you earn more than {pound}", inc),
+        "dividend": [find(rf"{b} rate {rate}", div) for b in ("Basic", "Higher", "Additional")], "dividendFree": find(rf"dividend allowance of {pound}", div),
+        "cgt": [find(rf"you'll pay {rate} on your gains made from", cgt), find(rf"taxpayer , you'll pay {rate} on your gains from", cgt)],
+        "cgtFree": find(rf"The Capital Gains tax-free allowance is: {pound}", cgt),
+        "isa": find(rf"the maximum you can save in ISAs is {pound}", isa),
+        "lisa": {"max": find(rf"You can put in up to {pound} each year", lisa), "bonus": find(rf"The government will add a {rate} bonus", lisa), "exit": find(rf"You'll pay a withdrawal charge of {rate} if you withdraw", lisa)},
+        "stamp": find(rf"SDRT is charged at {rate}", buy),
+    }
+    limits = {"allowance": (8000, 30000), "basic": (20000, 90000), "additional": (80000, 300000), "taper": (60000, 250000), "dividendFree": (0, 10000), "cgtFree": (0, 20000), "isa": (5000, 60000), "stamp": (0, 2)}
+    for k, (low, high) in limits.items():
+        close("UK " + k, new[k], old.get(k), low, high)
+    for k in ("dividend", "cgt"):
+        for i, n in enumerate(new[k]):
+            close(f"UK {k}", n, old.get(k, [0] * 3)[i], 3, 60)
+        if new[k] != sorted(new[k]):
+            raise ValueError(f"UK {k} rates are out of order")
+    for k, (low, high) in {"max": (1000, 20000), "bonus": (5, 50), "exit": (5, 50)}.items():
+        close("UK Lifetime ISA " + k, new["lisa"][k], old.get("lisa", {}).get(k), low, high)
+    years = set(re.findall(r"In the (20\d\d to 20\d\d) tax year, the maximum you can save", isa))
+    if len(years) != 1:
+        raise ValueError("no single tax year on the ISA page")
+    new["year"] = years.pop()
+    return new
+
+
+def uk_holidays(old):
+    events = json.loads(get("https://www.gov.uk/bank-holidays.json"))["england-and-wales"]["events"]
+    days = sorted([e["date"], e["title"]] for e in events if e["date"][:4] >= str(date.today().year))
+    if len([d for d in days if d[0].startswith(str(date.today().year))]) < 6 or not all(re.fullmatch(r"\d{4}-\d\d-\d\d", d[0]) for d in days):
+        raise ValueError("the bank holiday list looks incomplete")
+    return days
+
+
+def us_limits(old):
+    k, ira = text(get(IRS + "401k-and-profit-sharing-plan-contribution-limits")), text(get(IRS + "ira-contribution-limits"))
+    usd = r"\$([\d,]+)"
+    m = re.search(rf"traditional and safe harbor plans\) is: {usd} in (20\d\d)", k)
+    if not m:
+        raise ValueError("no 401(k) limit on the IRS page")
+    y = m[2]
+    new = {
+        "k401": find(rf"traditional and safe harbor plans\) is: {usd} in {y}", k), "k401at50": find(rf"{usd} in {y} to traditional and safe harbor", k),
+        "k401at60": find(rf"safe harbor 401\(k\) plans\. Under a change made.{{0,200}}?For {y}, this higher catch-up contribution limit is {usd}", k),
+        "total": find(rf"compensation, or {usd} in {y}", k),
+    }
+    if re.search(rf"For {y}, the total contributions", ira):
+        a, b = re.search(rf"For {y}, the total contributions.{{0,120}}?can't be more than: {usd} \({usd} if you're age 50", ira).groups()
+        new["ira"], new["iraAt50"] = int(a.replace(",", "")), int(b.replace(",", "")) - int(a.replace(",", ""))
+    for n, (low, high) in {"k401": (15000, 60000), "k401at50": (5000, 25000), "k401at60": (7000, 35000), "total": (50000, 180000), "ira": (5000, 20000), "iraAt50": (500, 5000)}.items():
+        if n in new:
+            close("US " + n, new[n], old.get(y, {}).get(n), low, high)
+    return {**old, y: new}
+
+
+def currencies(old):
+    cube = {c.get("currency"): float(c.get("rate")) for c in ET.fromstring(get(ECB)).iter() if c.get("currency")}
+    day = next(c.get("time") for c in ET.fromstring(get(ECB)).iter() if c.get("time"))
+    cube["EUR"] = 1.0
+    rates = {c: cube[c] for c in CURRENCIES if c in cube}
+    if len(rates) < 25 or not re.fullmatch(r"\d{4}-\d\d-\d\d", day):
+        raise ValueError("the exchange rate list looks incomplete")
+    for c, r in rates.items():
+        was = old.get("rates", {}).get(c)
+        if r <= 0 or (was and not 0.7 <= r / was <= 1.4):
+            raise ValueError(f"the exchange rate for {c} looks wrong: {r} (was {was})")
+    return {"day": day, "rates": rates}
+
+
+PARTS = {"uk": uk_rates, "ukHolidays": uk_holidays, "us": us_limits, "fx": currencies}
+
+
+def read():
+    with open(OUT, encoding="utf-8") as f:
+        return json.loads(f.read().split("window.WORLD_LIVE = ", 1)[1].rstrip().rstrip(";"))
+
+
+def main():
+    data, failed = read(), []
+    for name, part in PARTS.items():
+        try:
+            data[name] = part(data.get(name, {}))
+            print("ok", name)
+        except Exception as e:  # keep the last good values and report at the end
+            failed.append(name)
+            print("FAILED", name, "-", e)
+    body = HEAD + json.dumps(data, ensure_ascii=False, separators=(",", ":")) + ";\n"
+    with open(OUT, encoding="utf-8") as f:
+        same = f.read() == body
+    if not same:
+        with open(OUT, "w", encoding="utf-8") as f:
+            f.write(body)
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -172,6 +172,65 @@
     return { got, fair, hidden: ((amount - fee) * (market - offered)) / market, cost: (fair - got) / market };
   }
 
-  const api = { WORLD, bandTax, usBands, usGains, k401Limit, k401, nowOrLater, shelter, ukAllowance, ukGains, ukDividend, ukTrade, canadaRate, auTax, auGains, franking, superannuation, reinvest, transfer };
+  /* ---------- exchange holidays, worked out from each exchange's rules ---------- */
+  // Returns [date, name, 'early' if the market only closes early], weekdays only.
+  function holidays(country, year, official) {
+    const D = 864e5, at = (mo, d) => Date.UTC(year, mo - 1, d), wd = (t) => new Date(t).getUTCDay(), iso = (t) => new Date(t).toISOString().slice(0, 10);
+    const nth = (mo, n) => at(mo, 1) + (((8 - wd(at(mo, 1))) % 7) + 7 * (n - 1)) * D; // nth Monday
+    const lastMon = (mo) => { const e = Date.UTC(year, mo, 0); return e - ((wd(e) + 6) % 7) * D; };
+    const a = year % 19, b = Math.floor(year / 100), c = year % 100, h = (19 * a + b - (b >> 2) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30;
+    const l = (32 + 2 * (b % 4) + 2 * (c >> 2) - h - (c % 4)) % 7, g = Math.floor((a + 11 * h + 22 * l) / 451), k = h + l - 7 * g + 114;
+    const easter = at(Math.floor(k / 31), (k % 31) + 1);
+    const list = [], add = (t, name, early) => list.push(early ? [iso(t), name, 'early'] : [iso(t), name]);
+    const next = (t, name) => { const w = wd(t); add(t + (w === 6 ? 2 : w === 0 ? 1 : 0) * D, w % 6 ? name : name + ', moved'); };
+    const near = (t, name) => { const w = wd(t); add(t + (w === 6 ? -1 : w === 0 ? 1 : 0) * D, w % 6 ? name : name + ', observed'); };
+    const jan1 = at(1, 1), xmas = at(12, 25), wx = wd(xmas);
+    if (country === 'us') {
+      if (wd(jan1) !== 6) near(jan1, 'New Year’s Day');
+      add(nth(1, 3), 'Martin Luther King, Jr. Day'); add(nth(2, 3), 'Washington’s Birthday'); add(easter - 2 * D, 'Good Friday'); add(lastMon(5), 'Memorial Day');
+      near(at(6, 19), 'Juneteenth'); if ([2, 3, 4, 5].includes(wd(at(7, 4)))) add(at(7, 3), 'Day before Independence Day', true);
+      near(at(7, 4), 'Independence Day'); add(nth(9, 1), 'Labor Day');
+      const thanks = at(11, 1) + (((11 - wd(at(11, 1))) % 7) + 21) * D; add(thanks, 'Thanksgiving Day'); add(thanks + D, 'Day after Thanksgiving', true);
+      if ([2, 3, 4, 5].includes(wx)) add(xmas - D, 'Christmas Eve', true); near(xmas, 'Christmas Day');
+    } else {
+      next(jan1, 'New Year’s Day');
+      if (country === 'ca') add(nth(2, 3), 'Family Day');
+      if (country === 'au') next(at(1, 26), 'Australia Day');
+      add(easter - 2 * D, 'Good Friday');
+      if (country !== 'ca') add(easter + D, 'Easter Monday');
+      if (country === 'uk') { add(nth(5, 1), 'Early May bank holiday'); add(lastMon(5), 'Spring bank holiday'); add(lastMon(8), 'Summer bank holiday'); }
+      if (country === 'ca') { const v = at(5, 24); add(v - ((wd(v) + 6) % 7) * D, 'Victoria Day'); next(at(7, 1), 'Canada Day'); add(nth(8, 1), 'Civic Holiday'); add(nth(9, 1), 'Labour Day'); add(nth(10, 2), 'Thanksgiving Day'); }
+      if (country === 'au') { if (wd(at(4, 25)) % 6 && at(4, 25) !== easter + D) add(at(4, 25), 'Anzac Day'); add(nth(6, 2), 'King’s Birthday'); }
+      // The London and Sydney markets close early on the last trading day before Christmas and before New Year.
+      const before = (t) => { do t -= D; while (!(wd(t) % 6)); return t; };
+      if (country !== 'ca') add(before(xmas), wx % 6 && wx !== 1 ? 'Christmas Eve' : 'Last trading day before Christmas', true);
+      else if (wd(xmas - D) % 6) add(xmas - D, 'Christmas Eve', true);
+      if (wx === 6) { add(xmas + 2 * D, 'Christmas Day, moved'); add(xmas + 3 * D, 'Boxing Day, moved'); }
+      else if (wx === 0) { add(xmas + D, 'Boxing Day'); add(xmas + 2 * D, 'Christmas Day, moved'); }
+      else { add(xmas, 'Christmas Day'); next(xmas + D, 'Boxing Day'); }
+      if (country !== 'ca') add(before(Date.UTC(year + 1, 0, 1)), wd(at(12, 31)) % 6 ? 'New Year’s Eve' : 'Last trading day of the year', true);
+    }
+    list.sort((x, y) => (x[0] < y[0] ? -1 : 1));
+    // An official list for the year adds one-off holidays and drops any that were moved.
+    const real = (official || []).filter((x) => x[0].startsWith(String(year)));
+    if (real.length < 6) return list;
+    const names = Object.fromEntries(list.map((x) => [x[0], x[1]]));
+    return [...list.filter((x) => x[2] && !real.some((r) => r[0] === x[0])), ...real.map(([d, n]) => [d, names[d] || n])].sort((x, y) => (x[0] < y[0] ? -1 : 1));
+  }
+
+  // Values that the updater read from official pages.
+  const live = root.WORLD_LIVE || {};
+  Object.assign(WORLD.uk, live.uk);
+  for (const [y, v] of Object.entries(live.us || {})) if (WORLD.us.years[y]) Object.assign(WORLD.us.years[y], v);
+
+  // Tax years with figures: the current one, or the closest that exists, and the one after it.
+  function taxYears(known, today = new Date().getFullYear()) {
+    const all = Object.keys(known).map(Number), now = Math.min(all.at(-1), Math.max(all[0], today)), i = Math.min(all.indexOf(now), Math.max(0, all.length - 2));
+    return { now, show: all.slice(i, i + 2) };
+  }
+  // This year and the next one, by the clock.
+  const comingHolidays = (country) => { const y = new Date().getFullYear(); return [y, y + 1].flatMap((n) => holidays(country, n, country === 'uk' ? live.ukHolidays : null)); };
+
+  const api = { WORLD, holidays, comingHolidays, taxYears, live, bandTax, usBands, usGains, k401Limit, k401, nowOrLater, shelter, ukAllowance, ukGains, ukDividend, ukTrade, canadaRate, auTax, auGains, franking, superannuation, reinvest, transfer };
   if (typeof module !== 'undefined') module.exports = api; else root.World = api;
 })(this);

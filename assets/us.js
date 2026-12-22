@@ -1,8 +1,8 @@
 /* United States: tools, holidays, rates page and safety contacts. Rates are in world-calc.js. */
 (function () {
   const W = window.World, R = W.WORLD.us, EE = window.EE, { CO, F, words, add, H } = EE, { money, perc, whole, years, pick, growth } = H;
-  const now = String(Math.min(2027, Math.max(2026, new Date().getFullYear()))), L = R.years[now];
-  const yearPick = pick('year', 'Tax year', { 2026: '2026', 2027: '2027' }, { d: now });
+  const Q = W.taxYears(R.years), now = String(Q.now), L = R.years[now];
+  const yearPick = pick('year', 'Tax year', Object.fromEntries(Q.show.map((y) => [y, String(y)])), { d: now });
   add([
     {
       id: '401k', cat: 'invest', name: '401(k)', d: 'See what your 401(k) and employer match can become.',
@@ -68,14 +68,13 @@
     home: ['401k', 'ira', 'capital-gains', 'reinvest', 'average', 'lumpsum', 'mortgage', 'holidays'],
     find: '401(k), tax, compound interest', terms: { '401k': 'retirement employer match 403b', ira: 'roth traditional retirement', 'capital-gains': 'irs long short term stocks' },
     clock: { zone: 'America/New_York', open: 570, close: 960, early: 780, name: 'New York time', source: 'the NYSE holiday calendar', check: 'the NYSE website', also: 'Nasdaq normally keeps the same days.' },
-    holidays: [['2026-12-24', 'Christmas Eve', 'early'], ['2026-12-25', 'Christmas Day'], ['2027-01-01', 'New Year’s Day'], ['2027-01-18', 'Martin Luther King, Jr. Day'], ['2027-02-15', 'Washington’s Birthday'], ['2027-03-26', 'Good Friday'], ['2027-05-31', 'Memorial Day'], ['2027-06-18', 'Juneteenth, observed'], ['2027-07-05', 'Independence Day, observed'], ['2027-09-06', 'Labor Day'], ['2027-11-25', 'Thanksgiving Day'], ['2027-11-26', 'Day after Thanksgiving', 'early'], ['2027-12-24', 'Christmas Day, observed'],
-      ['2028-01-17', 'Martin Luther King, Jr. Day'], ['2028-02-21', 'Washington’s Birthday'], ['2028-04-14', 'Good Friday'], ['2028-05-29', 'Memorial Day'], ['2028-06-19', 'Juneteenth'], ['2028-07-03', 'Day before Independence Day', 'early'], ['2028-07-04', 'Independence Day'], ['2028-09-04', 'Labor Day'], ['2028-11-23', 'Thanksgiving Day'], ['2028-11-24', 'Day after Thanksgiving', 'early'], ['2028-12-25', 'Christmas Day']],
+    holidays: W.comingHolidays('us'),
     rates: () => ({
       intro: `Federal rates as of ${R.asOf}. State taxes are separate.`,
       tables: [
-        ...['2026', '2027'].map((y) => [`Shares held more than 1 year, ${y}`, ['You file as', '0% up to', '15% up to', '20%'], Object.entries(R.status).map(([k, n]) => [n, F.inr(R.years[y].gains[k][0]), F.inr(R.years[y].gains[k][1]), 'Above that'])]),
+        ...Q.show.map((y) => [`Shares held more than 1 year, ${y}`, ['You file as', '0% up to', '15% up to', '20%'], Object.entries(R.status).map(([k, n]) => [n, F.inr(R.years[y].gains[k][0]), F.inr(R.years[y].gains[k][1]), 'Above that'])]),
         [`Income tax, ${now}`, ['Rate', 'Single', 'Married, together', 'Head of household'], R.rates.map((r, i) => [r + '%', band(now, 'single', i), band(now, 'joint', i), band(now, 'head', i)])],
-        ['Retirement account limits', ['Account', '2026', '2027'], [['401(k)', 'k401'], ['401(k), extra from age 50', 'k401at50'], ['401(k), extra at ages 60 to 63', 'k401at60'], ['IRA', 'ira'], ['IRA, extra from age 50', 'iraAt50']].map(([n, k]) => [n, F.inr(R.years[2026][k]), F.inr(R.years[2027][k])])],
+        ['Retirement account limits', ['Account', ...Q.show.map(String)], [['401(k)', 'k401'], ['401(k), extra from age 50', 'k401at50'], ['401(k), extra at ages 60 to 63', 'k401at60'], ['IRA', 'ira'], ['IRA, extra from age 50', 'iraAt50']].map(([n, k]) => [n, ...Q.show.map((y) => F.inr(R.years[y][k]))])],
       ],
       after: `The limits above use your taxable income, after the standard deduction. For ${now} that deduction is ${F.inr(L.deduction.single)} if you are single and ${F.inr(L.deduction.joint)} for couples. High earners pay an extra ${R.niit.rate}% on investment income.`, source: 'Source: IRS.',
     }),

@@ -1,7 +1,7 @@
 /* Canada: tools, holidays, rates page and safety contacts. Rates are in world-calc.js. */
 (function () {
   const W = window.World, R = W.WORLD.ca, EE = window.EE, { CO, F, words, add, H } = EE, { money, perc, years, pick, growth, RET } = H;
-  const now = Math.min(2027, Math.max(2026, new Date().getFullYear())), tfsa = R.tfsa[now], rrsp = R.rrsp[now];
+  const Q = W.taxYears(R.tfsa), now = Q.now, two = (o) => Q.show.map((y) => F.inr(o[y])), tfsa = R.tfsa[now], rrsp = R.rrsp[now];
   const rate = (k = 't', l = 'Your top tax rate', d = 30) => perc(k, l, d, { zero: true, max: 60, help: 'Federal and provincial together. Usually between 20% and 54%.' });
   const half = (g, t) => g * (R.inclusion / 100) * (t / 100);
   add([
@@ -88,12 +88,12 @@
     home: ['tfsa', 'rrsp', 'tfsa-or-rrsp', 'capital-gains', 'fhsa', 'mortgage', 'reinvest', 'holidays'],
     find: 'TFSA, RRSP, tax, mortgage', terms: { tfsa: 'tax free savings account', rrsp: 'registered retirement refund', fhsa: 'first home', 'capital-gains': 'cra inclusion' },
     clock: { zone: 'America/Toronto', open: 570, close: 960, early: 780, name: 'Toronto time', source: 'the Toronto Stock Exchange calendar', check: 'the TSX website' },
-    holidays: [['2026-12-24', 'Christmas Eve', 'early'], ['2026-12-25', 'Christmas Day'], ['2026-12-28', 'Boxing Day, moved'], ['2027-01-01', 'New Year’s Day'], ['2027-02-15', 'Family Day'], ['2027-03-26', 'Good Friday'], ['2027-05-24', 'Victoria Day'], ['2027-07-01', 'Canada Day'], ['2027-08-02', 'Civic Holiday'], ['2027-09-06', 'Labour Day'], ['2027-10-11', 'Thanksgiving Day'], ['2027-12-24', 'Christmas Eve', 'early'], ['2027-12-27', 'Christmas Day, moved'], ['2027-12-28', 'Boxing Day, moved']],
+    holidays: W.comingHolidays('ca'),
     rates: () => ({
       intro: `As of ${R.asOf}. Your province adds its own income tax on top of the federal rates.`,
       tables: [
-        ['Federal income tax', ['Rate', '2026', '2027'], R.income[2026].map(([top, r], i, a) => [r + '%', ...[2026, 2027].map((y) => (top === Infinity ? `Over ${F.inr(R.income[y][i - 1][0])}` : `Up to ${F.inr(R.income[y][i][0])}`))])],
-        ['Account limits', ['Account', '2026', '2027'], [['TFSA, new room', F.inr(R.tfsa[2026]), F.inr(R.tfsa[2027])], [`RRSP, ${R.rrspShare}% of last year’s income up to`, F.inr(R.rrsp[2026]), F.inr(R.rrsp[2027])], ['FHSA, each year', F.inr(R.fhsa.year), F.inr(R.fhsa.year)]]],
+        ['Federal income tax', ['Rate', ...Q.show.map(String)], R.income[now].map(([top, r], i, a) => [r + '%', ...Q.show.map((y) => (top === Infinity ? `Over ${F.inr(R.income[y][i - 1][0])}` : `Up to ${F.inr(R.income[y][i][0])}`))])],
+        ['Account limits', ['Account', ...Q.show.map(String)], [['TFSA, new room', ...two(R.tfsa)], [`RRSP, ${R.rrspShare}% of last year’s income up to`, ...two(R.rrsp)], ['FHSA, each year', F.inr(R.fhsa.year), F.inr(R.fhsa.year)]]],
         ['On your investments', ['What you earned', 'How it is taxed'], [['Profit on shares', `${R.inclusion}% of it is added to your income`], ['Dividends from Canadian companies', 'Added to your income, with a tax credit that lowers the tax'], ['Dividends from foreign companies', 'Fully added to your income'], ['Interest', 'Fully added to your income'], ['Anything inside a TFSA', 'No tax']]],
       ],
       after: 'There is no Canadian tax on each share trade. You pay only your broker’s fee, if it has one.', source: 'Based on figures published by the Canada Revenue Agency (CRA).',

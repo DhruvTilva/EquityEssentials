@@ -420,7 +420,7 @@
     main.innerHTML = `<section class="band"><h1>Market holidays</h1><p style="margin-top:12px;max-width:760px">Shares trade from Monday to Friday, ${at(K.open)} to ${at(K.close)} ${K.name}. On these days the market stays closed${K.early ? ' or closes early' : ''}, so you cannot buy or sell${K.early ? ' as usual' : ''}.</p>
       <div class="note"><strong style="font-size:21px">${title}</strong><p style="margin-top:4px">${esc(text)}</p></div>
       ${list.length ? `<table class="stack" style="margin-top:28px"><thead><tr><th>Holiday</th><th>Date</th><th>Day</th></tr></thead><tbody>${list.map(([d, n, x]) => `<tr><td>${esc(n)}${x ? `<br><span class="soft">${esc(x === 'early' ? `Closes early, at ${at(K.early)}` : x)}</span>` : ''}</td><td data-l="Date">${day(d)}</td><td data-l="Day">${weekday(d)}</td></tr>`).join('')}</tbody></table>` : ''}
-      <p class="hint" style="margin-top:14px">Source: ${K.source} for ${last}. ${K.also ? K.also + ' ' : ''}Exchanges sometimes change a date${IN ? ' or open on a weekend for a special session' : ''}. Holidays on Saturdays and Sundays are not listed.</p></section>`;
+      <p class="hint" style="margin-top:14px">${IN ? `Source: ${K.source} for ${last}.` : `Worked out from the usual rules of ${K.source}.`} ${K.also ? K.also + ' ' : ''}Exchanges sometimes change a date${IN ? ' or open on a weekend for a special session' : ''}. Holidays on Saturdays and Sundays are not listed.</p></section>`;
   }
 
   /* ---------- learn ---------- */

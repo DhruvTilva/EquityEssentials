@@ -1,0 +1,74 @@
+import json
+import os
+import sys
+import unittest
+from datetime import date
+from unittest import mock
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
+import update_world as u
+
+PAGES = {
+    "income-tax-rates": "<p>The standard Personal Allowance is £12,570, which</p><h2>If you earn more than £100,000</h2><td>Basic rate</td> <td>£12,571 to £50,270</td> <td>20%</td> <td>Higher rate</td> <td>£50,271 to £125,140</td> <td>40%</td> <td>Additional rate</td> <td>over £125,140</td> <td>45%</td>",
+    "capital-gains-tax": "The Capital Gains tax-free allowance is: £3,000 £1,500 for trusts. higher or additional rate <b>taxpayer</b>, you’ll pay 24% on your gains from 6 April. you’ll pay 18% on your gains made from 6 April",
+    "tax-on-dividends": "a dividend allowance of £500 each year. Basic rate 10.75% Higher rate 35.75% Additional rate 39.35%",
+    "individual-savings-accounts": "In the 2026 to 2027 tax year, the maximum you can save in ISAs is £20,000",
+    "lifetime-isa": "You can put in up to £4,000 each year, until. The government will add a 25% bonus. You’ll pay a withdrawal charge of 25% if you withdraw cash",
+    "tax-buy-shares": "<abbr>SDRT</abbr> is charged at 0.5% when you buy",
+}
+
+
+def fake(changes=None):
+    pages = {**PAGES, **(changes or {})}
+    return lambda url, tries=3: json.dumps({"details": {"body": pages[url.rsplit("/", 1)[1]]}})
+
+
+class UK(unittest.TestCase):
+    def run_with(self, changes=None, old=None):
+        with mock.patch.object(u, "get", fake(changes)):
+            return u.uk_rates(old or {})
+
+    def test_reads_every_value(self):
+        r = self.run_with()
+        self.assertEqual((r["allowance"], r["basic"], r["additional"], r["taper"]), (12570, 37700, 125140, 100000))
+        self.assertEqual((r["cgt"], r["dividend"], r["lisa"]), ([18, 24], [10.75, 35.75, 39.35], {"max": 4000, "bonus": 25, "exit": 25}))
+        self.assertEqual((r["isa"], r["stamp"], r["year"]), (20000, 0.5, "2026 to 2027"))
+
+    def test_follows_a_real_change(self):
+        r = self.run_with({"individual-savings-accounts": PAGES["individual-savings-accounts"].replace("2026 to 2027", "2027 to 2028").replace("20,000", "22,000")}, self.run_with())
+        self.assertEqual((r["isa"], r["year"]), (22000, "2027 to 2028"))
+
+    def test_stops_when_unsure(self):
+        good = self.run_with()
+        for page, a, b in (("individual-savings-accounts", "£20,000", "£200"), ("individual-savings-accounts", "maximum", "most"), ("income-tax-rates", "20%", "21%"), ("tax-on-dividends", "Basic rate 10.75%", "Basic rate 10.75% Basic rate 12%")):
+            with self.subTest(page=page, new=b), self.assertRaises(ValueError):
+                self.run_with({page: PAGES[page].replace(a, b)}, good)
+
+
+class Others(unittest.TestCase):
+    def test_us_limits(self):
+        k = "(for traditional and safe harbor plans) is: $24,500 in 2026, subject. $8,000 in 2026 to traditional and safe harbor 401(k) plans. Under a change made in SECURE 2.0. For 2026, this higher catch-up contribution limit is $11,250. $4000 in 2026 to SIMPLE. For 2026, this higher catch-up contribution limit is $5,250. 100% of compensation, or $72,000 in 2026 ($80,000"
+        ira = "For 2026, the total contributions you make can’t be more than: $7,500 ($8,600 if you’re age 50 or older). For 2025, the total contributions can't be more than: $7,000 ($8,000 if you're age 50"
+        with mock.patch.object(u, "get", lambda url, tries=3: ira if "ira" in url else k):
+            self.assertEqual(u.us_limits({})["2026"], {"k401": 24500, "k401at50": 8000, "k401at60": 11250, "total": 72000, "ira": 7500, "iraAt50": 1100})
+
+    def test_currencies(self):
+        def xml(inr):
+            return "<e><Cube><Cube time='2026-12-21'>" + "".join(f"<Cube currency='{c}' rate='{inr if c == 'INR' else 1.5}'/>" for c in u.CURRENCIES if c != "EUR") + "</Cube></Cube></e>"
+        with mock.patch.object(u, "get", lambda url, tries=3: xml(100)):
+            r = u.currencies({})
+        self.assertEqual((r["day"], r["rates"]["INR"], r["rates"]["EUR"]), ("2026-12-21", 100, 1))
+        with mock.patch.object(u, "get", lambda url, tries=3: xml(10)), self.assertRaises(ValueError):
+            u.currencies(r)
+
+    def test_bank_holidays_must_be_complete(self):
+        y = date.today().year
+        ev = [{"date": f"{y}-0{m}-01", "title": "x"} for m in range(1, 8)]
+        with mock.patch.object(u, "get", lambda url, tries=3: json.dumps({"england-and-wales": {"events": ev}})):
+            self.assertEqual(len(u.uk_holidays([])), 7)
+        with mock.patch.object(u, "get", lambda url, tries=3: json.dumps({"england-and-wales": {"events": ev[:3]}})), self.assertRaises(ValueError):
+            u.uk_holidays([])
+
+
+if __name__ == "__main__":
+    unittest.main()

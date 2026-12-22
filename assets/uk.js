@@ -94,7 +94,7 @@
     home: ['isa', 'capital-gains', 'dividend-tax', 'share-costs', 'pension', 'lisa', 'mortgage', 'holidays'],
     find: 'ISA, tax, stamp duty, pension', terms: { isa: 'savings tax free shares', 'capital-gains': 'cgt hmrc', 'share-costs': 'broker commission', pension: 'sipp workplace relief', lisa: 'first home bonus' },
     clock: { zone: 'Europe/London', open: 480, close: 990, early: 750, name: 'London time', source: 'the London Stock Exchange calendar', check: 'the London Stock Exchange website' },
-    holidays: [['2026-12-24', 'Christmas Eve', 'early'], ['2026-12-25', 'Christmas Day'], ['2026-12-28', 'Boxing Day, moved'], ['2026-12-31', 'New Year’s Eve', 'early'], ['2027-01-01', 'New Year’s Day'], ['2027-03-26', 'Good Friday'], ['2027-03-29', 'Easter Monday'], ['2027-05-03', 'Early May bank holiday'], ['2027-05-31', 'Spring bank holiday'], ['2027-08-30', 'Summer bank holiday'], ['2027-12-24', 'Christmas Eve', 'early'], ['2027-12-27', 'Christmas Day, moved'], ['2027-12-28', 'Boxing Day, moved'], ['2027-12-31', 'New Year’s Eve', 'early']],
+    holidays: W.comingHolidays('uk'),
     rates: () => ({
       intro: `Rates for the ${R.year} tax year, as of ${R.asOf}.`,
       tables: [

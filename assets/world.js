@@ -37,6 +37,11 @@
 
   /* ---------- tools for any country ---------- */
   const canada = CO.id === 'ca';
+  // Daily rates from the European Central Bank. Without them the visitor types the market rate.
+  const MINE = { us: 'USD', uk: 'GBP', ca: 'CAD', au: 'AUD' }[CO.id], fx = W.live.fx, NAMES = { INR: 'Indian rupee', USD: 'US dollar', EUR: 'Euro', GBP: 'British pound', PHP: 'Philippine peso', MXN: 'Mexican peso', CAD: 'Canadian dollar', AUD: 'Australian dollar', NZD: 'New Zealand dollar', CNY: 'Chinese yuan', JPY: 'Japanese yen', SGD: 'Singapore dollar', HKD: 'Hong Kong dollar', MYR: 'Malaysian ringgit', IDR: 'Indonesian rupiah', THB: 'Thai baht', KRW: 'South Korean won', BRL: 'Brazilian real', ZAR: 'South African rand', TRY: 'Turkish lira', PLN: 'Polish zloty', RON: 'Romanian leu', HUF: 'Hungarian forint', CZK: 'Czech koruna', CHF: 'Swiss franc', SEK: 'Swedish krona', NOK: 'Norwegian krone', DKK: 'Danish krone', ILS: 'Israeli shekel' };
+  const market = (to) => fx.rates[to] / fx.rates[MINE], tidy = (n) => +n.toPrecision(5);
+  const targets = fx && Object.fromEntries(Object.entries(NAMES).filter(([c]) => c !== MINE && fx.rates[c]).map(([c, n]) => [c, `${n} (${c})`]));
+  const fxDay = fx && new Date(fx.day + 'T00:00Z').toLocaleDateString(CO.loc, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
   add([
     {
       id: 'reinvest', cat: 'invest', name: 'Dividend reinvestment', d: 'See what reinvested dividends add over time.',
@@ -80,18 +85,20 @@
       id: 'transfer', cat: 'daily', name: 'Send money abroad', d: 'See the hidden cost in a transfer’s exchange rate.',
       icon: '<path d="M4 8h14l-4-4M20 16H6l4 4"/>',
       q: 'How much will really arrive, and what does the transfer cost?',
-      f: [money('a', 'Amount you send', 1000), money('fee', 'Fee', 5, { zero: true }), count('o', `Rate the service gives you, for ${Y}1`, 0.9), count('mk', `Normal market rate, for ${Y}1`, 0.93, { help: 'Search the web for today’s rate between the two currencies.' })],
+      f: [money('a', 'Amount you send', 1000), money('fee', 'Fee', 5, { zero: true }), ...(fx ? [pick('to', 'They receive', targets), count('o', `Rate the service gives you, for ${Y}1`, tidy(market('INR') * 0.98))] : [count('o', `Rate the service gives you, for ${Y}1`, 0.9), count('mk', `Normal market rate, for ${Y}1`, 0.93, { help: 'Search the web for today’s rate between the two currencies.' })])],
       run(v) {
         if (v.fee >= v.a) return { err: 'The fee has to be smaller than the amount you send.' };
-        const t = W.transfer(v.a, v.fee, v.o, v.mk);
+        const mk = fx ? market(v.to) : v.mk, num = (n) => tidy(n).toLocaleString(CO.loc, { maximumFractionDigits: 6 });
+        if (fx && !(v.o / mk > 0.7 && v.o / mk < 1.3)) return { err: `Type the rate the service gives you. The market rate is about ${num(mk)} ${v.to} for ${Y}1.` };
+        const t = W.transfer(v.a, v.fee, v.o, mk);
         return {
-          main: ['They receive, in their currency', t.got, 'num'], rows: [['Fee', v.fee, 'inr2'], ['Hidden in the exchange rate', t.hidden, 'inr2'], ['Real total cost', t.cost, 'inr2'], ['Cost as a part of what you send', (t.cost / v.a) * 100, 'pct']],
+          main: [fx ? `They receive, in ${v.to}` : 'They receive, in their currency', t.got, 'num'], rows: [...(fx ? [[`Market rate, ${fxDay}`, `${num(mk)} ${v.to}`, 'x']] : []), ['Fee', v.fee, 'inr2'], ['Hidden in the exchange rate', t.hidden, 'inr2'], ['Real total cost', t.cost, 'inr2'], ['Cost as a part of what you send', (t.cost / v.a) * 100, 'pct']],
           say: t.hidden > 0.005 ? `The fee is ${F.inr2(v.fee)}, but the weaker exchange rate costs you ${F.inr2(t.hidden)} more. In total you lose ${F.inr2(t.cost)}.` : 'The exchange rate is as good as the market rate, so the fee is the only cost.',
         };
       },
-      about: 'Many services say “low fee” and then give you a weaker exchange rate. Enter both rates to see the real cost and how much will arrive. Compare two services by looking at what the other person receives.',
-      how: '(Amount − fee) × the rate you are given. The hidden cost is the gap between that rate and the market rate.',
-      watch: 'Rates change all day. The rates shown at first are only examples, so type in today’s numbers. The bank that receives the money may take a fee too.',
+      about: `Many services say “low fee” and then give you a weaker exchange rate. ${fx ? 'Enter their rate' : 'Enter both rates'} to see the real cost and how much will arrive. Compare two services by looking at what the other person receives.`,
+      how: `(Amount − fee) × the rate you are given. The hidden cost is the gap between that rate and the market rate.${fx ? ' Market rates come from the European Central Bank and are updated on working days.' : ''}`,
+      watch: 'Rates change all day. The first numbers are only examples, so type in what the service offers you. The bank that receives the money may take a fee too.',
       rel: ['percentage', 'mortgage', 'inflation'],
     },
     {

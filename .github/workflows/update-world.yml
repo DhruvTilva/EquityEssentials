@@ -1,0 +1,41 @@
+name: Update world data
+
+on:
+  schedule:
+    # 4:37 pm UTC on working days, after the European Central Bank sets its daily rates
+    - cron: '37 16 * * 1-5'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+# Shares a queue with the Indian update, so the two never push at the same time
+concurrency: update-actions
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 -m unittest discover tests
+      # A part that fails keeps its last good values. The last step then reports it.
+      - run: python3 tools/update_world.py
+        id: world
+        continue-on-error: true
+      - run: node --test tests/world-calc.test.js tests/world-live.test.js
+      - name: Save and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/world-live.js
+          git diff --cached --quiet && exit 0
+          git commit -m 'Update world data'
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
+      - name: Report a failed update
+        if: steps.world.outcome == 'failure'
+        run: exit 1
