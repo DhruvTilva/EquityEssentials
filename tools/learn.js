@@ -1,6 +1,6 @@
-/* The Learn section: learn/ (pick a country), learn/india/, learn/us/ and learn/uk/ (search and all topics) and one page for every topic.
+/* The Learn section: learn/ (pick a country), learn/india/, learn/us/, learn/uk/ and learn/ca/ (search and all topics) and one page for every topic.
 
-     node tools/learn.js     writes assets/learn-in.js, learn-us.js and learn-uk.js, the short lists that each country's tools and search use
+     node tools/learn.js     writes assets/learn-in.js, learn-us.js, learn-uk.js and learn-ca.js, the short lists that each country's tools and search use
 
    The words are in content/in/*.js and content/us/*.js, one file for each group. To add a country, add it to LAND here and
    in assets/view.js. Every example is worked out by the site's own calculators.
@@ -12,6 +12,7 @@ const LAND = {
   in: { at: 'learn/india', name: 'India', where: 'India', lead: 'Money in India, explained in plain words.', hint: 'Search: SIP, credit score, UPI…', info: 'Plain answers to common money questions in India: SIP, shares, loans, credit score, insurance and scams.', look: ['rates', 'books'], lookText: 'Rates, words and good books.', jump: 'Rates, dictionary and books' },
   us: { at: 'learn/us', name: 'US', where: 'the US', lead: 'Money in the United States, explained in plain words.', hint: 'Search: credit score, tax refund, 401(k)…', info: 'Plain answers to common money questions in the US: credit scores, taxes, debt, student loans, homes, health costs and scams.', look: ['rates'], lookText: 'This year’s limits, and money words in plain language.', jump: 'Tax rates and dictionary' },
   uk: { at: 'learn/uk', name: 'UK', where: 'the UK', lead: 'Money in the UK, explained in plain words.', hint: 'Search: tax code, ISA, Universal Credit…', info: 'Plain answers to common money questions in the UK: bills, benefits, debt, tax, renting, mortgages, pensions and scams.', look: ['rates'], lookText: 'This year’s rates, and money words in plain language.', jump: 'Tax rates and dictionary' },
+  ca: { at: 'learn/ca', name: 'Canada', where: 'Canada', lead: 'Money in Canada, explained in plain words.', hint: 'Search: TFSA, EI, tax refund…', info: 'Plain answers to common money questions in Canada: benefits, tax, debt, EI, renting, mortgages, pensions and scams.', look: ['rates'], lookText: 'This year’s rates, and money words in plain language.', jump: 'Tax rates and dictionary' },
 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const plain = (s) => s.replace(/<[^>]+>/g, '');
@@ -63,7 +64,7 @@ function groups(EE) {
   const now = (id, k) => TOOLS.find((t) => t.id === id).f.find((f) => f.k === k).d; // today's rate, as the calculator has it
   // A number that a calculator also uses is kept only there. `from` is its path in big-boss/values.js.
   const fact = (id) => { const f = FACTS[id]; if (!f) throw new Error('No number ' + id); return f.from ? f.from.split('.').reduce((o, k) => o[k], P) : f.value; };
-  const shown = (id) => { const v = fact(id), k = FACTS[id].kind; return k === 'pct' ? v + '%' : k === 'usd' ? (c === 'us' ? '$' : 'US$') + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'gbp' ? '£' + v.toLocaleString('en-GB', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'num' ? String(v) : v >= 1e5 ? words(v) : F.inr(v); };
+  const shown = (id) => { const v = fact(id), k = FACTS[id].kind; return k === 'pct' ? v + '%' : k === 'usd' ? (c === 'us' ? '$' : 'US$') + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'cad' ? '$' + v.toLocaleString('en-CA', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'gbp' ? '£' + v.toLocaleString('en-GB', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'num' ? String(v) : v >= 1e5 ? words(v) : F.inr(v); };
   const fill = (o, uses) => (typeof o === 'string' ? o.replace(/\{\{([a-z-]+)\}\}/g, (_, id) => { uses.add(id); return shown(id); }) : Array.isArray(o) ? o.map((v) => fill(v, uses)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fill(v, uses)])) : o);
   const topic = (t) => { if (/\{\{/.test(t.t + t.d + t.find)) throw new Error('No numbers from the list in the title of ' + t.id); const uses = new Set(); return { ...fill(t, uses), uses: [...uses] }; };
   const x = { ...pic, fact, now, words, inr: F.inr, num: F.num, run, P: P[c], line: pic.line(F.inr, (v) => words(v)) };

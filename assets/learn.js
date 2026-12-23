@@ -33,7 +33,7 @@
     const score = (e) => {
       const n = ' ' + e.n.toLowerCase(), f = ' ' + e.f, d = ' ' + e.d.toLowerCase(); let s = 0, found = 0;
       for (const w of ws) { const v = n.includes(' ' + w) ? 6 : f.includes(' ' + w) ? 5 : n.includes(w) ? 3 : d.includes(' ' + w) ? 2 : 0; if (v) found++; s += v + (v > 4 && (n + ' ' + f + ' ').split(/[^a-z0-9&%]+/).includes(w) ? 2 : 0); }
-      return s ? s + (found === ws.length ? 6 : 0) + e.up : 0;
+      return s ? s + (found === ws.length ? 6 : 0) + ((e.f + ' ').startsWith(all + ' ') ? 8 : 0) + e.up : 0;
     };
     return list.map((e) => [score(e), e]).filter((x) => x[0]).sort((a, b) => b[0] - a[0]).slice(0, 8).map((x) => x[1]);
   }

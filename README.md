@@ -35,8 +35,8 @@ Then open http://localhost:8000.
 | `big-boss/found.json`, `planned.json`, `checked.json`, `history.json` | New values found, changes waiting for their start date, when each group was checked, and what changed |
 | `tools/stamp.py` | Run after any change in `assets/`. It gives the files a new version, so browsers never mix old and new ones, and runs `tools/pages.js` |
 | `tools/pages.js` | Writes a real page for every tool and guide of every country, such as `in/epf/` and `us/401k/`, plus `index.html` and `sitemap.xml`. Do not edit those pages by hand |
-| `content/in/*.js`, `content/us/*.js`, `content/uk/*.js` | The topics under `learn/india/`, `learn/us/` and `learn/uk/`, one file for each group. Add a topic here, then run `tools/stamp.py`. Examples use the site's own calculators, so they change with them |
-| `tools/learn.js`, `assets/learn.js` | Builds the Learn section (`learn/`), and its search. `assets/learn-in.js`, `learn-us.js` and `learn-uk.js` are written by it for the home search and the tool pages |
+| `content/in/*.js`, `content/us/*.js`, `content/uk/*.js`, `content/ca/*.js` | The topics under `learn/india/`, `learn/us/`, `learn/uk/` and `learn/ca/`, one file for each group. Add a topic here, then run `tools/stamp.py`. Examples use the site's own calculators, so they change with them |
+| `tools/learn.js`, `assets/learn.js` | Builds the Learn section (`learn/`), and its search. `assets/learn-in.js`, `learn-us.js`, `learn-uk.js` and `learn-ca.js` are written by it for the home search and the tool pages |
 | `assets/flags/` | Country flags from flag-icons (MIT License, Copyright (c) 2013 Panayiotis Lipiridis) |
 | `assets/rates-set.js` | Values the owner saved on the admin page. They win over `calc.js`, `world-calc.js` and the Indian holiday list |
 | `assets/world-live.js` | UK rates (tax, National Insurance, student loans, savings) and holidays, US account limits and currency rates. Written by `tools/update_world.py`; its values win over `world-calc.js` |

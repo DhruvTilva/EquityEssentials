@@ -4,7 +4,7 @@ module.exports = (x) => {
     id: 'later', name: 'Wills, care and when someone dies', text: 'Papers to make now, and what to do later, step by step.',
     topics: [
       {
-        id: 'make-a-will', t: 'Do I need a will, and what does it cost?', d: 'Without one, the law decides. Not your family.', find: 'make a will free wills month cost solicitor online diy intestacy unmarried partner children guardian executor',
+        id: 'make-a-will', t: 'Do I need a will, and what does it cost?', d: 'Without one, the law decides. Not your family.', find: 'will make a will free wills month cost solicitor online diy intestacy unmarried partner children guardian executor',
         short: 'Yes, if you have children, a home, or a partner you are not married to. Without a will, an unmarried partner gets nothing automatically. A simple one costs from about £100 to £300, and some charities help you for free.',
         fig: x.flow([['List what you own', 'And what you owe'], ['Choose people', 'Who gets it, who does the work'], ['Sign', 'With two witnesses'], ['Tell someone', 'Where the paper is']], 'In England and Wales'),
         body: [

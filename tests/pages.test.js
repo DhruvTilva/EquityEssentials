@@ -16,7 +16,7 @@ test('every link and file on every page exists', () => {
   assert.deepEqual([...bad], []);
 });
 test('titles, addresses and texts are each page’s own', () => {
-  const own = pages.filter(([f]) => !['index.html', 'in/learn/index.html', 'us/learn/index.html', 'uk/learn/index.html'].includes(f) && !/^(ca|au).glossary/.test(f));
+  const own = pages.filter(([f]) => !['index.html', 'in/learn/index.html', 'us/learn/index.html', 'uk/learn/index.html', 'ca/learn/index.html'].includes(f) && !/^(au).glossary/.test(f));
   for (const find of [/<title>([^<]*)/, /rel="canonical" href="([^"]*)/]) { const all = own.map(([, h]) => h.match(find)[1]); assert.deepEqual(all.filter((x, i) => all.indexOf(x) !== i), []); }
   for (const [f, h] of own) {
     assert.ok(/<h1>[^<]+<\/h1>/.test(h), f); const d = h.match(/name="description" content="([^"]*)/)[1]; assert.ok(d.length > 25, f + d);
@@ -33,7 +33,7 @@ test('every US state has its own paycheck page with its own numbers', () => {
   for (const [f, h] of list) assert.ok(out['us/take-home/index.html'].includes(`href="../${f.slice(3, -10)}"`) && out['sitemap.xml'].includes(f.slice(0, -10)) && h.includes('of 51 when'), f);
 });
 test('the Learn section lists every topic of every country, and each topic has its own page', () => {
-  for (const at of ['learn/india/', 'learn/us/', 'learn/uk/']) {
+  for (const at of ['learn/india/', 'learn/us/', 'learn/uk/', 'learn/ca/']) {
   const list = pages.filter(([f]) => f.startsWith(at) && f !== at + 'index.html'); assert.ok(list.length >= 100);
   for (const [f, h] of list) assert.ok(out[at + 'index.html'].includes(`href="${f.slice(at.length, -10)}"`) && out['sitemap.xml'].includes(f.slice(0, -10)) && h.includes('class="fig') && h.includes('Mistakes to avoid'), f);
   }

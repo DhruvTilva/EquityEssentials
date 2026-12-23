@@ -6,7 +6,7 @@
   const PLACE = CO.short || CO.name, SITE = IN ? 'Friendly Penny' : `Friendly Penny ${PLACE}`;
   // `base` is the country's home page. tools/pages.js replaces it with a relative one.
   // Countries with topics of their own, written by tools/learn.js.
-  const OWN = { in: '../learn/india/', us: '../learn/us/', uk: '../learn/uk/' }[CO.id];
+  const OWN = { in: '../learn/india/', us: '../learn/us/', uk: '../learn/uk/', ca: '../learn/ca/' }[CO.id];
   const V = window.EE.V = { base: '', OWN, url: (id) => V.base + (id === 'home' ? '' : OWN && id === 'learn' ? OWN : id + '/') };
   const LEARN = window.EE_LEARN || [];
   const icon = (path, cat) => `<svg class="ic ${cat}" viewBox="0 0 24 24" aria-hidden="true">${path.replace(/<path d="([^z"]*)"/g, '<path fill="none" d="$1"')}</svg>`; // only closed shapes get the light tint
