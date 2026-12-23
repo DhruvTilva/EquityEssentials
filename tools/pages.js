@@ -23,8 +23,8 @@ function swap(html, find, to) {
   return html.replace(find, () => to);
 }
 // Whole sentences, up to about the length Google shows.
-const short = (text) => { let out = ''; for (const s of text.match(/.+?[.?!]+(?=\s|$)\s*/g) || [text]) { if (out && (out + s).trim().length > 165) break; out += s; } return out.trim(); };
-const sum = (V, t) => { const s = short(V.sum(t)); return s.length < 105 && !s.includes(t.d) && s.length + t.d.length < 165 ? `${s} ${t.d}` : s; };
+const short = (text) => { let out = ''; for (const s of text.match(/.+?[.?!]+(?=\s|$)\s*/g) || [text]) { if (out && (out + s).trim().length > 158) break; out += s; } return out.trim(); };
+const sum = (V, t) => { const s = short(V.sum(t)); return s.length < 105 && !s.includes(t.d) && s.length + t.d.length < 158 ? `${s} ${t.d}` : s; };
 // Links are written for in/index.html and the like, one folder deep. Change them for a page in another folder.
 const move = (html, from, to) => html.replace(/(\s(?:href|src)=")(?!https?:|mailto:|#)([^"]*)"/g, (_, a, link) => {
   const [, p, rest] = link.match(/^([^?#]*)(.*)$/), full = path.posix.join('/', from, p), folder = p === '' || /(^|\/)$/.test(p) || p === '.';
@@ -56,7 +56,7 @@ function list(EE, learn) {
 function build(today = new Date().toISOString().slice(0, 10)) {
   const dates = {}, when = dated(JSON.parse(read('content/dates.json') || '{}'), dates, today);
   const learn = require('./learn.js'), out = {}, C = Object.keys(LANG), src = {}, EE = {}, ids = {}, urls = [];
-  for (const c of C) { src[c] = read(c + '/index.html').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n/, ''); EE[c] = load(c, src[c]); ids[c] = [...EE[c].TOOLS.map((t) => t.id), ...Object.keys(EE[c].V.INFO), ...Object.keys(EE[c].V.states || {})]; }
+  for (const c of C) { src[c] = read(c + '/index.html').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n/, '').replace(/<link [^\n]*Site guide for AI[^\n]*\n/, ''); EE[c] = load(c, src[c]); ids[c] = [...EE[c].TOOLS.map((t) => t.id), ...Object.keys(EE[c].V.INFO), ...Object.keys(EE[c].V.states || {})]; }
   for (const c of C) {
     const ASK = X.faq(EE[c]), asked = new Set();
     const { V, TOOLS } = EE[c], homeInfo = src[c].match(/<meta name="description" content="([^"]*)">/)[1];
@@ -70,7 +70,8 @@ function build(today = new Date().toISOString().slice(0, 10)) {
       else if (more) main += `<section class="band end">${more}</section>`;
       // The dictionary is part of the Learn page, so Google is pointed there.
       const at = `${SITE}${c}/${home ? '' : (id === 'glossary' && !learn.LAND[c] ? 'learn' : id) + '/'}`, title = V.esc(V.title(id)), info = home ? homeInfo : V.esc(t ? sum(V, t) : V.about(id));
-      const same = C.filter((k) => home || ids[k].includes(id)), alt = [...same.map((k) => [LANG[k], k]), ...(home ? [['x-default', 'in']] : [])];
+      const same = C.filter((k) => home || ids[k].includes(id)), alt = [...same.map((k) => [LANG[k], k]), // For a visitor from any other country: the main address, or the tool in dollars when all five countries have it.
+        ...(home ? [['x-default', 'in']] : same.length === C.length ? [['x-default', 'us']] : [])];
       if (id !== 'glossary' || learn.LAND[c]) urls.push(at);
       let html = src[c];
       html = swap(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`);
@@ -84,12 +85,12 @@ function build(today = new Date().toISOString().slice(0, 10)) {
       if (b === undefined) throw new Error('No main part in ' + c);
       // Tells search engines where the page belongs and, for a tool, what it is.
       const day = when(at.slice(SITE.length), main), list = home ? [{ '@type': 'WebSite', '@id': SITE + '#site', name: 'Friendly Penny', url: SITE, publisher: { '@id': ORG['@id'] } }, ORG, { '@type': 'CollectionPage', name: V.title(id).split(' | ')[0], description: homeInfo, url: at, inLanguage: LANG[c], isPartOf: { '@id': SITE + '#site' }, dateModified: day.dateModified }]
-        : [crumbs([['Friendly Penny ' + V.PLACE, `${SITE}${c}/`], ...(t?.of ? [[TOOLS.find((x) => x.id === t.of).name, `${SITE}${c}/${t.of}/`]] : []), [t ? t.name : V.INFO[id][0], at]])];
+        : [crumbs([['Friendly Penny ' + V.PLACE, `${SITE}${c}/`], ...(t?.of ? [[TOOLS.find((x) => x.id === t.of).name, `${SITE}${c}/${t.of}/`]] : []), [t ? V.h1(t) : V.INFO[id][0], at]])];
       // Who made it and when. A list from BSE shows its own time.
       if (!home && id !== 'about' && !V.LISTS?.[id]) { const line = X.by(day.dateModified, LANG[c], V.url('about')); if (t) main = main.replace('<div data-at="by"></div>', () => line); else main = more ? main.replace(/<\/section>$/, () => line + '</section>') : `${main}<section class="band end">${line}</section>`; }
-      if (t) list.push({ '@type': 'WebApplication', name: `${t.name} calculator`, description: short(`${t.q} ${t.about}`.trim()), url: at, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: LANG[c], isAccessibleForFree: true, ...day, ...OWNED, publisher: ORG, offers: { '@type': 'Offer', price: '0', priceCurrency: { in: 'INR', us: 'USD', uk: 'GBP', ca: 'CAD', au: 'AUD' }[c] } });
+      if (t) list.push({ '@type': 'WebApplication', name: V.h1(t), description: short(`${t.q} ${t.about}`.trim()), url: at, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: LANG[c], isAccessibleForFree: true, ...day, ...OWNED, publisher: ORG, offers: { '@type': 'Offer', price: '0', priceCurrency: { in: 'INR', us: 'USD', uk: 'GBP', ca: 'CAD', au: 'AUD' }[c] } });
       else if (!home) list.push(id === 'about' ? { '@type': 'AboutPage', name: V.INFO[id][0], url: at, inLanguage: LANG[c], ...day, mainEntity: ORG } : { '@type': 'WebPage', name: V.title(id).split(' | ')[0], description: V.about(id), url: at, inLanguage: LANG[c], ...day, ...OWNED, publisher: ORG });
-      a0 = a.replace('</head>', () => facts(list));
+      a0 = a.replace('</head>', () => (home ? `<link rel="alternate" type="text/plain" title="Site guide for AI assistants" href="${SITE}llms.txt">\n` : '') + facts(list));
       out[dir + '/index.html'] = `${move(a0, c, dir)}<main id="main" tabindex="-1">${main}</main>${move(b, c, dir)}`;
     }
     const lost = Object.keys(require(`../content/faq/${c}.js`)).length && Object.keys(ASK).filter((id) => !asked.has(id) && !(id in GLOBAL)); if (lost.length) throw new Error(`Questions for pages that ${c} does not have: ${lost.join(', ')}`);
@@ -111,7 +112,7 @@ function build(today = new Date().toISOString().slice(0, 10)) {
       html = swap(html, /<a class="brand" href="\.\/">/, '<a class="brand" href="../">').replace('<html lang="en-IN"', '<html lang="en"');
     }
     const day = when(p.dir + '/', p.main), about = `${SITE}${c}/about/`, list = [crumbs(p.crumbs.map(([name, u]) => [name, SITE + u]))];
-    list.push(p.topic ? { '@type': 'Article', headline: p.name, description: p.info, url: at, mainEntityOfPage: at, inLanguage: LANG[c], isAccessibleForFree: true, ...day, author: { ...ORG, url: about }, ...OWNED, publisher: ORG, ...(p.src ? { citation: p.src.map(([name, url]) => ({ '@type': 'WebPage', name, url })) } : {}) }
+    list.push(p.topic ? { '@type': 'Article', headline: p.name, description: p.info, url: at, mainEntityOfPage: at, inLanguage: LANG[c], isAccessibleForFree: true, image: SITE + 'assets/share.png', ...day, author: { ...ORG, url: about }, ...OWNED, publisher: ORG, ...(p.src ? { citation: p.src.map(([name, url]) => ({ '@type': 'WebPage', name, url })) } : {}) }
       : { '@type': 'CollectionPage', name: p.title.split(' | ')[0], description: p.info, url: at, inLanguage: all ? 'en' : LANG[c], dateModified: day.dateModified, publisher: ORG });
     html = html.replace('</head>', () => facts(list));
     const [a, b] = html.split(/<main id="main" tabindex="-1">[\s\S]*<\/main>/);

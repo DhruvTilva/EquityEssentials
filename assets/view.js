@@ -46,7 +46,7 @@
   const open = (id) => (id ? ` <a href="${V.url(id)}">${esc(byId(id) ? byId(id).name + ' calculator' : (OTHER.find((o) => o[0] === id && ['portfolio', 'actions', 'results', 'insider', 'watchlist', 'holidays'].includes(id)) || PAGES.find((o) => o[0] === id))?.[1] || 'Read more')}</a>` : '');
   // Links to the official website, on pages with numbers that change.
   const official = (id) => { const l = EE.SRC?.[id]; return l ? `<div class="src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg><p><b>Official source${l.length > 1 ? 's' : ''}</b>${l.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n.replace(', ', ': '))}</a>`).join('')}${EE.SRC_NOTE?.[id] ? `<span>${esc(EE.SRC_NOTE[id])}</span>` : ''}</p></div>` : ''; };
-  const steps = (title, intro, list) => `<section class="band">${back()}<h1>${title}</h1><p style="margin-top:12px">${intro}</p><ol class="steps">${list.map(([h, d, id]) => `<li><h3>${esc(h)}</h3><p>${esc(d)}${open(id)}</p></li>`).join('')}</ol></section>`;
+  const steps = (title, intro, list) => `<section class="band">${back()}<h1>${title}</h1><p style="margin-top:12px">${intro}</p><ol class="steps">${list.map(([h, d, id]) => `<li><h2>${esc(h)}</h2><p>${esc(d)}${open(id)}</p></li>`).join('')}</ol></section>`;
   function rates() {
     if (CO.rates) {
       const q = CO.rates();
@@ -57,7 +57,7 @@
       <p style="margin:14px 0 40px">Also: SEBI fee of ${F.inr(RATES.sebi * 1e5)} per crore, and ${RATES.gst}% GST on brokerage, transaction charge and SEBI fee. If you hold an option that ends in profit at expiry, STT is ${RATES.sttExercise}% of its settlement value.</p>
       <h2 style="margin-bottom:12px">On your profit</h2>${table(['What you earned', 'Tax', 'Good to know'], [['Shares held 12 months or less', RATES.stcg + '%', `Plus ${RATES.cess}% cess`], ['Shares held more than 12 months', RATES.ltcg + '%', `First ${words(RATES.ltcgExempt)} a year is tax-free`], ['Dividends', 'Your income slab', `${RATES.tds.rate}% TDS above ${F.inr(RATES.tds.above)} a year from one company`], ['Intraday trading', 'Your income slab', 'Treated as speculative business income'], ['Futures and options', 'Your income slab', 'Treated as business income'], ['Buybacks', 'As capital gains', 'Since 1 April 2026']], 'stack')}${CO.rateTables().map(([h, head, rows]) => `<h2 style="margin:36px 0 12px">${esc(h)}</h2>${table(head, rows, 'stack')}`).join('')}<p style="margin-top:20px">Rates often change with the Union Budget.</p>${official('rates')}<p style="margin-top:20px"><a class="b main" href="${V.url('brokerage')}">Work out my charges</a></p></section>`;
   }
-  const books = () => `<section class="band">${back()}<h1>Books worth reading</h1><p style="margin:12px 0 28px">Links go to Amazon. We earn nothing from them.</p><div class="three">${T.books.map(([n, d, u]) => `<div><h3>${esc(n)}</h3><p class="soft">${esc(d.length > 230 ? d.slice(0, d.lastIndexOf('. ', 330) + 1 || 230) : d)}</p><a href="${esc(u)}" target="_blank" rel="noopener">See on Amazon</a></div>`).join('')}</div></section>`;
+  const books = () => `<section class="band">${back()}<h1>Books worth reading</h1><p style="margin:12px 0 28px">Links go to Amazon. We earn nothing from them.</p><div class="three">${T.books.map(([n, d, u]) => `<div><h2>${esc(n)}</h2><p class="soft">${esc(d.length > 230 ? d.slice(0, d.lastIndexOf('. ', 330) + 1 || 230) : d)}</p><a href="${esc(u)}" target="_blank" rel="noopener">See on Amazon</a></div>`).join('')}</div></section>`;
   const about = () => `<section class="band text">${back('home')}<h1>About Friendly Penny</h1>
 <p class="lead">All your money tools in one place, with answers in plain words.</p>
 <p>Loans, tax, savings and shares can be confusing. Friendly Penny helps you work out the numbers yourself, before you sign, invest or spend.</p>
@@ -72,7 +72,7 @@
 <h2>Your numbers stay with you</h2>
 <p>What you type is saved only in your own browser. We never receive it. Read the <a href="${V.base}../privacy/">privacy policy</a>.</p>
 <h2>Contact</h2>
-<p>Found a mistake, or need a tool that is missing? Tell us which tool and which numbers you used.</p>
+<p>Found a mistake, or need a tool that is missing? <a href="${V.base}../contact/">Contact us</a> and say which tool and which numbers you used.</p>
 <p><strong>Email:</strong> <a href="mailto:gencore.ai.labs@gmail.com">gencore.ai.labs@gmail.com</a><br><strong>Built by:</strong> <a href="https://github.com/DhruvTilva" target="_blank" rel="noopener">Byte Crafter</a></p></section>`;
   const terms = (find = '') => { const s = find.trim().toLowerCase(); return [...T.glossary].sort((a, b) => a[0].localeCompare(b[0])).filter((g) => (g[0] + g[1]).toLowerCase().includes(s)).map(([n, d, id]) => `<div><dt>${esc(n)}</dt><dd>${esc(d)}${open(id)}</dd></div>`).join('') || '<div><dd>That term is not here yet.</dd></div>'; };
   const dictionary = () => `<section class="band" id="gl">${back()}<h1>Dictionary</h1><p style="margin-top:12px">${IN ? 'Market' : 'Money'} words explained in simple language.</p><div style="max-width:420px;margin-top:20px"><label for="gl-q">Find a term</label><input id="gl-q" type="search" autocomplete="off" placeholder="For example, ${IN ? 'ex-date' : 'APR'}"></div><dl class="terms">${terms()}</dl></section>`;
@@ -97,7 +97,10 @@
   const trust = `<section class="band trust"><h2>Your numbers stay safe and private</h2><ul>${mark('<path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3M12 14.500v2"/>', 'Secure connection', 'Every page is encrypted (HTTPS)')}${mark('<path d="M7 3h10v18H7zM10.500 18h3M10 9.500l1.500 1.500L14.500 8"/>', 'Stays with you', 'What you type is not sent to us')}${mark('<path d="M4 9l8-5 8 5zM4 20h16M6 9v8M10 9v8M14 9v8M18 9v8"/>', 'Official sources', 'Rate tools link to the official page')}${mark('<circle cx="12" cy="8" r="4"/><path d="M4.500 20c.6-4 3.700-6 7.500-6s6.900 2 7.500 6"/>', 'No account needed', 'Open any tool and use it for free')}</ul></section>`;
   // A related tool may not exist in this country, so the gap is filled from its home page.
   const related = (t) => [...new Set([...t.rel, ...CO.home, 'average', 'lumpsum'])].filter((id) => id !== t.id).map(byId).filter(Boolean).slice(0, 3);
-  const tool = (t) => `<section class="band tool">${t.of ? back(t.of, 'All states') : back('home')}<div class="head">${icon(t.icon, t.cat)}<div><h1>${esc(t.name)}</h1><p>${esc(t.d)}</p></div></div><p class="about">${esc(t.about)}</p>
+  // The heading of a tool's page: its name as people search for it.
+  const H1 = { goal: 'Savings goal calculator', transfer: 'Money transfer calculator', budget: 'Budget planner', cpp: 'CPP calculator: when to start', 'share-costs': 'Share dealing cost calculator', ...(IN ? { fire: 'FIRE calculator: retire early', dcf: 'Fair value (DCF) calculator' } : { sip: 'Monthly investment calculator', 'stamp-duty': 'Stamp duty calculator', swp: 'Retirement withdrawal calculator' }) };
+  const h1 = (t) => H1[t.id] || (/calculator|planner|\?$/i.test(t.name) ? t.name : `${t.name} calculator`);
+  const tool = (t) => `<section class="band tool">${t.of ? back(t.of, 'All states') : back('home')}<div class="head">${icon(t.icon, t.cat)}<div><h1>${esc(h1(t))}</h1><p>${esc(t.d)}</p></div></div><p class="about">${esc(t.about)}</p>
       <div class="calc"><form class="form" autocomplete="off"></form><div class="out"></div></div>${official(t.id)}<div data-at="by"></div>${V.quick(t)}${V.after?.(t) || ''}
       <div class="notes"><div><h2>Watch out</h2><p>${esc(t.watch)}</p></div><div><h2>How it is worked out</h2><p>${esc(t.how)}</p></div></div>
       <div data-at="faq"></div>
@@ -121,5 +124,5 @@
   };
   if (OWN) delete INFO.learn;
   const title = (id) => { const t = byId(id); return t ? `${t.name} calculator ${PLACE} | Friendly Penny` : INFO[id] ? `${INFO[id][0]} | ${SITE}` : `Simple money tools for ${CO.the} | Friendly Penny`; };
-  Object.assign(V, { PLACE, esc, icon, table, OTHER, PAGES, INFO, TEXT, cards, sheet, groups, homeTop, trust, LISTS, SC, tool, terms, back, official, open, title });
+  Object.assign(V, { PLACE, esc, icon, table, OTHER, PAGES, INFO, TEXT, cards, sheet, groups, homeTop, trust, LISTS, SC, tool, h1, terms, back, official, open, title });
 })();

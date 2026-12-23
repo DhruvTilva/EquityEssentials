@@ -23,7 +23,7 @@ const plain = (s) => s.replace(/<[^>]+>/g, '');
 const TITLES = Object.fromEntries(Object.keys(LAND).map((c) => [c, Object.fromEntries(read(`content/titles/${c}.txt`).trim().split('\n').map((l) => l.split(' | ')))]));
 const NAMED = { in: /India|NRI|₹|PAN|Aadhaar|GST|UPI|RBI|PM-|EPF|\bPF\b/, us: /\bUS\b|U\.S\.|IRS|Medica|401\(k\)|Social Security|FDIC/, uk: /\bUK\b|HMRC|England|NHS|ISA\b|£/, ca: /Canad|CRA\b|RRSP|TFSA|CPP/, au: /Australia|ATO\b|Centrelink|myGov|AFCA/ };
 // The country and the site's name are added where there is room.
-const heading = (c, t) => { const s = TITLES[c][t.id] || t.t, name = LAND[c].name; for (const end of NAMED[c].test(s) ? [' | Friendly Penny'] : [` | Friendly Penny ${name}`, ` | ${name}`]) if ((s + end).length <= 65) return s + end; return s; };
+const heading = (c, t) => { const s = TITLES[c][t.id] || t.t, name = LAND[c].name; for (const end of NAMED[c].test(s) ? [' | Friendly Penny'] : [` | Friendly Penny ${name}`, ` | ${name}`]) if ((s + end).length <= 60) return s + end; return s; };
 // The answer itself, in whole sentences, with the short line first when there is room.
 const summary = (t) => {
   const s = plain(t.short), all = s.match(/.+?[.?!]+[”"]?(?=\s|$)\s*/g) || [s]; let out = '';
@@ -49,7 +49,7 @@ function share(all) {
 const cap = (text, html) => `<figure class="fig"><figcaption>${esc(text)}</figcaption>${html}</figure>`;
 const pic = {
   flow: (l, text) => cap(text, `<ol class="flow">${l.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>`),
-  vs: (a, x, b, y) => `<figure class="fig vs">${[[a, x], [b, y]].map(([h, l]) => `<div><h3>${esc(h)}</h3><ul>${l.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>`).join('')}</figure>`,
+  vs: (a, x, b, y) => `<figure class="fig vs">${[[a, x], [b, y]].map(([h, l]) => `<div><p class="h">${esc(h)}</p><ul>${l.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>`).join('')}</figure>`,
   split: (l, text) => cap(text, `<div class="split">${l.map(([n, v]) => `<div style="flex:${v}"><b>${v}%</b><span>${esc(n)}</span></div>`).join('')}</div>`),
   bars: (l, text) => { const top = Math.max(...l.map((r) => Math.abs(r[1]))); return cap(text, `<div class="hbars">${l.map(([n, v, s]) => `<div><span>${esc(n)}</span><b>${esc(s)}</b><i${v < 0 ? ' class="less"' : ''} style="width:${Math.max(0.6, (Math.abs(v) / top) * 100).toFixed(1)}%"></i></div>`).join('')}</div>`); },
   scale: (l, text) => cap(text, `<div class="scale">${l.map(([n, h, d]) => `<div><i></i><small>${n}</small><b>${esc(h)}</b><span>${esc(d)}</span></div>`).join('')}</div>`),
@@ -129,14 +129,14 @@ function land(EE, c) {
   const look = { id: 'look', name: 'Look something up', text: L.lookText, guides: L.look, topics: [] };
   const more = JSON.stringify([...WORDS.map(([n, d, id]) => [n, d, id && (tool(id) || page(id)) ? id : 'glossary', 'Word']), ...TOOLS.map((t) => [t.name + ' calculator', t.d, t.id, 'Tool'])]).replace(/</g, '\\u003c');
   out.push({ dir: HOME, name: 'Learn ' + L.name, title: `Money guides for ${L.where} in simple English | Friendly Penny`, info: L.info, crumbs: [['Learn', 'learn/'], [L.name, HOME + '/']],
-    main: `<section class="band home"><p class="crumb"><a href="../">${arrow}All countries</a></p><h1>What do you want to know?</h1><p>${L.lead}</p>
+    main: `<section class="band home"><p class="crumb"><a href="../">${arrow}All countries</a></p><h1>Money in ${L.where}, explained simply</h1><p>What do you want to know? Search, or pick a topic.</p>
       <div class="find"><input id="lq" type="search" autocomplete="off" aria-label="Search topics, words and calculators" placeholder="${L.hint}"><div class="hits" id="lh" role="region" aria-label="Search results" aria-live="polite"></div></div>
       <nav aria-label="Topics"><ul class="areas">${G.map((g) => `<li><a href="#${g.id}">${icon(g.id)}<b>${esc(g.name)}</b><span>${g.topics.length + (g.guides || []).length} topics</span></a></li>`).join('')}</ul><p class="jump"><a href="#look">${L.jump}</a></p></nav></section>
       <div id="topics">${[...G, look].map((g) => `<section class="band topic" id="${g.id}"><div class="side">${icon(g.id)}<h2>${esc(g.name)}</h2><p>${esc(g.text)}</p></div><ul class="qs">${g.topics.map((t) => item(t.id + '/', t.t, t.d, t.find)).join('')}${(g.guides || []).map(guide).join('')}${g === look ? item(`../../${c}/glossary/`, 'Dictionary', `${WORDS.length} ${c === 'in' ? 'market' : 'money'} words in plain language.`) : ''}</ul></section>`).join('')}</div><script type="application/json" id="more">${more}</script>` });
 
   /* One page for every topic */
   for (const t of all) {
-    const link = (s) => s.replace(/\[\[([\w/-]+)\|([^\]]+)\]\]/g, (_, id, n) => { if (id[0] === '/') return `<a href="../${topic(id.slice(1)).id}/">${esc(n)}</a>`; if (!tool(id)) throw new Error('No tool ' + id); return `<a href="../../../${c}/${id}/">${esc(n)}</a>`; });
+    const link = (s) => s.replace(/\[\[([\w/-]+)\|([^\]]+)\]\]/g, (_, id, n) => { if (id[0] === '/') return `<a href="../${topic(id.slice(1)).id}/">${esc(n)}</a>`; if (!tool(id) && !V.INFO[id]) throw new Error('No tool ' + id); return `<a href="../../../${c}/${id}/">${esc(n)}</a>`; });
     const part = ([h, b]) => `<h2>${esc(h)}</h2>${Array.isArray(b) ? `<ul>${b.map((s) => `<li>${link(s)}</li>`).join('')}</ul>` : `<p>${link(b)}</p>`}`;
     out.push({ dir: `${HOME}/${t.id}`, name: t.t, topic: true, title: heading(c, t), info: summary(t), id: t.id, src: t.src, crumbs: [['Learn', 'learn/'], [L.name, HOME + '/'], [t.t, `${HOME}/${t.id}/`]],
       main: `<article class="band read"><p class="crumb"><a href="../#${t.g.id}">${arrow}${esc(t.g.name)}</a></p><h1>${esc(t.t)}</h1><p class="short">${esc(t.short)}</p><div data-at="by"></div>${CHANGED.has(t.id) ? '<p class="changed"><b>These rules have just changed.</b> We are updating this page. Until then, please use the official website.</p>' : ''}${t.fig}${t.body.map(part).join('')}<div class="avoid"><h2>Mistakes to avoid</h2><ul>${t.avoid.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>${t.more ? `<p class="soft" style="margin-top:24px">${esc(t.more)}</p>` : ''}${t.src ? `<div class="src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg><p><b>Official website${t.src.length > 1 ? 's' : ''}</b>${t.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</p></div>` : ''}</article>

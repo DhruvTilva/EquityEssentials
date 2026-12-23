@@ -81,7 +81,10 @@
   };
   const EVERY = { lumpsum: 'Compound interest calculator', sip: 'Monthly investment calculator', average: 'Stock average calculator', 'target-average': 'Averaging down calculator', card: 'Credit card payoff calculator', loan: 'Loan calculator: car and personal', 'rent-or-buy': 'Rent vs buy calculator', reinvest: 'Dividend reinvestment calculator', transfer: 'Money transfer calculator: real cost', 'pay-rate': 'Hourly to salary calculator', holidays: 'Stock market holidays', cagr: 'CAGR calculator', budget: 'Monthly budget calculator', goal: 'Savings goal calculator', swp: 'Retirement withdrawal calculator', dcf: 'DCF calculator: share fair value', portfolio: 'Free stock portfolio tracker', glossary: 'Money words explained: simple dictionary', learn: 'Learn to invest: simple guides', 'first-share': 'How to buy your first share', 'scam-check': 'Investment scam checker', principles: '10 investing principles for beginners', about: 'About us: who makes these money tools' };
   const own = V.title;
-  V.title = (id) => {
+  // Google shows about 60 characters, and the site's name on its own line, so a long title goes without the name.
+  const fit = (s) => (s.length > 60 ? s.replace(' | Friendly Penny', '') : s);
+  V.title = (id) => fit(full(id));
+  const full = (id) => {
     const mine = T[CO.id][id], all = EVERY[id], tool = E.TOOLS.find((t) => t.id === id); if (!mine && !all) return tool && /calculator|planner/i.test(tool.name) ? `${tool.name} ${V.PLACE} | Friendly Penny` : own(id);
     return `${mine || (all.includes(V.PLACE) ? all : `${all} ${V.PLACE}`)} | Friendly Penny`;
   };
@@ -92,7 +95,7 @@
   const G = {
     portfolio: `Add the shares you own and see your total profit or loss, and your biggest risk. Free, with no account. Works for shares in ${CO.the}.`,
     holidays: `Is the stock market open today? See the opening hours, whether it is open now, and every holiday still to come this year in ${CO.the}.`,
-    'scam-check': `Got a tip, a trading app or a WhatsApp group? Tick what is true and see at once if it looks like a scam, and what to do in ${CO.the} if you already paid.`,
+    'scam-check': `Got a tip, a trading app or a WhatsApp group? Tick what is true and see if it looks like a scam, and what to do if you already paid in ${CO.the}.`,
     'first-share': `Eight simple steps to buy your first share in ${CO.the}: open an account, choose a company, place the order and check it afterwards.`,
     principles: `Ten simple habits that protect beginners in ${CO.the} from the most expensive investing mistakes, each explained in a few plain words.`,
     glossary: `Money words in simple language for ${CO.the}. Search any word and read a one-line meaning, with a calculator where it helps.`,
