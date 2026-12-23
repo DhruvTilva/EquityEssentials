@@ -1,7 +1,7 @@
 /* The parts of a page that are the same for the browser and for search engines and AI assistants, which do not run the site's scripts:
-   who wrote the page and when it last changed, the common questions (content/faq), a worked example and the list of holidays. */
+   when the page last changed, the common questions (content/faq), a worked example and the list of holidays. */
 const day = (d, lang) => new Date(d + 'T00:00Z').toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const by = (d, lang, about) => `<p class="by">By <a href="${about}">Byte Crafter</a>. Updated <time datetime="${d}">${day(d, lang)}</time>. <a href="${about}">How we check the numbers</a></p>`;
+const by = (d, lang, about) => `<p class="by">Updated <time datetime="${d}">${day(d, lang)}</time>. <a href="${about}">How we check the numbers</a></p>`;
 
 // Every question of a country: page → [[question, answer], …].
 function faq(EE) {
