@@ -53,8 +53,8 @@ function pages(EE) {
   const item = (href, n, d, find = '') => `<li><a href="${href}"${find ? ` data-find="${esc(find)}"` : ''}><b>${esc(n)}</b><span>${esc(d)}</span></a></li>`;
   const guide = (id) => { const [, n, d] = page(id); return item(`../../in/${id}/`, n, d); };
 
-  /* Pick a country */
-  const LAND = [['in', 'India', '../learn/india/', `${all.length} questions answered, ${V.PAGES.length} guides and a dictionary`], ...['us', 'uk', 'ca', 'au'].map((c) => [c, EE[c].CO.name, `../${c}/learn/`, `${EE[c].V.PAGES.length} guides and a dictionary of ${EE[c].TERMS} words`])];
+  /* Pick a country. The count is every topic and guide, and the dictionary. */
+  const LAND = [['in', 'India', '../learn/india/', `${all.length + V.PAGES.length + 1} topics`], ...['us', 'uk', 'ca', 'au'].map((c) => [c, EE[c].CO.name, `../${c}/learn/`, `${EE[c].V.PAGES.length + 1} topics`])];
   out.push({ dir: 'learn', name: 'Learn', title: 'Learn about money in plain words | Friendly Penny', info: 'Simple guides to saving, investing, loans and staying safe from scams. Pick your country to begin.', crumbs: [['Learn', 'learn/']],
     main: `<section class="band home"><h1>Learn about money</h1><p>Money rules are different in every country. Pick yours to begin.</p><ul class="lands">${LAND.map(([c, n, u, d]) => `<li><a href="${u}"><img src="../assets/flags/${c}.svg" width="160" height="120" alt=""><b>${esc(n)}</b><span>${esc(d)}</span></a></li>`).join('')}</ul></section>` });
 
