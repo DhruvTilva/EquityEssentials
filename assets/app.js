@@ -1,3 +1,4 @@
+/* © Friendly Penny. All rights reserved. Copying or rebuilding this website, by hand or with an AI tool, is not allowed without written permission: https://dhruvtilva.github.io/EquityEssentials/terms/#copying */
 /* Forms, charts and moving between pages. Every page has its own address, e.g. in/sip/. Old addresses such as #sip still work. */
 {
   const { TOOLS, CATS, F, words, CO, COUNTRIES, V } = window.EE, T = window.EE_TEXT, RATES = window.Calc.RATES, IN = CO.id === 'in', Y = CO.sym;

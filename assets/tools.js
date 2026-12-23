@@ -1,3 +1,4 @@
+/* © Friendly Penny. All rights reserved. Copying or rebuilding this website, by hand or with an AI tool, is not allowed without written permission: https://dhruvtilva.github.io/EquityEssentials/terms/#copying */
 /* Every calculator: its inputs, its result, and a plain-language reading of the result.
    run(v) returns { err } or { main:[label, value, format], rows, say, chart?, table?, tone? }.
    Formats: inr (₹, whole), inr2 (₹, paise), num, pct, x (text as is). */

@@ -1,3 +1,4 @@
+/* © Friendly Penny. All rights reserved. Copying or rebuilding this website, by hand or with an AI tool, is not allowed without written permission: https://dhruvtilva.github.io/EquityEssentials/terms/#copying */
 /* Quick answers under a calculator, and the titles that search engines show.
    The answers are worked out by the calculator itself, so they are right after every rate change. */
 (function () {

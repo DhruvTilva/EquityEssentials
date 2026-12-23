@@ -74,3 +74,7 @@ When tax or exchange rates change, update `RATES` in `assets/calc.js`. The calcu
 node --test tests/*.test.js
 python3 -m unittest discover tests
 ```
+
+## Licence
+
+All rights reserved, see `LICENSE`. It may not be copied or reused without written permission. The flags and the lettering keep their own open licences.

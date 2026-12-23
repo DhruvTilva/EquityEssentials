@@ -1,3 +1,4 @@
+/* © Friendly Penny. All rights reserved. Copying or rebuilding this website, by hand or with an AI tool, is not allowed without written permission: https://dhruvtilva.github.io/EquityEssentials/terms/#copying */
 /* Pay, home and pension maths for the countries other than India. No DOM access, so Node can test it.
    Sources: US: IRS Topic 751, SSA, and each state's 2026 and 2027 rules. Canada: CRA T4127 for 2026 and 2027, provincial land title pages.
    UK: GOV.UK, Scottish Budget 2026-27, gov.wales. Australia: ATO 2026-27 and each state revenue office. */

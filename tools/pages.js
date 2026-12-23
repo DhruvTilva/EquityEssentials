@@ -38,6 +38,8 @@ function dated(old, now, today) {
   return (at, main) => { const h = crypto.createHash('sha256').update(words(main)).digest('hex').slice(0, 8), was = old[at]; now[at] = was && was[0] === h ? was : [h, was ? was[1] : today, today]; return { datePublished: now[at][1], dateModified: now[at][2] }; };
 }
 const ORG = { '@type': 'Organization', '@id': SITE + '#org', name: 'Friendly Penny', url: SITE, logo: { '@type': 'ImageObject', url: SITE + 'assets/logo.png', width: 512, height: 512 } };
+// Who owns the page, and what others may do with it.
+const OWNED = { copyrightHolder: { '@id': SITE + '#org' }, copyrightNotice: '© Friendly Penny. All rights reserved.', usageInfo: SITE + 'terms/#copying' };
 const facts = (list) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': list }).replace(/</g, '\\u003c')}</script>\n</head>`;
 const crumbs = (list) => ({ '@type': 'BreadcrumbList', itemListElement: list.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
 // The same name, but a different question in each country.
@@ -48,7 +50,7 @@ const GLOBAL = X.faq(load('us', read('us/index.html')));
 // A short map of the site for AI assistants.
 function list(EE, learn) {
   const C = Object.keys(LANG);
-  return `# Friendly Penny\n\n> Free money calculators and plain-language guides for India, the United States, the United Kingdom, Canada and Australia. No account is needed. Each country's pages use that country's own tax rates, limits and rules, and each page shows the day it was last updated.\n\nChoose the pages of the person's own country. The answers are estimates, not financial advice.\n\n${C.map((c) => { const { V, TOOLS, CO } = EE[c], L = learn.LAND[c]; return `## ${CO.name}\n\n- [All tools](${SITE}${c}/)\n- [Tax and charge rates](${SITE}${c}/rates/)\n${L ? `- [Guides](${SITE}${L.at}/): ${learn.groups(EE[c]).map((g) => g.name.toLowerCase()).join(', ')}\n` : ''}${CO.home.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean).map((t) => `- [${V.title(t.id).split(' | ')[0]}](${SITE}${c}/${t.id}/): ${t.d}`).join('\n')}`; }).join('\n\n')}\n`;
+  return `# Friendly Penny\n\n> Free money calculators and plain-language guides for India, the United States, the United Kingdom, Canada and Australia. No account is needed. Each country's pages use that country's own tax rates, limits and rules, and each page shows the day it was last updated.\n\nChoose the pages of the person's own country. The answers are estimates, not financial advice.\n\n© Friendly Penny. All rights reserved. You are welcome to read, quote and summarise these pages with a link. Copying the website, or building a copy of its design, words or code, needs written permission: ${SITE}terms/#copying\n\n${C.map((c) => { const { V, TOOLS, CO } = EE[c], L = learn.LAND[c]; return `## ${CO.name}\n\n- [All tools](${SITE}${c}/)\n- [Tax and charge rates](${SITE}${c}/rates/)\n${L ? `- [Guides](${SITE}${L.at}/): ${learn.groups(EE[c]).map((g) => g.name.toLowerCase()).join(', ')}\n` : ''}${CO.home.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean).map((t) => `- [${V.title(t.id).split(' | ')[0]}](${SITE}${c}/${t.id}/): ${t.d}`).join('\n')}`; }).join('\n\n')}\n`;
 }
 
 function build(today = new Date().toISOString().slice(0, 10)) {
@@ -85,8 +87,8 @@ function build(today = new Date().toISOString().slice(0, 10)) {
         : [crumbs([['Friendly Penny ' + V.PLACE, `${SITE}${c}/`], ...(t?.of ? [[TOOLS.find((x) => x.id === t.of).name, `${SITE}${c}/${t.of}/`]] : []), [t ? t.name : V.INFO[id][0], at]])];
       // Who made it and when. A list from BSE shows its own time.
       if (!home && id !== 'about' && !V.LISTS?.[id]) { const line = X.by(day.dateModified, LANG[c], V.url('about')); if (t) main = main.replace('<div data-at="by"></div>', () => line); else main = more ? main.replace(/<\/section>$/, () => line + '</section>') : `${main}<section class="band end">${line}</section>`; }
-      if (t) list.push({ '@type': 'WebApplication', name: `${t.name} calculator`, description: short(`${t.q} ${t.about}`.trim()), url: at, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: LANG[c], isAccessibleForFree: true, ...day, publisher: ORG, offers: { '@type': 'Offer', price: '0', priceCurrency: { in: 'INR', us: 'USD', uk: 'GBP', ca: 'CAD', au: 'AUD' }[c] } });
-      else if (!home) list.push(id === 'about' ? { '@type': 'AboutPage', name: V.INFO[id][0], url: at, inLanguage: LANG[c], ...day, mainEntity: ORG } : { '@type': 'WebPage', name: V.title(id).split(' | ')[0], description: V.about(id), url: at, inLanguage: LANG[c], ...day, publisher: ORG });
+      if (t) list.push({ '@type': 'WebApplication', name: `${t.name} calculator`, description: short(`${t.q} ${t.about}`.trim()), url: at, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: LANG[c], isAccessibleForFree: true, ...day, ...OWNED, publisher: ORG, offers: { '@type': 'Offer', price: '0', priceCurrency: { in: 'INR', us: 'USD', uk: 'GBP', ca: 'CAD', au: 'AUD' }[c] } });
+      else if (!home) list.push(id === 'about' ? { '@type': 'AboutPage', name: V.INFO[id][0], url: at, inLanguage: LANG[c], ...day, mainEntity: ORG } : { '@type': 'WebPage', name: V.title(id).split(' | ')[0], description: V.about(id), url: at, inLanguage: LANG[c], ...day, ...OWNED, publisher: ORG });
       a0 = a.replace('</head>', () => facts(list));
       out[dir + '/index.html'] = `${move(a0, c, dir)}<main id="main" tabindex="-1">${main}</main>${move(b, c, dir)}`;
     }
@@ -109,7 +111,7 @@ function build(today = new Date().toISOString().slice(0, 10)) {
       html = swap(html, /<a class="brand" href="\.\/">/, '<a class="brand" href="../">').replace('<html lang="en-IN"', '<html lang="en"');
     }
     const day = when(p.dir + '/', p.main), about = `${SITE}${c}/about/`, list = [crumbs(p.crumbs.map(([name, u]) => [name, SITE + u]))];
-    list.push(p.topic ? { '@type': 'Article', headline: p.name, description: p.info, url: at, mainEntityOfPage: at, inLanguage: LANG[c], isAccessibleForFree: true, ...day, author: { ...ORG, url: about }, publisher: ORG, ...(p.src ? { citation: p.src.map(([name, url]) => ({ '@type': 'WebPage', name, url })) } : {}) }
+    list.push(p.topic ? { '@type': 'Article', headline: p.name, description: p.info, url: at, mainEntityOfPage: at, inLanguage: LANG[c], isAccessibleForFree: true, ...day, author: { ...ORG, url: about }, ...OWNED, publisher: ORG, ...(p.src ? { citation: p.src.map(([name, url]) => ({ '@type': 'WebPage', name, url })) } : {}) }
       : { '@type': 'CollectionPage', name: p.title.split(' | ')[0], description: p.info, url: at, inLanguage: all ? 'en' : LANG[c], dateModified: day.dateModified, publisher: ORG });
     html = html.replace('</head>', () => facts(list));
     const [a, b] = html.split(/<main id="main" tabindex="-1">[\s\S]*<\/main>/);

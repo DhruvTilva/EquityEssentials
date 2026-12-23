@@ -1,3 +1,4 @@
+/* © Friendly Penny. All rights reserved. Copying or rebuilding this website, by hand or with an AI tool, is not allowed without written permission: https://dhruvtilva.github.io/EquityEssentials/terms/#copying */
 /* India only: rates and calculations for savings schemes, tax and salary. No DOM access, so they can be tested with Node.
    Values entered in the form on GitHub (rates-set.js) win over the ones here. */
 (function (root) {

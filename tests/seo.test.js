@@ -48,5 +48,10 @@ test('results and holidays can be read without running a script', () => {
 });
 test('every link in the footer opens a page', () => {
   const path = require('node:path');
-  for (const f of ['in', 'us', 'uk', 'ca', 'au', 'privacy', 'learn', 'us/take-home/texas', 'learn/uk/tax-code']) { const foot = html(f + '/').match(/<footer>[\s\S]*<\/footer>/)[0]; for (const [, u] of foot.matchAll(/href="([^"]*)"/g)) { const at = path.posix.join(f, u, 'index.html'); assert.ok(out[at] || read(at), `${f}: ${u}`); } }
+  for (const f of ['in', 'us', 'uk', 'ca', 'au', 'privacy', 'learn', 'us/take-home/texas', 'learn/uk/tax-code']) { const foot = html(f + '/').match(/<footer>[\s\S]*<\/footer>/)[0]; for (const [, u] of foot.matchAll(/href="([^"]*)"/g)) { const at = path.posix.join(f, u.split('#')[0], 'index.html'); assert.ok(out[at] || read(at), `${f}: ${u}`); } }
+});
+test('every page says that it may not be copied, and still welcomes search engines and AI assistants', () => {
+  assert.match(read('terms/index.html'), /id="copying"/); assert.match(read('LICENSE'), /All rights reserved/); assert.match(read('llms.txt'), /terms\/#copying/);
+  for (const [u] of urls) { const h = html(u); assert.ok(h.indexOf('<!-- © Friendly Penny') < 1024 && h.includes(`<link rel="license" href="${SITE}terms/#copying">`), u); assert.match(h, /<a href="[^"]*terms\/#copying">All rights reserved/, u); assert.ok(!/name="robots" content="[^"]*(noindex|nosnippet|noai)/.test(h), u); }
+  assert.ok(!/Disallow: \//.test(read('robots.txt')));
 });

@@ -1,3 +1,4 @@
+/* © Friendly Penny. All rights reserved. Copying or rebuilding this website, by hand or with an AI tool, is not allowed without written permission: https://dhruvtilva.github.io/EquityEssentials/terms/#copying */
 /* Pure calculation functions. No DOM access, so they can be tested with Node. */
 (function (root) {
   const pct = (n) => n / 100;
