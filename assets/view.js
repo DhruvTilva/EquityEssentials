@@ -73,7 +73,7 @@
 <p>What you type is saved only in your own browser. We never receive it. Read the <a href="${V.base}../privacy/">privacy policy</a>.</p>
 <h2>Contact</h2>
 <p>Found a mistake, or need a tool that is missing? <a href="${V.base}../contact/">Contact us</a> and say which tool and which numbers you used.</p>
-<p><strong>Email:</strong> <a href="mailto:gencore.ai.labs@gmail.com">gencore.ai.labs@gmail.com</a><br><strong>Built by:</strong> <a href="https://github.com/DhruvTilva" target="_blank" rel="noopener">Byte Crafter</a></p></section>`;
+<p><strong>Email:</strong> <a href="mailto:gencore.ai.labs@gmail.com">gencore.ai.labs@gmail.com</a><br><strong>Built by:</strong> Byte Crafter</p></section>`;
   const terms = (find = '') => { const s = find.trim().toLowerCase(); return [...T.glossary].sort((a, b) => a[0].localeCompare(b[0])).filter((g) => (g[0] + g[1]).toLowerCase().includes(s)).map(([n, d, id]) => `<div><dt>${esc(n)}</dt><dd>${esc(d)}${open(id)}</dd></div>`).join('') || '<div><dd>That term is not here yet.</dd></div>'; };
   const dictionary = () => `<section class="band" id="gl">${back()}<h1>Dictionary</h1><p style="margin-top:12px">${IN ? 'Market' : 'Money'} words explained in simple language.</p><div style="max-width:420px;margin-top:20px"><label for="gl-q">Find a term</label><input id="gl-q" type="search" autocomplete="off" placeholder="For example, ${IN ? 'ex-date' : 'APR'}"></div><dl class="terms">${terms()}</dl></section>`;
   // Topic pages about the same thing as a tool.
