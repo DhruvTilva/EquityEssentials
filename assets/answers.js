@@ -40,7 +40,7 @@
   const say = (f, v) => (f.opts ? f.opts[v] : f.u === CO.sym ? (v % 1 ? F.inr2(v) : F.inr(v)) : f.u === '%' ? `${v}%` : f.u ? `${v} ${v === 1 && f.u.endsWith('s') ? f.u.slice(0, -1) : f.u}` : /months/i.test(f.l) ? `${v} months` : /years/i.test(f.l) ? `${v} ${v === 1 ? 'year' : 'years'}` : `${v}`);
   const age = (f, v) => (/\bage\b/i.test(f.l) ? `Age ${v}` : say(f, v));
   const answers = (t) => {
-    const q = QUICK[t.id]; if (!q) return null;
+    const q = t.quick || QUICK[t.id]; if (!q) return null;
     const by = (k) => { const f = t.f.find((x) => x.k === k); if (!f) throw new Error(`${CO.id}/${t.id} has no input ${k}`); return f; };
     const [k, vals, k2, cols, fixed, extra] = q, row = by(k), col = k2 && by(k2), start = { ...Object.fromEntries(t.f.map((f) => [f.k, f.d])), ...fixed };
     const run = (more) => t.run({ ...start, ...more }), show = ([, v, how]) => (F[how] || String)(v);

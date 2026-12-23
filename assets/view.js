@@ -38,7 +38,7 @@
   }
   const table = (head, rows, cls = '') => `<table class="${cls}"><thead><tr>${head.map((h, i) => `<th${i ? ' class="n"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td data-l="${esc(head[i])}"${i ? ' class="n"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const pages = (list) => `<ul class="ask">${list.map(([id, n, d]) => `<li><a href="${V.url(id)}"><b>${esc(n)}</b><span>${esc(d)}</span></a></li>`).join('')}</ul>`;
-  const back = (to = 'learn') => `<p class="crumb"><a href="${V.url(to)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>${to === 'home' ? 'All tools' : 'Learn'}</a></p>`;
+  const back = (to = 'learn', label = to === 'home' ? 'All tools' : 'Learn') => `<p class="crumb"><a href="${V.url(to)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>${label}</a></p>`;
   const open = (id) => (id ? ` <a href="${V.url(id)}">${esc(byId(id) ? byId(id).name + ' calculator' : (OTHER.find((o) => o[0] === id && ['portfolio', 'actions', 'results', 'insider', 'watchlist', 'holidays'].includes(id)) || PAGES.find((o) => o[0] === id))?.[1] || 'Read more')}</a>` : '');
   // Links to the official website, on pages with numbers that change.
   const official = (id) => { const l = EE.SRC?.[id]; return l ? `<div class="src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg><p><b>Official source${l.length > 1 ? 's' : ''}</b>${l.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n.replace(', ', ': '))}</a>`).join('')}${EE.SRC_NOTE?.[id] ? `<span>${esc(EE.SRC_NOTE[id])}</span>` : ''}</p></div>` : ''; };
@@ -87,8 +87,8 @@
   const homeTop = `<h1>Simple money tools for ${CO.short ? 'the ' + CO.short : CO.name}</h1><p>Pick a tool, enter your numbers and get a clear answer. Free, no account needed.</p>`;
   // A related tool may not exist in this country, so the gap is filled from its home page.
   const related = (t) => [...new Set([...t.rel, ...CO.home, 'average', 'lumpsum'])].filter((id) => id !== t.id).map(byId).filter(Boolean).slice(0, 3);
-  const tool = (t) => `<section class="band tool">${back('home')}<div class="head">${icon(t.icon, t.cat)}<div><h1>${esc(t.name)}</h1><p>${esc(t.d)}</p></div></div><p class="about">${esc(t.about)}</p>
-      <div class="calc"><form class="form" autocomplete="off"></form><div class="out"></div></div>${official(t.id)}${V.quick(t)}
+  const tool = (t) => `<section class="band tool">${t.of ? back(t.of, 'All states') : back('home')}<div class="head">${icon(t.icon, t.cat)}<div><h1>${esc(t.name)}</h1><p>${esc(t.d)}</p></div></div><p class="about">${esc(t.about)}</p>
+      <div class="calc"><form class="form" autocomplete="off"></form><div class="out"></div></div>${official(t.id)}${V.quick(t)}${V.after?.(t) || ''}
       <div class="notes"><div><h2>Watch out</h2><p>${esc(t.watch)}</p></div><div><h2>How it is worked out</h2><p>${esc(t.how)}</p></div></div>
       <h2 class="next">Try next</h2><ul class="cards three-up">${related(t).map((r) => `<li><a href="${V.url(r.id)}">${icon(r.icon, r.cat)}<b>${esc(r.name)}</b><span>${esc(r.d)}</span></a></li>`).join('')}</ul></section>`;
   // Pages that are only text: id → HTML.

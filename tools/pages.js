@@ -23,7 +23,7 @@ function swap(html, find, to) {
   return html.replace(find, () => to);
 }
 // Whole sentences, up to about the length Google shows.
-const short = (text) => { let out = ''; for (const s of text.match(/[^.?!]+[.?!]+(?=\s|$)\s*/g) || [text]) { if (out && (out + s).trim().length > 165) break; out += s; } return out.trim(); };
+const short = (text) => { let out = ''; for (const s of text.match(/.+?[.?!]+(?=\s|$)\s*/g) || [text]) { if (out && (out + s).trim().length > 165) break; out += s; } return out.trim(); };
 // Links are written for in/index.html and the like, one folder deep. Change them for a page in another folder.
 const move = (html, from, to) => html.replace(/(\s(?:href|src)=")(?!https?:|mailto:|#)([^"]*)"/g, (_, a, link) => {
   const [, p, rest] = link.match(/^([^?#]*)(.*)$/), full = path.posix.join('/', from, p), folder = p === '' || /(^|\/)$/.test(p) || p === '.';
@@ -33,14 +33,14 @@ const move = (html, from, to) => html.replace(/(\s(?:href|src)=")(?!https?:|mail
 
 function build() {
   const out = {}, C = Object.keys(LANG), src = {}, EE = {}, ids = {}, urls = [];
-  for (const c of C) { src[c] = read(c + '/index.html'); EE[c] = load(c, src[c]); ids[c] = [...EE[c].TOOLS.map((t) => t.id), ...Object.keys(EE[c].V.INFO)]; }
+  for (const c of C) { src[c] = read(c + '/index.html'); EE[c] = load(c, src[c]); ids[c] = [...EE[c].TOOLS.map((t) => t.id), ...Object.keys(EE[c].V.INFO), ...Object.keys(EE[c].V.states || {})]; }
   for (const c of C) {
     const { V, TOOLS } = EE[c], homeInfo = src[c].match(/<meta name="description" content="([^"]*)">/)[1];
     for (const id of ['home', ...ids[c]]) {
-      const t = TOOLS.find((x) => x.id === id), home = id === 'home', dir = home ? c : `${c}/${id}`;
-      V.base = home ? './' : '../';
+      const t = TOOLS.find((x) => x.id === id) || V.states?.[id], home = id === 'home', dir = home ? c : `${c}/${id}`;
+      V.base = home ? './' : '../'.repeat(id.split('/').length);
       const main = home ? `<section class="band home">${V.homeTop}<div id="list">${V.groups()}</div></section>` : t ? V.tool(t).replace('</form>', '<noscript>Please turn on JavaScript to use this calculator.</noscript></form>') : V.TEXT[id] ? V.TEXT[id]()
-        : `<section class="band">${V.back('home')}<h1>${V.esc(V.INFO[id][0])}</h1><p style="margin-top:12px">${V.esc(V.INFO[id][1])}</p><noscript>Please turn on JavaScript to use this page.</noscript></section>`;
+        : `<section class="band wait">${V.back('home')}<h1>${V.esc(V.INFO[id][0])}</h1><p style="margin-top:12px">${V.esc(V.INFO[id][1])}</p><noscript>Please turn on JavaScript to use this page.</noscript></section>`;
       // The dictionary is part of the Learn page, so Google is pointed there.
       const at = `${SITE}${c}/${home ? '' : (id === 'glossary' ? 'learn' : id) + '/'}`, title = V.esc(V.title(id)), info = home ? homeInfo : V.esc(short(t ? V.sum(t) : `${V.INFO[id][1]} For ${EE[c].CO.the}.`));
       const same = C.filter((k) => home || ids[k].includes(id)), alt = [...same.map((k) => [LANG[k], k]), ...(home ? [['x-default', 'in']] : [])];
@@ -57,8 +57,8 @@ function build() {
       if (b === undefined) throw new Error('No main part in ' + c);
       // Tells search engines where the page belongs and, for a tool, what it is.
       if (!home) {
-        const facts = [{ '@type': 'BreadcrumbList', itemListElement: [['Penny Basics ' + V.PLACE, `${SITE}${c}/`], [t ? t.name : V.INFO[id][0], at]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }];
-        if (t) facts.push({ '@type': 'WebApplication', name: `${t.name} calculator`, description: short(`${t.q} ${t.about}`), url: at, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: LANG[c], isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: { in: 'INR', us: 'USD', uk: 'GBP', ca: 'CAD', au: 'AUD' }[c] } });
+        const facts = [{ '@type': 'BreadcrumbList', itemListElement: [['Penny Basics ' + V.PLACE, `${SITE}${c}/`], ...(t?.of ? [[TOOLS.find((x) => x.id === t.of).name, `${SITE}${c}/${t.of}/`]] : []), [t ? t.name : V.INFO[id][0], at]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }];
+        if (t) facts.push({ '@type': 'WebApplication', name: `${t.name} calculator`, description: short(`${t.q} ${t.about}`.trim()), url: at, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: LANG[c], isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: { in: 'INR', us: 'USD', uk: 'GBP', ca: 'CAD', au: 'AUD' }[c] } });
         a0 = a.replace('</head>', () => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': facts }).replace(/</g, '\\u003c')}</script>\n</head>`);
       } else a0 = a;
       out[dir + '/index.html'] = `${move(a0, c, dir)}<main id="main" tabindex="-1">${main}</main>${move(b, c, dir)}`;
@@ -72,7 +72,7 @@ function build() {
 
 if (require.main === module) {
   const out = build(), check = process.argv.includes('--check'), wrong = Object.keys(out).filter((f) => read(f) !== out[f]);
-  const extra = Object.keys(LANG).flatMap((c) => fs.readdirSync(path.join(DIR, c), { withFileTypes: true }).filter((d) => d.isDirectory() && !out[`${c}/${d.name}/index.html`]).map((d) => `${c}/${d.name}/`));
+  const extra = Object.keys(LANG).flatMap((c) => fs.readdirSync(path.join(DIR, c), { withFileTypes: true, recursive: true }).filter((d) => d.isDirectory()).map((d) => path.relative(DIR, path.join(d.parentPath || d.path, d.name))).filter((d) => !out[`${d}/index.html`]).map((d) => d + '/'));
   if (!check) for (const f of wrong) { fs.mkdirSync(path.dirname(path.join(DIR, f)), { recursive: true }); fs.writeFileSync(path.join(DIR, f), out[f]); }
   console.log(`${Object.keys(out).length - 1} pages, ${wrong.length} ${check ? 'out of date' : 'written'}`);
   if (extra.length) console.log('No longer used, please delete: ' + extra.join(' '));

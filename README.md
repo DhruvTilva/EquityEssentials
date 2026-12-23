@@ -40,6 +40,7 @@ Then open http://localhost:8000.
 | `assets/view.js` | The HTML of the home, tool and guide pages, shared by the browser and `tools/pages.js` |
 | `assets/anek*.woff2` | The site's lettering, Anek Latin (SIL Open Font License 1.1). Kept here so pages load nothing from other companies |
 | `assets/answers.js` | The “Quick answers” tables, worked out by each calculator itself, and the titles and descriptions that search engines show |
+| `assets/us-states.js` | The 51 state paycheck pages under `us/take-home/`: official tax office links, tax bands and the comparison with nearby states. The numbers come from `more-calc.js` |
 | `assets/sources.js` | The official page linked under each tool, by country. Add one when a new tool uses an official rate |
 | `assets/app.js` | Forms, charts, search and moving between pages |
 | `assets/actions-*.json` | Refreshed twice a day from BSE by `tools/update_actions.py`, run by `.github/workflows/update-actions.yml`. |

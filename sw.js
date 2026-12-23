@@ -11,7 +11,7 @@ self.addEventListener('fetch', (e) => {
   }).catch(async () => {
     const saved = await caches.match(request); if (saved) return saved;
     // Offline, a page not opened before can still be shown by its country's home page.
-    const [, c, id] = request.mode === 'navigate' ? new URL(request.url).pathname.match(/\/(in|us|uk|ca|au)\/([\w-]+)\/$/) || [] : [];
+    const [, c, id] = request.mode === 'navigate' ? new URL(request.url).pathname.match(/\/(in|us|uk|ca|au)\/([\w/-]+)\/$/) || [] : [];
     const home = c && new URL(c + '/', registration.scope).href;
     return home && (await caches.match(home)) ? Response.redirect(`${home}#${id}`) : Response.error();
   }));

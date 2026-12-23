@@ -11,7 +11,9 @@
     get(k, d) { try { const v = JSON.parse(localStorage.getItem(PRE + k)); return v ?? d; } catch { return d; } },
     set(k, v) { try { localStorage.setItem(PRE + k, JSON.stringify(v)); } catch { /* private mode: work without saving */ } },
   };
-  const byId = (id) => TOOLS.find((t) => t.id === id);
+  const byId = (id) => TOOLS.find((t) => t.id === id) || V.states?.[id];
+  // A state's page shares what was typed with the main tool, apart from the state.
+  const keep = (t, state) => store.set('in.' + (t.of || t.id), t.of ? { ...store.get('in.' + t.of, {}), ...state } : state);
 
   let toastTimer;
   function toast(text, label, act) {
@@ -73,7 +75,7 @@
   /* ---------- calculators ---------- */
   const defaults = (t) => Object.fromEntries(t.f.map((f) => [f.k, f.cols ? f.d.map((r) => [...r]) : f.d]));
   const saved = (t) => {
-    const d = defaults(t), s = store.get('in.' + t.id, {});
+    const d = defaults(t), s = store.get('in.' + (t.of || t.id), {});
     for (const f of t.f) if (s[f.k] !== undefined && (!f.cols || (Array.isArray(s[f.k]) && s[f.k].length)) && (!f.opts || s[f.k] in f.opts)) d[f.k] = s[f.k];
     return d;
   };
@@ -163,13 +165,13 @@
       if (t.preset?.k === k) Object.assign(state, t.preset.map[el.value]);
       if (f.opts && (t.preset?.k === k || t.labelBy === k)) { fields(); $(`#${t.id}-${k}`, formEl).focus(); }
       else if (!f.help && el.closest('.in')) el.closest('.in').nextElementSibling.textContent = readable(f, el.value);
-      store.set('in.' + t.id, state); update();
+      keep(t, state); update();
     };
     formEl.onclick = (e) => {
       const more = e.target.dataset.more, del = e.target.dataset.del;
       if (more) { state[more].push(['', '']); fields(); $$(`[data-k="${more}"][data-j="0"]`, formEl).at(-1).focus(); }
       else if (del) { state[e.target.dataset.k].splice(+del, 1); fields(); $('input', formEl).focus(); } else return;
-      store.set('in.' + t.id, state); update();
+      keep(t, state); update();
     };
     outEl.onclick = (e) => {
       if ('copy' in e.target.dataset) copy(`${t.name}\n${result.main[0]}: ${F[result.main[2]](result.main[1])}\n${result.rows.map(([a, b, c]) => `${a}: ${F[c](b)}`).join('\n')}\n\n${result.say}`);
@@ -178,14 +180,14 @@
         const url = `${V.url(t.id)}#${pack(t, state)}`;
         if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ title: `${t.name}: ${F[result.main[2]](result.main[1])}`, url }).catch(() => {}); else copy(url, 'Link copied. It opens with your numbers.');
       }
-      if ('reset' in e.target.dataset) { pin = null;  const old = structuredClone(state); Object.assign(state, defaults(t)); store.set('in.' + t.id, state); fields(); update(); toast('Back to the example numbers', 'Undo', () => { Object.assign(state, old); store.set('in.' + t.id, state); if (formEl.isConnected) { fields(); update(); } }); }
+      if ('reset' in e.target.dataset) { pin = null;  const old = structuredClone(state); Object.assign(state, defaults(t)); keep(t, state); fields(); update(); toast('Back to the example numbers', 'Undo', () => { Object.assign(state, old); keep(t, state); if (formEl.isConnected) { fields(); update(); } }); }
     };
     fields(); update();
   }
   function toolPage(t) {
     main.innerHTML = V.tool(t);
-    store.set('recent', [t.id, ...store.get('recent', []).filter((x) => x !== t.id)].slice(0, 4));
-    $('.head', main).insertAdjacentHTML('beforeend', star(t));
+    store.set('recent', [t.of || t.id, ...store.get('recent', []).filter((x) => x !== (t.of || t.id))].slice(0, 4));
+    if (!t.of) $('.head', main).insertAdjacentHTML('beforeend', star(t));
     const form = $('form', main); form.onsubmit = () => false;
     mountTool(t, form, $('.out', main));
   }
@@ -202,7 +204,9 @@
     const all = q.toLowerCase().trim().replace(/\s*calculator$/, '');
     const ws = q.toLowerCase().split(/[^a-z0-9&/%]+/).filter((w) => w.length > 1 && !['the', 'is', 'my', 'to', 'of', 'in', 'how', 'what', 'do', 'should', 'on', 'for', 'and', 'calculator'].includes(w));
     if (!ws.length) return [];
-    return INDEX.map((e) => ({ e, s: ws.reduce((s, w) => s + (e.n.toLowerCase().includes(w) ? 5 : 0) + ((e.d + ' ' + (e.w ? '' : EXTRA[e.id] || '')).toLowerCase().includes(w) ? 2 : 0), 0) + (all.length > 2 && !e.w && ` ${e.n} ${EXTRA[e.id] || ''}`.toLowerCase().includes(' ' + all) ? 9 : 0) - (e.w || 0) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).map((r) => r.e).filter((e, i, l) => e.id === 'glossary' || l.findIndex((x) => x.id === e.id) === i).slice(0, 7);
+    // “texas” or “paycheck in texas” opens that state's own page.
+    const said = ` ${all.replace(/\./g, '').replace('washington dc', 'washington, d.c.')} `, there = Object.values(V.states || {}).filter((t) => said.includes(` ${t.state.toLowerCase()} `) || (all.length > 2 && t.state.toLowerCase().startsWith(all))).filter((t, i, l) => !l.some((o) => o !== t && said.includes(` ${o.state.toLowerCase()} `) && o.state.length > t.state.length)).slice(0, 3).map((t) => ({ id: t.id, n: t.name, d: t.d }));
+    return [...there, ...INDEX.map((e) => ({ e, s: ws.reduce((s, w) => s + (e.n.toLowerCase().includes(w) ? 5 : 0) + ((e.d + ' ' + (e.w ? '' : EXTRA[e.id] || '')).toLowerCase().includes(w) ? 2 : 0), 0) + (all.length > 2 && !e.w && ` ${e.n} ${EXTRA[e.id] || ''}`.toLowerCase().includes(' ' + all) ? 9 : 0) - (e.w || 0) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).map((r) => r.e).filter((e, i, l) => e.id === 'glossary' || l.findIndex((x) => x.id === e.id) === i)].slice(0, 7);
   };
   let cat = 'all';
   /* ---------- countries ---------- */
@@ -307,7 +311,7 @@
   }
   const until = (d) => { const n = Math.round((Date.parse(d) - Date.parse(new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10))) / 864e5); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 1 ? `In ${n} days` : ''; };
   async function actions() {
-    main.innerHTML = `<section class="band">${back('home')}<h1>Dividends, bonuses and splits</h1><p style="margin-top:12px">Loading the records…</p></section>`;
+    main.innerHTML = `<section class="band wait">${back('home')}<h1>Dividends, bonuses and splits</h1><p style="margin-top:12px">Loading the records…</p></section>`;
     let recent;
     try { recent = await loadData('actions-recent'); } catch { if (route() === 'actions') $('p', main).textContent = 'The records could not be loaded. Check your connection and open this page again.'; return; }
     if (route() !== 'actions') return;
@@ -372,7 +376,7 @@
   };
   async function market(id) {
     const m = MARKET[id], title = `${back('home')}<h1>${m.h}</h1><p style="margin-top:12px;max-width:760px">${m.p}</p>`;
-    main.innerHTML = `<section class="band">${title}<p class="hint" role="status">Loading…</p></section>`;
+    main.innerHTML = `<section class="band wait">${title}<p class="hint" role="status">Loading…</p></section>`;
     let data;
     try { data = await loadData('market-' + (m.file || id)); } catch { if (route() === id) $('.hint', main).textContent = 'This list could not be loaded. Check your connection and open this page again.'; return; }
     if (route() !== id) return;
@@ -445,7 +449,7 @@
   const route = () => {
     const h = location.hash.slice(1), old = h === 'calculators' ? 'home' : h;
     if (byId(old) || VIEWS[old]) { history.replaceState(null, '', V.url(old)); return old; }
-    const id = location.href.startsWith(V.base) ? location.href.slice(V.base.length).split(/[/?#]/)[0] : '';
+    const id = location.href.startsWith(V.base) ? location.href.slice(V.base.length).split(/[?#]/)[0].replace(/\/?(index\.html)?$/, '') : '';
     return byId(id) || VIEWS[id] ? id : 'home';
   };
   let first = true;

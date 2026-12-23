@@ -70,6 +70,11 @@ class Form(unittest.TestCase):
     def test_family_and_job_loss(self):
         self.assertEqual(s.change({}, "Canada: child benefit (under 6; 6 to 17; first limit; second limit)", "$8,369; 7062; 39230; 85000", today=DAY)["ca"]["child"], {"under": 8369, "over": 7062, "from": 39230, "to": 85000})
         self.assertEqual(s.change({}, "Australia: redundancy tax-free limit (base; for each year)", "14000; 7000", today=DAY)["au"]["leave"], {"base": 14000, "year": 7000})
+        ins = "US: state insurance taken from pay, for a year (state; what for, percent and pay limit)"
+        self.assertEqual(s.change({}, ins, "ri; disability insurance 1.2 $100,000; paid family leave 0.4 ss; child care 0.11 none", str(DAY.year), today=DAY)["us"]["insure"]["RI"][str(DAY.year)], [["disability insurance", 1.2, 100000], ["paid family leave", 0.4, "ss"], ["child care", 0.11, 0]])
+        for bad in ("ri", "xx; leave 1 ss", "ri; leave 9 ss", "ri; leave 1"):
+            with self.assertRaises(ValueError):
+                s.change({}, ins, bad, str(DAY.year), today=DAY)
         for name, bad in (("Canada: child benefit (under 6; 6 to 17; first limit; second limit)", "6883; 8157; 38237; 82847"), ("Canada: child benefit (under 6; 6 to 17; first limit; second limit)", "8157; 6883"), ("Australia: redundancy tax-free limit (base; for each year)", "7000; 14000")):
             with self.subTest(value=bad), self.assertRaises(ValueError):
                 s.change({}, name, bad, today=DAY)

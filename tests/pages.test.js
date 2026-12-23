@@ -28,3 +28,7 @@ test('language links point both ways', () => {
   const by = Object.fromEntries(pages.map(([f, h]) => [f, [...h.matchAll(/hreflang="en-\w+" href="https:\/\/dhruvtilva\.github\.io\/EquityEssentials\/([^"]*)"/g)].map((m) => m[1] + 'index.html')]));
   for (const [f, l] of Object.entries(by)) if (f !== 'index.html') for (const x of l) assert.ok(by[x]?.includes(f), `${f} ${x}`);
 });
+test('every US state has its own paycheck page with its own numbers', () => {
+  const list = pages.filter(([f]) => /^us\/take-home\/[\w-]+\/index\.html$/.test(f)); assert.equal(list.length, 51);
+  for (const [f, h] of list) assert.ok(out['us/take-home/index.html'].includes(`href="../${f.slice(3, -10)}"`) && out['sitemap.xml'].includes(f.slice(0, -10)) && h.includes('of 51 when'), f);
+});

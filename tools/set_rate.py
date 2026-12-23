@@ -211,6 +211,18 @@ def change(data, rate, value, year="", today=None, words=pdf_words):
         country = "us"
         code, status, *rest = [x.strip() for x in value.split(";")]
         put(data, f"us.states.{choice(code.upper(), STATES)}.{choice(status.lower(), ['single', 'joint', 'head'])}", bands(rest, 15))
+    elif rate == "US: state insurance taken from pay, for a year (state; what for, percent and pay limit)":
+        country, y = "us", tax_year(year, today)
+        code, *rest = [x.strip() for x in value.split(";") if x.strip()]
+        rows = []
+        for item in rest:
+            m = re.fullmatch(r"([a-z][a-z -]{2,50}?)\s+([\d.]+)%?\s+(none|ss|\$?[\d,]+)", item, re.I)
+            if not m or not 0 < number(m[2]) < 3:
+                raise ValueError(f"'{item}' should look like disability insurance 1.2 100000. End with ss for the Social Security limit, or none")
+            rows.append([m[1].lower(), number(m[2]), {"none": 0, "ss": "ss"}.get(m[3].lower()) if m[3][0].isalpha() else number(m[3])])
+        if not rows:
+            raise ValueError("add what it is for, the percent and the pay limit")
+        put(data, f"us.insure.{choice(code.upper(), STATES)}.{y}", rows)
     elif rate == "Canada: pension and job insurance for a year (CPP %; first limit; second limit; EI %; EI limit; tax-free amount; at high income)":
         country, y = "ca", tax_year(year, today)
         cpp, first, second, ei, limit, free, least = [number(x) for x in value.split(";") if x.strip()]

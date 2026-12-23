@@ -97,3 +97,10 @@ test('rules that start in 2027 apply only to 2027', () => {
   const t = M.landTax({ place: 'toronto', price: 4e6 }); assert.equal(Math.round(t.city - M.landTax({ place: 'toronto', price: 3e6 }).city), 44000);
   near(M.caFee(95, 25), 4); near(M.caFee(85, 30), 3); assert.equal(M.caFee(80, 30), 0);
 });
+
+test('state insurance taken from pay', () => {
+  const p = (state, year = 2026, salary = 100000) => M.usPay({ year, status: 'single', salary, state }).insure;
+  near(p('CA'), 1300); near(p('CA', 2027, 300000), 4200); near(p('NY'), 411.91 + 31.2); near(p('NY', 2027), 451.81 + 31.2); near(p('NJ'), 190.4 + 190 + 230); near(p('RI', 2027, 200000), 1200); near(p('CO', 2026, 300000), 184500 * 0.0044);
+  near(p('TX'), 0); near(p('MD'), 0); near(p('MD', 2027), 450); assert.equal(M.insurance('CT', 2028)[0][1], 0.5);
+  const all = M.usPay({ year: 2026, status: 'single', salary: 60000, state: 'CA' }); near(all.net, 60000 - all.fed - all.ss - all.medicare - all.state - 780);
+});

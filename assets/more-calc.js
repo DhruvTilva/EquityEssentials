@@ -47,6 +47,18 @@
     const hi = (k) => [14400, 19200, 24000, 36000, 48000, 125000, 175000, 225000, 275000, 325000, 500000].map((t, i) => `${t * k}:${[1.4, 2.5, 5, 6.4, 6.8, 7.2, 7.6, 8.25, 9, 10, 11][i]}`).join(' ') + ' :13'; next('HI', hi(1), hi(2), hi(1.5));
   }
 
+  // Taken from workers' pay by state law: [what for, percent, pay limit for the year]. 'ss' is the Social Security limit and 0 means no limit.
+  // Where the employer may pay a part, this is the most a worker can be asked to pay. A year that is not listed uses the last one before it.
+  const INSURE = {
+    AK: { 2026: [['job insurance', 0.5, 54200]], 2027: [['job insurance', 0.5, 56900]] }, CA: { 2026: [['disability and family leave insurance', 1.3, 0]], 2027: [['disability and family leave insurance', 1.4, 0]] },
+    CO: { 2026: [['paid family leave', 0.44, 'ss']], 2027: [['paid family leave', 0.43, 'ss']] }, CT: { 2026: [['paid family leave', 0.5, 'ss']] }, DE: { 2026: [['paid family leave', 0.4, 'ss']] }, HI: { 2026: [['disability insurance', 0.5, 78011]], 2027: [['disability insurance', 0.5, 81337]] },
+    ME: { 2026: [['paid family leave', 0.5, 'ss']] }, MD: { 2027: [['paid family leave', 0.45, 'ss']] }, MA: { 2026: [['paid family and medical leave', 0.46, 'ss']] }, MN: { 2026: [['paid family leave', 0.44, 'ss']] },
+    NJ: { 2026: [['job insurance', 0.425, 44800], ['disability insurance', 0.19, 171100], ['family leave', 0.23, 171100]], 2027: [['job insurance', 0.425, 46400], ['disability insurance', 0.24, 177100], ['family leave', 0.24, 177100]] },
+    NY: { 2026: [['paid family leave', 0.432, 95349], ['disability insurance', 0.5, 6240]], 2027: [['paid family leave', 0.452, 99958], ['disability insurance', 0.5, 6240]] }, OR: { 2026: [['paid family leave', 0.6, 'ss'], ['public transport', 0.1, 0]] },
+    PA: { 2026: [['job insurance', 0.07, 0]] }, RI: { 2026: [['disability insurance', 1.1, 100000]], 2027: [['disability insurance', 1.2, 100000]] }, VT: { 2026: [['child care', 0.11, 0]] }, WA: { 2026: [['paid family leave', 0.807, 'ss'], ['long-term care', 0.58, 0]], 2027: [['paid family leave', 0.848, 'ss'], ['long-term care', 0.58, 0]] },
+  };
+  const insurance = (code, year) => { const l = WORLD.us.insure[code] || {}, y = Object.keys(l).filter((x) => +x <= +year).sort().at(-1); return y ? l[y] : []; };
+
   /* ---------- Canada ---------- */
   const PROV = {
     ab: ['Alberta', 22769, '61200:8 154259:10 185111:12 246813:13 370220:14 :15', 23225, '62424:8 157344:10 188813:12 251750:13 377625:14 :15'],
@@ -61,7 +73,7 @@
   const provinces = (i) => Object.fromEntries(Object.entries(PROV).map(([k, p]) => [k, { free: p[1 + i], bands: B(p[2 + i] || p[2]) }]));
 
   const MORE = {
-    us: { states, wageBase: { 2026: 184500, 2027: 192300 }, fica: { ss: 6.2, medicare: 1.45, extra: 0.9 } },
+    us: { states, insure: INSURE, wageBase: { 2026: 184500, 2027: 192300 }, fica: { ss: 6.2, medicare: 1.45, extra: 0.9 } },
     ca: {
       child: { under: 8157, over: 6883, from: 38237, to: 82847 },
       names: Object.fromEntries(Object.entries(PROV).map(([k, p]) => [k, p[0]])),
@@ -118,7 +130,8 @@
     const ss = Math.min(wages, base) * pct(U.fica.ss), medicare = wages * pct(U.fica.medicare) + Math.max(0, wages - U.niit[status]) * pct(U.fica.extra);
     // Pennsylvania also taxes the money that goes into a 401(k).
     const st = stateTax(state, status, state === 'PA' ? wages : income, fed, year), city = income * pct(local);
-    return { fed, ss, medicare, state: st, city, put401, care, net: income - fed - ss - medicare - st - city };
+    const insure = insurance(state, year).reduce((sum, [, rate, cap]) => sum + Math.min(wages, cap === 'ss' ? base : cap || X) * pct(rate), 0);
+    return { fed, ss, medicare, state: st, city, insure, put401, care, net: income - fed - ss - medicare - st - city - insure };
   }
   // Part of the full monthly amount for each age, for people born in 1960 or later.
   const ssShare = (age) => (age < 67 ? 100 - Math.min(36, (67 - age) * 12) * (5 / 9) - Math.max(0, (67 - age) * 12 - 36) * (5 / 12) : 100 + Math.min(3, age - 67) * 8);
@@ -278,6 +291,6 @@
     return { pay: monthly(loan, rate, years * 12), next, interest, atChange, months: Math.ceil((k / P) * 12 - 1e-9), points, monthAt: (target) => (list.findIndex((b) => b <= target) + 1) * (12 / P) };
   }
 
-  const api = { homeLoan, caFee, childUk, childCa, estateTax, rmd, auRedundancy, stateTax, usPay, ssShare, cppShare, claim, evenAge, monthly, refinance, caPay, landTax, caMinDown, caAfford, homeTax, redundancy, auPay, auDuty, auAfford, usAfford, cardPayoff, rentOrBuy, payRate, salesTax };
+  const api = { homeLoan, caFee, childUk, childCa, estateTax, rmd, auRedundancy, stateTax, usPay, insurance, ssShare, cppShare, claim, evenAge, monthly, refinance, caPay, landTax, caMinDown, caAfford, homeTax, redundancy, auPay, auDuty, auAfford, usAfford, cardPayoff, rentOrBuy, payRate, salesTax };
   if (typeof module !== 'undefined') module.exports = { ...W, ...api }; else root.More = api;
 })(this);
