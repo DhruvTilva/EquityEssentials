@@ -232,7 +232,7 @@
     main.innerHTML = `<section class="band home">${V.homeTop}${suggest()}
       <div class="find"><input id="q" type="search" autocomplete="off" aria-label="Search tools and market words" placeholder="Search: ${CO.find}…"><div class="hits" id="hits"></div></div>
       <div class="tabs" role="group" aria-label="Filter tools">${Object.entries(tabs).map(([k, n]) => `<button type="button" data-cat="${k}">${esc(n)}</button>`).join('')}</div>
-      <div id="list"></div></section>`;
+      <div id="list"></div></section>${V.trust}`;
     const list = $('#list');
     const show = () => {
       const fav = starred(), hit = cards.filter((c) => cat === 'all' || (cat === 'fav' ? fav.includes(c[0]) : c[3] === cat));
@@ -327,6 +327,7 @@
     main.innerHTML = `<section class="band">${back('home')}<h1>Dividends, bonuses and splits</h1><p style="margin-top:12px">See what companies have announced and what they paid before. To receive a benefit, buy the share before its ex-date.</p>
       <p class="hint" style="margin-top:10px">${updated ? `Updated ${new Date(updated).toLocaleString(CO.loc, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}. ` : ''}Source: BSE. Checked twice a day.</p>${official('actions')}${age > 4 ? `<p class="note"><strong>These records may be out of date.</strong> Check the exchange website before you act.</p>` : ''}
       <div class="filters"><div><label for="ca-q">Company or symbol</label><input id="ca-q" type="search" autocomplete="off" placeholder="For example, TCS"></div><div><label for="ca-t">Type</label><select id="ca-t"><option value="">All types</option>${Object.keys(MEAN).map((t) => `<option>${t}</option>`).join('')}</select></div><div><label for="ca-y">When</label><select id="ca-y">${up.length ? '<option value="up">Upcoming</option><option value="30">Last 30 days</option>' : ''}<option value="">All dates</option>${years.map((y) => `<option>${y}</option>`).join('')}</select></div></div><div id="ca"></div></section>`;
+    extra('actions');
     const q = $('#ca-q'), t = $('#ca-t'), y = $('#ca-y'), box = $('#ca');
     const draw = async () => {
       if (!whole && y.value !== 'up' && y.value !== '30') {
@@ -386,6 +387,7 @@
     let page = 0;
     main.innerHTML = `<section class="band">${title}<p class="hint" style="margin-top:10px">Updated ${new Date(data.updated).toLocaleString(CO.loc, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}. Source: BSE. ${m.src}</p>${official(id)}${Date.now() - Date.parse(data.updated) > 4 * 864e5 ? '<p class="note"><strong>This list may be out of date.</strong> Check the exchange website before you act.</p>' : ''}
       <div class="filters"><div><label for="mk-q">Company or symbol</label><input id="mk-q" type="search" autocomplete="off" placeholder="Type a name"></div>${m.filter ? `<div><label for="mk-f">${m.filter[0]}</label><select id="mk-f">${Object.entries(m.filter[1]).map(([k, n]) => `<option value="${k}">${n}</option>`).join('')}</select></div>` : ''}</div><div id="mk"></div>${m.note ? `<p class="note">${m.note}</p>` : ''}</section>`;
+    extra(id);
     const q = $('#mk-q'), f = $('#mk-f'), box = $('#mk');
     const draw = () => {
       const s = q.value.trim().toLowerCase(), hit = rows.filter((r) => (!s || (r.s + ' ' + r.c + ' ' + (r.w || '')).toLowerCase().includes(s)) && (!f?.value || m.filter[2](r, f.value)));
@@ -453,6 +455,17 @@
     const id = location.href.startsWith(V.base) ? location.href.slice(V.base.length).split(/[?#]/)[0].replace(/\/?(index\.html)?$/, '') : '';
     return byId(id) || VIEWS[id] ? id : 'home';
   };
+  // The questions and the line about who wrote a page are in the page itself. After a click inside the site, they are read from there.
+  const parts = {}, take = (doc) => ['by', 'faq'].map((k) => doc.querySelector('.' + k)?.outerHTML || '');
+  if (!location.hash) parts[route()] = take(main);
+  async function extra(id) {
+    if (id === 'home' || id === 'about') return;
+    try { parts[id] ??= take(new DOMParser().parseFromString(await fetch(V.url(id)).then((r) => (r.ok ? r.text() : '')), 'text/html')); } catch { return; }
+    if (route() !== id || !(parts[id][0] || parts[id][1])) return;
+    const [by, faq] = parts[id], at = (k) => $(`[data-at=${k}]`, main);
+    if (at('by')) { at('by').outerHTML = by; at('faq').outerHTML = faq; }
+    else if (!byId(id) && !$('.end', main)) main.insertAdjacentHTML('beforeend', `<section class="band end">${faq}${by}</section>`);
+  }
   let first = true;
   function go() {
     if (location.hash === '#main') { main.focus(); return; }
@@ -461,6 +474,7 @@
     scrollTo({ top: 0, behavior: 'instant' });
     observer?.disconnect();
     if (t) toolPage(t); else VIEWS[id]();
+    extra(id);
     document.title = V.title(id); $('link[rel=canonical]').href = V.url(id === 'glossary' && !V.OWN ? 'learn' : id);
     const sec = t ? 'home' : PAGES.some((p) => p[0] === id) || id === 'glossary' ? 'learn' : id;
     // Tax rates are in the top bar outside India, and under Learn in India.

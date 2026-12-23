@@ -7,7 +7,7 @@
    country. The words come from the same files as the site itself. The main address (index.html) shows India's home page.
    tools/stamp.py runs this too. */
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
-const DIR = path.join(__dirname, '..'), SITE = 'https://dhruvtilva.github.io/EquityEssentials/';
+const DIR = path.join(__dirname, '..'), SITE = require('../content/site.json').address, X = require('./extras.js');
 const LANG = { in: 'en-IN', us: 'en-US', uk: 'en-GB', ca: 'en-CA', au: 'en-AU' };
 const read = (f) => (fs.existsSync(path.join(DIR, f)) ? fs.readFileSync(path.join(DIR, f), 'utf8') : null);
 
@@ -33,7 +33,7 @@ const move = (html, from, to) => html.replace(/(\s(?:href|src)=")(?!https?:|mail
 });
 
 // The day a page's own words last changed, kept in content/dates.json: address → [fingerprint, first day, last change].
-const words = (html) => html.replace(/<svg[\s\S]*?<\/svg>|<script[\s\S]*?<\/script>|<p class="crumb">[\s\S]*?<\/p>/g, '').split(/<h2 class="next">|<section class="band after">/)[0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
+const words = (html) => html.replace(/<svg[\s\S]*?<\/svg>|<script[\s\S]*?<\/script>|<p class="(?:crumb|by)">[\s\S]*?<\/p>|<div class="out">[\s\S]*?<\/dl><p class="hint">[\s\S]*?<\/div>/g, '').split(/<h2 class="next">|<section class="band after">/)[0].replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim();
 function dated(old, now, today) {
   return (at, main) => { const h = crypto.createHash('sha256').update(words(main)).digest('hex').slice(0, 8), was = old[at]; now[at] = was && was[0] === h ? was : [h, was ? was[1] : today, today]; return { datePublished: now[at][1], dateModified: now[at][2] }; };
 }
@@ -43,17 +43,29 @@ const crumbs = (list) => ({ '@type': 'BreadcrumbList', itemListElement: list.map
 // The same name, but a different question in each country.
 const APART = new Set(['tax-refund', 'late-tax-return', 'money-after-death', 'child-benefit-explained', 'open-bank-account']);
 
+// The questions in content/faq/all.js are for tools that only some countries have.
+const GLOBAL = X.faq(load('us', read('us/index.html')));
+// A short map of the site for AI assistants.
+function list(EE, learn) {
+  const C = Object.keys(LANG);
+  return `# Friendly Penny\n\n> Free money calculators and plain-language guides for India, the United States, the United Kingdom, Canada and Australia. No account is needed. Each country's pages use that country's own tax rates, limits and rules, and each page shows the day it was last updated.\n\nChoose the pages of the person's own country. The answers are estimates, not financial advice.\n\n${C.map((c) => { const { V, TOOLS, CO } = EE[c], L = learn.LAND[c]; return `## ${CO.name}\n\n- [All tools](${SITE}${c}/)\n- [Tax and charge rates](${SITE}${c}/rates/)\n${L ? `- [Guides](${SITE}${L.at}/): ${learn.groups(EE[c]).map((g) => g.name.toLowerCase()).join(', ')}\n` : ''}${CO.home.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean).map((t) => `- [${V.title(t.id).split(' | ')[0]}](${SITE}${c}/${t.id}/): ${t.d}`).join('\n')}`; }).join('\n\n')}\n`;
+}
+
 function build(today = new Date().toISOString().slice(0, 10)) {
   const dates = {}, when = dated(JSON.parse(read('content/dates.json') || '{}'), dates, today);
   const learn = require('./learn.js'), out = {}, C = Object.keys(LANG), src = {}, EE = {}, ids = {}, urls = [];
   for (const c of C) { src[c] = read(c + '/index.html').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n/, ''); EE[c] = load(c, src[c]); ids[c] = [...EE[c].TOOLS.map((t) => t.id), ...Object.keys(EE[c].V.INFO), ...Object.keys(EE[c].V.states || {})]; }
   for (const c of C) {
+    const ASK = X.faq(EE[c]), asked = new Set();
     const { V, TOOLS } = EE[c], homeInfo = src[c].match(/<meta name="description" content="([^"]*)">/)[1];
     for (const id of ['home', ...ids[c]]) {
       const t = TOOLS.find((x) => x.id === id) || V.states?.[id], home = id === 'home', dir = home ? c : `${c}/${id}`;
       V.base = home ? './' : '../'.repeat(id.split('/').length);
-      const main = home ? `<section class="band home">${V.homeTop}<div id="list">${V.groups()}</div></section>` : t ? V.tool(t).replace('</form>', '<noscript>Please turn on JavaScript to use this calculator.</noscript></form>') : V.TEXT[id] ? V.TEXT[id]()
-        : `<section class="band wait">${V.back('home')}<h1>${V.LISTS?.[id]?.h || V.esc(V.INFO[id][0])}</h1><p style="margin-top:12px${V.LISTS?.[id] ? ';max-width:760px' : ''}">${V.LISTS?.[id]?.p || V.esc(V.INFO[id][1])}</p><noscript>Please turn on JavaScript to use this page.</noscript></section>`;
+      let main = home ? `<section class="band home">${V.homeTop}<div id="list">${V.groups()}</div></section>${V.trust}` : t ? V.tool(t).replace('</form>', '<noscript>Please turn on JavaScript to use this calculator.</noscript></form>') : V.TEXT[id] ? V.TEXT[id]()
+        : `<section class="band wait">${V.back('home')}<h1>${V.LISTS?.[id]?.h || V.esc(V.INFO[id][0])}</h1><p style="margin-top:12px${V.LISTS?.[id] ? ';max-width:760px' : ''}">${V.LISTS?.[id]?.p || V.esc(V.INFO[id][1])}</p>${id === 'holidays' ? X.holidays(EE[c], LANG[c]) : '<noscript>Please turn on JavaScript to use this page.</noscript>'}</section>`;
+      const more = X.questions(ASK[id], V.esc); if (more) asked.add(id);
+      if (t) main = main.replace('<div class="out"></div>', () => `<div class="out">${X.example(EE[c], t)}</div>`).replace('<div data-at="faq"></div>', () => more);
+      else if (more) main += `<section class="band end">${more}</section>`;
       // The dictionary is part of the Learn page, so Google is pointed there.
       const at = `${SITE}${c}/${home ? '' : (id === 'glossary' && !learn.LAND[c] ? 'learn' : id) + '/'}`, title = V.esc(V.title(id)), info = home ? homeInfo : V.esc(t ? sum(V, t) : V.about(id));
       const same = C.filter((k) => home || ids[k].includes(id)), alt = [...same.map((k) => [LANG[k], k]), ...(home ? [['x-default', 'in']] : [])];
@@ -71,12 +83,16 @@ function build(today = new Date().toISOString().slice(0, 10)) {
       // Tells search engines where the page belongs and, for a tool, what it is.
       const day = when(at.slice(SITE.length), main), list = home ? [{ '@type': 'WebSite', '@id': SITE + '#site', name: 'Friendly Penny', url: SITE, publisher: { '@id': ORG['@id'] } }, ORG, { '@type': 'CollectionPage', name: V.title(id).split(' | ')[0], description: homeInfo, url: at, inLanguage: LANG[c], isPartOf: { '@id': SITE + '#site' }, dateModified: day.dateModified }]
         : [crumbs([['Friendly Penny ' + V.PLACE, `${SITE}${c}/`], ...(t?.of ? [[TOOLS.find((x) => x.id === t.of).name, `${SITE}${c}/${t.of}/`]] : []), [t ? t.name : V.INFO[id][0], at]])];
+      // Who made it and when. A list from BSE shows its own time.
+      if (!home && id !== 'about' && !V.LISTS?.[id]) { const line = X.by(day.dateModified, LANG[c], V.url('about')); if (t) main = main.replace('<div data-at="by"></div>', () => line); else main = more ? main.replace(/<\/section>$/, () => line + '</section>') : `${main}<section class="band end">${line}</section>`; }
       if (t) list.push({ '@type': 'WebApplication', name: `${t.name} calculator`, description: short(`${t.q} ${t.about}`.trim()), url: at, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: LANG[c], isAccessibleForFree: true, ...day, publisher: ORG, offers: { '@type': 'Offer', price: '0', priceCurrency: { in: 'INR', us: 'USD', uk: 'GBP', ca: 'CAD', au: 'AUD' }[c] } });
       else if (!home) list.push(id === 'about' ? { '@type': 'AboutPage', name: V.INFO[id][0], url: at, inLanguage: LANG[c], ...day, mainEntity: ORG } : { '@type': 'WebPage', name: V.title(id).split(' | ')[0], description: V.about(id), url: at, inLanguage: LANG[c], ...day, publisher: ORG });
       a0 = a.replace('</head>', () => facts(list));
       out[dir + '/index.html'] = `${move(a0, c, dir)}<main id="main" tabindex="-1">${main}</main>${move(b, c, dir)}`;
     }
+    const lost = Object.keys(require(`../content/faq/${c}.js`)).length && Object.keys(ASK).filter((id) => !asked.has(id) && !(id in GLOBAL)); if (lost.length) throw new Error(`Questions for pages that ${c} does not have: ${lost.join(', ')}`);
   }
+  out['llms.txt'] = list(EE, learn);
   // A country's topics use its own head, menu and footer. The page to pick a country belongs to no country.
   const css = src.in.match(/site\.css(\?v=\w+)/)[1], home = (dir) => Object.keys(learn.LAND).find((c) => (dir + '/').startsWith(learn.LAND[c].at + '/')) || 'in';
   const made = learn.pages(EE), at5 = Object.entries(learn.LAND), twin = {};
@@ -97,7 +113,7 @@ function build(today = new Date().toISOString().slice(0, 10)) {
       : { '@type': 'CollectionPage', name: p.title.split(' | ')[0], description: p.info, url: at, inLanguage: all ? 'en' : LANG[c], dateModified: day.dateModified, publisher: ORG });
     html = html.replace('</head>', () => facts(list));
     const [a, b] = html.split(/<main id="main" tabindex="-1">[\s\S]*<\/main>/);
-    out[p.dir + '/index.html'] = `${move(a, c, p.dir)}<main id="main" tabindex="-1">${p.main}</main>${move(b, c, p.dir)}`;
+    out[p.dir + '/index.html'] = `${move(a, c, p.dir)}<main id="main" tabindex="-1">${p.main.replace('<div data-at="by"></div>', () => X.by(day.dateModified, LANG[c], '../'.repeat(p.dir.split('/').length) + c + '/about/'))}</main>${move(b, c, p.dir)}`;
   }
   // The old Learn address of a country that now has topics.
   for (const [c, { at, name, where }] of Object.entries(learn.LAND)) out[c + '/learn/index.html'] = `<!DOCTYPE html>\n<html lang="${LANG[c]}">\n<head>\n<meta charset="UTF-8">\n<title>Learn about money in ${where}</title>\n<meta name="robots" content="noindex">\n<meta http-equiv="refresh" content="0;url=../../${at}/">\n<link rel="canonical" href="${SITE}${at}/">\n</head>\n<body><p>This page has moved. <a href="../../${at}/">Open Learn ${name}</a></p></body>\n</html>\n`;

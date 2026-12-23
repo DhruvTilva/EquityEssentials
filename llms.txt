@@ -1,0 +1,97 @@
+# Friendly Penny
+
+> Free money calculators and plain-language guides for India, the United States, the United Kingdom, Canada and Australia. No account is needed. Each country's pages use that country's own tax rates, limits and rules, and each page shows the day it was last updated.
+
+Choose the pages of the person's own country. The answers are estimates, not financial advice.
+
+## India
+
+- [All tools](https://dhruvtilva.github.io/EquityEssentials/in/)
+- [Tax and charge rates](https://dhruvtilva.github.io/EquityEssentials/in/rates/)
+- [Guides](https://dhruvtilva.github.io/EquityEssentials/learn/india/): start here, saving and retirement, salary and pf, filing your tax return, tax, and how to save it, shares, mutual funds, demat account help, loans and credit score, home, rent and car, bank and upi help, credit and debit cards, papers and id, health and life insurance, car, home and travel insurance, family and life events, government help, freelance and small business, indians living abroad, scams
+- [Stock average calculator for shares](https://dhruvtilva.github.io/EquityEssentials/in/average/): Find your average price when you bought at different rates.
+- [Brokerage calculator India with STT and GST](https://dhruvtilva.github.io/EquityEssentials/in/brokerage/): Know what you really keep after all charges.
+- [SIP calculator India: see your returns](https://dhruvtilva.github.io/EquityEssentials/in/sip/): See what investing every month can grow into.
+- [Capital gains tax calculator India: shares](https://dhruvtilva.github.io/EquityEssentials/in/capital-gains/): Check the tax on shares you sold at a profit.
+- [PPF calculator India: maturity and interest](https://dhruvtilva.github.io/EquityEssentials/in/ppf/): Work out how your PPF account will grow.
+- [Income tax calculator: new vs old regime](https://dhruvtilva.github.io/EquityEssentials/in/income-tax/): Compare the new and old tax regimes.
+- [Salary calculator India: CTC to in-hand](https://dhruvtilva.github.io/EquityEssentials/in/salary/): Turn your CTC into monthly take-home pay.
+- [EPF calculator India: PF balance and interest](https://dhruvtilva.github.io/EquityEssentials/in/epf/): See your provident fund at retirement.
+- [FD calculator India: maturity amount](https://dhruvtilva.github.io/EquityEssentials/in/fd/): See what your FD pays when it ends.
+- [Dividend yield calculator India](https://dhruvtilva.github.io/EquityEssentials/in/dividend-yield/): Work out the dividend income from your shares.
+- [FD vs mutual fund calculator, after tax](https://dhruvtilva.github.io/EquityEssentials/in/fd-or-fund/): Compare what you keep from each after tax.
+- [Step-up SIP calculator India](https://dhruvtilva.github.io/EquityEssentials/in/step-up-sip/): Compare a normal SIP with one you raise every year.
+- [Loan EMI calculator: home, car, personal](https://dhruvtilva.github.io/EquityEssentials/in/emi/): Find your monthly instalment and total interest.
+- [Bonus share and stock split calculator](https://dhruvtilva.github.io/EquityEssentials/in/bonus-split/): See your shares and price after a bonus or split.
+
+## United States
+
+- [All tools](https://dhruvtilva.github.io/EquityEssentials/us/)
+- [Tax and charge rates](https://dhruvtilva.github.io/EquityEssentials/us/rates/)
+- [Guides](https://dhruvtilva.github.io/EquityEssentials/learn/us/): start here, credit scores and reports, credit cards and debt, college and student loans, taxes, job and pay, buying and owning a home, renting, cars, health insurance and medical bills, investing, retirement, social security and medicare, family and life events, government help, stay safe from scams, papers, complaints and new arrivals
+- [Mortgage calculator with taxes and insurance](https://dhruvtilva.github.io/EquityEssentials/us/mortgage/): See your full monthly payment, with tax and insurance.
+- [Paycheck calculator: take-home pay by state](https://dhruvtilva.github.io/EquityEssentials/us/take-home/): See your take-home pay after federal and state tax.
+- [How much house can I afford? Calculator](https://dhruvtilva.github.io/EquityEssentials/us/affordability/): Find the home price that fits your income.
+- [Compound interest calculator US](https://dhruvtilva.github.io/EquityEssentials/us/lumpsum/): See what your money becomes when growth earns growth.
+- [Credit card payoff calculator US](https://dhruvtilva.github.io/EquityEssentials/us/card/): See when your card is clear and what it costs.
+- [401(k) calculator with employer match](https://dhruvtilva.github.io/EquityEssentials/us/401k/): See what your 401(k) and employer match can become.
+- [When to take Social Security: 62, 67 or 70](https://dhruvtilva.github.io/EquityEssentials/us/social-security/): Compare starting at 62, 67 or 70.
+- [Rent vs buy calculator US](https://dhruvtilva.github.io/EquityEssentials/us/rent-or-buy/): See which one leaves you with more money.
+- [Capital gains tax calculator US](https://dhruvtilva.github.io/EquityEssentials/us/capital-gains/): Check the tax on shares you sold at a profit.
+- [Roth vs traditional IRA calculator](https://dhruvtilva.github.io/EquityEssentials/us/ira/): Compare what you keep from each after tax.
+- [Mortgage refinance calculator US](https://dhruvtilva.github.io/EquityEssentials/us/refinance/): Check if a new mortgage saves you money.
+- [Monthly budget calculator US](https://dhruvtilva.github.io/EquityEssentials/us/budget/): See where your money goes and what is left.
+
+## United Kingdom
+
+- [All tools](https://dhruvtilva.github.io/EquityEssentials/uk/)
+- [Tax and charge rates](https://dhruvtilva.github.io/EquityEssentials/uk/rates/)
+- [Guides](https://dhruvtilva.github.io/EquityEssentials/learn/uk/): start here, savings and isas, household bills, credit score, cards and loans, debt, benefits and help, tax, work and pay, buying a home, renting, cars and insurance, pensions, investing, family, wills, care and when someone dies, students and young people, stay safe from scams, your rights and everyday problems
+- [Take-home pay calculator UK: salary after tax](https://dhruvtilva.github.io/EquityEssentials/uk/take-home/): See your pay after tax, National Insurance and more.
+- [Stamp duty calculator UK: all nations](https://dhruvtilva.github.io/EquityEssentials/uk/stamp-duty/): Find the tax you pay when you buy a home.
+- [Mortgage repayment calculator UK](https://dhruvtilva.github.io/EquityEssentials/uk/mortgage/): See your payment now and when your deal ends.
+- [How much can I borrow? Mortgage calculator UK](https://dhruvtilva.github.io/EquityEssentials/uk/affordability/): Find the home price that fits your income.
+- [Stocks and shares ISA calculator UK](https://dhruvtilva.github.io/EquityEssentials/uk/isa/): See how your ISA grows and the tax it saves.
+- [Student loan repayment calculator UK](https://dhruvtilva.github.io/EquityEssentials/uk/student-loan/): Find out if paying extra is worth it.
+- [Capital gains tax calculator UK](https://dhruvtilva.github.io/EquityEssentials/uk/capital-gains/): Check the tax on shares you sold at a profit.
+- [Tax on savings interest calculator UK](https://dhruvtilva.github.io/EquityEssentials/uk/savings-tax/): Check if your savings interest is taxed.
+- [Pension calculator UK with tax relief](https://dhruvtilva.github.io/EquityEssentials/uk/pension/): See what the government adds to your pension.
+- [Child Benefit calculator UK: tax charge](https://dhruvtilva.github.io/EquityEssentials/uk/child-benefit/): See what you get and what you may pay back.
+- [Inheritance Tax calculator UK](https://dhruvtilva.github.io/EquityEssentials/uk/inheritance-tax/): Check if your family would pay tax, and how much.
+- [Premium Bonds calculator: chance to win](https://dhruvtilva.github.io/EquityEssentials/uk/premium-bonds/): See your real chance of winning a prize.
+
+## Canada
+
+- [All tools](https://dhruvtilva.github.io/EquityEssentials/ca/)
+- [Tax and charge rates](https://dhruvtilva.github.io/EquityEssentials/ca/rates/)
+- [Guides](https://dhruvtilva.github.io/EquityEssentials/learn/ca/): start here, savings, tfsa and fhsa, household bills, credit score, cards and loans, debt, benefits and help, tax, work, pay and ei, buying a home and mortgages, renting, cars and insurance, pensions and retirement, investing, family and relationships, wills and when someone dies, students and student loans, safe from scams, your rights, travel and newcomers
+- [Mortgage payment calculator Canada](https://dhruvtilva.github.io/EquityEssentials/ca/mortgage/): See your payment, insurance and what you will owe.
+- [Take-home pay calculator Canada by province](https://dhruvtilva.github.io/EquityEssentials/ca/take-home/): See your pay after tax, CPP and EI in any province.
+- [Mortgage affordability calculator Canada](https://dhruvtilva.github.io/EquityEssentials/ca/affordability/): Find the home price that fits your income.
+- [Land transfer tax calculator Canada](https://dhruvtilva.github.io/EquityEssentials/ca/land-transfer-tax/): Find the tax you pay when you buy a home.
+- [TFSA calculator Canada](https://dhruvtilva.github.io/EquityEssentials/ca/tfsa/): See how your TFSA grows and the tax it saves.
+- [RRSP calculator Canada: tax refund](https://dhruvtilva.github.io/EquityEssentials/ca/rrsp/): Find your limit and your tax refund.
+- [FHSA calculator Canada: first home savings](https://dhruvtilva.github.io/EquityEssentials/ca/fhsa/): See your savings and tax refund for a first home.
+- [GST and HST calculator Canada by province](https://dhruvtilva.github.io/EquityEssentials/ca/gst-hst/): Add sales tax to a price, or take it out.
+- [TFSA vs RRSP calculator Canada](https://dhruvtilva.github.io/EquityEssentials/ca/tfsa-or-rrsp/): Compare what you keep from each after tax.
+- [Capital gains tax calculator Canada](https://dhruvtilva.github.io/EquityEssentials/ca/capital-gains/): Check the tax on shares you sold at a profit.
+- [Canada Child Benefit (CCB) calculator](https://dhruvtilva.github.io/EquityEssentials/ca/child-benefit/): See what you get each month for your children.
+- [Monthly budget calculator Canada](https://dhruvtilva.github.io/EquityEssentials/ca/budget/): See where your money goes and what is left.
+
+## Australia
+
+- [All tools](https://dhruvtilva.github.io/EquityEssentials/au/)
+- [Tax and charge rates](https://dhruvtilva.github.io/EquityEssentials/au/rates/)
+- [Guides](https://dhruvtilva.github.io/EquityEssentials/learn/au/): start here, saving and banks, household bills, credit, cards and loans, debt, centrelink and help, tax returns, jobs and pay, buying a home, renting, super, investing, health costs, cars and insurance, family and children, older years, students and new arrivals, stay safe from scams, your rights when you buy
+- [Pay calculator Australia: salary after tax](https://dhruvtilva.github.io/EquityEssentials/au/take-home/): See your pay after tax, Medicare and HELP.
+- [Mortgage repayment calculator Australia](https://dhruvtilva.github.io/EquityEssentials/au/mortgage/): See your repayment and what an offset saves.
+- [Borrowing power calculator Australia](https://dhruvtilva.github.io/EquityEssentials/au/affordability/): Find the home price that fits your income.
+- [Stamp duty calculator Australia: every state](https://dhruvtilva.github.io/EquityEssentials/au/stamp-duty/): Find the duty on a home in any state.
+- [Superannuation calculator Australia](https://dhruvtilva.github.io/EquityEssentials/au/super/): See what your super could be worth when you stop working.
+- [Capital gains tax calculator Australia](https://dhruvtilva.github.io/EquityEssentials/au/capital-gains/): Check the tax on shares you sold at a profit.
+- [Salary sacrifice calculator Australia](https://dhruvtilva.github.io/EquityEssentials/au/salary-sacrifice/): See the tax you save by adding to super.
+- [Franking credits calculator Australia](https://dhruvtilva.github.io/EquityEssentials/au/franking/): See the tax already paid on your dividends.
+- [Rent vs buy calculator Australia](https://dhruvtilva.github.io/EquityEssentials/au/rent-or-buy/): See which one leaves you with more money.
+- [Monthly budget calculator Australia](https://dhruvtilva.github.io/EquityEssentials/au/budget/): See where your money goes and what is left.
+- [Credit card payoff calculator Australia](https://dhruvtilva.github.io/EquityEssentials/au/card/): See when your card is clear and what it costs.
+- [Hourly to salary calculator Australia](https://dhruvtilva.github.io/EquityEssentials/au/pay-rate/): Turn hourly pay into yearly pay, or the other way.

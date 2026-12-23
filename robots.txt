@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://dhruvtilva.github.io/EquityEssentials/sitemap.xml

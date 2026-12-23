@@ -24,7 +24,7 @@
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#0b45d9">
 <link rel="preload" href="../../assets/anek.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../../assets/site.css?v=4a6a4422">
+<link rel="stylesheet" href="../../assets/site.css?v=86e738d5">
 <script>try{const t=localStorage.getItem('ee.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Friendly Penny Australia","item":"https://dhruvtilva.github.io/EquityEssentials/au/"},{"@type":"ListItem","position":2,"name":"Franking credits","item":"https://dhruvtilva.github.io/EquityEssentials/au/franking/"}]},{"@type":"WebApplication","name":"Franking credits calculator","description":"What is my dividend really worth with franking credits? Many Australian companies pay tax before they pay your dividend.","url":"https://dhruvtilva.github.io/EquityEssentials/au/franking/","applicationCategory":"FinanceApplication","operatingSystem":"Any","inLanguage":"en-AU","isAccessibleForFree":true,"datePublished":"2026-12-22","dateModified":"2026-12-23","publisher":{"@type":"Organization","@id":"https://dhruvtilva.github.io/EquityEssentials/#org","name":"Friendly Penny","url":"https://dhruvtilva.github.io/EquityEssentials/","logo":{"@type":"ImageObject","url":"https://dhruvtilva.github.io/EquityEssentials/assets/logo.png","width":512,"height":512}},"offers":{"@type":"Offer","price":"0","priceCurrency":"AUD"}}]}</script>
 </head>
@@ -39,29 +39,36 @@
   <button id="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg></button>
 </header>
 <main id="main" tabindex="-1"><section class="band tool"><p class="crumb"><a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>All tools</a></p><div class="head"><svg class="ic stocks" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path fill="none" d="M9 14l2 2 4-5"/></svg><div><h1>Franking credits</h1><p>See the tax already paid on your dividends.</p></div></div><p class="about">Many Australian companies pay tax before they pay your dividend. A franking credit is the tax they already paid for you, so you are not taxed twice. For example, a fully franked $70 dividend comes with a $30 credit.</p>
-      <div class="calc"><form class="form" autocomplete="off"><noscript>Please turn on JavaScript to use this calculator.</noscript></form><div class="out"></div></div><div class="src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg><p><b>Official source</b><a href="https://www.ato.gov.au/individuals-and-families/investments-and-assets/shares-funds-and-trusts/investing-in-shares/refund-of-franking-credits-for-individuals" target="_blank" rel="noopener">ATO: franking credits</a></p></div>
+      <div class="calc"><form class="form" autocomplete="off"><noscript>Please turn on JavaScript to use this calculator.</noscript></form><div class="out"><div><span class="soft">You keep, after tax</span><div class="big">$1,269</div><p class="say">The company already paid $467 of tax for you, so you only owe $131 more.</p></div><dl><div><dt>Franking credit</dt><dd>$466.67</dd></div><div><dt>Counted as your income</dt><dd>$1,866.67</dd></div><div><dt>Tax on it</dt><dd>$597.33</dd></div><div><dt>Still to pay</dt><dd>$130.67</dd></div></dl><p class="hint">Example. Dividends you received: $1,400. Franked part: 100.00%. Your other taxable income: $85,000. Company’s tax rate: 25% (smaller companies).</p></div></div><div class="src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg><p><b>Official source</b><a href="https://www.ato.gov.au/individuals-and-families/investments-and-assets/shares-funds-and-trusts/investing-in-shares/refund-of-franking-credits-for-individuals" target="_blank" rel="noopener">ATO: franking credits</a></p></div><p class="by">By <a href="../about/">Byte Crafter</a>. Updated <time datetime="2026-12-23">23 December 2026</time>. <a href="../about/">How we check the numbers</a></p>
       <div class="notes"><div><h2>Watch out</h2><p>You usually need to hold the shares for at least 45 days to use the credit, unless your credits for the year are small. The dividend statement shows the exact credit.</p></div><div><h2>How it is worked out</h2><p>Credit = dividend × franked part × company rate ÷ (100 − company rate). Your tax uses 2026-27 rates and the 2% Medicare levy.</p></div></div>
+      <div class="faq"><h2>Common questions</h2><details><summary><h3>What does fully franked mean?</h3></summary><p>The company already paid its full tax on the profit behind the dividend. The credit for that tax comes with it.</p></details><details><summary><h3>Can I get money back from franking credits?</h3></summary><p>Yes, if the credit is more than the tax you owe. You can ask the ATO for it even if you do not need to send a return.</p></details><details><summary><h3>Do shares from other countries have franking credits?</h3></summary><p>Normally not. Only companies that pay Australian tax can give them.</p></details></div>
       <h2 class="next">Try next</h2><ul class="cards three-up"><li><a href="../reinvest/"><svg class="ic invest" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" d="M5 12a7 7 0 0 1 12-5l2 2M19 12a7 7 0 0 1-12 5l-2-2"/><path fill="none" d="M19 4v5h-5M5 20v-5h5"/></svg><b>Dividend reinvestment</b><span>See what reinvested dividends add over time.</span></a></li><li><a href="../capital-gains/"><svg class="ic stocks" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" d="M6 18L18 6"/><circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/></svg><b>Capital gains tax</b><span>Check the tax on shares you sold at a profit.</span></a></li><li><a href="../super/"><svg class="ic invest" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10l8-6 8 6v10z"/><path fill="none" d="M12 9v7M9.500 13.500l2.500 2.500 2.500-2.500"/></svg><b>Super</b><span>See what your super could be worth when you stop working.</span></a></li></ul></section></main>
 <footer>
-  <div><strong>Friendly Penny</strong><p>All your money tools in one place. For learning and planning. This is not investment or tax advice, and Friendly Penny is not a registered adviser. Rates can change, so check the official website before you decide. Nothing you type leaves your device.</p></div>
-  <nav aria-label="More"><a href="../rates/">Tax rates and limits</a><a href="../scam-check/">Scam check</a><a href="../holidays/">Market holidays</a><a href="../about/">About</a><a href="../../contact/">Contact</a><a href="../../privacy/">Privacy</a><a href="../../terms/">Terms</a></nav>
+  <nav aria-label="More">
+    <div><h2>Popular tools</h2><ul><li><a href="../take-home/">Take-home pay</a></li><li><a href="../mortgage/">Mortgage</a></li><li><a href="../stamp-duty/">Stamp duty</a></li><li><a href="../super/">Super</a></li><li><a href="../capital-gains/">Capital gains tax</a></li><li><a href="../">All tools</a></li></ul></div>
+    <div><h2>Learn</h2><ul><li><a href="../../learn/au/what-is-super/">What is super?</a></li><li><a href="../../learn/au/centrelink-help/">Centrelink help</a></li><li><a href="../../learn/au/improve-credit-score/">Improve your credit score</a></li><li><a href="../../learn/au/scammed-now/">Scammed? Do this</a></li><li><a href="../../learn/au/">All guides</a></li></ul></div>
+    <div><h2>Look it up</h2><ul><li><a href="../rates/">Tax rates and limits</a></li><li><a href="../holidays/">Market holidays</a></li><li><a href="../scam-check/">Scam checker</a></li><li><a href="../glossary/">Dictionary</a></li><li><a href="../portfolio/">Portfolio tracker</a></li></ul></div>
+    <div><h2>Countries</h2><ul><li><a href="../../in/">India</a></li><li><a href="../../us/">United States</a></li><li><a href="../../uk/">United Kingdom</a></li><li><a href="../../ca/">Canada</a></li><li><a href="../">Australia</a></li></ul></div>
+    <div><h2>Friendly Penny</h2><ul><li><a href="../about/">About</a></li><li><a href="../../contact/">Contact</a></li><li><a href="../../privacy/">Privacy policy</a></li><li><a href="../../terms/">Terms of use</a></li></ul></div>
+  </nav>
+  <div class="base"><strong><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 2h19v6.5H10.5v4.7h5.6a8 8 0 0 0 .2 6.5H10.5V30H4z" fill="#fff"/><circle cx="23.2" cy="16.5" r="6" fill="#d2622a"/></svg>Friendly Penny</strong><p>For learning and planning. This is not investment or tax advice, and Friendly Penny is not a registered adviser. Rates can change, so check the official website before you decide. Nothing you type leaves your device.</p><span>© Friendly Penny</span></div>
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../../assets/rates-set.js"></script>
-<script src="../../assets/calc.js?v=4a6a4422"></script>
+<script src="../../assets/calc.js?v=86e738d5"></script>
 <script src="../../assets/world-live.js"></script>
-<script src="../../assets/world-calc.js?v=4a6a4422"></script>
-<script src="../../assets/more-calc.js?v=4a6a4422"></script>
-<script src="../../assets/tools.js?v=4a6a4422"></script>
-<script src="../../assets/content.js?v=4a6a4422"></script>
-<script src="../../assets/world.js?v=4a6a4422"></script>
-<script src="../../assets/more.js?v=4a6a4422"></script>
-<script src="../../assets/au.js?v=4a6a4422"></script>
-<script src="../../assets/sources.js?v=4a6a4422"></script>
-<script src="../../assets/view.js?v=4a6a4422"></script>
-<script src="../../assets/answers.js?v=4a6a4422"></script>
-<script src="../../assets/learn-au.js?v=4a6a4422"></script>
-<script src="../../assets/app.js?v=4a6a4422"></script>
+<script src="../../assets/world-calc.js?v=86e738d5"></script>
+<script src="../../assets/more-calc.js?v=86e738d5"></script>
+<script src="../../assets/tools.js?v=86e738d5"></script>
+<script src="../../assets/content.js?v=86e738d5"></script>
+<script src="../../assets/world.js?v=86e738d5"></script>
+<script src="../../assets/more.js?v=86e738d5"></script>
+<script src="../../assets/au.js?v=86e738d5"></script>
+<script src="../../assets/sources.js?v=86e738d5"></script>
+<script src="../../assets/view.js?v=86e738d5"></script>
+<script src="../../assets/answers.js?v=86e738d5"></script>
+<script src="../../assets/learn-au.js?v=86e738d5"></script>
+<script src="../../assets/app.js?v=86e738d5"></script>
 <script>/* If the tools did not start, the browser may hold an old file. Get every file again, once. */
 addEventListener('load',()=>{let s;try{s=sessionStorage}catch(e){return}if(window.EE_READY){s.removeItem('ee.retry');return}if(s.getItem('ee.retry')){document.querySelector('#main p').textContent='The tools did not load. Please refresh the page, or try another browser.';return}s.setItem('ee.retry','1');Promise.all([...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(x=>fetch(x.src||x.href,{cache:'reload'}))).then(()=>location.reload())})</script>
 </body>

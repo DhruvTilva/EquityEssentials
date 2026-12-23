@@ -74,7 +74,7 @@ async function look(get, S, old, { now = new Date(), toText } = {}) {
 /* Groups whose official page still shows the site's rates, but whose text names an earlier quarter.
    Waits until the 6th, because the page can be a few days late with new rates. */
 const late = ({ P, G }, same, now = new Date()) => G.filter((g) => g.label && same.includes(g.id) && now.getUTCDate() > 5 && Object.entries(g.label).some(([p, k]) => V.get(P, `${g.c}.${p}`) !== V.LABEL[k](now))).map((g) => g.id);
-const LINK = 'https://dhruvtilva.github.io/EquityEssentials/big-boss/';
+const LINK = require('../content/site.json').address + 'big-boss/';
 // The email table. A long group is shown as one line.
 function note(S, list) {
   const line = (g, f, [p, x]) => { const y = p.match(/\.(20\d\d)\b/)?.[1], v = g.v.find((o) => o.p === p || V.at(o.p, y) === p); return `| ${V.COUNTRY[g.c]}: ${v.n} | ${V.text(v, V.value(S.P, v.p, y))} | ${V.text(v, x)} | [Official page](${f.page}) |`; };

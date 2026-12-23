@@ -1,0 +1,47 @@
+// Common questions that have the same answer in every country. `x` gives the country's own calculators, numbers and money format.
+module.exports = (x) => {
+  const { run, m, c } = x, K = x.clock, at = (n) => `${Math.floor(n / 60) % 12 || 12}:${String(n % 60).padStart(2, '0')} ${n < 720 ? 'am' : 'pm'}`;
+  return {
+    average: [
+      ['How do I work out the average price of my shares?', `Multiply the quantity by the price for each purchase, add the results, and divide by the number of shares. For example, 10 shares at ${m(100)} and 10 at ${m(80)} give an average of ${m(90)}.`],
+      ['Should I buy more when a share falls?', 'Only if you would buy the company today for the first time. A lower average price does not make the company better, and you put more money into one share.'],
+      ['Does the average price include charges?', 'Not here. Your broker may add buying charges, so its average can be a little higher.'],
+    ],
+    portfolio: [
+      ['Can anyone see the shares I enter?', 'No. Your list is saved only in this browser, on this device. We never receive it. If you clear your browser data, the list is deleted, so keep a copy with the backup button.'],
+      ['Are the prices live?', 'No. You type the price that you see in your broker’s app. This keeps the tracker free and private.'],
+      ['How is my profit worked out?', 'It is the value today minus what you paid: quantity × (price now − average price). Charges and tax are not taken off.'],
+      ['What does “biggest risk” mean?', 'It shows how much of your money is in one company. If one company is a large part of the total, one piece of bad news can hurt you badly.'],
+    ],
+    holidays: [
+      ['What time does the stock market open and close?', `Normal trading runs from ${at(K.open)} to ${at(K.close)}, ${K.name}, from Monday to Friday.`],
+      ['Is the stock market open on Saturday and Sunday?', `No. It is normally closed on both days.${c === 'in' ? ' Sometimes there is a special session, such as Muhurat trading at Diwali.' : ''}`],
+      ['Can I place an order when the market is closed?', 'Many brokers accept it and send it when the market opens. The price may then be different from the last one you saw, so use a limit order.'],
+    ],
+    loan: [
+      ['What happens if I pay a little extra each month?', `The loan ends sooner and you pay less interest. With ${m(25000)} at 7% for 5 years, ${m(50)} extra a month ends the loan ${run('loan', { p: 25000, r: 7, n: 5, x: 50 }).rows['Loan finishes sooner by']} sooner.`],
+      ['Is a longer loan better?', `The monthly payment is lower, but you pay more in total. ${m(25000)} at 7% costs ${m(run('loan', { p: 25000, r: 7, n: 3, x: 0 }).rows['Total interest'])} in interest over 3 years and ${m(run('loan', { p: 25000, r: 7, n: 7, x: 0 }).rows['Total interest'])} over 7 years.`],
+      ['Can I pay a loan back early?', 'Usually yes. Some lenders charge a fee for it, so ask before you sign.'],
+    ],
+    card: [
+      ['What happens if I pay only the minimum?', 'Most of the payment goes to interest, so the debt can last for many years. Even a small fixed amount above the minimum helps a lot.'],
+      ['Which card should I pay off first?', 'The one with the highest interest rate saves you the most money. Keep paying at least the minimum on the others.'],
+      ['How can I stop paying card interest?', 'Pay the full balance by the due date every month. Then new purchases normally cost no interest. Cash withdrawals usually do from the first day.'],
+    ],
+    lumpsum: [
+      ['How long does money take to double?', 'Divide 72 by the yearly rate. At 6% a year it takes about 12 years, and at 8% about 9 years.'],
+      ['What is the difference between simple and compound interest?', 'Simple interest is paid only on the money you put in. Compound interest is also paid on the interest you already earned, so it grows faster each year.'],
+      ['Does it matter how often interest is added?', `A little. ${m(10000)} at 5% for 10 years becomes ${m(run('lumpsum', { p: 10000, r: 5, n: 10, ...(c === 'in' ? {} : { f: '1' }) }).main)} when interest is added once a year, and slightly more when it is added every month.`],
+    ],
+    'rent-or-buy': [
+      ['Is renting a waste of money?', 'No. An owner also pays money that never comes back: interest, repairs, insurance and taxes. Renting can be cheaper, most of all if you move within a few years.'],
+      ['How long should I stay for buying to make sense?', 'Often at least five years, because buying and selling cost a lot. Change the number of years above to see your own case.'],
+      ['What costs do buyers forget?', 'Repairs, insurance, yearly taxes or fees, and the cost of selling. A common guess for repairs is about 1% of the home’s price a year.'],
+    ],
+    budget: [
+      ['What is the 50/30/20 rule?', 'Half of your take-home pay goes to needs, 30% to things you enjoy, and 20% to saving or paying off debt. It is only a starting point.'],
+      ['What counts as a need?', 'Things you cannot skip: your home, food, power, transport to work, insurance and the minimum payment on debts.'],
+      ['What if nothing is left at the end of the month?', 'Start with the biggest bills, not the small treats. Then move a small amount to savings on the day you are paid, before you can spend it.'],
+    ],
+  };
+};

@@ -7,5 +7,5 @@ const n = today.getUTCDate(), due = G.filter((g) => V.isDue(P, g, today) && (!Ob
 const what = (g) => (g.changed ? 'The words need rewriting' : g.how === 'code' ? 'Needs a code change if it moved. ' + g.ask : y(g) ? `Add ${y(g)}` : g.ask || 'Compare the numbers');
 if (due.length) {
   console.log(`| Check | What to do | Where |\n|---|---|---|\n${due.map((g) => `| ${V.COUNTRY[g.c]}: ${g.learn ? 'Learn, ' : ''}${g.n} | ${what(g)} | [Official page](${g.page}) |`).join('\n')}`);
-  console.log('\n**[Open the admin page](https://dhruvtilva.github.io/EquityEssentials/big-boss/)**. Press “Start” there. It takes you through every check, one at a time. Close this issue when you have finished.');
+  console.log('\n**[Open the admin page](' + require('../content/site.json').address + 'big-boss/)**. Press “Start” there. It takes you through every check, one at a time. Close this issue when you have finished.');
 }

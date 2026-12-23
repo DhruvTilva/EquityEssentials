@@ -39,6 +39,10 @@ Then open http://localhost:8000.
 | `content/in/*.js`, `content/us/*.js`, `content/uk/*.js`, `content/ca/*.js`, `content/au/*.js` | The topics under `learn/india/`, `learn/us/`, `learn/uk/`, `learn/ca/` and `learn/au/`, one file for each group. Add a topic here, then run `tools/stamp.py`. Examples use the site's own calculators, so they change with them |
 | `content/titles/*.txt` | The title that search engines show for each topic: `id \| title`, in the words people type, under about 60 characters. A new topic needs a line here. Titles of tools and guides are in `assets/answers.js` |
 | `content/dates.json` | The day each page's own words last changed. `tools/pages.js` writes it and uses it in the page and in `sitemap.xml`. Do not edit |
+| `content/faq/*.js` | Common questions under the main calculators. `all.js` is for every country, the others for one. Use the calculator's own numbers (`run`, `P`), so an answer changes with the rate |
+| `tools/extras.js` | The line with the author and date, the questions, and the worked example and holiday list that search engines and AI assistants read, because most of them do not run scripts |
+| `content/site.json`, `tools/address.js` | The site's address, and the script that moves everything to a new one: `node tools/address.js https://www.example.com/`. Run it only when the new address already opens this site |
+| `robots.txt`, `llms.txt` | Search engines and AI assistants may read everything. Both count only at the main address of a domain. `llms.txt` is written by `tools/pages.js` |
 | `tools/learn.js`, `assets/learn.js` | Builds the Learn section (`learn/`), and its search. `assets/learn-in.js`, `learn-us.js`, `learn-uk.js` and `learn-ca.js` are written by it for the home search and the tool pages |
 | `assets/flags/` | Country flags from flag-icons (MIT License, Copyright (c) 2013 Panayiotis Lipiridis) |
 | `assets/rates-set.js` | Values the owner saved on the admin page. They win over `calc.js`, `world-calc.js` and the Indian holiday list |

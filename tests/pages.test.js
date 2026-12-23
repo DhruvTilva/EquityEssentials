@@ -2,7 +2,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs'), path = require('path');
 const { build } = require('../tools/pages.js');
-const out = build(), pages = Object.entries(out).filter(([f]) => f.endsWith('.html')), DIR = path.join(__dirname, '..');
+const SITE = require('../content/site.json').address, out = build(), pages = Object.entries(out).filter(([f]) => f.endsWith('.html')), DIR = path.join(__dirname, '..');
 
 test('every page on disk is current (run python3 tools/stamp.py)', () => {
   assert.deepEqual(Object.keys(out).filter((f) => !fs.existsSync(path.join(DIR, f)) || fs.readFileSync(path.join(DIR, f), 'utf8') !== out[f]), []);
@@ -21,11 +21,11 @@ test('titles, addresses and texts are each page’s own', () => {
   for (const [f, h] of own) {
     assert.ok(/<h1>[^<]+<\/h1>/.test(h), f); const d = h.match(/name="description" content="([^"]*)/)[1]; assert.ok(d.length > 25, f + d);
     assert.ok(!/undefined|NaN|\[object/.test(h.replace(/<script[\s\S]*?<\/script>/g, '')), f);
-    assert.ok(h.includes(`<link rel="canonical" href="https://dhruvtilva.github.io/EquityEssentials/${path.posix.dirname(f)}/">`), f);
+    assert.ok(h.includes(`<link rel="canonical" href="${SITE}${path.posix.dirname(f)}/">`), f);
   }
 });
 test('language links point both ways', () => {
-  const by = Object.fromEntries(pages.map(([f, h]) => [f, [...h.matchAll(/hreflang="(?:en-\w+|x-default)" href="https:\/\/dhruvtilva\.github\.io\/EquityEssentials\/([^"]*)"/g)].map((m) => m[1] + 'index.html')]));
+  const by = Object.fromEntries(pages.map(([f, h]) => [f, [...h.replaceAll(SITE, '@').matchAll(/hreflang="(?:en-\w+|x-default)" href="@([^"]*)"/g)].map((m) => m[1] + 'index.html')]));
   for (const [f, l] of Object.entries(by)) if (f !== 'index.html') for (const x of l) assert.ok(by[x]?.includes(f), `${f} ${x}`);
 });
 test('every US state has its own paycheck page with its own numbers', () => {

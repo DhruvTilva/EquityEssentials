@@ -91,11 +91,15 @@
     return [[`Popular in ${CO.the}`, hit.filter(local)], ...small(Object.entries(CATS).map(([k, n]) => [n, hit.filter((c) => !local(c) && c[3] === k)])), ['Learn and stay safe', hit.filter((c) => !local(c) && learnt(c))]].filter(([, l]) => l.length).map(([h, l]) => `<h2 class="group">${h}</h2>${sheet(l)}`).join('');
   };
   const homeTop = `<h1>Simple money tools for ${CO.short ? 'the ' + CO.short : CO.name}</h1><p>Pick a tool, enter your numbers and get a clear answer. Free, no account needed.</p>`;
+  // Only things that are true and that anyone can check. Never a badge of a body that has not checked this site.
+  const mark = (path, h, p) => `<li><svg viewBox="0 0 24 24" aria-hidden="true">${path}</svg><b>${h}</b><span>${p}</span></li>`;
+  const trust = `<section class="band trust"><h2>Free, private and easy to check</h2><ul>${mark('<path d="M5 11h14v9H5zM8 11V8a4 4 0 0 1 8 0v3M12 14.500v2"/>', 'Secure connection', 'Every page is encrypted (HTTPS)')}${mark('<path d="M7 3h10v18H7zM10.500 18h3M10 9.500l1.500 1.500L14.500 8"/>', 'Stays with you', 'What you type is not sent to us')}${mark('<path d="M4 9l8-5 8 5zM4 20h16M6 9v8M10 9v8M14 9v8M18 9v8"/>', 'Official sources', 'Rate tools link to the official page')}${mark('<path d="M8 7l-5 5 5 5M16 7l5 5-5 5M13.500 5l-3 14"/>', 'Open code', '<a href="https://github.com/DhruvTilva/EquityEssentials" target="_blank" rel="noopener">Anyone can check it on GitHub</a>')}</ul></section>`;
   // A related tool may not exist in this country, so the gap is filled from its home page.
   const related = (t) => [...new Set([...t.rel, ...CO.home, 'average', 'lumpsum'])].filter((id) => id !== t.id).map(byId).filter(Boolean).slice(0, 3);
   const tool = (t) => `<section class="band tool">${t.of ? back(t.of, 'All states') : back('home')}<div class="head">${icon(t.icon, t.cat)}<div><h1>${esc(t.name)}</h1><p>${esc(t.d)}</p></div></div><p class="about">${esc(t.about)}</p>
-      <div class="calc"><form class="form" autocomplete="off"></form><div class="out"></div></div>${official(t.id)}${V.quick(t)}${V.after?.(t) || ''}
+      <div class="calc"><form class="form" autocomplete="off"></form><div class="out"></div></div>${official(t.id)}<div data-at="by"></div>${V.quick(t)}${V.after?.(t) || ''}
       <div class="notes"><div><h2>Watch out</h2><p>${esc(t.watch)}</p></div><div><h2>How it is worked out</h2><p>${esc(t.how)}</p></div></div>
+      <div data-at="faq"></div>
       <h2 class="next">Try next</h2><ul class="cards three-up">${related(t).map((r) => `<li><a href="${V.url(r.id)}">${icon(r.icon, r.cat)}<b>${esc(r.name)}</b><span>${esc(r.d)}</span></a></li>`).join('')}</ul>${topics(t.id)}</section>`;
   // The first lines of the lists from BSE.
   const LISTS = IN ? { results: { h: 'Results calendar', p: 'Companies share their sales and profit every three months. These companies will announce theirs soon. Prices can move sharply on that day.' }, insider: { h: 'Insider trading', p: 'Insiders are a company’s owners (promoters), officers and employees. They must report when they buy or sell its shares. Legal trades like these are different from illegal trading on secret news.' }, watchlist: { h: 'Risky share check', p: 'Exchanges keep watch lists to protect investors. ASM is for shares with unusual price or volume moves. GSM is for shares whose price looks too high for the company’s weak finances. Search before you buy.' }, actions: { h: 'Dividends, bonuses and splits', p: 'See what companies have announced and what they paid before. To receive a benefit, buy the share before its ex-date.' } } : {};
@@ -116,5 +120,5 @@
   };
   if (OWN) delete INFO.learn;
   const title = (id) => { const t = byId(id); return t ? `${t.name} calculator ${PLACE} | Friendly Penny` : INFO[id] ? `${INFO[id][0]} | ${SITE}` : `Simple money tools for ${CO.the} | Friendly Penny`; };
-  Object.assign(V, { PLACE, esc, icon, table, OTHER, PAGES, INFO, TEXT, cards, sheet, groups, homeTop, LISTS, SC, tool, terms, back, official, open, title });
+  Object.assign(V, { PLACE, esc, icon, table, OTHER, PAGES, INFO, TEXT, cards, sheet, groups, homeTop, trust, LISTS, SC, tool, terms, back, official, open, title });
 })();

@@ -296,7 +296,7 @@
   async function sitemap() {
     if (urls) return urls;
     const t = await fetch('../sitemap.xml', { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(); return r.text(); });
-    return (urls = [...t.matchAll(/<loc>[^<]*?\/EquityEssentials\/([^<]*)<\/loc>/g)].map(([, at]) => {
+    return (urls = [...t.matchAll(/<loc>https:\/\/[^/]+\/(?:EquityEssentials\/)?([^<]*)<\/loc>/g)].map(([, at]) => {
       const w = at.split('/').filter(Boolean), topic = w[0] === 'learn', c = topic ? (w[1] === 'india' ? 'in' : w[1]) : w[0], id = topic ? w[2] : w[1], N = D.used.names, state = at.startsWith('us/take-home/') && w[2];
       const words = (s) => s[0].toUpperCase() + s.slice(1).replace(/-/g, ' '), name = topic ? (id ? N['learn-' + c]?.[id] || words(id) : c ? `Learn ${FLAG[c]}` : 'Learn') : state ? `Paycheck: ${words(state)}` : id ? N[c]?.[id] || words(id) : FLAG[c] ? `${FLAG[c]} home page` : words(w[0] || 'home');
       return { at, c: FLAG[c] ? c : '', name, kind: topic && id ? 'Learn page' : state ? 'State page' : N[c]?.[id] ? 'Tool' : 'Other', g: id ? G.filter((g) => { const u = D.used.used[g.id]; return g.c === c && ((topic ? u?.l : u?.t)?.includes(id) || (state && ['us-state-tax', 'us-state-pay'].includes(g.id))); }) : [] };

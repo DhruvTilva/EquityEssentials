@@ -1,7 +1,7 @@
 // What search engines read on every page: title, text under it, facts and the list of pages.
 const test = require('node:test'), assert = require('node:assert');
 const { build, load, read } = require('../tools/pages.js'), { groups, LAND, TITLES } = require('../tools/learn.js');
-const out = build(), SITE = 'https://dhruvtilva.github.io/EquityEssentials/', un = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/&amp;/g, '&');
+const out = build(), SITE = require('../content/site.json').address, un = (s) => s.replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/&amp;/g, '&');
 const urls = [...out['sitemap.xml'].matchAll(/<loc>([^<]*)<\/loc>(?:<lastmod>([^<]*))?/g)].map((m) => [m[1].slice(SITE.length), m[2]]), html = (u) => out[u + 'index.html'] || read(u + 'index.html');
 const get = (u, re) => un(html(u).match(re)?.[1] || '');
 
@@ -29,4 +29,24 @@ test('every page in the list has the day its words last changed, and nothing els
 });
 test('a day changes only when the words change', () => {
   const later = build('2099-01-01'); assert.equal(later['sitemap.xml'], out['sitemap.xml']); assert.equal(later['content/dates.json'], out['content/dates.json']);
+});
+const SAYS = /<p class="by">By <a href="[^"]*about\/">Byte Crafter<\/a>\. Updated <time datetime="(20\d\d-\d\d-\d\d)">/;
+test('every calculator and guide says who wrote it and when it last changed', () => {
+  const none = /^(|(in|us|uk|ca|au)\/(about\/|learn\/)?|in\/(actions|results|insider|watchlist)\/|learn\/((india|us|uk|ca|au)\/)?|contact\/|privacy\/|terms\/)$/;
+  for (const [u, day] of urls) { const m = html(u).match(SAYS); assert.equal(!!m, !none.test(u), u); if (m) assert.equal(m[1], day, u); assert.ok(!html(u).includes('data-at='), u); }
+});
+test('the main calculators and thin pages answer common questions, without a badge or markup that is not earned', () => {
+  for (const c of Object.keys(LAND)) {
+    const { CO, V } = load(c, read(`${c}/index.html`));
+    for (const id of [...CO.home, 'portfolio', 'holidays', ...Object.keys(V.LISTS)]) { const n = html(`${c}/${id}/`).match(/<details><summary><h3>/g)?.length || 0; assert.ok(n >= 3, `${c}/${id} has ${n} questions`); }
+  }
+  for (const [u] of urls) assert.ok(!/FAQPage|undefined|NaN|\[object/.test(html(u).replace(/<script(?! type="application)[\s\S]*?<\/script>/g, '')), u);
+});
+test('results and holidays can be read without running a script', () => {
+  for (const c of Object.keys(LAND)) { for (const t of load(c, read(`${c}/index.html`)).TOOLS) assert.match(html(`${c}/${t.id}/`), /<div class="out"><div><span class="soft">[\s\S]*?<div class="big">[^<]+/, `${c}/${t.id}`); assert.match(html(`${c}/holidays/`), /Christmas/); }
+  assert.ok([...read('llms.txt').matchAll(/\]\(([^)]+)\)/g)].every((m) => out[m[1].slice(SITE.length) + 'index.html']));
+});
+test('every link in the footer opens a page', () => {
+  const path = require('node:path');
+  for (const f of ['in', 'us', 'uk', 'ca', 'au', 'privacy', 'learn', 'us/take-home/texas', 'learn/uk/tax-code']) { const foot = html(f + '/').match(/<footer>[\s\S]*<\/footer>/)[0]; for (const [, u] of foot.matchAll(/href="([^"]*)"/g)) { const at = path.posix.join(f, u, 'index.html'); assert.ok(out[at] || read(at), `${f}: ${u}`); } }
 });
