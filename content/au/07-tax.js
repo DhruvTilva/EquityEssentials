@@ -44,6 +44,7 @@ module.exports = (x) => {
         body: [
           ['What you can add', 'A desk, chair or computer that you paid for. If it cost more than ' + m(300) + ', you claim a part each year.'],
           ['What counts as proof', 'A calendar, a timesheet or a roster. A guess at the end of the year is not enough.'],
+          ['Check the rate first', 'This is the rate for 2025-26. The tax office can change it for 2026-27, so look before you send your return.'],
           ['The simple ' + m(1000) + ' may be better', 'From 2026-27, compare it with your real costs, and choose one.'],
         ],
         avoid: ['Claiming rent or home loan interest as an employee.', 'Claiming your phone bill again on top of the hourly rate.'],
