@@ -200,7 +200,7 @@
     { id: 'portfolio', n: 'Portfolio tracker', d: 'See all your holdings, profit and risk together.' }, ...(IN ? [{ id: 'actions', n: 'Dividends, bonuses, splits', d: 'Upcoming and past dividends, bonuses, splits, rights and buybacks.' }] : []),
     ...OTHER.filter(([id]) => ['results', 'insider', 'watchlist', 'holidays'].includes(id)).map(([id, n, d]) => ({ id, n, d })),
     ...PAGES.map(([id, n, d]) => ({ id, n, d })), ...T.glossary.map(([n, d, id]) => ({ id: id || 'glossary', n, d, w: 1 })),
-    ...LEARN.map(([id, n, d, f]) => ({ id: '../learn/india/' + id, n, d: d, f })),
+    ...LEARN.map(([id, n, d, f]) => ({ id: V.OWN + id, n, d: d, f })),
   ];
   const search = (q) => {
     const all = q.toLowerCase().trim().replace(/\s*calculator$/, '');
@@ -445,7 +445,7 @@
   const VIEWS = {
     ...Object.fromEntries(Object.entries(V.TEXT).map(([id, html]) => [id, () => { main.innerHTML = html(); }])),
     ...(IN ? { ...Object.fromEntries(Object.keys(MARKET).map((id) => [id, () => market(id)])), actions } : {}),
-    home, portfolio, holidays, learn: () => (IN ? location.replace(V.url('learn')) : learn()), glossary: () => learn(!IN), 'scam-check': scam,
+    home, portfolio, holidays, learn: () => (V.OWN ? location.replace(V.url('learn')) : learn()), glossary: () => learn(!V.OWN), 'scam-check': scam,
   };
   // The page's id is the folder after the country. An old address such as #sip is changed to the new one.
   const route = () => {
@@ -462,7 +462,7 @@
     scrollTo({ top: 0, behavior: 'instant' });
     observer?.disconnect();
     if (t) toolPage(t); else VIEWS[id]();
-    document.title = V.title(id); $('link[rel=canonical]').href = V.url(id === 'glossary' && !IN ? 'learn' : id);
+    document.title = V.title(id); $('link[rel=canonical]').href = V.url(id === 'glossary' && !V.OWN ? 'learn' : id);
     const sec = t ? 'home' : PAGES.some((p) => p[0] === id) || id === 'glossary' ? 'learn' : id;
     // Tax rates are in the top bar outside India, and under Learn in India.
     $$('.top nav a').forEach((a) => (a.href === (sec === 'learn' ? ROOT + 'learn/' : V.url(sec)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));

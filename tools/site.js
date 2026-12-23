@@ -3,7 +3,7 @@
 //   const { P, G, learn } = site((f) => text)  with another version of a file
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path'), V = require('../big-boss/values.js');
 const ROOT = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-const LEARN = 'content/in/checks.json', SET = 'assets/rates-set.js', CHECKED = 'big-boss/checked.json';
+const LEARN = 'content/checks.json', SET = 'assets/rates-set.js', CHECKED = 'big-boss/checked.json';
 function site(get = read) {
   const w = vm.createContext({}); w.window = w;
   for (const f of V.FILES) vm.runInContext(get('assets/' + f), w, { filename: f });

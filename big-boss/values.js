@@ -18,7 +18,7 @@
   const STATES = { nsw: 'New South Wales', vic: 'Victoria', vicHome: 'Victoria, own home', qld: 'Queensland', qldHome: 'Queensland, own home', wa: 'Western Australia', sa: 'South Australia', tas: 'Tasmania', act: 'ACT', actHome: 'ACT, own home' };
   const PLACE = { toronto: 'Toronto', montreal: 'Montreal' };
 
-  // The site's own numbers, from a window or a sandbox that has loaded FILES. `learn` is content/in/checks.json.
+  // The site's own numbers, from a window or a sandbox that has loaded FILES. `learn` is content/checks.json.
   function numbers(w, learn) {
     const set = w.RATES_SET.holidays || {}, days = {};
     for (const h of [...w.EE_TEXT.holidays.filter((d) => !set[d[0].slice(0, 4)]), ...Object.values(set).flat()].sort((a, b) => (a[0] < b[0] ? -1 : 1))) (days[h[0].slice(0, 4)] ??= []).push(h);
@@ -118,7 +118,7 @@
     code('au', 'Tax', 'reform', 'New tax on profit from 1 July 2027', ATO, [6, 7], 'The rule for profit on shares changes on 1 July 2027. That calculator needs new maths.');
 
     /* ---------- the Learn pages ---------- */
-    for (const k of learn ? learn.checks : []) out.push({ c: k.c || 'in', s: k.name, id: 'learn-' + k.id, learn: k.id, n: k.name, page: k.page, due: k.months, how: 'hand', ask: k.ask, topics: k.topics, changed: k.changed, last: k.last, v: k.facts.filter((f) => !learn.facts[f].from).map((f) => { const x = learn.facts[f]; return { p: `facts.${f}.value`, n: x.name, k: x.kind === 'inr' || x.kind === 'usd' ? 'money' : x.kind, sign: x.kind === 'usd' ? 'US$' : '₹', min: x.min, max: x.max }; }) });
+    for (const k of learn ? learn.checks : []) out.push({ c: k.c || 'in', s: k.name, id: 'learn-' + k.id, learn: k.id, n: k.name, page: k.page, due: k.months, how: 'hand', ask: k.ask, topics: k.topics, changed: k.changed, last: k.last, v: k.facts.filter((f) => !learn.facts[f].from).map((f) => { const x = learn.facts[f]; return { p: `facts.${f}.value`, n: x.name, k: x.kind === 'inr' || x.kind === 'usd' ? 'money' : x.kind, sign: x.kind !== 'usd' ? '₹' : k.c === 'us' ? '$' : 'US$', min: x.min, max: x.max }; }) });
     return out;
   }
 
@@ -145,7 +145,7 @@
     if (v.k === 'bands') return x.length === 1 ? x[0][1] + '% on everything' : x.map(([t, r]) => (t == null || t === Infinity ? `then ${r}%` : `${r}% to ${m(t)}`)).join(', ');
     if (v.k === 'pay') return x.map(([n, r, cap]) => `${n} ${r}%${cap === 'ss' ? ' to the Social Security limit' : cap ? ' to ' + m(cap) : ''}`).join(', ');
     if (v.k === 'days') return `${x.length} ${x.length === 1 ? 'day' : 'days'}`;
-    return num(x, c);
+    return /-year$/.test(v.p.replace(/\.value$/, '')) && x > 2000 && x < 2101 ? String(x) : num(x, c);
   }
   // Returns why a new value cannot be right, or ''. The admin page and the save action both use it.
   function wrong(v, x, now) {

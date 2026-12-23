@@ -22,7 +22,7 @@
   });
   const go = () => { const g = document.getElementById(location.hash.slice(1)); if (g?.open) { g.open(); g.scrollIntoView(); } };
   addEventListener('hashchange', go); go();
-  const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), at = (id) => `../../in/${id}/`;
+  const esc = (s) => s.replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`), at = (id) => `../../${root.dataset.country}/${id}/`;
   // Topics first, then guides, calculators and words.
   const list = [...document.querySelectorAll('.qs a')].map((a) => ({ n: a.querySelector('b').textContent, d: a.querySelector('span').textContent, u: a.getAttribute('href'), f: a.dataset.find || '', up: 3 }))
     .concat(JSON.parse($('#more').textContent).map(([n, d, id, kind]) => ({ n, d, u: at(id), f: '', kind, up: kind === 'Tool' ? 1 : 0 })));

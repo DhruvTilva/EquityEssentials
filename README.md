@@ -29,14 +29,14 @@ Then open http://localhost:8000.
 | `privacy/`, `terms/`, `contact/` | Plain pages, the same for every country. Before ads start, turn on Google's own consent message in AdSense (Privacy & messaging) and check that the privacy policy still matches |
 | `big-boss/` | The owner's page: new values found, Learn pages to check, and every rate, each with a button to change it. It needs the owner's GitHub key, which the browser keeps locked with a password |
 | `big-boss/found.json` | New values that `tools/watch.js` found on official pages. The owner puts them live with one button |
-| `content/in/checks.json` | The numbers used in the Learn pages (`{{gst-goods}}` in the text), and which rules to check, when and where. `from` means that a calculator holds the number |
+| `content/checks.json` | The numbers used in the Learn pages (`{{gst-goods}}` in the text), and which rules to check, when and where. `from` means that a calculator holds the number |
 | `big-boss/values.js` | **The one list of every value that can change**, with its country, section, official page and check months. The admin page, the reminders, the save action and the watcher use it. A test fails if a calculator holds a number that is not listed, so add new ones here |
 | `big-boss/used.json` | Which calculators and Learn pages use each value. `tools/used.js` finds this by itself |
 | `big-boss/found.json`, `planned.json`, `checked.json`, `history.json` | New values found, changes waiting for their start date, when each group was checked, and what changed |
 | `tools/stamp.py` | Run after any change in `assets/`. It gives the files a new version, so browsers never mix old and new ones, and runs `tools/pages.js` |
 | `tools/pages.js` | Writes a real page for every tool and guide of every country, such as `in/epf/` and `us/401k/`, plus `index.html` and `sitemap.xml`. Do not edit those pages by hand |
-| `content/in/*.js` | The India topics under `learn/india/`, one file for each group. Add a topic here, then run `tools/stamp.py`. Examples use the site's own calculators, so they change with them |
-| `tools/learn.js`, `assets/learn.js` | Builds the Learn section (`learn/`), and its search. `assets/learn-in.js` is written by it for the home search and the tool pages |
+| `content/in/*.js`, `content/us/*.js` | The topics under `learn/india/` and `learn/us/`, one file for each group. Add a topic here, then run `tools/stamp.py`. Examples use the site's own calculators, so they change with them |
+| `tools/learn.js`, `assets/learn.js` | Builds the Learn section (`learn/`), and its search. `assets/learn-in.js` and `assets/learn-us.js` are written by it for the home search and the tool pages |
 | `assets/flags/` | Country flags from flag-icons (MIT License, Copyright (c) 2013 Panayiotis Lipiridis) |
 | `assets/rates-set.js` | Values the owner saved on the admin page. They win over `calc.js`, `world-calc.js` and the Indian holiday list |
 | `assets/world-live.js` | UK rates (tax, National Insurance, student loans, savings) and holidays, US account limits and currency rates. Written by `tools/update_world.py`; its values win over `world-calc.js` |

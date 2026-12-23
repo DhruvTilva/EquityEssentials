@@ -16,7 +16,7 @@ test('every link and file on every page exists', () => {
   assert.deepEqual([...bad], []);
 });
 test('titles, addresses and texts are each page’s own', () => {
-  const own = pages.filter(([f]) => !['index.html', 'in/learn/index.html'].includes(f) && !/^(us|uk|ca|au).glossary/.test(f));
+  const own = pages.filter(([f]) => !['index.html', 'in/learn/index.html', 'us/learn/index.html'].includes(f) && !/^(uk|ca|au).glossary/.test(f));
   for (const find of [/<title>([^<]*)/, /rel="canonical" href="([^"]*)/]) { const all = own.map(([, h]) => h.match(find)[1]); assert.deepEqual(all.filter((x, i) => all.indexOf(x) !== i), []); }
   for (const [f, h] of own) {
     assert.ok(/<h1>[^<]+<\/h1>/.test(h), f); const d = h.match(/name="description" content="([^"]*)/)[1]; assert.ok(d.length > 25, f + d);
@@ -32,8 +32,10 @@ test('every US state has its own paycheck page with its own numbers', () => {
   const list = pages.filter(([f]) => /^us\/take-home\/[\w-]+\/index\.html$/.test(f)); assert.equal(list.length, 51);
   for (const [f, h] of list) assert.ok(out['us/take-home/index.html'].includes(`href="../${f.slice(3, -10)}"`) && out['sitemap.xml'].includes(f.slice(0, -10)) && h.includes('of 51 when'), f);
 });
-test('the Learn section lists every India topic, and each topic has its own page', () => {
-  const list = pages.filter(([f]) => /^learn\/india\/[\w-]+\/index\.html$/.test(f)); assert.ok(list.length >= 28);
-  for (const [f, h] of list) assert.ok(out['learn/india/index.html'].includes(`href="${f.slice(12, -10)}"`) && out['sitemap.xml'].includes(f.slice(0, -10)) && h.includes('class="fig') && h.includes('Mistakes to avoid'), f);
+test('the Learn section lists every topic of every country, and each topic has its own page', () => {
+  for (const at of ['learn/india/', 'learn/us/']) {
+  const list = pages.filter(([f]) => f.startsWith(at) && f !== at + 'index.html'); assert.ok(list.length >= 100);
+  for (const [f, h] of list) assert.ok(out[at + 'index.html'].includes(`href="${f.slice(at.length, -10)}"`) && out['sitemap.xml'].includes(f.slice(0, -10)) && h.includes('class="fig') && h.includes('Mistakes to avoid'), f);
+  }
   for (const c of ['in', 'us', 'uk', 'ca', 'au']) assert.ok(out[c + '/index.html'].includes('href="../learn/"') && out['learn/index.html'].includes(`flags/${c}.svg`), c);
 });

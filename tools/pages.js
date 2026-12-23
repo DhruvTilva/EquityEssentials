@@ -16,7 +16,7 @@ function load(c, html, change) {
   const box = { document: { documentElement: { dataset: { country: c } } }, console };
   box.window = box; vm.createContext(box);
   for (const [, f] of html.matchAll(/<script src="\.\.\/assets\/([\w-]+\.js)/g)) if (f !== 'app.js') vm.runInContext(read('assets/' + f), box, { filename: f }), change?.(f, box);
-  box.window.EE.TEXT = box.window.EE_TEXT; box.window.EE.RATES = box.window.Calc.RATES; return box.window.EE;
+  box.window.EE.TEXT = box.window.EE_TEXT; box.window.EE.RATES = box.window.Calc.RATES; box.window.EE.WORLD = box.window.World?.WORLD; return box.window.EE;
 }
 function swap(html, find, to) {
   if (!find.test(html)) throw new Error('Not found in the pattern: ' + find);
@@ -34,7 +34,6 @@ const move = (html, from, to) => html.replace(/(\s(?:href|src)=")(?!https?:|mail
 function build() {
   const learn = require('./learn.js'), out = {}, C = Object.keys(LANG), src = {}, EE = {}, ids = {}, urls = [];
   for (const c of C) { src[c] = read(c + '/index.html'); EE[c] = load(c, src[c]); ids[c] = [...EE[c].TOOLS.map((t) => t.id), ...Object.keys(EE[c].V.INFO), ...Object.keys(EE[c].V.states || {})]; }
-  Object.assign(EE.in, { WORDS: EE.in.TEXT.glossary }); for (const c of C) EE[c].TERMS = EE[c].TEXT.glossary.length;
   for (const c of C) {
     const { V, TOOLS } = EE[c], homeInfo = src[c].match(/<meta name="description" content="([^"]*)">/)[1];
     for (const id of ['home', ...ids[c]]) {
@@ -43,9 +42,9 @@ function build() {
       const main = home ? `<section class="band home">${V.homeTop}<div id="list">${V.groups()}</div></section>` : t ? V.tool(t).replace('</form>', '<noscript>Please turn on JavaScript to use this calculator.</noscript></form>') : V.TEXT[id] ? V.TEXT[id]()
         : `<section class="band wait">${V.back('home')}<h1>${V.esc(V.INFO[id][0])}</h1><p style="margin-top:12px">${V.esc(V.INFO[id][1])}</p><noscript>Please turn on JavaScript to use this page.</noscript></section>`;
       // The dictionary is part of the Learn page, so Google is pointed there.
-      const at = `${SITE}${c}/${home ? '' : (id === 'glossary' && c !== 'in' ? 'learn' : id) + '/'}`, title = V.esc(V.title(id)), info = home ? homeInfo : V.esc(short(t ? V.sum(t) : `${V.INFO[id][1]} For ${EE[c].CO.the}.`));
+      const at = `${SITE}${c}/${home ? '' : (id === 'glossary' && !learn.LAND[c] ? 'learn' : id) + '/'}`, title = V.esc(V.title(id)), info = home ? homeInfo : V.esc(short(t ? V.sum(t) : `${V.INFO[id][1]} For ${EE[c].CO.the}.`));
       const same = C.filter((k) => home || ids[k].includes(id)), alt = [...same.map((k) => [LANG[k], k]), ...(home ? [['x-default', 'in']] : [])];
-      if (id !== 'glossary' || c === 'in') urls.push(at);
+      if (id !== 'glossary' || learn.LAND[c]) urls.push(at);
       let html = src[c];
       html = swap(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`);
       html = swap(html, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${info}">`);
@@ -65,11 +64,11 @@ function build() {
       out[dir + '/index.html'] = `${move(a0, c, dir)}<main id="main" tabindex="-1">${main}</main>${move(b, c, dir)}`;
     }
   }
-  // The Learn section uses India's head, menu and footer. The page to pick a country belongs to no country.
-  const word = (n) => n.replace(/</g, '\\u003c'), css = src.in.match(/site\.css(\?v=\w+)/)[1];
+  // A country's topics use its own head, menu and footer. The page to pick a country belongs to no country.
+  const word = (n) => n.replace(/</g, '\\u003c'), css = src.in.match(/site\.css(\?v=\w+)/)[1], home = (dir) => Object.keys(learn.LAND).find((c) => (dir + '/').startsWith(learn.LAND[c].at + '/')) || 'in';
   for (const p of learn.pages(EE)) {
-    const at = `${SITE}${p.dir}/`, all = p.dir === 'learn', title = EE.in.V.esc(p.title), info = EE.in.V.esc(p.info); urls.push(at);
-    let html = src.in.replace(/<script src=[^\n]*\n/g, '').replace(/<script>\/\* If the tools did not start[\s\S]*?<\/script>/, `<script src="../assets/learn.js${css}"></script>`);
+    const c = home(p.dir), at = `${SITE}${p.dir}/`, all = p.dir === 'learn', title = EE.in.V.esc(p.title), info = EE.in.V.esc(p.info); urls.push(at);
+    let html = src[c].replace(/<script src=[^\n]*\n/g, '').replace(/<script>\/\* If the tools did not start[\s\S]*?<\/script>/, `<script src="../assets/learn.js${css}"></script>`);
     for (const [find, to] of [[/<title>[^<]*<\/title>/, `<title>${title}</title>`], [/<meta name="description" content="[^"]*">/, `<meta name="description" content="${info}">`], [/<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${title}">`], [/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${info}">`],
       [/<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${at}">`], [/<link rel="canonical" href="[^"]*">\n(?:<link rel="alternate" hreflang[^\n]*\n)*/, `<link rel="canonical" href="${at}">\n`], [/<a href="\.\.\/learn\/">/, '<a href="../learn/" aria-current="page">']]) html = swap(html, find, to);
     html = html.replace(/<meta name="claude:search"[^\n]*\n/, '');
@@ -78,13 +77,13 @@ function build() {
       html = swap(html, /<a class="brand" href="\.\/">/, '<a class="brand" href="../">').replace('<html lang="en-IN"', '<html lang="en"');
     }
     const facts = [{ '@type': 'BreadcrumbList', itemListElement: p.crumbs.map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + u })) }];
-    if (p.topic) facts.push({ '@type': 'Article', headline: p.name, description: p.info, url: at, inLanguage: 'en-IN', isAccessibleForFree: true, author: { '@type': 'Organization', name: 'Friendly Penny', url: SITE }, publisher: { '@type': 'Organization', name: 'Friendly Penny', url: SITE } });
+    if (p.topic) facts.push({ '@type': 'Article', headline: p.name, description: p.info, url: at, inLanguage: LANG[c], isAccessibleForFree: true, author: { '@type': 'Organization', name: 'Friendly Penny', url: SITE }, publisher: { '@type': 'Organization', name: 'Friendly Penny', url: SITE } });
     html = html.replace('</head>', () => `<script type="application/ld+json">${word(JSON.stringify({ '@context': 'https://schema.org', '@graph': facts }))}</script>\n</head>`);
     const [a, b] = html.split(/<main id="main" tabindex="-1">[\s\S]*<\/main>/);
-    out[p.dir + '/index.html'] = `${move(a, 'in', p.dir)}<main id="main" tabindex="-1">${p.main}</main>${move(b, 'in', p.dir)}`;
+    out[p.dir + '/index.html'] = `${move(a, c, p.dir)}<main id="main" tabindex="-1">${p.main}</main>${move(b, c, p.dir)}`;
   }
-  // India's old Learn address.
-  out['in/learn/index.html'] = `<!DOCTYPE html>\n<html lang="en-IN">\n<head>\n<meta charset="UTF-8">\n<title>Learn about money in India</title>\n<meta name="robots" content="noindex">\n<meta http-equiv="refresh" content="0;url=../../${learn.HOME}/">\n<link rel="canonical" href="${SITE}${learn.HOME}/">\n</head>\n<body><p>This page has moved. <a href="../../${learn.HOME}/">Open Learn India</a></p></body>\n</html>\n`;
+  // The old Learn address of a country that now has topics.
+  for (const [c, { at, name, where }] of Object.entries(learn.LAND)) out[c + '/learn/index.html'] = `<!DOCTYPE html>\n<html lang="${LANG[c]}">\n<head>\n<meta charset="UTF-8">\n<title>Learn about money in ${where}</title>\n<meta name="robots" content="noindex">\n<meta http-equiv="refresh" content="0;url=../../${at}/">\n<link rel="canonical" href="${SITE}${at}/">\n</head>\n<body><p>This page has moved. <a href="../../${at}/">Open Learn ${name}</a></p></body>\n</html>\n`;
   // The main address: India's home page, or the country chosen on an earlier visit.
   out['index.html'] = swap(move(out['in/index.html'], 'in', ''), /<script>try\{/, "<script>try{const c=localStorage.getItem('ee.country');if(!location.hash&&/^(us|uk|ca|au)$/.test(c))location.replace(c+'/');");
   out['sitemap.xml'] = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...urls, ...['contact/', 'privacy/', 'terms/'].map((x) => SITE + x)].map((u) => `<url><loc>${u}</loc></url>`).join('\n')}\n</urlset>\n`;

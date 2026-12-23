@@ -47,7 +47,7 @@
   }
   async function open() {
     try {
-      const [learn, checked, found, planned, history, used] = await Promise.all(['../content/in/checks.json', 'checked.json', 'found.json', 'planned.json', 'history.json', 'used.json'].map(file));
+      const [learn, checked, found, planned, history, used] = await Promise.all(['../content/checks.json', 'checked.json', 'found.json', 'planned.json', 'history.json', 'used.json'].map(file));
       D = { learn, checked, found, planned, history, used }; list();
     } catch { D = null; }
     document.querySelectorAll('#door input[type=password]').forEach((i) => { i.value = ''; });
@@ -74,7 +74,7 @@
   // The calculators and Learn pages that use a group. Three are shown, and the rest open with one press.
   function usedIn(g) {
     const u = D.used.used[g.id] || { t: g.t || [], l: [] }, N = D.used.names;
-    const t = [...u.t.map((id) => link(`../${g.c}/${id}/`, N[g.c][id] || id)), ...(g.id === 'us-state-tax' ? [link('../us/take-home/', '51 state pages')] : [])], l = u.l.map((id) => link(`../learn/india/${id}/`, N.learn[id] || id));
+    const t = [...u.t.map((id) => link(`../${g.c}/${id}/`, N[g.c][id] || id)), ...(g.id === 'us-state-tax' ? [link('../us/take-home/', '51 state pages')] : [])], l = u.l.map((id) => link(`../learn/${g.c === 'in' ? 'india' : g.c}/${id}/`, N['learn-' + g.c][id] || id));
     const ul = (x) => make('ul', { className: 'used' }, ...x.map((a) => make('li', {}, a))), more = (x, n) => make('details', {}, make('summary', { textContent: n }), ul(x));
     if (!t.length && !l.length) return ['Rates page only'];
     return [...(t.length ? [ul(t.slice(0, 4))] : []), ...(t.length > 4 ? [more(t.slice(4), `${t.length - 4} more`)] : []), ...(l.length ? [more(l, plural(l.length, 'Learn page'))] : [])];
