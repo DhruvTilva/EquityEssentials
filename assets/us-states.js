@@ -55,6 +55,6 @@
   V.states = states;
   V.after = (t) => (t.code ? bands(t.code) + compare(t.code) : t.id === 'take-home' ? `<div class="quick wide"><h2>Pick your state</h2><p>Each page has the state’s own tax rates and take-home pay for common salaries.</p><ul class="states">${codes.map((k) => `<li><a href="${V.url(slug(k))}">${esc(name(k))}</a></li>`).join('')}</ul></div>` : '');
   const title = V.title, sum = V.sum;
-  V.title = (id) => (states[id] ? `${states[id].state} paycheck calculator: pay after tax | Penny Basics` : title(id));
+  V.title = (id) => (states[id] ? `${states[id].state} paycheck calculator: pay after tax | Friendly Penny` : title(id));
   V.sum = (t) => { if (!t.code) return sum(t); const p = pay(t.code); return `Free ${t.name} calculator for ${year}. On ${F.inr(MID)} a year, a single person takes home about ${F.inr(p.net)}, or ${F.inr(p.net / 26)} every 2 weeks. See yours in seconds.`; };
 })();

@@ -58,7 +58,7 @@ function build() {
       if (b === undefined) throw new Error('No main part in ' + c);
       // Tells search engines where the page belongs and, for a tool, what it is.
       if (!home) {
-        const facts = [{ '@type': 'BreadcrumbList', itemListElement: [['Penny Basics ' + V.PLACE, `${SITE}${c}/`], ...(t?.of ? [[TOOLS.find((x) => x.id === t.of).name, `${SITE}${c}/${t.of}/`]] : []), [t ? t.name : V.INFO[id][0], at]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }];
+        const facts = [{ '@type': 'BreadcrumbList', itemListElement: [['Friendly Penny ' + V.PLACE, `${SITE}${c}/`], ...(t?.of ? [[TOOLS.find((x) => x.id === t.of).name, `${SITE}${c}/${t.of}/`]] : []), [t ? t.name : V.INFO[id][0], at]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }];
         if (t) facts.push({ '@type': 'WebApplication', name: `${t.name} calculator`, description: short(`${t.q} ${t.about}`.trim()), url: at, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: LANG[c], isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: { in: 'INR', us: 'USD', uk: 'GBP', ca: 'CAD', au: 'AUD' }[c] } });
         a0 = a.replace('</head>', () => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': facts }).replace(/</g, '\\u003c')}</script>\n</head>`);
       } else a0 = a;
@@ -78,7 +78,7 @@ function build() {
       html = swap(html, /<a class="brand" href="\.\/">/, '<a class="brand" href="../">').replace('<html lang="en-IN"', '<html lang="en"');
     }
     const facts = [{ '@type': 'BreadcrumbList', itemListElement: p.crumbs.map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + u })) }];
-    if (p.topic) facts.push({ '@type': 'Article', headline: p.name, description: p.info, url: at, inLanguage: 'en-IN', isAccessibleForFree: true, author: { '@type': 'Organization', name: 'Penny Basics', url: SITE }, publisher: { '@type': 'Organization', name: 'Penny Basics', url: SITE } });
+    if (p.topic) facts.push({ '@type': 'Article', headline: p.name, description: p.info, url: at, inLanguage: 'en-IN', isAccessibleForFree: true, author: { '@type': 'Organization', name: 'Friendly Penny', url: SITE }, publisher: { '@type': 'Organization', name: 'Friendly Penny', url: SITE } });
     html = html.replace('</head>', () => `<script type="application/ld+json">${word(JSON.stringify({ '@context': 'https://schema.org', '@graph': facts }))}</script>\n</head>`);
     const [a, b] = html.split(/<main id="main" tabindex="-1">[\s\S]*<\/main>/);
     out[p.dir + '/index.html'] = `${move(a, 'in', p.dir)}<main id="main" tabindex="-1">${p.main}</main>${move(b, 'in', p.dir)}`;

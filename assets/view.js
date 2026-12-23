@@ -3,7 +3,7 @@
   const { TOOLS, CATS, F, words, CO } = window.EE, T = window.EE_TEXT, RATES = window.Calc.RATES, IN = CO.id === 'in', Y = CO.sym;
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
   const byId = (id) => TOOLS.find((t) => t.id === id);
-  const PLACE = CO.short || CO.name, SITE = IN ? 'Penny Basics' : `Penny Basics ${PLACE}`;
+  const PLACE = CO.short || CO.name, SITE = IN ? 'Friendly Penny' : `Friendly Penny ${PLACE}`;
   // `base` is the country's home page. tools/pages.js replaces it with a relative one.
   const V = window.EE.V = { base: '', url: (id) => V.base + (id === 'home' ? '' : IN && id === 'learn' ? '../learn/india/' : id + '/') };
   const LEARN = window.EE_LEARN || [];
@@ -55,9 +55,9 @@
       <h2 style="margin-bottom:12px">On your profit</h2>${table(['What you earned', 'Tax', 'Good to know'], [['Shares held 12 months or less', RATES.stcg + '%', `Plus ${RATES.cess}% cess`], ['Shares held more than 12 months', RATES.ltcg + '%', `First ${words(RATES.ltcgExempt)} a year is tax-free`], ['Dividends', 'Your income slab', `${RATES.tds.rate}% TDS above ${F.inr(RATES.tds.above)} a year from one company`], ['Intraday trading', 'Your income slab', 'Treated as speculative business income'], ['Futures and options', 'Your income slab', 'Treated as business income'], ['Buybacks', 'As capital gains', 'Since 1 April 2026']], 'stack')}${CO.rateTables().map(([h, head, rows]) => `<h2 style="margin:36px 0 12px">${esc(h)}</h2>${table(head, rows, 'stack')}`).join('')}<p style="margin-top:20px">Rates often change with the Union Budget.</p>${official('rates')}<p style="margin-top:20px"><a class="b main" href="${V.url('brokerage')}">Work out my charges</a></p></section>`;
   }
   const books = () => `<section class="band">${back()}<h1>Books worth reading</h1><p style="margin:12px 0 28px">Links go to Amazon. We earn nothing from them.</p><div class="three">${T.books.map(([n, d, u]) => `<div><h3>${esc(n)}</h3><p class="soft">${esc(d.length > 230 ? d.slice(0, d.lastIndexOf('. ', 330) + 1 || 230) : d)}</p><a href="${esc(u)}" target="_blank" rel="noopener">See on Amazon</a></div>`).join('')}</div></section>`;
-  const about = () => `<section class="band text">${back('home')}<h1>About Penny Basics</h1>
+  const about = () => `<section class="band text">${back('home')}<h1>About Friendly Penny</h1>
 <p class="lead">All your money tools in one place, with answers in plain words.</p>
-<p>Loans, tax, savings and shares can be confusing. Penny Basics helps you work out the numbers yourself, before you sign, invest or spend.</p>
+<p>Loans, tax, savings and shares can be confusing. Friendly Penny helps you work out the numbers yourself, before you sign, invest or spend.</p>
 <h2>What you get</h2>
 <ul><li><strong>${TOOLS.length} free tools for ${CO.the}</strong>, with local rates and rules where they matter.</li>
 <li><strong>A clear answer.</strong> Each tool says what the result means and what to watch out for.</li>
@@ -105,9 +105,9 @@
   // Every page of this country, with its heading and a short description.
   const INFO = {
     ...Object.fromEntries(OTHER.map(([id, n, d]) => [id, [n, d]])), ...Object.fromEntries(PAGES.map(([id, n, d]) => [id, [n, d]])),
-    learn: ['Learn', 'Short, practical guides and a dictionary of market words in plain language.'], about: ['About', 'Who builds Penny Basics, and how it treats your numbers.'],
+    learn: ['Learn', 'Short, practical guides and a dictionary of market words in plain language.'], about: ['About', 'Who builds Friendly Penny, and how it treats your numbers.'],
   };
   if (IN) delete INFO.learn; // India has its own Learn section, written by tools/learn.js
-  const title = (id) => { const t = byId(id); return t ? `${t.name} calculator ${PLACE} | Penny Basics` : INFO[id] ? `${INFO[id][0]} | ${SITE}` : `Simple money tools for ${CO.the} | Penny Basics`; };
+  const title = (id) => { const t = byId(id); return t ? `${t.name} calculator ${PLACE} | Friendly Penny` : INFO[id] ? `${INFO[id][0]} | ${SITE}` : `Simple money tools for ${CO.the} | Friendly Penny`; };
   Object.assign(V, { PLACE, esc, icon, table, OTHER, PAGES, INFO, TEXT, cards, sheet, groups, homeTop, tool, terms, back, official, open, title });
 })();

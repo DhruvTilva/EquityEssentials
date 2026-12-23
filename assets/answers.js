@@ -81,8 +81,8 @@
   const EVERY = { lumpsum: 'Compound interest calculator', sip: 'Monthly investment calculator', average: 'Stock average calculator', 'target-average': 'Averaging down calculator', card: 'Credit card payoff calculator', loan: 'Loan calculator: car and personal', 'rent-or-buy': 'Rent vs buy calculator', reinvest: 'Dividend reinvestment calculator', transfer: 'Money transfer calculator: real cost', 'pay-rate': 'Hourly to salary calculator', holidays: 'Stock market holidays', cagr: 'CAGR calculator', budget: 'Monthly budget calculator', goal: 'Savings goal calculator', swp: 'Retirement withdrawal calculator', dcf: 'DCF calculator: share fair value', portfolio: 'Free stock portfolio tracker', glossary: 'Stock market words explained', learn: 'Learn to invest: simple guides', 'first-share': 'How to buy your first share', 'scam-check': 'Investment scam check' };
   const own = V.title;
   V.title = (id) => {
-    const mine = T[CO.id][id], all = EVERY[id], tool = E.TOOLS.find((t) => t.id === id); if (!mine && !all) return tool && /calculator|planner/i.test(tool.name) ? `${tool.name} ${V.PLACE} | Penny Basics` : own(id);
-    return `${mine || (all.includes(V.PLACE) ? all : `${all} ${V.PLACE}`)} | Penny Basics`;
+    const mine = T[CO.id][id], all = EVERY[id], tool = E.TOOLS.find((t) => t.id === id); if (!mine && !all) return tool && /calculator|planner/i.test(tool.name) ? `${tool.name} ${V.PLACE} | Friendly Penny` : own(id);
+    return `${mine || (all.includes(V.PLACE) ? all : `${all} ${V.PLACE}`)} | Friendly Penny`;
   };
   // The text under the title. The country's name makes it different from the same tool elsewhere.
   const low = (n) => (/^[A-Z][a-z]/.test(n) && !/^(Sukanya|Atal|Inheritance|Child Benefit|Canada|Premium|Lifetime|Roth|Social|Graham|FD)/.test(n) ? n[0].toLowerCase() + n.slice(1) : n);

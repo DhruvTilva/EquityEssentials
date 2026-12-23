@@ -1,4 +1,4 @@
-# Penny Basics
+# Friendly Penny
 
 Stock market calculators and guides for investors in India, the US, the UK, Canada and Australia that explain the answer in plain words.
 
