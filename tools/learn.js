@@ -73,11 +73,12 @@ function groups(EE) {
 }
 
 function pages(ALL) {
-  const out = [], card = {};
-  for (const c of Object.keys(LAND)) { const l = land(ALL[c], c); card[c] = l.count; out.push(...l.out); }
+  const out = [];
+  for (const c of Object.keys(LAND)) { out.push(...land(ALL[c], c)); }
 
-  /* Pick a country. The count is every topic and guide, and the dictionary. */
-  const list = Object.keys(ALL).map((c) => [c, ALL[c].CO.name, LAND[c] ? `../${LAND[c].at}/` : `../${c}/learn/`, `${card[c] || ALL[c].V.PAGES.length + 1} topics`]);
+  /* Pick a country. A few things that people there look for, not a count, which made the section look small. */
+  const FINDS = { in: 'SIP, PF, income tax, loans, insurance and more', us: 'Credit score, 401(k), taxes, debt, health costs and more', uk: 'Benefits, tax codes, ISAs, renting, pensions and more', ca: 'TFSA, EI, tax refunds, mortgages, benefits and more', au: 'Super, tax returns, Centrelink, first home, bills and more' };
+  const list = Object.keys(ALL).map((c) => [c, ALL[c].CO.name, LAND[c] ? `../${LAND[c].at}/` : `../${c}/learn/`, FINDS[c]]);
   out.unshift({ dir: 'learn', name: 'Learn', title: 'Learn about money in plain words | Friendly Penny', info: 'Simple guides to saving, investing, loans and staying safe from scams. Pick your country to begin.', crumbs: [['Learn', 'learn/']],
     main: `<section class="band home"><h1>Learn about money</h1><p>Money rules are different in every country. Pick yours to begin.</p><ul class="lands">${list.map(([c, n, u, d]) => `<li><a href="${u}"><img src="../assets/flags/${c}.svg" width="160" height="120" alt=""><b>${esc(n)}</b><span>${esc(d)}</span></a></li>`).join('')}</ul></section>` });
 
@@ -111,7 +112,7 @@ function land(EE, c) {
       main: `<article class="band read"><p class="crumb"><a href="../#${t.g.id}">${arrow}${esc(t.g.name)}</a></p><h1>${esc(t.t)}</h1><p class="short">${esc(t.short)}</p>${CHANGED.has(t.id) ? '<p class="changed"><b>These rules have just changed.</b> We are updating this page. Until then, please use the official website.</p>' : ''}${t.fig}${t.body.map(part).join('')}<div class="avoid"><h2>Mistakes to avoid</h2><ul>${t.avoid.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>${t.more ? `<p class="soft" style="margin-top:24px">${esc(t.more)}</p>` : ''}${t.src ? `<div class="src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg><p><b>Official website${t.src.length > 1 ? 's' : ''}</b>${t.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</p></div>` : ''}</article>
       <section class="band after">${t.tools.length ? `<h2>Work it out with your numbers</h2><ul class="cards three-up">${t.tools.map((id) => { const o = tool(id); if (!o) throw new Error(`No tool ${id} in ${t.id}`); return `<li><a href="../../../${c}/${id}/">${V.icon(o.icon, o.cat)}<b>${esc(o.name)}</b><span>${esc(o.d)}</span></a></li>`; }).join('')}</ul>` : ''}<h2>Read next</h2><ul class="qs three-up">${t.next.map(topic).map((o) => item(`../${o.id}/`, o.t, o.d)).join('')}</ul></section>` });
   }
-  return { out, count: all.length + V.PAGES.length + 1 };
+  return out;
 }
 
 // The short list for a country's home search and tool pages: [address, question, text, search words, tools].
