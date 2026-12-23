@@ -1,5 +1,5 @@
 module.exports = (x) => ({
-  id: 'protect', name: 'Insurance', text: 'Protect the people who depend on you, without paying too much.',
+  id: 'protect', name: 'Health and life insurance', text: 'Protect the people who depend on you, without paying too much.',
   topics: [
     {
       id: 'term-insurance', t: 'What is term insurance, and how much do you need?', d: 'Simple life cover for people who depend on your income.', find: 'life insurance cover amount 1 crore term plan family who needs',
@@ -63,6 +63,72 @@ module.exports = (x) => ({
       ],
       avoid: ['Hiding an illness. It is the easiest reason to refuse a claim.', 'Changing only for a lower price. Compare room limits and co-payment too.', 'Asking in the last week.'],
       tools: ['percentage', 'emergency'], next: ['health-insurance', 'term-insurance', 'emergency-fund'], src: [['IRDAI', 'https://irdai.gov.in/']],
+    },
+    {
+      id: 'health-cover-for-parents', t: 'Health insurance for your parents', d: 'What to check when they are over 60.', find: 'senior citizen mediclaim mother father above 60 diabetes bp co-pay premium',
+      short: 'Buy it early, and buy it separately from your own policy. Tell the insurer about every illness. If they are 70 or older, also get the free Ayushman card, whatever their income.',
+      fig: x.flow([['Tell everything', 'Every illness and medicine'], ['Separate policy', 'Not added to yours'], ['Check co-pay', 'The part you always pay'], ['Keep savings too', 'For what is not covered']], 'A good order'),
+      body: [
+        ['Why a separate policy?', 'In a shared family policy, the price follows the oldest person. One big bill for a parent can also use up the cover for your children.'],
+        ['Check these before you buy', ['<b>Waiting period:</b> old illnesses may be covered only after up to 3 years.', `<b>Co-pay:</b> with 20%, you pay ${x.inr(100000)} of a ${x.inr(500000)} bill.`, '<b>Room limit:</b> choose a policy without one if you can.', '<b>Hospitals near their home,</b> not near yours.']],
+        ['Rules that protect them', ['Insurers cannot refuse to sell only because of a fixed age limit, but they can say no for health reasons.', 'For people over 60, the yearly price rise is limited to 10% unless the regulator allows more.', 'There is no GST on personal health policies.']],
+        ['If nobody will insure them', ['Get the [[/ayushman-card|Ayushman card]] at 70 or older.', 'Ask whether your office policy can add parents.', 'Build a medical fund. Even a small amount each month helps.']],
+      ],
+      avoid: ['Hiding diabetes or an old operation to get a lower price.', 'Buying only on price.', 'Letting the policy end. The waiting can start again.'],
+      tools: ['emergency', 'percentage', 'goal'], next: ['ayushman-card', 'health-waiting-periods', 'money-for-parents'], src: [['IRDAI, health insurance', 'https://irdai.gov.in/health-dept']],
+    },
+    {
+      id: 'cashless-treatment', t: 'How to get cashless hospital treatment', d: 'What to do before, during and when you leave.', find: 'tpa pre authorisation network hospital cashless denied reimbursement one hour three hours discharge claim',
+      short: 'Tell the insurance desk at the hospital 2 to 3 days before a planned treatment, or within 24 hours in an emergency. The insurer must answer in 1 hour, and in 3 hours when you leave.',
+      fig: x.flow([['Tell the insurer', 'Before, or within 24 hours'], ['First approval', 'Within 1 hour'], ['Treatment', 'Keep every paper'], ['Final approval', 'Within 3 hours']], 'How it should go'),
+      body: [
+        ['Take these with you', ['Health card or policy number.', 'Aadhaar or another ID, and PAN.', 'The doctor’s advice and old reports.']],
+        ['The first approval is not the whole bill', 'It is normal that the insurer approves a part first and more later. Ask the desk every day what is approved and what is not.'],
+        ['What you usually pay yourself', ['Gloves, masks and similar items, unless your policy covers them.', 'Co-pay, and any part above the room limit.', 'Food for visitors and other extras.']],
+        ['If cashless is refused', ['Ask for the reason in writing.', 'It does not always mean that your claim is refused. You can pay and ask for the money later.', 'Keep the original bills, reports, prescriptions and discharge summary.', 'Send everything soon. Many policies give 15 to 30 days.']],
+        ['If the insurer is late at discharge', 'If it takes more than 3 hours and the hospital charges you extra for that, the insurer must pay the extra.'],
+      ],
+      avoid: ['Choosing a costlier room than your policy allows.', 'Leaving without the discharge summary and final bill.', 'Signing blank forms.'],
+      tools: ['emergency'], next: ['health-insurance', 'hospital-bill', 'insurance-claim-rejected'], src: [['IRDAI, health insurance', 'https://irdai.gov.in/health-dept']],
+    },
+    {
+      id: 'health-waiting-periods', t: 'Waiting periods in health insurance', d: 'When each illness begins to be covered.', find: 'waiting period pre existing disease 3 years 30 days initial waiting maternity cataract hernia moratorium 5 years free look',
+      short: 'A new policy does not cover everything at once. Accidents are covered from the first day, most illnesses after 30 days, some operations after up to 3 years, and old illnesses after up to 3 years.',
+      fig: x.flow([['Day 1', 'Accidents'], ['After 30 days', 'Most new illnesses'], ['Up to 3 years', 'Some operations, such as cataract'], ['Up to 3 years', 'Illnesses you already had']], 'What is covered when'),
+      body: [
+        ['How to make the wait shorter', ['Buy while you are healthy. The clock starts on the day you buy.', 'Compare policies. Some wait only one or two years.', 'Never let the policy lapse.', 'If you change insurer, ask to carry over the time you have already waited. See [[/change-health-insurer|how to change your insurer]].']],
+        ['Having a baby', 'Many policies do not cover birth, or only after 1 to 4 years. Check this before you plan a child.'],
+        ['After 5 years', 'When you have been covered for 5 years without a break, the insurer cannot refuse a claim because you left something out, unless it proves fraud.'],
+        ['Changed your mind?', 'You can return a new policy within 30 days of getting it. You get your money back after small costs.'],
+      ],
+      avoid: ['Waiting until you are ill to buy.', 'Believing an agent who says “everything is covered from day one”.', 'Missing the renewal date.'],
+      tools: ['emergency', 'inflation'], next: ['health-insurance', 'change-health-insurer', 'office-health-cover'], src: [['IRDAI, health insurance', 'https://irdai.gov.in/health-dept']],
+    },
+    {
+      id: 'office-health-cover', t: 'Is your office health insurance enough?', d: 'What happens to it when you change jobs or retire.', find: 'group mediclaim corporate company insurance leave job own policy top up super top-up employer',
+      short: 'It is good, but it usually ends on the day you leave the job. Take a small policy of your own while you are young and healthy, so that you are never without cover.',
+      fig: x.vs('Office policy', ['Old illnesses often covered at once', 'Cheap or free', 'Ends with the job', 'The company can change it'], 'Your own policy', ['Waiting periods apply', 'You pay each year', 'Stays with you', 'You decide the cover']),
+      body: [
+        ['Three common problems', ['You lose or change your job, and fall ill in between.', 'You retire at 60, when a new policy is costly and hard to get.', 'The cover is small. One big operation can cost more.']],
+        ['A cheaper way: super top-up', `This policy pays only when your bills in a year go above a fixed amount. If your office gives ${x.inr(500000)}, a super top-up can start after ${x.inr(500000)}. It costs much less than a normal policy of the same size.`],
+        ['When you leave the job', ['Ask HR for the last day of your cover.', 'Ask the insurer if you can move to a personal policy. Do it before your last day.', 'Remember that parents on your office policy also lose cover.']],
+        ['Which policy to use first?', 'If you have two, you can choose. Many people use the office policy first, so that their own policy keeps its no-claim bonus.'],
+      ],
+      avoid: ['Depending only on the office policy after 40.', 'Buying a top-up without checking where it starts.', 'Not telling your own insurer about illnesses you already have.'],
+      tools: ['emergency', 'salary'], next: ['health-waiting-periods', 'lost-your-job', 'health-cover-for-parents'],
+    },
+    {
+      id: 'insurance-claim-rejected', t: 'Insurance claim refused? How to fight it', d: 'Health, life, car or home: the free steps that work.', find: 'ombudsman bima bharosa claim repudiated rejected complaint insurer delay irdai grievance',
+      short: 'Ask for the reason in writing. Complain to the insurer, then on Bima Bharosa, then to the Insurance Ombudsman. It is free, and you do not need a lawyer.',
+      fig: x.flow([['Get the reason', 'With the policy clause'], ['Insurer’s complaint office', 'Usually 15 days'], ['Bima Bharosa', 'The regulator’s website'], ['Ombudsman', 'Free, within 1 year']], 'Go step by step'),
+      body: [
+        ['First, check the reason', ['<b>Missing papers:</b> send them and ask again.', '<b>“You hid an illness”:</b> ask what proof they have. A doctor’s letter can show that you did not know.', '<b>“Not covered”:</b> read the exact clause they name.', '<b>Late information:</b> explain why. A late but honest claim should not be refused only for this.']],
+        ['What to write', ['Policy number, claim number and dates.', 'What happened, in a few sentences.', 'Why their reason is wrong.', 'The amount you want, with copies of the bills.']],
+        ['About the Ombudsman', `You can go there if the insurer said no, or did not answer in 30 days. Do it within one year. It handles claims up to ${x.inr(5000000)}. If you accept its decision, the insurer must follow it.`],
+        ['Still not solved?', 'You can go to the consumer court. For large claims, talk to a lawyer first. You cannot use the court and the Ombudsman for the same case at the same time.'],
+      ],
+      avoid: ['Accepting a refusal by phone.', 'Sending your only original papers without keeping copies.', 'Paying someone who promises to “settle” the claim for a part of the money.'],
+      tools: [], next: ['health-insurance', 'car-insurance-claim', 'money-after-death'], src: [['Bima Bharosa', 'https://bimabharosa.irdai.gov.in/'], ['Insurance Ombudsman', 'https://www.cioins.co.in/']],
     },
   ],
 });

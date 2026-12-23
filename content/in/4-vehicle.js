@@ -1,0 +1,71 @@
+module.exports = (x) => ({
+  id: 'vehicle', name: 'Car, home and travel insurance', text: 'What to buy, and how to claim.',
+  topics: [
+    {
+      id: 'which-car-insurance', t: 'Which car or bike insurance do you need?', d: 'What the law asks for, and what is worth adding.', find: 'third party comprehensive own damage zero depreciation add on idv no claim bonus premium two wheeler renew bike',
+      short: 'Third-party insurance is the law, but it pays only for harm to others. For a newer vehicle, take a full policy that also covers your own. For a very old one, third-party may be enough.',
+      fig: x.vs('Third-party only', ['Harm to other people', 'Damage to their things', 'Nothing for your vehicle', 'Nothing if it is stolen'], 'Full policy', ['Everything on the left', 'Accident damage to yours', 'Theft and fire', 'Floods and storms']),
+      body: [
+        ['Extras worth thinking about', ['<b>Zero depreciation:</b> the insurer does not cut money for old parts. Useful in the first 5 years.', '<b>Engine cover:</b> useful where streets flood.', '<b>Return to invoice:</b> after theft or total loss, you get closer to the price you paid.', '<b>Personal accident cover</b> for the owner is needed by law, unless you already have one.']],
+        ['How to pay less', ['Keep your no-claim bonus. It begins at 20% off and can reach 50% after 5 years without a claim.', 'For a small scratch, compare the repair bill with the bonus you would lose.', 'Compare prices online before you renew. You do not have to buy from the car dealer.']],
+        ['What is IDV?', 'It is today’s value of your vehicle, and the most you can get if it is stolen or destroyed. A very low IDV makes the policy cheaper, but you lose when you need it.'],
+        ['Do not miss the date', 'If the policy ends, you are not covered from that day. After 90 days, the no-claim bonus is lost too. Driving without insurance can bring a fine or even jail.'],
+      ],
+      avoid: ['Lowering the IDV only to save a little.', 'Hiding a CNG kit or other changes.', 'Buying from an unknown person on WhatsApp. Fake policies are common.'],
+      tools: ['percentage', 'gst'], next: ['car-insurance-claim', 'stolen-vehicle', 'new-or-used-car'], src: [['IRDAI', 'https://irdai.gov.in/']],
+    },
+    {
+      id: 'car-insurance-claim', t: 'Car accident: how to claim insurance', d: 'What to do at the place, and what to do before the repair.', find: 'accident claim surveyor garage cashless repair own damage third party police report time limit bike',
+      short: 'Help people first. Take photos, tell the insurer the same day, and do not repair the car until it has been checked. If someone is hurt, you must tell the police.',
+      fig: x.flow([['Safety first', 'Call 112 if someone is hurt'], ['Photos', 'Cars, road, number plates'], ['Tell the insurer', 'The same day'], ['Repair', 'Only after the check']], 'The right order'),
+      body: [
+        ['At the place', ['Do not run away. Get medical help.', 'Take photos before the vehicles are moved, if it is safe.', 'Note the other vehicle’s number and the driver’s phone.', 'Do not sign anything or agree that it was your fault.']],
+        ['The claim', ['Call the insurer or use its app, and get a claim number.', 'Take the car to a garage on its list, so that the insurer pays the garage directly.', 'The insurer sends a surveyor, or asks for a video.', 'Give your licence, RC, policy and the police report if there is one.']],
+        ['What you still pay', ['A fixed part of every claim.', 'Money cut for old parts, unless you have zero depreciation.', 'Wear and tear, tyres and old damage.']],
+        ['If a person was injured', `Accident victims can get cashless treatment up to ${x.inr(150000)} for 7 days in many hospitals. The police must be told within 24 hours. Money for injury or death is decided by a special accident court, and your insurer handles it if you were driving.`],
+        ['Refused because you were late?', 'Explain the reason in writing. See [[/insurance-claim-rejected|how to fight a refused claim]].'],
+      ],
+      avoid: ['Repairing first and telling the insurer later.', 'Starting the engine again after the car stood in water.', 'Letting someone without a licence drive.'],
+      tools: [], next: ['which-car-insurance', 'insurance-claim-rejected', 'hospital-bill'],
+    },
+    {
+      id: 'stolen-vehicle', t: 'Car or bike stolen? What to do', d: 'Police, insurer and RTO, in the right order.', find: 'chori theft fir non traceable report idv both keys loan on stolen car rto claim',
+      short: 'Go to the police and file an FIR at once. Tell your insurer the same day. If the police cannot find the vehicle, the insurer pays its present value, called IDV. You need a full policy for this.',
+      fig: x.flow([['Police', 'FIR, the same day'], ['Insurer and RTO', 'Tell both in writing'], ['Police report', 'Says it was not found'], ['Payment', 'After papers and keys']], 'What happens'),
+      body: [
+        ['On the first day', ['Check that it was not towed away.', 'File the FIR. Keep a copy.', 'Call the insurer and get a claim number.', 'Tell the RTO, so that nobody can transfer the vehicle.', 'If you have a FASTag, block it.', 'If you have a loan, tell the bank.']],
+        ['The police report', 'The insurer waits for a “non-traceable” report, which says that the vehicle was not found. It often takes a month or more, so keep asking the police station.'],
+        ['What the insurer will ask for', ['FIR and the final police report.', 'RC, policy and your licence.', 'All the keys. A missing key leads to questions.', 'Signed transfer papers, because the vehicle then belongs to the insurer.']],
+        ['If there is a loan', 'The insurer pays the bank first, and you get the rest. You must keep paying the EMI until then. If the payment is smaller than the loan, you still owe the difference.'],
+      ],
+      avoid: ['Waiting a few days in the hope that it comes back.', 'Stopping the EMI.', 'Leaving the key inside, even for one minute. It can cost you the claim.'],
+      tools: ['emi'], next: ['which-car-insurance', 'insurance-claim-rejected', 'lost-documents'],
+    },
+    {
+      id: 'home-insurance', t: 'Do you need home insurance?', d: 'What it covers, for owners and for tenants.', find: 'bharat griha raksha house fire flood earthquake burglary contents tenant building value',
+      short: 'It pays for fire, flood, earthquake and similar damage, and it is cheaper than most people think. Insure the cost of rebuilding, not the price of the land. If you rent, insure only your things.',
+      fig: x.vs('Usually covered', ['Fire and gas explosion', 'Flood and storm', 'Earthquake', 'Theft just after such an event'], 'Usually not covered', ['Normal wear, damp or leaks', 'Damage done on purpose', 'Cash', 'Costly jewellery, unless added']),
+      body: [
+        ['How much cover?', `Multiply the area by the building cost. A 1,000 sq ft home that costs ${x.inr(2000)} per sq ft to build needs ${x.inr(2000000)}, even if the flat sells for ${x.inr(8000000)}.`],
+        ['Ask for “Bharat Griha Raksha”', 'It is a standard home policy that many insurers sell, so you can compare prices easily. It often includes some cover for the things in your home. Ask how much.'],
+        ['Things to add if you need them', ['Burglary on a normal day.', 'Jewellery and art, with a list of values.', 'Rent for another home during repairs.']],
+        ['Your bank says you must buy it with the loan', 'Insuring a mortgaged house is sensible, and many loans ask for it. But you can choose the insurer. Loan insurance on your life is a different product, and you can say no to it.'],
+      ],
+      avoid: ['Insuring the market price. You pay more and do not get more.', 'Mixing up home insurance with life insurance on the loan.', 'Having no photos or bills of your things.'],
+      tools: ['percentage'], next: ['after-buying-home', 'bank-locker', 'insurance-claim-rejected'],
+    },
+    {
+      id: 'travel-insurance', t: 'Is travel insurance worth it?', d: 'When you really need it, and what to check.', find: 'foreign trip visa schengen medical abroad baggage flight delay cancel student travel policy',
+      short: 'For a foreign trip, yes. A hospital abroad can cost lakhs, and Indian health policies usually do not work there. For a trip inside India, your health insurance is often enough.',
+      fig: x.scale([['Must have', 'Foreign trip', 'Many visas ask for it'], ['Good to have', 'Costly bookings', 'If you may have to cancel'], ['Often not needed', 'Short trip in India', 'If you have health cover']], 'Do you need it?'),
+      body: [
+        ['Check these four things', ['<b>Medical cover:</b> the most important part. Take more for the US and Canada, where treatment costs the most.', '<b>Old illnesses:</b> often covered only in an emergency, or not at all. Tell the insurer about them.', '<b>Adventure sports:</b> skiing and diving may need an extra.', '<b>The emergency number:</b> it must work from the country you visit.']],
+        ['If something happens', ['Call the insurer’s emergency number before you pay a big bill, if you can.', 'For lost bags, get a written report from the airline before you leave the airport.', 'For theft, get a local police report.', 'Keep every bill and boarding pass.']],
+        ['Where to buy', 'Compare policies on the insurers’ own websites. The one that is ticked for you while you book a flight may be small and costly.'],
+        ['Paying abroad', 'Many cards add 2% to 3.5% on foreign payments. If the machine asks “rupees or local money?”, choose local money. The rate is usually better.'],
+      ],
+      avoid: ['Buying it after you have left India. Most insurers refuse.', 'Choosing the cheapest one for a parent with old illnesses.', 'Keeping the policy only on your phone. Carry a printed copy too.'],
+      tools: ['percentage'], next: ['choose-credit-card', 'health-insurance', 'insurance-claim-rejected'],
+    },
+  ],
+});

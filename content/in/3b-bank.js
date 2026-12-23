@@ -1,5 +1,5 @@
 module.exports = (x) => ({
-  id: 'bank', name: 'Bank, UPI and ID help', text: 'Fix everyday problems without a long wait.',
+  id: 'bank', name: 'Bank and UPI help', text: 'Fix everyday problems without a long wait.',
   topics: [
     {
       id: 'wrong-upi-transfer', t: 'Sent money to the wrong person? What to do', d: 'The steps to try, in the right order, and your real chances.', find: 'wrong upi id wrong account number neft imps mistake recover money transferred by mistake',
@@ -39,18 +39,6 @@ module.exports = (x) => ({
       tools: [], next: ['find-old-accounts', 'complain-about-bank', 'where-to-keep-money'], src: [['RBI, inactive accounts', 'https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12589']],
     },
     {
-      id: 'link-pan-aadhaar', t: 'PAN not linked with Aadhaar? How to fix it', d: 'Why your PAN stopped working, and the steps to restart it.', find: 'pan aadhaar link status inoperative pan 1000 fee name mismatch pan card inactive',
-      short: `If they are not linked, your PAN stops working for many things. Pay the ${x.inr(1000)} late fee on the income tax website, then send the link request. It can take from a few days to a month.`,
-      fig: x.flow([['Check the status', '“Link Aadhaar status”'], ['Match your details', 'Name, birth date, gender'], ['Pay the fee', 'On the official website'], ['Send the request', 'With an OTP']], 'Linking in four steps'),
-      body: [
-        ['What happens if I do not?', ['Tax refunds stop.', 'Tax is cut at a higher rate from your interest and other income.', 'Opening a bank or demat account, or investing in funds, becomes difficult.']],
-        ['It says the details do not match', 'Choose which card is wrong and correct that one first. Aadhaar can be changed at an Aadhaar centre or online. PAN can be changed on the Protean or UTIITSL website. Then try again.'],
-        ['Does everyone have to link?', 'No. Some people are free from this rule, such as those aged 80 or more, non-residents, and residents of Assam, Meghalaya, and Jammu and Kashmir. Check the current list on the official website.'],
-      ],
-      avoid: ['Paying the fee on a website that is not incometax.gov.in.', 'Pressing a link in an SMS that says your PAN will be blocked today.', 'Getting a second PAN. It is against the law.'],
-      tools: ['tds', 'income-tax'], next: ['kyc-on-hold', 'tax-refund-late', 'upi-safety'], src: [['Income Tax Department', 'https://www.incometax.gov.in/']],
-    },
-    {
       id: 'cheque-bounce', t: 'What to do when a cheque bounces', d: 'If you received it, and if you wrote it.', find: 'cheque bounce section 138 notice 30 days dishonour insufficient funds return memo',
       short: 'If you received the cheque, ask the bank for the “return memo” and act quickly. You must send a written notice within 30 days. If you wrote it, pay fast. It can become a criminal case.',
       fig: x.flow([['Return memo', 'From your bank'], ['Written notice', 'Within 30 days'], ['Time to pay', '15 days after they get it'], ['Court', 'Within one month after that']], 'The time limits'),
@@ -61,6 +49,97 @@ module.exports = (x) => ({
       ],
       avoid: ['Missing the 30 days. The case becomes much harder.', 'Giving a signed blank cheque.', 'Writing a cheque and hoping that the money will come in time.'],
       tools: ['simple-interest'], next: ['complain-about-bank', 'loan-guarantor', 'stop-auto-payments'], more: 'This is general information. For your own case, ask a lawyer, because the dates matter a lot.',
+    },
+    {
+      id: 'upi-payment-failed', t: 'UPI payment failed but money was cut?', d: 'How long to wait, and what to do if it does not come back.', find: 'upi failed debited not received refund pending gpay phonepe paytm bhim complaint',
+      short: 'Wait until the end of the next working day. Most failed payments come back by themselves. If it does not, raise a complaint in your UPI app and then with your bank.',
+      fig: x.flow([['Do not pay again', 'Check the status first'], ['Wait one day', 'It usually comes back'], ['Complain in the app', 'Open that payment'], ['Tell your bank', 'With the reference number']], 'What to do, in order'),
+      body: [
+        ['What the status means', ['<b>Failed:</b> the money should come back.', '<b>Pending:</b> nobody knows yet. Do not send it again until the status changes.', '<b>Successful:</b> it reached the other bank. Ask the person or shop to check their account.']],
+        ['Your rights', `RBI rules say that a failed transfer to a person must be reversed by the day after the payment. If the bank is late, it owes you ${x.inr(100)} for each day of delay. Payments to shops can take a few days longer.`],
+        ['Still no money?', 'Write to your bank and keep the complaint number. If there is no good answer within 30 days, complain free to the RBI Ombudsman.'],
+      ],
+      avoid: ['Paying twice because the first one is “pending”.', 'Searching the web for a customer care number.', 'Deleting the app before the complaint is closed.'],
+      tools: [], next: ['upi-safety', 'complain-about-bank', 'lost-money-to-fraud'], src: [['RBI, rules for failed payments', 'https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693'], ['NPCI', 'https://www.npci.org.in/']],
+    },
+    {
+      id: 'complain-about-bank', t: 'How to complain about your bank', d: 'The right order, so that your complaint is not closed.', find: 'rbi ombudsman bank complaint wrong charges nbfc loan card grievance cms',
+      short: 'Complain to the bank first, in writing. If it does not solve the problem within 30 days, you can go to the RBI Ombudsman. It is free, and you do not need a lawyer.',
+      fig: x.flow([['Write to the bank', 'Get a complaint number'], ['Wait', 'Up to 30 days'], ['RBI Ombudsman', 'cms.rbi.org.in'], ['Decision', 'The bank must follow it']], 'The order that works'),
+      body: [
+        ['What to write', ['What happened, in five or six short sentences.', 'Dates, amounts and the last four digits of the account or card.', 'What you want: money back, a charge removed or a mistake corrected.', 'Copies of messages and statements.']],
+        ['Going to the Ombudsman', 'Use cms.rbi.org.in. For help with it, call <b>14448</b>. Do it soon after the bank’s answer, or after the 30 days are over. The time to complain is limited, usually to 90 days. It covers banks, many loan companies, card companies and wallet apps.'],
+        ['Why complaints get closed', ['You did not write to the bank first.', 'The same case is already in a court.', 'The complaint is about a business decision, such as refusing a loan.', 'Important papers are missing.']],
+        ['Problems with something else?', '<b>Shares, brokers and funds:</b> SEBI’s SCORES website. <b>Insurance:</b> Bima Bharosa. <b>PF:</b> EPFiGMS.'],
+      ],
+      avoid: ['Complaining only on the phone, without a number.', 'Posting your account details on social media.', 'Sending your complaint to a “helpline” found in a web search.'],
+      tools: [], next: ['upi-payment-failed', 'lost-money-to-fraud', 'credit-score'], src: [['RBI, complaints', 'https://cms.rbi.org.in/'], ['SEBI SCORES', 'https://scores.sebi.gov.in/']],
+    },
+    {
+      id: 'atm-cash-not-received', t: 'ATM gave no cash but money was cut?', d: 'How long the bank has, and what it owes you if it is late.', find: 'atm transaction failed debited cash not dispensed refund 5 days 100 per day compensation machine stuck card',
+      short: `The bank must put the money back within 5 days. If it is late, it owes you ${x.inr(100)} for each extra day. Complain to your own bank, even if you used another bank’s ATM.`,
+      fig: x.flow([['Same day', 'Keep the slip and message'], ['Complain', 'To your own bank'], ['By day 5', 'Money should be back'], ['After day 5', `${x.inr(100)} a day for you`]], 'What should happen'),
+      body: [
+        ['What to do now', ['Wait at the machine for a minute. Sometimes the cash comes late.', 'Note the ATM’s place, the time and the amount. Take a photo of the screen or slip.', 'Complain in your bank’s app or by phone, and write down the complaint number.']],
+        ['Check first', 'Look at your account, not only the message. Many failed withdrawals come back by themselves in minutes.'],
+        ['If the bank says the cash was given', 'Ask in writing for the machine’s record and the camera video for that time. Ask soon, because videos are not kept for ever.'],
+        ['Still no money?', 'If there is no good answer in 30 days, complain free to the RBI Ombudsman. See [[/complain-about-bank|how to complain about your bank]].'],
+      ],
+      avoid: ['Letting a stranger “help” you at the ATM.', 'Trying again and again on the same machine.', 'Searching the web for the bank’s phone number. Use the one on your card.'],
+      tools: [], next: ['complain-about-bank', 'upi-payment-failed', 'lost-bank-card'], src: [['RBI, questions about ATMs', 'https://www.rbi.org.in/scripts/FS_FAQs.aspx?Id=75']],
+    },
+    {
+      id: 'bank-charges', t: 'Why is the bank cutting money from my account?', d: 'The common charges, and how to stop them.', find: 'minimum balance penalty sms charge atm fee debit card annual fee insurance debit unknown deduction savings account',
+      short: 'Most small cuts are for a low balance, extra ATM use, the yearly card fee, messages, or an insurance you did not notice. Find the name in your statement, then ask the bank to stop it.',
+      fig: x.flow([['Open the statement', 'Find the short name'], ['Match it', 'See the list below'], ['Ask the bank', 'In writing, in the app'], ['Fix the cause', 'So it does not return']], 'Four steps'),
+      body: [
+        ['What it may be', ['<b>Low balance:</b> your account needs a minimum. Some banks have stopped this charge, others have not.', '<b>ATM:</b> you usually get 5 free uses a month at your own bank, and 3 to 5 at others.', '<b>Debit card:</b> a yearly fee.', '<b>PMJJBY or PMSBY:</b> low-cost government insurance, taken once a year.', '<b>NACH or ECS return:</b> an EMI or SIP failed because there was not enough money.']],
+        ['How to pay less', ['Ask for a [[/zero-balance-account|zero-balance account]]. Every bank must offer a basic one.', 'Close old accounts that you do not use.', 'Keep enough money one day before an EMI or SIP.', 'Ask for a simple debit card with a lower fee.']],
+        ['You never agreed to it?', 'Ask the bank to show your consent, and ask for a refund in writing. This happens with insurance and paid cards.'],
+        ['If they say no', 'Complain to the bank first. After 30 days, you can go to the [[/complain-about-bank|RBI Ombudsman]].'],
+      ],
+      avoid: ['Ignoring small cuts. They repeat every month or year.', 'Leaving an old account empty without closing it.', 'Signing forms at the bank without reading them.'],
+      tools: ['percentage', 'gst'], next: ['zero-balance-account', 'stop-auto-payments', 'cheap-government-insurance'],
+    },
+    {
+      id: 'cash-limits', t: 'How much cash can you deposit, take out or accept?', d: 'The limits that matter, and what the tax office sees.', find: 'cash deposit limit savings account 10 lakh income tax notice 2 lakh cash rule 20000 loan pan withdrawal tds cash at home',
+      short: `You may deposit your own honest money. But banks report cash deposits of ${x.inr(1000000)} or more in a year. And you must not accept ${x.inr(200000)} or more in cash from one person in a day or for one deal.`,
+      fig: x.bars([['Cash loan or its repayment', 20000, `Under ${x.inr(20000)}`], ['Accepting cash', 200000, `Under ${x.inr(200000)}`], ['Deposits in a year', 1000000, `Reported from ${x.inr(1000000)}`]], 'The numbers to remember'),
+      body: [
+        ['Putting cash in the bank', `If your cash deposits in savings accounts reach ${x.inr(1000000)} in a financial year, the bank tells the tax office. This is not a tax. But you must be able to show where the money came from.`],
+        ['Splitting it does not help', 'Many small deposits, or using several branches, are also noticed. If the source is honest, one clear deposit with proof is better.'],
+        ['Taking cash out', `The bank may cut tax when you take out more than ${x.inr(10000000)} in a year. The limit is lower if you have not filed tax returns. You can count this tax in your return.`],
+        ['Accepting cash or lending it', [`Do not accept ${x.inr(200000)} or more in cash, even for a wedding, a car or a house. The penalty can be as large as the amount.`, `Give and return loans of ${x.inr(20000)} or more through the bank, even between friends.`]],
+        ['Cash at home', 'There is no fixed limit. But if the tax office asks, you must explain it. Keep bills, withdrawal slips and sale papers.'],
+      ],
+      avoid: ['Depositing someone else’s cash in your account.', 'Taking part of a house price in cash.', 'Ignoring a tax message about a big deposit.'],
+      tools: ['income-tax', 'tds'], next: ['tax-notice', 'tax-on-gifts', 'lent-your-account'], src: [['Income Tax Department', 'https://www.incometaxindia.gov.in/']],
+    },
+    {
+      id: 'joint-bank-account', t: 'Joint bank account: which type should you choose?', d: 'What “either or survivor” really means.', find: 'either or survivor former or survivor jointly husband wife parents account nominee death of one holder',
+      short: 'For most families, “either or survivor” is the easy choice. Any one person can use the account, and if one dies, the other can continue. But either person can also take out all the money.',
+      fig: x.scale([['Most common', 'Either or survivor', 'Any one can use it'], ['For parents', 'Former or survivor', 'The second person only after the first'], ['Most control', 'Jointly', 'Everyone must sign']], 'Three ways to open one'),
+      body: [
+        ['Which one suits you?', ['<b>Husband and wife:</b> either or survivor.', '<b>An older parent who wants control now:</b> former or survivor.', '<b>Money of a group or partners:</b> jointly.']],
+        ['Do you still need a nominee?', 'Yes. The nominee is for the case when all the holders have died. You can now name up to four people.'],
+        ['Who owns the money?', 'The bank pays the person who is left. That does not always make them the legal owner of everything. Other family members can still have a claim, so [[/make-a-will|write a will]] too.'],
+        ['What about tax?', 'The interest normally belongs to the person whose money it is, not half and half. It is simplest if the first name on the account is the person who earned the money.'],
+      ],
+      avoid: ['Adding someone only to “help” with banking. They can take the money.', 'Forgetting to update the account after a divorce or a death.', 'Sharing one card and PIN. Ask for a card for each person.'],
+      tools: [], next: ['nominee', 'money-as-a-couple', 'money-after-death'],
+    },
+    {
+      id: 'bank-locker', t: 'Bank locker: what is safe, and what is not?', d: 'What the bank pays if something is lost, and how to protect yourself.', find: 'locker rent gold jewellery theft fire liability 100 times agreement nominee key lost cash in locker',
+      short: 'If your things are lost because of fire, theft or fraud at the bank, the bank pays at most 100 times the yearly rent. It does not know what is inside, so keep your own list and photos.',
+      fig: x.vs('The bank is responsible', ['Fire or theft at the branch', 'Building collapse', 'Fraud by its staff', '(up to 100 times the yearly rent)'], 'The bank is not', ['Floods, earthquakes and lightning', 'Your own mistake', 'Things you were not allowed to keep']),
+      body: [
+        ['What this means in money', `If the rent is ${x.inr(4000)} a year, the most you can get is ${x.inr(400000)}. If your gold is worth more, ask an insurer about a jewellery cover.`],
+        ['How to protect yourself', ['Take photos and keep bills for everything inside.', 'Keep the list at home, not in the locker.', 'Add a nominee, or open it with a family member.', 'Visit at least once a year. A locker that nobody uses for years can be opened by the bank after notice.', 'Pay the rent on time.']],
+        ['What you must not keep', 'Cash, weapons, drugs, and anything that is illegal or can rot or explode. The agreement you sign says this.'],
+        ['Lost the key?', 'Tell the bank at once in writing. It will call the locker company to open the locker in front of you. You pay for that and for a new lock.'],
+      ],
+      avoid: ['Keeping your only copy of a will in the locker.', 'Thinking that the bank insures what is inside.', 'Being forced to buy an insurance or a big deposit to get a locker.'],
+      tools: ['percentage'], next: ['how-to-buy-gold', 'nominee', 'home-insurance'], src: [['RBI, locker rules', 'https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12146']],
     },
   ],
 });

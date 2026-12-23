@@ -1,10 +1,9 @@
 module.exports = (x) => {
   // Paying a fixed amount on a card that charges 3.5% a month.
-  const card = (pay, owe = 50000) => { let b = owe, n = 0, sum = 0; while (b > 0.5 && n < 600) { b += b * 0.035; const p = Math.min(pay, b); b -= p; sum += p; n++; } return { n, sum, cost: sum - owe }; };
-  const c1 = card(2500), c2 = card(5000), emi = (n) => x.run('emi', { p: 500000, r: 10, n });
+  const emi = (n) => x.run('emi', { p: 500000, r: 10, n });
   const flat = x.run('flat-rate', { p: 300000, r: 8, n: 3 }), pre = x.run('prepay', { p: 3000000, r: 8.5, n: 20, extra: 5000 });
   return {
-    id: 'loans', name: 'Loans and credit', text: 'What borrowing really costs, before you sign.',
+    id: 'loans', name: 'Loans and credit score', text: 'What borrowing really costs, before you sign.',
     topics: [
       {
         id: 'what-is-emi', t: 'What is an EMI?', d: 'What is inside your monthly instalment, and why early payments are mostly interest.', find: 'equated monthly instalment home car loan interest principal tenure',
@@ -30,18 +29,6 @@ module.exports = (x) => {
         ],
         avoid: ['Paying someone who promises to “clean” your score.', 'Settling a loan for less without knowing that it stays on your report.', 'Signing as a guarantor without thinking. If they do not pay, your score falls too.'],
         tools: ['loan-limit', 'emi', 'prepay'], next: ['credit-card-minimum-due', 'what-is-emi', 'loan-apps'], src: [['CIBIL, free yearly report', 'https://www.cibil.com/freecibilscore'], ['RBI', 'https://www.rbi.org.in/']],
-      },
-      {
-        id: 'credit-card-minimum-due', t: 'What happens if you pay only the minimum due?', d: 'Why a small card payment can keep you in debt for years.', find: 'credit card bill interest minimum amount due debt trap',
-        short: 'You avoid a late fee, but interest runs on the rest at a very high rate. New purchases also lose their interest-free days. Pay the full bill whenever you can.',
-        fig: x.bars([[`${x.inr(2500)} a month`, c1.cost, `${x.inr(c1.cost)} interest, ${c1.n} months`], [`${x.inr(5000)} a month`, c2.cost, `${x.inr(c2.cost)} interest, ${c2.n} months`], ['Full bill now', 0, 'No interest']], `Paying off a ${x.inr(50000)} card bill at 3.5% a month`),
-        body: [
-          ['An example', `You owe ${x.inr(50000)} and stop using the card. At 3.5% a month, the first month’s interest is ${x.inr(1750)}. If you pay ${x.inr(2500)}, only ${x.inr(750)} goes towards the bill. It would take ${c1.n} months to finish, and you would pay ${x.inr(c1.cost)} in interest. GST on the interest would add more.`],
-          ['How to get out', ['Stop using the card until it is paid off.', 'Pay as much as you can above the minimum, every month.', 'Ask the bank to turn the bill into EMIs, and compare the rate and fee. It is often lower than card interest.', 'If you have several cards, clear the one with the highest rate first.']],
-          ['How to use a card well', 'Set up auto-pay for the <b>total</b> amount due, not the minimum. Then a card costs you nothing extra and helps your credit score.'],
-        ],
-        avoid: ['Taking cash from an ATM with a credit card. Interest usually starts on the same day.', 'Thinking “minimum due” means the bill is settled.', 'Paying one card with another.'],
-        tools: ['emi', 'percentage', 'prepay'], next: ['credit-score', 'repay-or-invest', 'monthly-budget'],
       },
       {
         id: 'flat-or-reducing', t: 'Flat or reducing interest rate?', d: 'Why an 8% flat rate can really cost you almost double.', find: 'flat rate car bike loan real interest effective rate',
@@ -102,18 +89,6 @@ module.exports = (x) => {
         ],
         avoid: ['Signing blank papers.', 'Signing at a family function or in a hurry.', 'Giving your house papers as security for another person’s business.'],
         tools: ['emi', 'loan-limit'], next: ['credit-score', 'loan-rejected', 'what-is-emi'],
-      },
-      {
-        id: 'close-credit-card', t: 'How to close a credit card', d: 'Close it cleanly, so no fee or bad mark comes later.', find: 'cancel credit card closure annual fee rbi 7 days 500 per day cibil unused card',
-        short: `Pay everything, use your points, then ask the bank in writing to close it. RBI says the bank must do it within 7 working days. If it is late, it owes you ${x.inr(500)} for each day.`,
-        fig: x.flow([['Pay it to zero', 'With EMIs and small dues'], ['Use the points', 'They may be lost'], ['Ask in writing', 'App, email or phone'], ['Get proof', 'A closing message or letter']], 'A clean closing'),
-        body: [
-          ['Before you ask', ['Stop subscriptions and bills that this card pays.', 'Wait for the last statement. A small amount can still come.', 'If the yearly fee is the only problem, ask the bank to remove it or give you a free card.']],
-          ['Will my credit score fall?', 'It can fall a little for some time, because your total limit gets smaller. If you have a few cards, close a newer one and keep the oldest. Do not close a card just before you ask for a home loan.'],
-          ['After it is closed', 'Cut the card through the chip. After a month or two, look at your free credit report. The card should show as closed, with zero due.'],
-        ],
-        avoid: ['Just cutting the card. The account stays open, and the fee still comes.', 'Leaving ₹20 unpaid. Late fees grow on it.', 'Keeping a card you never use and never check.'],
-        tools: ['percentage'], next: ['credit-card-minimum-due', 'credit-score', 'complain-about-bank'], src: [['RBI, card FAQs', 'https://www.rbi.org.in/Scripts/FAQView.aspx?Id=167']],
       },
       {
         id: 'after-loan-closed', t: 'Loan finished? Papers you must collect', d: 'What to ask for after the last EMI.', find: 'noc no dues certificate home loan closed property papers return cibil hypothecation car loan rc',
