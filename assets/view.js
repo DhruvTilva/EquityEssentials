@@ -61,6 +61,7 @@
 <li><strong>No account.</strong> Open a tool and use it.</li></ul>
 <h2>How we keep the numbers right</h2>
 <p>Tax rates and limits come from official pages where possible, and tools that depend on them link to the main ones. Some rates update automatically. We update the others by hand.</p>
+<p>Rates change often, and at different times in each country. We try our best, but some numbers may be out of date.</p>
 <p>Every answer is an estimate. Your own case may have rules that a simple tool does not know, so check with the official page or an adviser before a big decision.</p>
 <h2>Your numbers stay with you</h2>
 <p>What you type is saved only in your own browser. We never receive it. Read the <a href="${V.base}../privacy/">privacy policy</a>.</p>
@@ -86,7 +87,7 @@
   const related = (t) => [...new Set([...t.rel, ...CO.home, 'average', 'lumpsum'])].filter((id) => id !== t.id).map(byId).filter(Boolean).slice(0, 3);
   const tool = (t) => `<section class="band tool"><div class="head">${icon(t.icon, t.cat)}<div><h1>${esc(t.name)}</h1><p>${esc(t.d)}</p></div></div><p class="about">${esc(t.about)}</p>
       <div class="calc"><form class="form" autocomplete="off"></form><div class="out"></div></div>
-      <div class="notes"><div><h2>Watch out</h2><p>${esc(t.watch)}</p></div><div><h2>How it is worked out</h2><p>${esc(t.how)}</p>${EE.SRC?.[t.id] ? `<p class="src">Check it yourself: ${EE.SRC[t.id].map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')}</p>` : ''}</div></div>
+      <div class="notes"><div><h2>Watch out</h2><p>${esc(t.watch)}</p></div><div><h2>How it is worked out</h2><p>${esc(t.how)}</p>${EE.SRC?.[t.id] ? `<p class="src">Rates can change. Check the official page before you decide: ${EE.SRC[t.id].map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')}</p>` : ''}</div></div>
       <h2 class="next">Try next</h2><ul class="cards three-up">${related(t).map((r) => `<li><a href="${V.url(r.id)}">${icon(r.icon, r.cat)}<b>${esc(r.name)}</b><span>${esc(r.d)}</span></a></li>`).join('')}</ul></section>`;
   // Pages that are only text: id → HTML.
   const TEXT = {
