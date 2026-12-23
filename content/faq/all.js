@@ -68,5 +68,45 @@ module.exports = (x) => {
       ['What counts as a need?', 'Things you cannot skip: your home, food, power, transport to work, insurance and the minimum payment on debts.'],
       ['What if nothing is left at the end of the month?', 'Start with the biggest bills, not the small treats. Then move a small amount to savings on the day you are paid, before you can spend it.'],
     ],
+    'job-offer': [
+      ['How do I compare two job offers?', 'Take the pay after tax, add the money the employer puts away for you, and subtract what the job costs you each month. Then divide by the hours you give, travel included. The offer with the bigger salary does not always win.'],
+      ['Is a higher salary worth a longer trip to work?', 'Look at the pay for each hour. One more hour of travel each day is about 230 hours a year, or almost six working weeks.'],
+      ['What should I ask before I say yes?', 'Ask how the bonus was paid in the last two years, how many paid days off you get, how often pay is reviewed and what happens if you leave early. Get the answers in writing.'],
+    ],
+    'pay-or-invest': [
+      ['Is it better to pay off a loan early or invest?', 'Compare two numbers: the loan rate and the return you expect after tax. Paying off the loan is a sure gain. Investing can give more, but it can also lose money.'],
+      ['Can I do both?', 'Yes, and many people do. Half to the loan and half to investments gives you a sure saving and a chance to grow. It also keeps some money within reach.'],
+      ['What should come first?', 'First a small emergency fund, then credit cards and other expensive debts, then any money your employer adds for retirement. Only after that does this question matter.'],
+    ],
+    'goal-date': [
+      ['How can I reach my goal faster?', `Adding more each month helps most in the first years. A higher return helps too, but it brings more risk and nobody can promise it. Use the tool to see what ${m(c === 'in' ? 2000 : 50)} more a month changes.`],
+      ['Why is the last part so much faster than the first?', 'At the start only your own money does the work. Later the growth of earlier years also grows, so each step takes less time.'],
+      ['Which return should I use?', 'Use what your savings account pays for money you need soon. For shares over ten years or more, use a careful number, and look at a lower one too.'],
+    ],
+    'car-cost': [
+      ['What is the biggest cost of a car?', 'For most new cars it is the loss of value, not the fuel. You feel it only on the day you sell. A car that is two or three years old loses less.'],
+      ['How can I lower the cost of my car?', 'Keep it for longer, buy a used one, compare insurance every year and pay a bigger part at the start. Each year you keep the car after the loan ends is much cheaper.'],
+      ['Is it cheaper to use taxis?', 'It can be if you drive little. The tool shows the distance from which your own car becomes the cheaper choice.'],
+    ],
+    'lease-or-buy': [
+      ['Is it better to lease or buy a car?', 'Buying is usually cheaper if you keep the car for many years after the loan ends. Leasing can be fair if you want a new car every three years and drive a normal distance.'],
+      ['Why is the lease payment lower?', 'You pay only for the value the car loses while you use it, plus interest. With a loan you pay for the whole car, but it belongs to you.'],
+      ['What costs come at the end of a lease?', 'Extra distance, damage beyond normal use and sometimes a return fee. Take photos before you give the car back.'],
+    ],
+    emergency: [
+      ['How many months should an emergency fund cover?', 'Three months can be enough if two people at home have steady jobs. Six is safer with one income. If your income changes a lot, aim for nine to twelve.'],
+      ['Should I invest my emergency fund?', 'No. You may need it on the day when shares are down. Keep it in a savings account that you can reach within a day.'],
+      ['What if I can save only a little?', 'Start with one month of costs. Even a small amount keeps a repair or a doctor’s bill off your credit card.'],
+    ],
+    delay: [
+      ['Is it too late to start investing?', 'No. The best day was years ago, but the next best is today. If you have less time, a higher monthly amount can make up for it.'],
+      ['Should I wait until prices fall?', 'Nobody knows when that will be. Investing the same amount every month means you buy more when prices are low, without guessing.'],
+      ['Should I invest if I have debts?', 'Pay off cards and other expensive loans first. For a cheap loan, you can do both.'],
+    ],
+    fire: [
+      ['How much money do I need to retire early?', 'A common rule is 25 times what you spend in a year, which means you use 4% each year. For a very long retirement, 30 times is safer.'],
+      ['What helps more: earning more or spending less?', 'Spending less works twice. You invest more every month, and you also need a smaller amount in the end.'],
+      ['Does my home count?', 'Not as money you can live on, unless you sell it or rent it out. But a home without a loan lowers what you spend, so you need less.'],
+    ],
   };
 };

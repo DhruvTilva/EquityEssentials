@@ -42,5 +42,15 @@ module.exports = (x) => {
       ['Does refinancing hurt my credit score?', 'A little, for a short time, because lenders check your credit. Checks for the same kind of loan within a few weeks usually count as one.'],
       ['Why can a lower payment still cost more?', 'A new 30-year loan starts the clock again. You pay less each month, but for longer. Look at the total saved, not only the monthly amount.'],
     ],
+    'self-employed': [
+      ['How much should I set aside for 1099 taxes?', 'Many people keep 25% to 30% of each payment. The real part depends on your costs, your state and other income, so use the tool for a better number.'],
+      ['What is the self-employment tax?', 'It is Social Security and Medicare for people without an employer: 15.3% on 92.35% of your profit. You pay it even if you owe no income tax.'],
+      ['When are quarterly taxes due?', 'Usually on 15 April, 15 June, 15 September and 15 January. If you pay too little during the year, the IRS can add a penalty.'],
+    ],
+    college: [
+      ['How much should I save for college each month?', 'Many families plan to pay about a third from savings, a third from income at that time and a third from aid and loans. Choose the part you want to pay, and the tool gives the monthly amount.'],
+      ['What if my child does not go to college?', 'You can name another family member for the 529 plan. After 15 years, some of the money can also move to a Roth IRA for your child, within limits.'],
+      ['Does a 529 plan hurt financial aid?', 'A little. A parent’s 529 plan counts for at most about 5.64% of its value each year, which is much less than money in the child’s own name.'],
+    ],
   };
 };

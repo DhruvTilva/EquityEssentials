@@ -53,7 +53,7 @@ module.exports = (x) => {
           ['How much is safe to borrow?', 'Look at the usual first salary after this course, not the highest one in the brochure. The EMI should stay under about a quarter of the take-home pay.'],
         ],
         avoid: ['Borrowing for a college without checking its approval and real job results.', 'Ignoring the bank’s letters during the course.', 'Missing EMIs. The parent who signed with you is also hurt.'],
-        tools: ['simple-interest', 'emi', 'loan-limit'], next: ['scholarships', 'loan-guarantor', 'credit-score'], src: [['PM-Vidyalaxmi', 'https://pmvidyalaxmi.co.in/']],
+        tools: ['education-loan', 'simple-interest', 'emi'], next: ['scholarships', 'loan-guarantor', 'credit-score'], src: [['PM-Vidyalaxmi', 'https://pmvidyalaxmi.co.in/']],
       },
       {
         id: 'wedding-cost', t: 'How to pay for a wedding without big debt', d: 'Set a limit, save early and know what a loan costs.', find: 'shaadi marriage loan expenses budget wedding personal loan gold savings',

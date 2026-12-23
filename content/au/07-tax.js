@@ -92,7 +92,7 @@ module.exports = (x) => {
           ['Only a hobby?', 'Selling your old things or a few things that you made is usually not taxed.'],
         ],
         avoid: ['Paying a website to get an ABN.', 'Working on an ABN when you are really an employee. You lose super and leave.'],
-        tools: ['take-home', 'gst'], next: ['tax-bill', 'what-can-i-claim', 'employee-or-contractor'], src: [['ATO: Side hustles', T + 'income-deductions-offsets-and-records/income-you-must-declare/side-hustles']],
+        tools: ['self-employed', 'take-home', 'gst'], next: ['tax-bill', 'what-can-i-claim', 'employee-or-contractor'], src: [['ATO: Side hustles', T + 'income-deductions-offsets-and-records/income-you-must-declare/side-hustles']],
       },
       {
         id: 'study-loan-tax', t: 'When do I pay back my HECS or HELP loan?', d: 'It starts at a certain income.', find: 'hecs help loan repayment threshold 2026-27 how much indexation june 1 voluntary payment 20 percent cut',
@@ -103,7 +103,7 @@ module.exports = (x) => {
           ['Should I pay extra?', 'Usually pay cards and car loans first. If you do pay, do it well before 1 June. A lender may look at the loan when you want a home, so ask first.'],
         ],
         avoid: ['Forgetting to tell a new employer. You get a big bill at tax time.', 'Moving overseas without telling the tax office. You still pay.'],
-        tools: ['take-home'], next: ['pay-for-study', 'tax-bill', 'get-ready-home-loan'], src: [['ATO: Study loan rates', A + 'tax-rates-and-codes/study-and-training-support-loans-rates-and-repayment-thresholds']],
+        tools: ['help-debt', 'take-home'], next: ['pay-for-study', 'tax-bill', 'get-ready-home-loan'], src: [['ATO: Study loan rates', A + 'tax-rates-and-codes/study-and-training-support-loans-rates-and-repayment-thresholds']],
       },
       {
         id: 'medicare-surcharge', t: 'What is the Medicare levy surcharge?', d: 'An extra tax if you earn more and have no hospital cover.', find: 'medicare levy surcharge threshold 2026-27 single family avoid hospital cover excess days',

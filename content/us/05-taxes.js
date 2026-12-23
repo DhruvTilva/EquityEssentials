@@ -122,7 +122,7 @@ module.exports = (x) => {
           ['Sold your old sofa online?', 'Selling used things for less than you paid is not income. Selling for profit is.'],
         ],
         avoid: ['Thinking that no form means no tax. All profit counts.', 'Mixing personal and work spending in one account.', 'Counting the drive from home to a regular job.'],
-        tools: ['take-home', 'pay-rate', 'budget'], next: ['w2-or-1099', 'cannot-pay-taxes', 'form-w4'], src: [['IRS: Gig work', 'https://www.irs.gov/businesses/gig-economy-tax-center'], ['IRS: Estimated tax', 'https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes']],
+        tools: ['self-employed', 'take-home', 'pay-rate'], next: ['w2-or-1099', 'cannot-pay-taxes', 'form-w4'], src: [['IRS: Gig work', 'https://www.irs.gov/businesses/gig-economy-tax-center'], ['IRS: Estimated tax', 'https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes']],
       },
       {
         id: 'tax-refund-late', t: 'Where is my tax refund?', d: 'How long it takes, and what to do when it stops.', find: 'wheres my refund status delayed irs 21 days direct deposit paper check cp53e amended',

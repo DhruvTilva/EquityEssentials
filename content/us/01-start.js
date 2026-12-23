@@ -37,7 +37,7 @@ module.exports = (x) => {
           ['Used it? Good.', 'That is what it is for. Pause extra investing and fill it again.'],
         ],
         avoid: ['Investing it in shares. They can fall just when you lose your job.', 'Waiting until all debt is gone before you save the first $1,000.', 'Keeping it in the account you spend from.'],
-        tools: ['budget', 'goal'], next: ['high-yield-savings', 'pay-debt-or-save', 'lost-your-job'],
+        tools: ['emergency', 'budget', 'goal'], next: ['high-yield-savings', 'pay-debt-or-save', 'lost-your-job'],
       },
       {
         id: 'pay-debt-or-save', t: 'Should I pay off debt or save first?', d: 'Compare the interest you pay with the interest you earn.', find: 'debt vs savings invest or pay off loan priority which first',

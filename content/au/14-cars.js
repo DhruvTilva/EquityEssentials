@@ -34,7 +34,7 @@ module.exports = (x) => {
           ['Electric?', 'It is cheaper to run if you can charge at home. Compare the price of insurance too.'],
         ],
         avoid: ['Missing a service. It can end the warranty.', 'Letting registration run out. The fine is large, and your insurance may not pay.'],
-        tools: ['budget', 'loan'], next: ['car-insurance', 'car-loans', 'make-a-budget'], src: [['Moneysmart: Buying a car', M + 'buying-a-car']],
+        tools: ['car-cost', 'budget', 'loan'], next: ['car-insurance', 'car-loans', 'make-a-budget'], src: [['Moneysmart: Buying a car', M + 'buying-a-car']],
       },
       {
         id: 'car-insurance', t: 'Which car insurance do I need?', d: 'CTP does not pay for damage to cars.', find: 'car insurance ctp third party comprehensive difference cheaper compare agreed value excess young driver',

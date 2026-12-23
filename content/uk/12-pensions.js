@@ -15,7 +15,7 @@ module.exports = (x) => {
           ['It does not come by itself', 'You must claim it. If you wait, it grows by about 5.8% for each year.'],
         ],
         avoid: ['Thinking that your partner’s years count for you.', 'Forgetting that it is taxable income.'],
-        tools: ['retirement'], next: ['state-pension-gaps', 'pension-credit', 'how-much-to-retire'], src: [['GOV.UK: State Pension forecast', 'https://www.gov.uk/check-state-pension'], ['GOV.UK: State Pension age', 'https://www.gov.uk/state-pension-age']],
+        tools: ['state-pension', 'retirement'], next: ['state-pension-gaps', 'pension-credit', 'how-much-to-retire'], src: [['GOV.UK: State Pension forecast', 'https://www.gov.uk/check-state-pension'], ['GOV.UK: State Pension age', 'https://www.gov.uk/state-pension-age']],
       },
       {
         id: 'state-pension-gaps', t: 'Should I pay for missing National Insurance years?', d: 'Often a great deal, but not for everyone.', find: 'buy missing national insurance years voluntary contributions class 3 gaps six years worth it',
@@ -27,7 +27,7 @@ module.exports = (x) => {
           ['Time limit', 'You can usually go back six years. The last day is 5 April each year.'],
         ],
         avoid: ['Paying when you are young. You probably have many years ahead.', 'Paying when you will get Pension Credit anyway.'],
-        tools: ['retirement'], next: ['state-pension', 'child-benefit-explained', 'carers'], src: [['GOV.UK: Voluntary contributions', 'https://www.gov.uk/voluntary-national-insurance-contributions']],
+        tools: ['state-pension', 'retirement'], next: ['state-pension', 'child-benefit-explained', 'carers'], src: [['GOV.UK: Voluntary contributions', 'https://www.gov.uk/voluntary-national-insurance-contributions']],
       },
       {
         id: 'workplace-pension', t: 'Should I stay in my workplace pension?', d: 'Leaving it means refusing part of your pay.', find: 'auto enrolment opt out workplace pension 5% 3% employer contribution tax relief is it worth it nest salary sacrifice',

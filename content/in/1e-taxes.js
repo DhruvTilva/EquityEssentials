@@ -45,7 +45,7 @@ module.exports = (x) => {
           ['Legal ways to pay less', ['Buy another home one year before or two years after the sale, or build one within three years.', 'Put up to ₹50 lakh of the profit into special government bonds within six months.', 'If you have not bought yet when your return is due, keep the money in a “Capital Gains Account” at a bank.']],
         ],
         avoid: ['Taking part of the price in cash. Both sides can be punished.', 'Spending the profit before you know the tax.', 'Losing the old bills and papers.'],
-        tools: ['percentage', 'income-tax', 'inflation'], next: ['file-tax-return', 'tax-on-gifts', 'what-is-tds'], more: 'For a sale this big, an hour with a chartered accountant before you sign usually pays for itself.', src: [['Income Tax Department', 'https://www.incometax.gov.in/']],
+        tools: ['property-sale', 'percentage', 'income-tax'], next: ['file-tax-return', 'tax-on-gifts', 'what-is-tds'], more: 'For a sale this big, an hour with a chartered accountant before you sign usually pays for itself.', src: [['Income Tax Department', 'https://www.incometax.gov.in/']],
       },
       {
         id: 'save-tax-legally', t: 'How can you save income tax legally?', d: 'What still works in the new regime, and what needs the old one.', find: 'save tax 80c 80d nps deduction new regime tax saving options investment proof march',

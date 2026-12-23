@@ -75,7 +75,7 @@
   const provinces = (i) => Object.fromEntries(Object.entries(PROV).map(([k, p]) => [k, { free: p[1 + i], bands: B(p[2 + i] || p[2]) }]));
 
   const MORE = {
-    us: { states, insure: INSURE, wageBase: { 2026: 184500, 2027: 192300 }, fica: { ss: 6.2, medicare: 1.45, extra: 0.9 } },
+    us: { states, insure: INSURE, wageBase: { 2026: 184500, 2027: 192300 }, fica: { ss: 6.2, medicare: 1.45, extra: 0.9 }, qbi: 20 },
     ca: {
       child: { under: 8157, over: 6883, from: 38237, to: 82847 },
       names: Object.fromEntries(Object.entries(PROV).map(([k, p]) => [k, p[0]])),
@@ -85,16 +85,17 @@
       },
       sales: { ab: 5, bc: 12, mb: 12, nb: 15, nl: 15, ns: 14, nt: 5, nu: 5, on: 13, pe: 15, qc: 14.975, sk: 11, yt: 5 },
       land: { toronto: B('55000:0.5 250000:1 400000:1.5 2000000:2 3000000:2.5 4000000:4.4 5000000:5.45 10000000:6.5 20000000:7.55 :8.6'), on: B('55000:0.5 250000:1 400000:1.5 2000000:2 :2.5'), bc: B('200000:1 2000000:2 3000000:3 :5'), mb: B('30000:0 90000:0.5 150000:1 200000:1.5 :2'), qc: B('64400:0.5 322600:1 :1.5'), montreal: B('64400:0.5 322600:1 552300:1.5 1104700:2 2136500:2.5 3113000:3.5 :4'), nb: B(':1'), ns: B(':1.5'), pe: B(':1'), nl: B(':0.4'), sk: B(':0.4'), ab: B(':0.1') },
+      eiPay: { share: 55, long: 33 }, resp: { share: 20, year: 500, life: 7200, most: 50000, low: 58523, high: 117045 },
       stress: { floor: 5.25, add: 2 }, cppRule: { free: 3500, second: 4 }, down: { low: 500000, high: 1500000 },
       first: { on: 4000, toronto: 4475, bc: 8000, bcFrom: 835000, bcTo: 860000, newFrom: 1100000, newTo: 1150000 }, premium: [[80, 0], [85, 2.8], [90, 3.1], [95, 4]],
     },
     uk: {
       home: { england: B('125000:0 250000:2 925000:5 1500000:10 :12'), first: B('300000:0 500000:5'), more: 5, scotland: B('145000:0 250000:2 325000:5 750000:10 :12'), scotFirst: 175000, scotMore: 8, wales: B('225000:0 400000:6 750000:7.5 1500000:10 :12'), walesMore: B('180000:5 250000:8.5 400000:10 750000:12.5 1500000:15 :17') },
       child: { first: 27.05, next: 17.9, from: 60000, to: 80000 }, estate: { free: 325000, home: 175000, rate: 40, taper: 2000000 },
-      leave: { week: 751, years: 20 }, vat: { main: 20, low: 5 },
+      leave: { week: 751, years: 20 }, self: [6, 2], baby: { week: 194.32, least: 129, share: 90 }, statePension: { week: 241.3, years: 35, least: 10, buy: 18.4 }, vat: { main: 20, low: 5 },
     },
     au: {
-      help: { from: 69528, mid: 129717, top: 186050 }, offset: { max: 700, from: 37500, mid: 45000 }, helpRate: [15, 17, 10], gst: 10, buffer: 3, first: { nsw: [800000, 1000000], vic: [600000, 750000], qld: [700000, 800000], qldOff: 17350, wa: [600000, 800000], waRate: 16.15 }, leave: { base: 13598, year: 6801 },
+      small: { share: 16, max: 1000 }, helpGrow: 2.8, help: { from: 69528, mid: 129717, top: 186050 }, offset: { max: 700, from: 37500, mid: 45000 }, helpRate: [15, 17, 10], gst: 10, buffer: 3, first: { nsw: [800000, 1000000], vic: [600000, 750000], qld: [700000, 800000], qldOff: 17350, wa: [600000, 800000], waRate: 16.15 }, leave: { base: 13598, year: 6801 },
       duty: {
         nsw: B('18000:1.25 38000:1.5 103000:1.75 387000:3.5 1290000:4.5 3870000:5.5 :7'), vic: B('25000:1.4 130000:2.4 960000:6 :6.5'), vicHome: B('25000:1.4 130000:2.4 440000:5 :6'),
         qld: B('5000:0 75000:1.5 540000:3.5 1000000:4.5 :5.75'), qldHome: B('350000:1 540000:3.5 1000000:4.5 :5.75'), wa: B('120000:1.9 150000:2.85 360000:3.8 725000:4.75 :5.15'),
@@ -153,16 +154,17 @@
   }
 
   /* ---------- Canada ---------- */
-  function caPay({ year, salary, prov, give = 0 }) {
+  // own: self-employed, so both halves of CPP are due, half of it is deducted, and there is no EI.
+  function caPay({ year, salary, prov, give = 0, own = false }) {
     const P = WORLD.ca.pay[year], Q = prov === 'qc', F = WORLD.ca.income[year], rrsp = Math.min(salary * pct(give), WORLD.ca.rrsp[year]);
     const [rate, first, second] = P.cpp, all = Q ? P.qpp : rate, earn = Math.max(0, Math.min(salary, first) - WORLD.ca.cppRule.free), extra2 = Math.max(0, Math.min(salary, second) - first) * pct(WORLD.ca.cppRule.second);
     const cpp = earn * pct(all) + extra2, core = earn * pct(all - 1), more = earn * 0.01 + extra2;
-    const ei = Math.min(salary, P.ei[1]) * pct(Q ? P.eiQc : P.ei[0]), parent = Q ? Math.min(salary, P.qpip[1]) * pct(P.qpip[0]) : 0;
-    const income = Math.max(0, salary - rrsp - more), slide = Math.min(1, Math.max(0, (income - F[2][0]) / (F[3][0] - F[2][0]))), free = P.free[0] - (P.free[0] - P.free[1]) * slide;
-    let fed = Math.max(0, bandTax(F, income) - pct(F[0][1]) * (free + core + ei + parent + Math.min(P.job, salary)));
+    const ei = own ? 0 : Math.min(salary, P.ei[1]) * pct(Q ? P.eiQc : P.ei[0]), parent = Q ? Math.min(salary, P.qpip[1]) * pct(P.qpip[0]) * (own ? 1.777 : 1) : 0, job = own ? 0 : P.job;
+    const income = Math.max(0, salary - rrsp - more - (own ? core + more : 0)), slide = Math.min(1, Math.max(0, (income - F[2][0]) / (F[3][0] - F[2][0]))), free = P.free[0] - (P.free[0] - P.free[1]) * slide;
+    let fed = Math.max(0, bandTax(F, income) - pct(F[0][1]) * (free + core + ei + parent + Math.min(job, salary)));
     if (Q) fed *= 0.835;
     const R = P.prov[prov], low = pct(R.bands[0][1]);
-    let off = prov === 'yt' ? free + P.job : prov === 'mb' ? R.free * (1 - Math.min(1, Math.max(0, (income - 200000) / 200000))) : R.free;
+    let off = prov === 'yt' ? free + job : prov === 'mb' ? R.free * (1 - Math.min(1, Math.max(0, (income - 200000) / 200000))) : R.free;
     let tax = Math.max(0, bandTax(R.bands, Q ? Math.max(0, income - Math.min(1450, salary * 0.06)) : income) - low * (off + (Q ? 0 : core + ei)));
     if (prov === 'on') {
       tax += Math.max(0, tax - P.surtax[0]) * 0.2 + Math.max(0, tax - P.surtax[1]) * 0.36;
@@ -171,7 +173,7 @@
       tax += A <= 20000 ? 0 : A <= 36000 ? step(20000, 0, 300, 0.06) : A <= 48000 ? step(36000, 300, 450, 0.06) : A <= 72000 ? step(48000, 450, 600, 0.25) : A <= 200000 ? step(72000, 600, 750, 0.25) : step(200000, 750, 900, 0.25);
     }
     if (prov === 'bc') tax -= Math.min(tax, Math.max(0, 690 - Math.max(0, income - 25570) * 0.0356));
-    return { fed, prov: tax, cpp, ei: ei + parent, rrsp, net: salary - rrsp - fed - tax - cpp - ei - parent };
+    return { fed, prov: tax, cpp: cpp * (own ? 2 : 1), ei: ei + parent, rrsp, net: salary - rrsp - fed - tax - cpp * (own ? 2 : 1) - ei - parent };
   }
   function landTax({ place, price, first, fresh }) {
     const L = WORLD.ca.land, H = WORLD.ca.first, on = place === 'toronto' ? 'on' : place, tax = bandTax(L[on], price); let city = 0, off = 0;
@@ -275,6 +277,75 @@
     return { pay: monthly(loan, rate, years * 12), next, interest, atChange, months: Math.ceil((k / P) * 12 - 1e-9), points, monthAt: (target) => (list.findIndex((b) => b <= target) + 1) * (12 / P) };
   }
 
-  const api = { homeLoan, caFee, childUk, childCa, estateTax, rmd, auRedundancy, stateTax, usPay, insurance, ssShare, cppShare, claim, evenAge, monthly, refinance, caPay, landTax, caMinDown, caAfford, homeTax, redundancy, auPay, auDuty, auAfford, usAfford, cardPayoff, rentOrBuy, payRate, salesTax };
+  /* ---------- working for yourself ---------- */
+  function usSelf({ year, status, profit, state }) {
+    const U = WORLD.us, Y = U.years[year], base = profit * 0.9235, wage = U.wageBase[year] || Math.max(...Object.values(U.wageBase)), on = base >= 400 ? 1 : 0;
+    const ss = on * Math.min(base, wage) * pct(U.fica.ss * 2), care = on * base * pct(U.fica.medicare * 2), half = (ss + care) / 2, extra = Math.max(0, base - U.niit[status]) * pct(U.fica.extra);
+    // The 20% business deduction shrinks above the limit where the 32% band starts.
+    const income = profit - half, left = Math.max(0, income - Y.deduction[status]), top = Y.income[status][3], qbi = pct(U.qbi) * Math.min(income, left) * (1 - Math.min(1, Math.max(0, (left - top) / (status === 'joint' ? 150000 : 75000))));
+    const fed = bandTax(usBands(year, status), left - qbi), st = stateTax(state, status, income, fed, year), self = ss + care + extra;
+    return { self, fed, state: st, qbi, tax: self + fed + st, net: profit - self - fed - st };
+  }
+  function ukSelf({ profit, loan, pg, scot }) {
+    const K = WORLD.uk.work.ni, S = WORLD.uk.self, t = W.takeHome({ salary: profit, pension: 0, how: 'net', loan, pg, scot }), ni = Math.max(0, Math.min(profit, K[1]) - K[0]) * pct(S[0]) + Math.max(0, profit - K[1]) * pct(S[1]);
+    return { tax: t.tax, ni, loan: t.loan, all: t.tax + ni + t.loan, net: profit - t.tax - ni - t.loan };
+  }
+  function auSelf({ profit, debt }) {
+    const A = WORLD.au, t = auPay({ salary: profit, inside: false, debt }), off = Math.min(t.tax, A.small.max, bandTax(A.income, profit) * pct(A.small.share)), tax = t.tax - off;
+    return { tax, off, medicare: t.medicare, loan: t.loan, all: tax + t.medicare + t.loan, net: profit - tax - t.medicare - t.loan };
+  }
+
+  /* ---------- family and later life ---------- */
+  function babyPay({ pay, how }) {
+    const B = WORLD.uk.baby, week = pay / 52, most = week * pct(B.share), flat = Math.min(B.week, most);
+    return { week, first: how === 'smp' ? most : flat, flat, total: how === 'smp' ? 6 * most + 33 * flat : 39 * flat, usual: week * 52 };
+  }
+  function statePension({ have, more }) {
+    const S = WORLD.uk.statePension, at = (n) => (n < S.least ? 0 : (S.week * Math.min(n, S.years)) / S.years), all = have + more;
+    return { week: at(all), now: at(have), years: Math.min(all, S.years), gap: Math.max(0, S.years - all), each: S.week / S.years };
+  }
+  function eiBenefit({ pay, year, kind, weeks }) {
+    const P = WORLD.ca.pay[year], E = WORLD.ca.eiPay, r = kind === 'long' ? E.long : E.share, week = (Math.min(pay, P.ei[1]) * pct(r)) / 52, first = (Math.min(pay, P.ei[1]) * pct(E.share)) / 52;
+    // Fifteen weeks for the mother at the usual rate, then the parent's weeks for one parent.
+    const parts = kind === 'baby' ? [[50, first]] : kind === 'long' ? [[15, first], [61, week]] : [[kind === 'sick' ? 26 : weeks, week]];
+    return { week: parts.at(-1)[1], first, weeks: parts.reduce((a, [n]) => a + n, 0), total: parts.reduce((a, [n, w]) => a + n * w, 0), most: (P.ei[1] * pct(r)) / 52, capped: pay > P.ei[1] };
+  }
+  // Grants for each calendar year up to the one in which the child turns 17. Unused grant room is carried forward, one extra year at a time.
+  function resp({ age, month, saved, rate, extra }) {
+    const G = WORLD.ca.resp, i = pct(rate) / 12; let put = saved, got = Math.min(saved * pct(G.share), G.year * age), room = G.year * age - got, bal = saved + got; got = Math.min(got, G.life);
+    const points = [{ year: age, value: bal, invested: put }], start = got;
+    for (let y = age; y < 18; y++) {
+      room += G.year; const add = Math.min(month * 12, G.most - put), grant = Math.min(add * pct(G.share), G.year * 2, room, G.life - got), low = Math.min(Math.min(add, 500) * pct(extra), G.life - got - grant);
+      room -= grant; got += grant + low; put += add;
+      for (let m = 0; m < 12; m++) bal = bal * (1 + i) + (add + grant + low) / 12;
+      points.push({ year: y + 1, value: bal, invested: put });
+    }
+    return { value: bal, put, got, coming: got - start, points };
+  }
+  const RRIF = [5.28, 5.4, 5.53, 5.67, 5.82, 5.98, 6.17, 6.36, 6.58, 6.82, 7.08, 7.38, 7.71, 8.08, 8.51, 8.99, 9.55, 10.21, 10.99, 11.92, 13.06, 14.49, 16.34, 18.79, 20];
+  const rrifShare = (age) => (age < 71 ? 100 / (90 - age) : RRIF[Math.min(age, 95) - 71]);
+  function rrif({ balance, age, rate }) {
+    const rows = []; let bal = balance;
+    for (let a = age; a <= Math.max(age + 9, 95); a++) { const out = bal * pct(rrifShare(a)); rows.push({ age: a, share: rrifShare(a), start: bal, out }); bal = (bal - out) * (1 + pct(rate)); }
+    return { out: rows[0].out, share: rows[0].share, rows };
+  }
+
+  /* ---------- Australia: rental home and study loan ---------- */
+  function auRental({ rent, empty, loan, rate, costs, paper, salary }) {
+    const got = rent * (52 - empty), interest = loan * pct(rate), cash = got - interest - costs, result = cash - paper, due = (x) => { const t = auPay({ salary: Math.max(0, x), inside: false, debt: false }); return t.tax + t.medicare; };
+    const tax = due(salary + result) - due(salary);
+    return { got, interest, cash, result, tax, after: cash - tax, later: result < 0 ? cash : cash - tax };
+  }
+  // Each year the debt grows with prices on 1 June, and then the year's repayment is taken off. Pay limits rise by the same rate as pay.
+  function helpDebt({ debt, salary, raise, grow, extra }) {
+    let bal = debt, paid = 0, grown = 0, y = 0; const points = [{ year: 0, bal }], first = auPay({ salary, inside: false, debt: true }).loan;
+    while (bal > 0.5 && y < 50) {
+      const add = bal * pct(grow), due = auPay({ salary, inside: false, debt: true }).loan * (1 + pct(raise)) ** y, p = Math.min(bal + add, due + extra);
+      grown += add; bal += add - p; paid += p; y++; points.push({ year: y, bal: Math.max(0, bal) });
+    }
+    return { years: bal > 0.5 ? null : y, paid, grown, first, points };
+  }
+
+  const api = { usSelf, ukSelf, auSelf, babyPay, statePension, eiBenefit, resp, rrif, auRental, helpDebt, homeLoan, caFee, childUk, childCa, estateTax, rmd, auRedundancy, stateTax, usPay, insurance, ssShare, cppShare, claim, evenAge, monthly, refinance, caPay, landTax, caMinDown, caAfford, homeTax, redundancy, auPay, auDuty, auAfford, usAfford, cardPayoff, rentOrBuy, payRate, salesTax };
   if (typeof module !== 'undefined') module.exports = { ...W, ...api }; else root.More = api;
 })(this);

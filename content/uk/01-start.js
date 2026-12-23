@@ -35,7 +35,7 @@ module.exports = (x) => {
           ['On Universal Credit?', 'Look at [[/help-to-save|Help to Save]]. The government adds 50p for each £1 you save.'],
         ],
         avoid: ['Saving a lot at 4% while a card costs you 25%. Keep a small cushion and clear the card first.', 'Using it for a sale or a holiday.'],
-        tools: ['goal', 'budget'], next: ['savings-accounts', 'priority-debts', 'help-to-save'],
+        tools: ['emergency', 'goal', 'budget'], next: ['savings-accounts', 'priority-debts', 'help-to-save'],
       },
       {
         id: 'how-money-grows', t: 'What is compound interest?', d: 'Growth on your growth. Time does most of the work.', find: 'compounding interest on interest how savings grow start early',

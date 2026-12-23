@@ -15,7 +15,7 @@ module.exports = (x) => {
           ['Does GST apply too?', 'That is a different tax. See [[/gst-registration|when you need GST]].'],
         ],
         avoid: ['Thinking that TDS was your full tax.', 'Leaving the simple method after one year without advice. You may not be allowed back for 5 years.', 'Mixing client money and house money in one account.'],
-        tools: ['income-tax', 'advance-tax', 'tds'], next: ['gst-registration', 'separate-business-money', 'which-itr-form'], more: 'Not sure if your work counts as a “profession”? Writers, tutors and online creators often fall under the business rule. Ask an accountant once, before your first return.', src: [['Income Tax Department, simple method', 'https://www.incometaxindia.gov.in/documents/d/guest/faqs-on-tax-on-presumptive-taxation-scheme']],
+        tools: ['self-employed', 'income-tax', 'advance-tax'], next: ['gst-registration', 'separate-business-money', 'which-itr-form'], more: 'Not sure if your work counts as a “profession”? Writers, tutors and online creators often fall under the business rule. Ask an accountant once, before your first return.', src: [['Income Tax Department, simple method', 'https://www.incometaxindia.gov.in/documents/d/guest/faqs-on-tax-on-presumptive-taxation-scheme']],
       },
       {
         id: 'gst-registration', t: 'When do you need a GST number?', d: 'The limits, the exceptions and how to get one free.', find: 'gst registration limit 20 lakh 40 lakh gstin online seller amazon flipkart meesho documents new business number apply',

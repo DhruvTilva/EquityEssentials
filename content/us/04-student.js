@@ -108,7 +108,7 @@ module.exports = (x) => {
           ['Which plan?', 'Look at your own state first, for the tax break. If there is none, choose any state’s plan with low fees.'],
         ],
         avoid: ['Saving for college before you have an emergency fund and your 401(k) match.', 'Buying a high-fee plan through a salesperson.', 'Keeping it all in shares in the last few years before college.'],
-        tools: ['sip', 'goal'], next: ['trump-accounts', 'fafsa', 'parent-plus-loans'], src: [['SEC: 529 plans', 'https://www.investor.gov/introduction-investing/investing-basics/investment-products/529-plans']],
+        tools: ['college', 'sip', 'goal'], next: ['trump-accounts', 'fafsa', 'parent-plus-loans'], src: [['SEC: 529 plans', 'https://www.investor.gov/introduction-investing/investing-basics/investment-products/529-plans']],
       },
     ],
   };

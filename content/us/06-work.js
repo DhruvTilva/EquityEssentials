@@ -74,7 +74,7 @@ module.exports = (x) => {
           ['They cannot raise the pay?', 'Ask for a signing bonus, more days off or a review after six months.'],
         ],
         avoid: ['Giving your lowest number first.', 'Leaving your job before the new offer is in writing.', 'Lying about another offer.'],
-        tools: ['take-home', 'pay-rate', '401k'], next: ['smaller-paycheck', '401k-match', 'choose-health-plan'],
+        tools: ['job-offer', 'take-home', 'pay-rate'], next: ['smaller-paycheck', '401k-match', 'choose-health-plan'],
       },
       {
         id: 'unpaid-wages', t: 'My employer did not pay me. What can I do?', d: 'Unpaid hours, missing overtime or a late last paycheck.', find: 'wage theft overtime final paycheck last check owed labor department complaint minimum wage',

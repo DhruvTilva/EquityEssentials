@@ -68,7 +68,7 @@ module.exports = (x) => {
           ['Ask first', 'Talk to a tax agent about the date and the type of home before you sign.'],
         ],
         avoid: ['Free seminars that sell flats in other cities.', 'A “rent guarantee” that is hidden in a higher price.'],
-        tools: ['mortgage', 'loan'], next: ['capital-gains-tax', 'what-is-an-etf', 'how-much-home'], src: [['Moneysmart: Property investment', M + 'property-investment']],
+        tools: ['rental', 'mortgage', 'loan'], next: ['capital-gains-tax', 'what-is-an-etf', 'how-much-home'], src: [['Moneysmart: Property investment', M + 'property-investment']],
       },
       {
         id: 'crypto-basics', t: 'Should I buy crypto?', d: 'Only what you can lose.', find: 'bitcoin crypto safe australia exchange licence tax ato how to buy scam risk wallet',

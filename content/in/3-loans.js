@@ -52,7 +52,7 @@ module.exports = (x) => {
           ['Easy ways to do it', ['Pay one extra EMI every year from your bonus.', 'Raise your EMI by 5% each time your pay goes up.', 'Use a gift, refund or matured deposit for a one-time payment.']],
         ],
         avoid: ['Emptying your emergency fund to pay the loan.', 'Paying extra on a home loan while a costlier loan is still running.', 'Not checking the next statement to see that the loan really became shorter.'],
-        tools: ['prepay', 'emi', 'sip'], next: ['repay-or-invest', 'what-is-emi', 'flat-or-reducing'],
+        tools: ['pay-or-invest', 'prepay', 'emi'], next: ['repay-or-invest', 'what-is-emi', 'flat-or-reducing'],
       },
       {
         id: 'loan-apps', t: 'Is this loan app safe?', d: 'Five checks before you borrow from an app.', find: 'instant loan app fake harassment contacts rbi registered digital lending',

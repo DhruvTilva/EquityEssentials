@@ -13,6 +13,9 @@
   Object.assign(R, {
     old: { std: 50000, free: 500000, nil: { a: 250000, b: 300000, c: 500000 }, c80: 150000, tops: [500000, 1000000], rates: [5, 20, 30] },
     surcharge: [[5e6, 10], [1e7, 15], [2e7, 25], [5e7, 37]], // the new regime stops at 25%
+    // Profit counted by the simple method for freelancers and small businesses, and tax when a home or land is sold.
+    presume: { pro: 50, online: 6, cash: 8, proTop: 7500000, bizTop: 30000000 }, land: { flat: 12.5, indexed: 20 },
+    cii: Object.fromEntries([100, 105, 109, 113, 117, 122, 129, 137, 148, 167, 184, 200, 220, 240, 254, 264, 272, 280, 289, 301, 317, 331, 348, 363, 376, 384].map((n, i) => [2001 + i, n])), // cost inflation index, by the year in which April falls
     noPan: 20, oneBill: 30000, advanceMin: 10000, gratuity: 2000000, leave: 2500000, advance: [[15, 'June'], [45, 'September'], [75, 'December'], [100, 'March']],
     // [name, rate, limit, what the limit counts, rate without PAN]
     tdsOn: {
@@ -93,12 +96,6 @@
     }
     return { value: bal, mine, boss, eps, interest: bal - saved - mine - boss, points };
   }
-  function fire({ expense, invest, saved, r, inf, take }) {
-    const i = (1 + pct(r)) ** (1 / 12) - 1, target = (m) => ((expense * 12) / pct(take)) * (1 + pct(inf)) ** (m / 12), points = [{ year: 0, value: saved, invested: target(0) }];
-    let bal = saved, m = 0;
-    while (bal < target(m) && m < 720) { bal = (bal + invest) * (1 + i); m++; if (m % 12 === 0) points.push({ year: m / 12, value: bal, invested: target(m) }); }
-    return { months: bal >= target(m) ? m : null, target: target(m), today: target(0), points };
-  }
 
   /* ---------- loans and trading ---------- */
   function prepay({ p, r, n, extra, once }) {
@@ -120,6 +117,21 @@
     return { mine, loan, interest, charges: t.total, net: t.net - interest, gross: t.gross };
   }
 
-  const api = { APY, incomeTax, compareTax, salary, hra, gratuity, leavePay, fd, rd, ssy, epf, fire, prepay, flatRate, loanLimit, mtf };
+  // Tax when a home or land is sold. old: bought before 23 July 2024, so the lower of two methods counts. again: money put in another home.
+  function propertySale({ buy, year, old, better, sell, cost, again, long, slab }) {
+    const now = Math.max(...Object.keys(R.cii)), grow = R.cii[now] / R.cii[year], net = sell - cost, gain = net - buy - better, more = 1 + pct(R.cess);
+    if (!long) return { gain, tax: Math.max(0, gain) * pct(slab) * more, plain: null, indexed: null };
+    const left = (g) => Math.max(0, g - Math.min(again, Math.max(0, g))), base = (buy + better) * grow, plain = left(gain) * pct(R.land.flat) * more, indexed = old ? left(net - base) * pct(R.land.indexed) * more : null;
+    return { gain, base, plain, indexed, tax: indexed === null ? plain : Math.min(plain, indexed) };
+  }
+  // The fee is borrowed in equal parts at the start of each study year. Banks charge simple interest until the first EMI.
+  function studyLoan({ p, r, study, wait, years }) {
+    const n = Math.ceil(study), hold = study + wait / 12; let add = 0;
+    for (let k = 0; k < n; k++) add += (p / n) * pct(r) * (hold - k);
+    const late = C.emi(p + add, r, years * 12), early = C.emi(p, r, years * 12);
+    return { add, late, early, total: late.total, cheap: early.total + add, monthly: add / (hold * 12) };
+  }
+
+  const api = { propertySale, studyLoan, APY, incomeTax, compareTax, salary, hra, gratuity, leavePay, fd, rd, ssy, epf, fire: C.fire, prepay, flatRate, loanLimit, mtf };
   if (typeof module !== 'undefined') module.exports = api; else root.InCalc = api;
 })(this);

@@ -85,7 +85,7 @@ module.exports = (x) => ({
         ['When investing can win', 'If the loan is cheap and you have many years, equity funds may earn more than the loan costs. But that return is a hope, and the loan interest is certain.'],
       ],
       avoid: ['Investing while a credit card bill is unpaid.', 'Using your whole emergency fund to close a loan.', 'Forgetting to check for early payment charges on a fixed-rate loan.'],
-      tools: ['prepay', 'emi', 'sip'], next: ['prepay-loan', 'credit-card-minimum-due', 'what-is-emi'],
+      tools: ['pay-or-invest', 'prepay', 'emi'], next: ['prepay-loan', 'credit-card-minimum-due', 'what-is-emi'],
     },
   ],
 });

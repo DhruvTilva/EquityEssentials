@@ -51,5 +51,20 @@ module.exports = (x) => {
       ['What has no GST?', 'Most basic food, rent on a home, and many health and education services.'],
       ['When must a business register for GST?', 'When it earns $75,000 or more a year. Taxi and ride-share drivers must register from the first dollar.'],
     ],
+    'self-employed': [
+      ['How much tax does a sole trader pay?', 'The same rates as an employee, on the profit and not on what you are paid. The small business offset then takes off a little.'],
+      ['Do I have to pay myself super?', 'No, but nobody else does it for you. What you pay in can lower your tax if you send your fund a notice and it confirms it.'],
+      ['Do I need an ABN and GST?', 'You need an ABN to run a business. You must register for GST once you turn over $75,000 a year. Taxi and ride-share drivers need it from the first dollar.'],
+    ],
+    rental: [
+      ['What is negative gearing?', 'It means that the rent does not cover the interest and the costs. The loss lowers your taxable income, so you get a part of it back as tax.'],
+      ['Is negative gearing ending?', 'Partly. From 1 July 2027, a loss on an established home bought after 7.30pm on 12 May 2026 can lower only income from homes. New builds and homes bought before that keep the old rule.'],
+      ['Which costs can I claim?', 'Loan interest, council rates, insurance, agent fees, repairs and depreciation. You cannot claim the part of the payment that pays off the loan.'],
+    ],
+    'help-debt': [
+      ['Should I pay off my HELP debt early?', 'Usually only if you have no other debts and have an emergency fund. It has no interest and grows only with prices or wages. Paying it off can help you borrow more for a home.'],
+      ['When is indexation added?', 'On 1 June each year, on the part of the debt that is older than 11 months. A payment has to arrive before that day to help.'],
+      ['Does the debt end when I die?', 'Yes. The part that would be paid in your last tax return is still due, and the rest is cancelled.'],
+    ],
   };
 };

@@ -109,5 +109,20 @@ module.exports = (x) => {
       ['Can I still buy a share on the list?', 'Often yes, but you may need to pay the full amount first, and the price may move only a little each day. Selling can become hard in the higher stages.'],
       ['How does a share leave the list?', 'The exchanges look at the lists regularly and move a share down or out when it no longer meets the conditions.'],
     ],
+    'self-employed': [
+      ['What is presumptive tax for freelancers?', `It is a simple method for small incomes. ${P.presume.pro}% of what you receive counts as profit, and you do not have to keep full accounts. It was called Section 44ADA; the new Income-tax Act has it in Section 58.`],
+      ['When does a freelancer pay tax?', 'With the simple method, pay the whole tax by 15 March. If you use your real profit, pay in four parts during the year. Any TDS that clients took counts as already paid.'],
+      ['Do freelancers need GST?', 'Usually once you receive more than ₹20 lakh in a year for services, or ₹10 lakh in some states. Work for clients in other countries has its own rules.'],
+    ],
+    'property-sale': [
+      ['How can I save tax when I sell a house?', 'If you owned it for more than 24 months and use the profit to buy or build one home in time, that part is not taxed. You can also put up to ₹50 lakh of the profit in special bonds within six months.'],
+      ['Can I still use indexation?', 'Yes, if you live in India and bought the property before 23 July 2024. You work out the tax both ways and pay the lower one.'],
+      ['Who takes the 1% TDS?', 'The buyer, if the price is ₹50 lakh or more. It is not an extra tax. You get credit for it in your tax return. If the seller lives outside India, the TDS is much higher.'],
+    ],
+    'education-loan': [
+      ['Does interest run while I study?', 'Yes. It starts when the bank pays the college. If nobody pays it during the course, it is added to the loan.'],
+      ['When do the EMIs start?', 'Usually one year after the course ends. Some banks say six months after you get a job. Your loan letter has the exact rule.'],
+      ['Can I pay the loan back early?', 'Usually yes, and banks normally ask no fee for a floating rate education loan. Extra payments in the first years save the most.'],
+    ],
   };
 };

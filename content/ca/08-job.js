@@ -36,7 +36,7 @@ module.exports = (x) => {
           ['Refused?', 'Ask for a review within 30 days. It is free, and many decisions change.'],
         ],
         avoid: ['Waiting for the employer’s papers. You can lose weeks of money.', 'Leaving the country without telling them.'],
-        tools: ['take-home', 'budget'], next: ['fired-or-laid-off', 'ei-sickness', 'no-money-before-payday'], src: [['EI regular benefits', E + 'ei-regular-benefit.html']],
+        tools: ['ei', 'take-home', 'budget'], next: ['fired-or-laid-off', 'ei-sickness', 'no-money-before-payday'], src: [['EI regular benefits', E + 'ei-regular-benefit.html']],
       },
       {
         id: 'fired-or-laid-off', t: 'I was fired or laid off. What do they owe me?', d: 'Do not sign on the first day.', find: 'severance pay termination notice how much canada wrongful dismissal lawyer sign release layoff rights',
@@ -60,7 +60,7 @@ module.exports = (x) => {
           ['Self-employed?', 'You only get EI if you joined the program at least 12 months before.'],
         ],
         avoid: ['Quitting because you are ill. Take leave instead, so your job is protected.', 'Missing the date for long-term disability.'],
-        tools: ['budget'], next: ['disability-benefits', 'income-protection', 'ei-regular'], src: [['EI sickness benefits', E + 'ei-sickness.html']],
+        tools: ['ei', 'budget'], next: ['disability-benefits', 'income-protection', 'ei-regular'], src: [['EI sickness benefits', E + 'ei-sickness.html']],
       },
       {
         id: 'wages-not-paid', t: 'My employer did not pay me. What can I do?', d: 'You have a free way to get it.', find: 'unpaid wages employer refuses pay overtime vacation pay labour board complaint bankrupt wepp newcomer cash job',

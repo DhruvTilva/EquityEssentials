@@ -82,7 +82,7 @@ module.exports = (x) => {
           ['Take some out earlier?', 'If your income is low between 60 and 71, taking a little each year can lower your tax later.'],
         ],
         avoid: ['Doing nothing. The bank may close it, and all of it is taxed.', 'Selling in a panic to make the payment. Keep a year of it in cash.'],
-        tools: ['swp', 'retirement'], next: ['money-last-retirement', 'gis-explained', 'what-is-rrsp'], src: [['CRA: RRIF', 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-retirement-income-fund-rrif.html']],
+        tools: ['rrif', 'swp', 'retirement'], next: ['money-last-retirement', 'gis-explained', 'what-is-rrsp'], src: [['CRA: RRIF', 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/registered-retirement-income-fund-rrif.html']],
       },
       {
         id: 'late-start-retirement', t: 'I am 50 with no retirement savings. Is it too late?', d: 'No. You have more help than you think.', find: 'no retirement savings 50 55 60 late start canada what to do catch up cpp oas gis',

@@ -67,7 +67,7 @@ module.exports = (x) => {
           ['Electric?', 'It costs more to buy in many cases, and less to run. Look at the price of power at home, winter range and the present government help before you decide.'],
         ],
         avoid: ['Buying a truck for two trips a year. Rent one.', 'Forgetting winter tires.'],
-        tools: ['budget', 'loan'], next: ['car-loan', 'car-insurance-cheaper', 'make-a-budget'],
+        tools: ['car-cost', 'budget', 'loan'], next: ['car-loan', 'car-insurance-cheaper', 'make-a-budget'],
       },
       {
         id: 'home-insurance', t: 'What does home insurance not cover?', d: 'Water is where people get surprised.', find: 'home insurance flood overland water sewer backup earthquake not covered price increase claim denied vacant',

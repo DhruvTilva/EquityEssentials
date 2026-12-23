@@ -116,7 +116,7 @@ module.exports = (x) => {
           ['Selling old things', 'Old clothes and furniture sold for less than you paid are not income.'],
         ],
         avoid: ['Thinking the CRA does not know. Platforms must report what sellers and drivers earn.', 'Forgetting that tips and cash count.'],
-        tools: ['take-home', 'pay-rate', 'gst-hst'], next: ['lower-my-tax', 'work-from-home-tax', 'cannot-pay-cra'], src: [['CRA: Platform economy', 'https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/compliance/platform-economy.html']],
+        tools: ['self-employed', 'take-home', 'pay-rate'], next: ['lower-my-tax', 'work-from-home-tax', 'cannot-pay-cra'], src: [['CRA: Platform economy', 'https://www.canada.ca/en/revenue-agency/programs/about-canada-revenue-agency-cra/compliance/platform-economy.html']],
       },
       {
         id: 'work-from-home-tax', t: 'Can I claim my home office?', d: 'Only with a form from your employer.', find: 'work from home tax t2200 t777 home office expenses employee rent internet percentage',

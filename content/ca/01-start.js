@@ -36,7 +36,7 @@ module.exports = (x) => {
           ['Need more?', 'If you work for yourself or have one income in the family, aim for six months.'],
         ],
         avoid: ['Putting it in shares or a locked GIC.', 'Using a credit card as your only plan.'],
-        tools: ['goal', 'budget'], next: ['high-interest-savings', 'what-is-tfsa', 'no-money-before-payday'],
+        tools: ['emergency', 'goal', 'budget'], next: ['high-interest-savings', 'what-is-tfsa', 'no-money-before-payday'],
       },
       {
         id: 'save-each-month', t: 'How can I save when nothing is left?', d: 'Move the money before you see it.', find: 'save money low income automatic savings tips small amount round up',

@@ -25,7 +25,7 @@ module.exports = (x) => {
           ['When a lease fits', 'You want a new car every three years, drive few miles, and keep it clean. Extra miles and damage cost money at the end.'],
         ],
         avoid: ['Paying a private seller before you see a clear title in their name.', 'Buying the same day under pressure.'],
-        tools: ['loan', 'budget'], next: ['car-loan', 'dealer-tricks', 'car-insurance-cost'], src: [['FTC: Buying a used car', 'https://consumer.ftc.gov/buying-used-car-dealer'], ['Check for recalls', 'https://www.nhtsa.gov/recalls']],
+        tools: ['lease-or-buy', 'loan', 'budget'], next: ['car-loan', 'dealer-tricks', 'car-insurance-cost'], src: [['FTC: Buying a used car', 'https://consumer.ftc.gov/buying-used-car-dealer'], ['Check for recalls', 'https://www.nhtsa.gov/recalls']],
       },
       {
         id: 'dealer-tricks', t: 'Which dealer fees and add-ons can I refuse?', d: 'Almost all of them, except tax, title and registration.', find: 'extended warranty gap insurance doc fee out the door price negotiate dealership add ons',

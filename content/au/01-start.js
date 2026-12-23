@@ -48,7 +48,7 @@ module.exports = (x) => {
           ['You used it?', 'That is what it is for. Start again with the next pay.'],
         ],
         avoid: ['Putting it in shares.', 'Using a credit card as the only plan.'],
-        tools: ['goal', 'budget'], next: ['best-savings-account', 'save-when-nothing-left', 'offset-or-redraw'], src: [['Moneysmart: Save for an emergency fund', M + 'saving/save-for-an-emergency-fund']],
+        tools: ['emergency', 'goal', 'budget'], next: ['best-savings-account', 'save-when-nothing-left', 'offset-or-redraw'], src: [['Moneysmart: Save for an emergency fund', M + 'saving/save-for-an-emergency-fund']],
       },
       {
         id: 'save-when-nothing-left', t: 'How can I save when nothing is left?', d: 'Cut three bills before you cut coffee.', find: 'cannot save money living pay to pay cost of living tips low income save faster',

@@ -12,7 +12,7 @@ module.exports = (x) => {
           ['Your contract may be better', 'Ask HR for the company’s maternity and paternity pay, and whether you must pay it back if you leave.'],
         ],
         avoid: ['Buying everything new. Babies use most things for weeks.', 'Waiting with Child Benefit. It goes back only three months.'],
-        tools: ['budget', 'child-benefit'], next: ['child-benefit-explained', 'childcare-help', 'make-a-will'], src: [['GOV.UK: Maternity pay and leave', 'https://www.gov.uk/maternity-pay-leave'], ['Healthy Start', 'https://www.healthystart.nhs.uk/']],
+        tools: ['maternity', 'budget', 'child-benefit'], next: ['child-benefit-explained', 'childcare-help', 'make-a-will'], src: [['GOV.UK: Maternity pay and leave', 'https://www.gov.uk/maternity-pay-leave'], ['Healthy Start', 'https://www.healthystart.nhs.uk/']],
       },
       {
         id: 'childcare-help', t: 'What help can I get with childcare costs?', d: '30 free hours, a 20% top-up, or Universal Credit.', find: '30 hours free childcare tax free childcare nursery 9 months eligibility 100000 universal credit 85% code reconfirm',

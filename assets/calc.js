@@ -283,6 +283,54 @@
     return { old, now, less, save: old.interest - now.interest - fee, back: less > 0 ? Math.ceil(fee / less - 1e-9) : null };
   }
 
-  const api = { put, RATES, average, sharesForTarget, tradeCost, breakeven, positionSize, recovery, pivots, bonusSplit, capitalGains, blackScholes, optionPnl, graham, dcf, sip, sipForGoal, lumpsum, fdOrFund, swp, cagr, xirr, ppf, emi, realRate, retirement, cardPayoff, rentOrBuy, debtPlan, fees, need, moveLoan };
+  function fire({ expense, invest, saved, r, inf, take }) {
+    const i = (1 + pct(r)) ** (1 / 12) - 1, target = (m) => ((expense * 12) / pct(take)) * (1 + pct(inf)) ** (m / 12), points = [{ year: 0, value: saved, invested: target(0) }];
+    let bal = saved, m = 0;
+    while (bal < target(m) && m < 720) { bal = (bal + invest) * (1 + i); m++; if (m % 12 === 0) points.push({ year: m / 12, value: bal, invested: target(m) }); }
+    return { months: bal >= target(m) ? m : null, target: target(m), today: target(0), points };
+  }
+  // When savings reach a goal. The goal can grow with prices.
+  function goalDate({ goal, saved, m, step = 0, r, inf = 0 }) {
+    const i = pct(r) / 12, at = (k) => goal * (1 + pct(inf)) ** (k / 12), points = [{ year: 0, value: saved, invested: saved }], marks = []; let bal = saved, add = m, put = saved, k = 0;
+    const check = () => { while (marks.length < 4 && bal >= at(k) * (marks.length + 1) * 0.25 - 0.005) marks.push(k); };
+    check();
+    while (marks.length < 4 && k < 1200) { bal = (bal + add) * (1 + i); put += add; k++; if (k % 12 === 0) { add *= 1 + pct(step); points.push({ year: k / 12, value: bal, invested: put }); } check(); }
+    return { months: marks.length > 3 ? k : null, value: bal, invested: put, target: at(k), marks, points };
+  }
+  // Extra money every month: into the loan, or invested. Both end on the day the loan would have ended.
+  function payOrInvest({ left, rate, years, extra, earn, tax = 0 }) {
+    const n = years * 12, pay = emi(left, rate, n).pay, i = pct(rate) / 12;
+    const run = (e) => {
+      const g = pct(e) / 12, after = (v, put) => v - Math.max(0, v - put) * pct(tax); let bal = left, a = 0, putA = 0, b = 0, done = 0;
+      for (let m = 1; m <= n; m++) {
+        b = b * (1 + g) + extra; a *= 1 + g;
+        if (bal > 0.005) { const due = bal * (1 + i), p = Math.min(due, pay + extra); bal = due - p; const rest = pay + extra - p; a += rest; putA += rest; if (bal <= 0.005) done = m; } else { a += pay + extra; putA += pay + extra; }
+      }
+      return { loan: after(a, putA), invest: after(b, extra * n), done };
+    };
+    let lo = 0, hi = 60; for (let k = 0; k < 50; k++) { const mid = (lo + hi) / 2, x = run(mid); if (x.invest < x.loan) lo = mid; else hi = mid; }
+    const full = run(earn); let bal = left, usual = 0, quick = 0, b2 = left;
+    for (let m = 0; m < n; m++) { usual += bal * i; bal = bal * (1 + i) - pay; if (b2 > 0.005) { quick += b2 * i; b2 = Math.max(0, b2 * (1 + i) - pay - extra); } }
+    return { ...full, pay, need: hi, saved: usual - quick, sooner: n - full.done };
+  }
+  // What a loan costs in the first `months`: interest paid and what is still owed.
+  function loanPart(p, rate, term, months) {
+    if (p <= 0) return { pay: 0, paid: 0, interest: 0, left: 0 };
+    const pay = emi(p, rate, term).pay, i = pct(rate) / 12, n = Math.min(term, months); let bal = p, interest = 0;
+    for (let m = 0; m < n; m++) { interest += bal * i; bal = Math.max(0, bal * (1 + i) - pay); }
+    return { pay, paid: pay * n, interest, left: n >= term ? 0 : bal };
+  }
+  // road: money for fuel per km or mile.
+  function carCost({ price, keep, resale, down, rate, term, dist, road, insure, service, other }) {
+    const n = keep * 12, loan = loanPart(price - down, rate, term * 12, n), value = price * pct(resale), parts = { fall: price - value, interest: loan.interest, fuel: dist * road * n, insure: insure * keep, service: service * keep, other: other * n };
+    const total = Object.values(parts).reduce((a, b) => a + b, 0);
+    return { parts, total, month: total / n, each: dist ? total / (dist * n) : 0, pay: loan.pay };
+  }
+  function leaseOrBuy({ up, lease, months, price, down, rate, term, value }) {
+    const l = loanPart(price - down, rate, term, months);
+    return { lease: up + lease * months, buy: down + l.paid + l.left - value, pay: l.pay, left: l.left };
+  }
+
+  const api = { fire, goalDate, payOrInvest, carCost, leaseOrBuy, put, RATES, average, sharesForTarget, tradeCost, breakeven, positionSize, recovery, pivots, bonusSplit, capitalGains, blackScholes, optionPnl, graham, dcf, sip, sipForGoal, lumpsum, fdOrFund, swp, cagr, xirr, ppf, emi, realRate, retirement, cardPayoff, rentOrBuy, debtPlan, fees, need, moveLoan };
   if (typeof module !== 'undefined') module.exports = api; else root.Calc = api;
 })(this);

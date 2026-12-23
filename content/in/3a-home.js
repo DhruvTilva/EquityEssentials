@@ -137,7 +137,7 @@ module.exports = (x) => {
           ['Do you need one at all?', 'If you drive only a few times a month, taxis and rentals can cost less than owning.'],
         ],
         avoid: ['Paying before the loan on the car is cleared and the bank’s letter is in your hand.', 'Driving for months with the RC and insurance in the old owner’s name.', 'Choosing by the EMI and not by the full price.'],
-        tools: ['emi', 'percentage'], next: ['car-loan-years', 'electric-or-petrol', 'sell-a-car'], src: [['Parivahan', 'https://parivahan.gov.in/']],
+        tools: ['car-cost', 'emi', 'percentage'], next: ['car-loan-years', 'electric-or-petrol', 'sell-a-car'], src: [['Parivahan', 'https://parivahan.gov.in/']],
       },
       {
         id: 'electric-or-petrol', t: 'Electric or petrol car: which is cheaper?', d: 'Find how many kilometres make an electric car worth it.', find: 'ev vs petrol running cost per km charging battery electric scooter electric vehicle',

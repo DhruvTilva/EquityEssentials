@@ -104,7 +104,7 @@ module.exports = (x) => {
           ['You lose some things', 'No sick pay, no paid holiday and no employer’s pension. Build a bigger [[/emergency-savings|emergency fund]].'],
         ],
         avoid: ['Spending the tax money.', 'Calling yourself self-employed when one boss decides everything. You may have the rights of a worker.', 'Forgetting to pay into a pension.'],
-        tools: ['take-home', 'budget', 'vat'], next: ['do-i-need-a-tax-return', 'cannot-pay-tax', 'side-income-tax'], src: [['GOV.UK: Become a sole trader', 'https://www.gov.uk/become-sole-trader']],
+        tools: ['self-employed', 'take-home', 'budget'], next: ['do-i-need-a-tax-return', 'cannot-pay-tax', 'side-income-tax'], src: [['GOV.UK: Become a sole trader', 'https://www.gov.uk/become-sole-trader']],
       },
       {
         id: 'hundred-thousand-trap', t: 'Why do people say £100,000 is a tax trap?', d: 'For a while, you keep only 38p of each extra pound.', find: '100k tax trap 60% tax personal allowance taper childcare lost pension salary sacrifice bonus',

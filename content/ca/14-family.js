@@ -12,7 +12,7 @@ module.exports = (x) => {
           ['Do these after the birth', ['Register the birth, and tick the box for the child benefit.', 'Get a SIN for the baby, and open an [[/education-savings|RESP]].', 'Add the baby to your health plan at work.']],
         ],
         avoid: ['Waiting to apply. After four weeks, you can lose money.', 'Buying everything new.'],
-        tools: ['child-benefit', 'budget'], next: ['child-benefit-explained', 'childcare-costs', 'education-savings'], src: [['EI maternity and parental benefits', E + 'ei/ei-maternity-parental.html']],
+        tools: ['ei', 'child-benefit', 'budget'], next: ['child-benefit-explained', 'childcare-costs', 'education-savings'], src: [['EI maternity and parental benefits', E + 'ei/ei-maternity-parental.html']],
       },
       {
         id: 'childcare-costs', t: 'How do I find $10-a-day childcare?', d: 'Join many lists, early.', find: '$10 a day daycare canada waitlist subsidy fee reduction cwelcc licensed childcare tax deduction 8000',
@@ -35,7 +35,7 @@ module.exports = (x) => {
           ['The child does not study?', 'You get your own money back. The grant goes back, and the growth can move to your RRSP if you have room, or is taxed.'],
         ],
         avoid: ['“Group plans” with high fees that punish you for stopping.', 'Waiting until you have a lot. ' + m(25) + ' a month already gets the grant.'],
-        tools: ['sip', 'goal'], next: ['having-a-baby', 'student-loans', 'kids-and-money'], src: [['Education savings', E + 'education/education-savings.html']],
+        tools: ['resp', 'sip', 'goal'], next: ['having-a-baby', 'student-loans', 'kids-and-money'], src: [['Education savings', E + 'education/education-savings.html']],
       },
       {
         id: 'money-as-a-couple', t: 'How should a couple share money?', d: 'Fair does not always mean half.', find: 'couple joint account split bills income proportion common law money fight separate finances partner debt',

@@ -62,5 +62,20 @@ module.exports = (x) => {
       ['Do I pay tax on prizes?', 'No. All prizes are free of UK tax.'],
       ['How much can I hold?', 'From £25 to £50,000 for each person.'],
     ],
+    'self-employed': [
+      ['How much should I put aside for tax if I am self-employed?', 'It depends on your profit. Many people move 20% to 30% of each payment to a separate account. The tool gives your own number.'],
+      ['What is a payment on account?', 'It is tax paid ahead for the next year. If your bill is more than £1,000, HMRC normally asks for half of it again in January and the other half in July.'],
+      ['Do I still pay Class 2 National Insurance?', 'Not if your profit is above the small profits limit. You are treated as if you paid it, so the year still counts for your State Pension. With a lower profit you can choose to pay.'],
+    ],
+    maternity: [
+      ['How long is maternity pay?', '39 weeks. You can be off for up to 52 weeks, but the last 13 have no statutory pay.'],
+      ['How much is Statutory Maternity Pay?', `${P.baby.share}% of your average pay for 6 weeks. Then about ${m(P.baby.week)} a week at most, for 33 weeks.`],
+      ['Can my partner share the leave?', 'Yes. With Shared Parental Leave you can end your maternity leave early and share what is left. A partner may also get up to two weeks of paternity pay.'],
+    ],
+    'state-pension': [
+      ['How many years do I need for a full State Pension?', `${P.statePension.years} full years for most people. You need at least ${P.statePension.least} to get anything.`],
+      ['Is it worth paying for missing years?', 'Often yes. A year usually pays for itself after about three years of pension. But it helps only if you would not reach the full amount anyway.'],
+      ['Do I pay tax on the State Pension?', 'It counts as income, but tax is not taken before you get it. If you have other income too, tax is normally taken from your other pension or your pay.'],
+    ],
   };
 };

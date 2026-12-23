@@ -36,7 +36,7 @@ module.exports = (x) => {
           ['Lease', 'You only rent it. You never own it, and leaving early is costly.'],
         ],
         avoid: ['Adding GAP insurance or paint protection in the shop without comparing.', 'Going over the miles.', 'Selling a car that still has finance on it.'],
-        tools: ['loan', 'budget'], next: ['car-finance-complaint', 'buying-used-car', 'personal-loan'], src: [['MoneyHelper: Car finance', 'https://www.moneyhelper.org.uk/en/everyday-money/buying-and-running-a-car/ways-to-finance-buying-a-car']],
+        tools: ['lease-or-buy', 'loan', 'budget'], next: ['car-finance-complaint', 'buying-used-car', 'personal-loan'], src: [['MoneyHelper: Car finance', 'https://www.moneyhelper.org.uk/en/everyday-money/buying-and-running-a-car/ways-to-finance-buying-a-car']],
       },
       {
         id: 'car-finance-complaint', t: 'Can I still claim for mis-sold car finance?', d: 'The big scheme was dropped, but you can still complain for free.', find: 'car finance claim fca scheme scrapped december 2026 commission pcp hp 2007 2024 compensation how to complain lender',
@@ -71,7 +71,7 @@ module.exports = (x) => {
           ['Put money aside', '£50 a month covers the MOT, tyres and a small repair, so that they are not a surprise.'],
         ],
         avoid: ['Skipping the service to save money.', 'Driving without an MOT. Your insurance may not pay.'],
-        tools: ['budget'], next: ['cheaper-car-insurance', 'buying-used-car', 'make-a-budget'], src: [['GOV.UK: Vehicle tax', 'https://www.gov.uk/check-if-a-vehicle-is-taxed']],
+        tools: ['car-cost', 'budget'], next: ['cheaper-car-insurance', 'buying-used-car', 'make-a-budget'], src: [['GOV.UK: Vehicle tax', 'https://www.gov.uk/check-if-a-vehicle-is-taxed']],
       },
       {
         id: 'home-insurance', t: 'What home insurance do I need?', d: 'Buildings, contents, or both.', find: 'buildings insurance contents insurance renters underinsured rebuild cost flood theft bike phone cover',
