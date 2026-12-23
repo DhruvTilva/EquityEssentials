@@ -1,7 +1,7 @@
 module.exports = (x) => {
   const m = x.inr, W = [['Scamwatch', 'https://www.scamwatch.gov.au/']], C = [['IDCARE', 'https://www.idcare.org/'], ['Scamwatch', 'https://www.scamwatch.gov.au/']];
   return {
-    id: 'safe', name: 'Stay safe from scams', text: 'Spot it, stop it, and what to do if it happened.',
+    id: 'safe', name: 'Stay safe from scams', text: 'Spot it, stop it, and what to do if it happened.', guides: ['scam-check'],
     topics: [
       {
         id: 'scammed-now', t: 'I was scammed. What do I do now?', d: 'Call your bank first, this minute.', find: 'scammed what to do now get money back report bank idcare scamwatch police reportcyber',

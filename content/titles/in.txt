@@ -1,0 +1,190 @@
+first-salary | First salary: what to do with it, step by step
+monthly-budget | How to make a monthly budget in India (50/30/20 rule)
+emergency-fund | Emergency fund: how much to keep and where in India
+inflation | What is inflation? Meaning and example in rupees
+compounding | Power of compounding: how it works, with examples
+where-to-keep-money | Where to keep money: savings, FD or mutual fund?
+repay-or-invest | Pay off a loan or invest first? How to decide
+fixed-deposit | FD rules in India: interest, tax and early withdrawal
+what-is-ppf | What is PPF? Rules, tax benefit and withdrawal
+how-to-buy-gold | Best way to buy gold in India: jewellery, coins or ETF
+what-is-nps | What is NPS? Withdrawal rules and tax benefits
+how-much-to-retire | How much money do you need to retire in India?
+ctc-and-in-hand | CTC vs in-hand salary: why is take-home pay lower?
+what-is-pf | What is PF (EPF)? How to check your PF balance
+withdraw-pf | How to withdraw PF online: rules and steps
+pf-claim-rejected | PF claim rejected? Reasons and how to fix each one
+what-is-gratuity | What is gratuity? Eligibility, formula and tax
+transfer-old-pf | How to transfer old PF to a new account online
+file-tax-return | How to file an income tax return (ITR) online
+form-16 | Form 16 (now Form 130): what it is and how to read it
+tax-notice | Income tax notice received? What it means and what to do
+tax-refund-late | Income tax refund not received? Reasons and fixes
+what-is-tds | What is TDS? Meaning and how to get a TDS refund
+which-itr-form | Which ITR form should I file? ITR-1, 2, 3 or 4
+check-tax-statement | AIS in income tax: how to check and correct it
+correct-tax-return | Revised, belated or updated return: how to fix your ITR
+advance-tax-dates | Advance tax due dates: who must pay, and when
+old-or-new-tax-regime | Old vs new tax regime: which is better for you?
+tax-on-gifts | Gift tax in India: is money from family taxable?
+tax-on-selling-house | Tax on selling a house in India: capital gains rules
+save-tax-legally | How to save income tax legally in India
+claim-hra | How to claim HRA: papers needed and rent to parents
+home-loan-tax | Home loan tax benefits: old regime vs new regime
+tax-on-shares | Tax on shares and mutual funds in India: LTCG and STCG
+loss-in-shares | Capital loss set-off: use share losses to cut tax
+tax-on-fd-interest | Tax on FD and savings interest: TDS rules explained
+tax-on-rent-income | Tax on rental income in India: 30% deduction and TDS
+tax-on-gold | Tax on selling gold in India: jewellery, ETF and SGB
+crypto-tax | Crypto tax in India: rate, TDS and losses explained
+tax-for-seniors | Income tax benefits for senior citizens in India
+what-is-a-share | What is a share? Meaning and how you earn from it
+demat-account | What is a demat account? How to open one safely
+spread-your-money | What is diversification? Why to spread your money
+market-falls | Stock market crash: what should investors do?
+how-ipo-works | How does an IPO work? Apply, allotment and listing
+futures-and-options | F&O trading in India: do people make money?
+check-a-company | How to analyse a company before buying its shares
+what-is-pe-ratio | What is a P/E ratio? Meaning and what is a good one
+what-are-dividends | What is a dividend? Ex-date and record date explained
+bonus-and-split | Bonus shares vs stock split: difference with example
+rights-issue | What is a rights issue? How to apply or sell your right
+share-buyback | What is a share buyback? Should you sell, and the tax
+intraday-trading | Intraday vs delivery trading: what is the difference?
+order-types | Market, limit and stop-loss orders explained simply
+when-to-sell-shares | When to sell shares: good and bad reasons
+mutual-fund | What is a mutual fund, and how does it work?
+what-is-sip | What is SIP? Meaning, and how it works with an example
+index-fund | What is an index fund? Nifty 50 funds explained
+direct-or-regular | Direct vs regular mutual fund: the real cost gap
+types-of-mutual-funds | Types of mutual funds: which one is right for you?
+sip-or-lump-sum | SIP or lump sum: which is better for you?
+elss-funds | What is an ELSS fund? Tax saving and 3-year lock-in
+debt-funds | Debt fund vs FD: which is better, and what is the risk?
+monthly-income-from-funds | Monthly income from mutual funds: how an SWP works
+change-mutual-fund | Mutual fund not performing? When to exit or switch
+transfer-shares | How to transfer shares to another demat account
+close-demat-account | How to close a demat account: steps and charges
+demat-charges | Demat account charges: AMC and DP charges explained
+gift-shares | How to gift shares to family in India, and the tax
+shares-after-death | Transmission of shares after death: steps for nominees
+paper-shares | How to convert physical shares to demat in India
+kyc-on-hold | KYC on hold for mutual funds: how to fix it
+withdraw-mutual-fund | How to stop a SIP or withdraw a mutual fund
+what-is-emi | What is EMI? Meaning, and how interest is counted
+credit-score | What is a CIBIL score? How to improve credit score
+flat-or-reducing | Flat vs reducing interest rate: the real difference
+prepay-loan | Home loan prepayment: should you pay it early?
+loan-apps | How to check if a loan app is safe and RBI approved
+loan-rejected | Loan rejected? Common reasons and what to do next
+loan-guarantor | Loan guarantor: risks and duties before you sign
+after-loan-closed | Loan closed? NOC and papers you must collect
+loan-settlement | Loan settlement: effect on your CIBIL score
+gold-loan | Gold loan: what to check before you take one
+lower-home-loan-rate | How to reduce your home loan interest rate
+rent-or-buy | Rent or buy a house in India: which is better?
+home-down-payment | Home loan down payment: how much money do you need?
+cost-of-buying-home | Cost of buying a house: stamp duty, GST and more
+property-papers | Property documents to check before buying a house
+ready-or-under-construction | Ready to move vs under construction: which is better?
+builder-delay | Builder delaying possession? Your rights under RERA
+after-buying-home | After buying a house: mutation and other jobs to do
+joint-home-loan | Joint home loan: benefits, tax and risks
+rent-agreement | Rent agreement: 8 things to check before you sign
+rent-deposit-not-returned | Landlord not returning deposit? What to do in India
+new-or-used-car | New car vs used car: which costs less in India?
+electric-or-petrol | Electric vs petrol car: which is cheaper to run?
+car-loan-years | Car loan tenure: how many years is best?
+sell-a-car | How to sell a car or bike safely: RC transfer steps
+wrong-upi-transfer | Sent money to the wrong UPI ID? How to get it back
+stop-auto-payments | How to cancel UPI Autopay, e-mandates and auto-debit
+reactivate-bank-account | Dormant bank account: how to activate it again
+cheque-bounce | Cheque bounce: what to do, and the legal time limits
+upi-payment-failed | UPI payment failed but money debited? What to do
+complain-about-bank | How to complain against a bank: RBI Ombudsman steps
+atm-cash-not-received | ATM cash not received but debited? Get a refund
+bank-charges | Why is my bank deducting money? Charges explained
+cash-limits | Cash deposit and withdrawal limits in India: tax rules
+joint-bank-account | Joint bank account: either or survivor meaning
+bank-locker | Bank locker rules: what the bank pays if you lose
+credit-card-minimum-due | Credit card minimum due: what happens if you pay it
+close-credit-card | How to close a credit card without hurting your score
+choose-credit-card | Which credit card is best for me? How to choose
+no-cost-emi | Is no-cost EMI really free? The hidden costs
+wrong-card-charge | Unauthorised card transaction? How to dispute it
+lost-bank-card | Lost debit or credit card? How to block it now
+link-pan-aadhaar | PAN not linked with Aadhaar? How to link it now
+name-mismatch | Name mismatch in PAN and Aadhaar: how to correct it
+lost-documents | Lost PAN, Aadhaar or licence? How to get a duplicate
+digilocker | What is DigiLocker? Is it valid as an original?
+term-insurance | What is term insurance? How much cover do you need?
+health-insurance | Why health insurance claims are rejected in India
+insurance-or-investment | Endowment plan vs term insurance: which is better?
+stop-life-policy | LIC policy surrender or paid-up: which is better?
+change-health-insurer | Health insurance portability: how to switch insurer
+health-cover-for-parents | Health insurance for parents above 60: what to check
+cashless-treatment | How cashless hospital treatment works, step by step
+health-waiting-periods | Waiting period in health insurance explained
+office-health-cover | Is company health insurance enough in India?
+insurance-claim-rejected | Insurance claim rejected? How to complain and win
+which-car-insurance | Third-party vs comprehensive car insurance in India
+car-insurance-claim | How to claim car insurance after an accident
+stolen-vehicle | Car or bike stolen? FIR and insurance claim steps
+home-insurance | Home insurance in India: what it covers, do you need it?
+travel-insurance | Is travel insurance worth it? What it covers
+having-a-baby | Having a baby in India: cost and money checklist
+saving-for-a-child | How to save for your child’s education in India
+bank-account-for-child | Minor bank account: how to open one for a child
+education-loan | How does an education loan work in India?
+wedding-cost | Wedding cost in India: how to pay without big debt
+money-as-a-couple | How should a couple manage money in India?
+money-for-parents | How to support your parents financially in India
+lost-your-job | Lost your job? What to do with your money first
+hospital-bill | Big hospital bill in India: how to pay or lower it
+money-and-divorce | Divorce in India: how to protect your money
+nominee | What is a nominee? Nominee vs legal heir in India
+money-after-death | How to claim bank money after death in India
+find-old-accounts | How to find unclaimed deposits, shares and policies
+make-a-will | How to write a will in India: simple steps
+find-government-schemes | How to find government schemes you can get (myScheme)
+ayushman-card | Ayushman card: eligibility and how to get one
+pm-kisan | PM-Kisan money not received? Reasons and status check
+home-loan-subsidy | PMAY home loan subsidy: who can get it, and how
+mudra-loan | What is a Mudra loan? Eligibility and how to apply
+cheap-government-insurance | PMJJBY and PMSBY: cheap life and accident insurance
+zero-balance-account | Zero balance account: how to open one in India
+sukanya-samriddhi | Sukanya Samriddhi Yojana: rules, tax and withdrawal
+senior-citizen-savings | Senior Citizens Savings Scheme (SCSS): rules explained
+eps-pension | EPS pension: the 10-year rule and how much you get
+atal-pension | What is Atal Pension Yojana? Benefits and rules
+scholarships | How to apply for government scholarships (NSP)
+freelancer-tax | Income tax for freelancers in India: the simple method
+gst-registration | GST registration limit: when do you need a GST number?
+gst-returns | GSTR-1 and GSTR-3B: what to file and the due dates
+make-an-invoice | Invoice format in India: what a GST bill must show
+foreign-clients | Payment from foreign clients in India: GST and tax
+udyam-registration | Udyam registration: benefits and how to get it free
+business-loan | Small business loan in India: how to choose one
+which-business-type | Proprietorship, LLP or company: which to start?
+separate-business-money | How to separate business and personal money
+customer-not-paying | Customer not paying? How to recover money in India
+am-i-an-nri | Am I an NRI? The 182-day rule explained
+nre-or-nro | NRE vs NRO account: difference and which you need
+send-money-to-india | Best way to send money to India: cost and tax
+send-money-abroad | How to send money abroad from India: limit and TCS
+nri-investing | How can an NRI invest in India? Shares, funds and FDs
+nri-tax | NRI income tax in India: what is taxed, and TDS refund
+nri-selling-property | NRI selling property in India: TDS and how to cut it
+returning-to-india | Returning to India: NRI money and RNOR checklist
+investment-scams | WhatsApp trading group scams: how they work
+upi-safety | UPI fraud: how to stay safe with one simple rule
+digital-arrest | What is a digital arrest scam? What to do
+lost-money-to-fraud | Lost money to online fraud? Call 1930 and do this
+fake-job-offers | How to check if a job offer is fake in India
+fake-customer-care | Fake customer care numbers: how to find the real one
+sim-swap | SIM swap fraud: signs, and what to do at once
+fake-app-files | APK file scam on WhatsApp: check before you open
+fake-shopping-sites | How to check if a shopping website is fake
+lent-your-account | Bank account frozen by cyber police? What to do
+rent-and-resale-scams | Online selling and rental scams: tricks to know
+fake-family-emergency | AI voice scam: fake family emergency calls

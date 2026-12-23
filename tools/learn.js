@@ -18,6 +18,34 @@ const LAND = {
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const plain = (s) => s.replace(/<[^>]+>/g, '');
 
+/* What search engines show. The titles are in content/titles/*.txt, one line for each topic: id | title. They use the
+   words that people type, so they differ from the question on the page. Keep them under about 60 characters. */
+const TITLES = Object.fromEntries(Object.keys(LAND).map((c) => [c, Object.fromEntries(read(`content/titles/${c}.txt`).trim().split('\n').map((l) => l.split(' | ')))]));
+const NAMED = { in: /India|NRI|₹|PAN|Aadhaar|GST|UPI|RBI|PM-|EPF|\bPF\b/, us: /\bUS\b|U\.S\.|IRS|Medica|401\(k\)|Social Security|FDIC/, uk: /\bUK\b|HMRC|England|NHS|ISA\b|£/, ca: /Canad|CRA\b|RRSP|TFSA|CPP/, au: /Australia|ATO\b|Centrelink|myGov|AFCA/ };
+// The country and the site's name are added where there is room.
+const heading = (c, t) => { const s = TITLES[c][t.id] || t.t, name = LAND[c].name; for (const end of NAMED[c].test(s) ? [' | Friendly Penny'] : [` | Friendly Penny ${name}`, ` | ${name}`]) if ((s + end).length <= 65) return s + end; return s; };
+// The answer itself, in whole sentences, with the short line first when there is room.
+const summary = (t) => {
+  const s = plain(t.short), all = s.match(/.+?[.?!]+[”"]?(?=\s|$)\s*/g) || [s]; let out = '';
+  for (const x of all) { if (out && (out + x).trim().length > 158) break; out += x; }
+  out = out.trim(); if (out.length > 160) out = t.d.length >= 60 ? t.d : `${out.slice(0, out.lastIndexOf(' ', 156)).replace(/[,;:–-]+$/, '')}…`;
+  // The short line under a question is left out when it says the same as the answer.
+  const big = (x) => x.toLowerCase().match(/[a-z$£₹\d]{4,}/g) || [], had = new Set(big(out)), line = big(t.d), same = line.filter((w) => had.has(w)).length / (line.length || 1);
+  const both = `${t.d.replace(/([^.?!”])$/, '$1.')} ${out}`; if (out !== t.d && same < 0.34 && both.length <= 160) out = both;
+  if (out.length < 105) { const rest = s.slice(s.indexOf(all[0].trim())).slice(out.endsWith(all[0].trim()) ? all[0].length : 0).trim(), next = s.endsWith(out.slice(-20)) ? plain(t.body.map((b) => [].concat(b[1])).flat()[0] || '').replace(/\[\[[^|]+\|([^\]]+)\]\]/g, '$1') : s.includes(out) ? s.slice(s.indexOf(out) + out.length).trim() : rest; const full = `${out} ${next}`; out = full.length <= 158 ? full : `${full.slice(0, full.lastIndexOf(' ', 154)).replace(/[,;:–-]+$/, '')}…`; }
+  return out.trim();
+};
+// Some topics are chosen by few others. Such a topic takes the place of a much used one, on a page of its own group about nearly the same thing.
+function share(all) {
+  const count = Object.fromEntries(all.map((t) => [t.id, 0])), bag = (t) => new Set(`${t.t} ${t.d} ${t.find}`.toLowerCase().match(/[a-z]{4,}/g)), B = Object.fromEntries(all.map((t) => [t.id, bag(t)]));
+  for (const t of all) for (const n of t.next) count[n]++;
+  for (const o of all) while (count[o.id] < 2) {
+    let best = null;
+    for (const p of all) if (p !== o && p.g === o.g && !p.next.includes(o.id)) for (let i = 1; i < p.next.length; i++) { const n = p.next[i]; if (count[n] < 4) continue; const same = [...B[o.id]].filter((w) => B[p.id].has(w)).length, out = [...B[n]].filter((w) => B[p.id].has(w)).length, score = same - out + count[n] / 4; if (!best || score > best[0]) best = [score, p, i, n]; }
+    if (!best) break; const [, p, i, n] = best; p.next = p.next.with(i, o.id); count[n]--; count[o.id]++;
+  }
+}
+
 const cap = (text, html) => `<figure class="fig"><figcaption>${esc(text)}</figcaption>${html}</figure>`;
 const pic = {
   flow: (l, text) => cap(text, `<ol class="flow">${l.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>`),
@@ -80,7 +108,7 @@ function pages(ALL) {
   /* Pick a country. The number of topics is in the corner. The line below the name says what people find there. */
   const FINDS = { in: 'SIP, PF, income tax, loans, insurance and more', us: 'Credit score, 401(k), taxes, debt, health costs and more', uk: 'Benefits, tax codes, ISAs, renting, pensions and more', ca: 'TFSA, EI, tax refunds, mortgages, benefits and more', au: 'Super, tax returns, Centrelink, first home, bills and more' };
   const list = Object.keys(ALL).map((c) => [c, ALL[c].CO.name, LAND[c] ? `../${LAND[c].at}/` : `../${c}/learn/`, FINDS[c], LAND[c] ? groups(ALL[c]).reduce((n, g) => n + g.topics.length, 0) : 0]);
-  out.unshift({ dir: 'learn', name: 'Learn', title: 'Learn about money in plain words | Friendly Penny', info: 'Simple guides to saving, investing, loans and staying safe from scams. Pick your country to begin.', crumbs: [['Learn', 'learn/']],
+  out.unshift({ dir: 'learn', name: 'Learn', title: 'Learn about money in simple English | Friendly Penny', info: 'Free money guides in simple English for India, the US, the UK, Canada and Australia: saving, tax, loans, benefits, investing and scams.', crumbs: [['Learn', 'learn/']],
     main: `<section class="band home"><h1>Learn about money</h1><p>Money rules are different in every country. Pick yours to begin.</p><ul class="lands">${list.map(([c, n, u, d, k]) => `<li><a href="${u}">${k ? `<i>${k}<em> topics</em></i>` : ''}<img src="../assets/flags/${c}.svg" width="160" height="120" alt=""><b>${esc(n)}</b><span>${esc(d)}</span></a></li>`).join('')}</ul></section>` });
 
   return out;
@@ -88,6 +116,7 @@ function pages(ALL) {
 
 function land(EE, c) {
   const { V, TOOLS } = EE, L = LAND[c], HOME = L.at, CHANGED = changed(c), G = groups(EE), all = G.flatMap((g) => g.topics.map((t) => ({ ...t, g })));
+  share(all);
   const tool = (id) => TOOLS.find((t) => t.id === id), topic = (id) => { const t = all.find((o) => o.id === id); if (!t) throw new Error('No topic ' + id); return t; };
   const page = (id) => V.PAGES.find((p) => p[0] === id);
   const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>';
@@ -99,7 +128,7 @@ function land(EE, c) {
   /* The country: one search, then everything in groups */
   const look = { id: 'look', name: 'Look something up', text: L.lookText, guides: L.look, topics: [] };
   const more = JSON.stringify([...WORDS.map(([n, d, id]) => [n, d, id && (tool(id) || page(id)) ? id : 'glossary', 'Word']), ...TOOLS.map((t) => [t.name + ' calculator', t.d, t.id, 'Tool'])]).replace(/</g, '\\u003c');
-  out.push({ dir: HOME, name: 'Learn ' + L.name, title: `Learn about money in ${L.where}: simple answers | Friendly Penny`, info: L.info, crumbs: [['Learn', 'learn/'], [L.name, HOME + '/']],
+  out.push({ dir: HOME, name: 'Learn ' + L.name, title: `Money guides for ${L.where} in simple English | Friendly Penny`, info: L.info, crumbs: [['Learn', 'learn/'], [L.name, HOME + '/']],
     main: `<section class="band home"><p class="crumb"><a href="../">${arrow}All countries</a></p><h1>What do you want to know?</h1><p>${L.lead}</p>
       <div class="find"><input id="lq" type="search" autocomplete="off" aria-label="Search topics, words and calculators" placeholder="${L.hint}"><div class="hits" id="lh" role="region" aria-label="Search results" aria-live="polite"></div></div>
       <nav aria-label="Topics"><ul class="areas">${G.map((g) => `<li><a href="#${g.id}">${icon(g.id)}<b>${esc(g.name)}</b><span>${g.topics.length + (g.guides || []).length} topics</span></a></li>`).join('')}</ul><p class="jump"><a href="#look">${L.jump}</a></p></nav></section>
@@ -109,7 +138,7 @@ function land(EE, c) {
   for (const t of all) {
     const link = (s) => s.replace(/\[\[([\w/-]+)\|([^\]]+)\]\]/g, (_, id, n) => { if (id[0] === '/') return `<a href="../${topic(id.slice(1)).id}/">${esc(n)}</a>`; if (!tool(id)) throw new Error('No tool ' + id); return `<a href="../../../${c}/${id}/">${esc(n)}</a>`; });
     const part = ([h, b]) => `<h2>${esc(h)}</h2>${Array.isArray(b) ? `<ul>${b.map((s) => `<li>${link(s)}</li>`).join('')}</ul>` : `<p>${link(b)}</p>`}`;
-    out.push({ dir: `${HOME}/${t.id}`, name: t.t, topic: true, title: `${t.t}${/[?!]$/.test(t.t) ? '' : ':'} Simple guide, ${L.name} | Friendly Penny`.replace(': Simple', ': simple'), info: t.d.length < 60 ? `${t.d} ${plain(t.short).match(/^.+?[.?!](?=\s|$)/)[0]}` : t.d, crumbs: [['Learn', 'learn/'], [L.name, HOME + '/'], [t.t, `${HOME}/${t.id}/`]],
+    out.push({ dir: `${HOME}/${t.id}`, name: t.t, topic: true, title: heading(c, t), info: summary(t), id: t.id, src: t.src, crumbs: [['Learn', 'learn/'], [L.name, HOME + '/'], [t.t, `${HOME}/${t.id}/`]],
       main: `<article class="band read"><p class="crumb"><a href="../#${t.g.id}">${arrow}${esc(t.g.name)}</a></p><h1>${esc(t.t)}</h1><p class="short">${esc(t.short)}</p>${CHANGED.has(t.id) ? '<p class="changed"><b>These rules have just changed.</b> We are updating this page. Until then, please use the official website.</p>' : ''}${t.fig}${t.body.map(part).join('')}<div class="avoid"><h2>Mistakes to avoid</h2><ul>${t.avoid.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>${t.more ? `<p class="soft" style="margin-top:24px">${esc(t.more)}</p>` : ''}${t.src ? `<div class="src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg><p><b>Official website${t.src.length > 1 ? 's' : ''}</b>${t.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</p></div>` : ''}</article>
       <section class="band after">${t.tools.length ? `<h2>Work it out with your numbers</h2><ul class="cards three-up">${t.tools.map((id) => { const o = tool(id); if (!o) throw new Error(`No tool ${id} in ${t.id}`); return `<li><a href="../../../${c}/${id}/">${V.icon(o.icon, o.cat)}<b>${esc(o.name)}</b><span>${esc(o.d)}</span></a></li>`; }).join('')}</ul>` : ''}<h2>Read next</h2><ul class="qs three-up">${t.next.map(topic).map((o) => item(`../${o.id}/`, o.t, o.d)).join('')}</ul></section>` });
   }
@@ -119,7 +148,7 @@ function land(EE, c) {
 // The short list for a country's home search and tool pages: [address, question, text, search words, tools].
 const index = (EE) => `/* Written by tools/learn.js. Do not edit. */\nwindow.EE_LEARN = ${JSON.stringify(groups(EE).flatMap((g) => g.topics.map((t) => [t.id, t.t, t.d, t.find, t.tools.join(' ')])))};\n`;
 
-module.exports = { pages, index, groups, LAND };
+module.exports = { pages, index, groups, LAND, TITLES };
 if (require.main === module) {
   const { load } = require('./pages.js');
   for (const c of Object.keys(LAND)) {

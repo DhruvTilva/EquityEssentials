@@ -1,7 +1,7 @@
 module.exports = (x) => {
   const m = x.inr, C = [['Report fraud: Canadian Anti-Fraud Centre', 'https://antifraudcentre-centreantifraude.ca/report-signalez-eng.htm']];
   return {
-    id: 'safe', name: 'Safe from scams', text: 'The tricks they use, and what to do.',
+    id: 'safe', name: 'Safe from scams', text: 'The tricks they use, and what to do.', guides: ['scam-check'],
     topics: [
       {
         id: 'scammed-now', t: 'I was scammed. What do I do right now?', d: 'The first hour matters most.', find: 'scammed what to do canada report fraud bank get money back e-transfer police anti-fraud centre 1-888-495-8501',

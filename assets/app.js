@@ -356,19 +356,19 @@
   const STAGE = (list, stage) => `${list}, stage ${stage}`;
   const MARKET = {
     results: {
-      h: 'Results calendar', p: 'Companies share their sales and profit every three months. These companies will announce theirs soon. Prices can move sharply on that day.',
+      ...V.LISTS.results,
       head: ['Company', 'Results on'], src: 'Dates can change, so check again a day before.',
       keep: (r, today) => r.d >= today, row: (r) => [`<span>${day(r.d)}<br><strong>${until(r.d)}</strong></span>`],
     },
     insider: {
-      h: 'Insider trading', p: 'Insiders are a company’s owners (promoters), officers and employees. They must report when they buy or sell its shares. Legal trades like these are different from illegal trading on secret news.',
+      ...V.LISTS.insider,
       head: ['Company', 'Who', 'What they did', 'Date'], src: 'Covers the 100 biggest companies, last 60 days, trades of ₹1 crore or more. Checked once a day.',
       filter: ['Show', { '': 'All trades', p: 'Promoters only', B: 'Bought', S: 'Sold' }, (r, k) => (k === 'p' ? r.p : r.b === k)],
       row: (r) => [r.p ? `<span>${esc(r.w)}<br><span class="soft">Promoter group</span></span>` : 'Officer or employee', `<span><strong>${side(r.b)}</strong> ${F.num(r.q)} shares<br><span class="soft">Worth ${words(r.v)}</span></span>`, day(r.d)],
       note: 'Buying by promoters can show confidence. Selling is harder to read, because people also sell to pay tax, buy a house or use shares they got as salary.',
     },
     watchlist: {
-      file: 'watch', h: 'Risky share check', p: 'Exchanges keep watch lists to protect investors. ASM is for shares with unusual price or volume moves. GSM is for shares whose price looks too high for the company’s weak finances. Search before you buy.',
+      file: 'watch', ...V.LISTS.watchlist,
       head: ['Company', 'On which list', 'What it means'], src: 'A higher stage means stricter rules.',
       filter: ['List', { '': 'All lists', L: 'ASM, long term', S: 'ASM, short term', G: 'GSM' }, (r, k) => k in r],
       row: (r) => [`<span>${[r.L && STAGE('ASM long term', r.L), r.S && STAGE('ASM short term', r.S), r.G && STAGE('GSM', r.G)].filter(Boolean).join('<br>')}</span>`, r.G && r.G !== '0' ? 'The exchange has put limits on trading it. Selling later may be hard.' : r.L || r.S ? 'You may need to pay the full price upfront, and daily price moves may be limited.' : 'The exchange is watching this share. Read about the company’s finances first.'],
@@ -427,11 +427,10 @@
     q.oninput = () => { box.innerHTML = V.terms(q.value); };
     if (focus) $('#gl').scrollIntoView();
   }
-  const SC = CO.scam || { look: 'Look up the adviser or broker on SEBI’s website, by registration number, before paying anything.', help: 'Call the national cyber fraud helpline on <strong>1930</strong> straight away and report it at <strong>cybercrime.gov.in</strong>. Tell your bank too. The first few hours matter most. Complaints about registered brokers and advisers go to SEBI at <strong>scores.sebi.gov.in</strong>.' };
+  const SC = V.SC;
   const REG = IN ? 'SEBI registration' : 'official register';
   function scam() {
-    main.innerHTML = `<section class="band">${back()}<h1>Is this tip a scam?</h1><p style="margin-top:12px">Think of the tip, app, group or adviser. Tick everything that is true.</p><div class="calc"><fieldset class="checks" style="margin:0" aria-label="Warning signs">${T.scam.map(([s], i) => `<label><input type="checkbox" id="sc-${i}" value="${i}">${esc(s)}</label>`).join('')}</fieldset><div class="out" role="status"></div></div></section>
-      <section class="band sun"><h2>Already sent money?</h2><p style="margin-top:12px;font-size:18px">${SC.help}</p></section>`;
+    main.innerHTML = V.TEXT['scam-check']();
     const out = $('.out', main), box = $('.checks', main);
     const draw = () => {
       const on = $$('input:checked', box).map((e) => T.scam[e.value]), top = Math.max(0, ...on.map((s) => s[1])), sum = on.reduce((a, s) => a + s[1], 0);

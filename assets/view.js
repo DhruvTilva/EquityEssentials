@@ -97,8 +97,13 @@
       <div class="calc"><form class="form" autocomplete="off"></form><div class="out"></div></div>${official(t.id)}${V.quick(t)}${V.after?.(t) || ''}
       <div class="notes"><div><h2>Watch out</h2><p>${esc(t.watch)}</p></div><div><h2>How it is worked out</h2><p>${esc(t.how)}</p></div></div>
       <h2 class="next">Try next</h2><ul class="cards three-up">${related(t).map((r) => `<li><a href="${V.url(r.id)}">${icon(r.icon, r.cat)}<b>${esc(r.name)}</b><span>${esc(r.d)}</span></a></li>`).join('')}</ul>${topics(t.id)}</section>`;
+  // The first lines of the lists from BSE.
+  const LISTS = IN ? { results: { h: 'Results calendar', p: 'Companies share their sales and profit every three months. These companies will announce theirs soon. Prices can move sharply on that day.' }, insider: { h: 'Insider trading', p: 'Insiders are a company’s owners (promoters), officers and employees. They must report when they buy or sell its shares. Legal trades like these are different from illegal trading on secret news.' }, watchlist: { h: 'Risky share check', p: 'Exchanges keep watch lists to protect investors. ASM is for shares with unusual price or volume moves. GSM is for shares whose price looks too high for the company’s weak finances. Search before you buy.' }, actions: { h: 'Dividends, bonuses and splits', p: 'See what companies have announced and what they paid before. To receive a benefit, buy the share before its ex-date.' } } : {};
+  const SC = CO.scam || { look: 'Look up the adviser or broker on SEBI’s website, by registration number, before paying anything.', help: 'Call the national cyber fraud helpline on <strong>1930</strong> straight away and report it at <strong>cybercrime.gov.in</strong>. Tell your bank too. The first few hours matter most. Complaints about registered brokers and advisers go to SEBI at <strong>scores.sebi.gov.in</strong>.' };
   // Pages that are only text: id → HTML.
   const TEXT = {
+    'scam-check': () => `<section class="band">${back()}<h1>Is this tip a scam?</h1><p style="margin-top:12px">Think of the tip, app, group or adviser. Tick everything that is true.</p><div class="calc"><fieldset class="checks" style="margin:0" aria-label="Warning signs">${T.scam.map(([s], i) => `<label><input type="checkbox" id="sc-${i}" value="${i}">${esc(s)}</label>`).join('')}</fieldset><div class="out" role="status"></div></div></section>
+      <section class="band sun"><h2>Already sent money?</h2><p style="margin-top:12px;font-size:18px">${SC.help}</p></section>`,
     ...(OWN ? { glossary: dictionary } : { learn, glossary: learn }), rates, about,
     'first-share': () => steps('How to buy your first share', 'Take these in order. Nothing here needs to be done in a hurry.', T.firstShare),
     principles: () => steps('Ten principles of investing', 'Simple habits that protect you from most expensive mistakes.', T.principles),
@@ -111,5 +116,5 @@
   };
   if (OWN) delete INFO.learn;
   const title = (id) => { const t = byId(id); return t ? `${t.name} calculator ${PLACE} | Friendly Penny` : INFO[id] ? `${INFO[id][0]} | ${SITE}` : `Simple money tools for ${CO.the} | Friendly Penny`; };
-  Object.assign(V, { PLACE, esc, icon, table, OTHER, PAGES, INFO, TEXT, cards, sheet, groups, homeTop, tool, terms, back, official, open, title });
+  Object.assign(V, { PLACE, esc, icon, table, OTHER, PAGES, INFO, TEXT, cards, sheet, groups, homeTop, LISTS, SC, tool, terms, back, official, open, title });
 })();

@@ -1,7 +1,7 @@
 module.exports = (x) => {
   const m = x.inr, s = (r, n) => x.run('sip', { m: 300, r, n: n || 25, step: 0, inf: 0 }).main;
   return {
-    id: 'invest', name: 'Investing', text: 'Begin simply, pay low fees and stay calm.',
+    id: 'invest', name: 'Investing', text: 'Begin simply, pay low fees and stay calm.', guides: ['first-share', 'principles'],
     topics: [
       {
         id: 'start-investing', t: 'How do I start investing with little money?', d: 'One account, one broad fund, every month.', find: 'invest for beginners canada $100 wealthsimple questrade robo advisor all in one etf xeqt veqt tfsa',

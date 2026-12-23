@@ -25,7 +25,7 @@ test('titles, addresses and texts are each page’s own', () => {
   }
 });
 test('language links point both ways', () => {
-  const by = Object.fromEntries(pages.map(([f, h]) => [f, [...h.matchAll(/hreflang="en-\w+" href="https:\/\/dhruvtilva\.github\.io\/EquityEssentials\/([^"]*)"/g)].map((m) => m[1] + 'index.html')]));
+  const by = Object.fromEntries(pages.map(([f, h]) => [f, [...h.matchAll(/hreflang="(?:en-\w+|x-default)" href="https:\/\/dhruvtilva\.github\.io\/EquityEssentials\/([^"]*)"/g)].map((m) => m[1] + 'index.html')]));
   for (const [f, l] of Object.entries(by)) if (f !== 'index.html') for (const x of l) assert.ok(by[x]?.includes(f), `${f} ${x}`);
 });
 test('every US state has its own paycheck page with its own numbers', () => {

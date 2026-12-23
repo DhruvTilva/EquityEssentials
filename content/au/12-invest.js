@@ -1,7 +1,7 @@
 module.exports = (x) => {
   const m = x.inr, M = 'https://moneysmart.gov.au/', grow = (r) => x.run('sip', { m: 500, r, n: 25, step: 0 }).main, fr = x.run('franking', { dividend: 700, franked: 100, income: 85000, company: '30' });
   return {
-    id: 'invest', name: 'Investing', text: 'Start small, keep costs low, and stay calm.',
+    id: 'invest', name: 'Investing', text: 'Start small, keep costs low, and stay calm.', guides: ['first-share', 'principles'],
     topics: [
       {
         id: 'start-investing', t: 'How do I start investing?', d: 'You can begin with a small amount.', find: 'invest beginners australia how much money do i need etf shares first steps app 500 dollars',

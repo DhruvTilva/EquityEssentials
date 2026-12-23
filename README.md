@@ -37,6 +37,8 @@ Then open http://localhost:8000.
 | `tools/stamp.py` | Run after any change in `assets/`. It gives the files a new version, so browsers never mix old and new ones, and runs `tools/pages.js` |
 | `tools/pages.js` | Writes a real page for every tool and guide of every country, such as `in/epf/` and `us/401k/`, plus `index.html` and `sitemap.xml`. Do not edit those pages by hand |
 | `content/in/*.js`, `content/us/*.js`, `content/uk/*.js`, `content/ca/*.js`, `content/au/*.js` | The topics under `learn/india/`, `learn/us/`, `learn/uk/`, `learn/ca/` and `learn/au/`, one file for each group. Add a topic here, then run `tools/stamp.py`. Examples use the site's own calculators, so they change with them |
+| `content/titles/*.txt` | The title that search engines show for each topic: `id \| title`, in the words people type, under about 60 characters. A new topic needs a line here. Titles of tools and guides are in `assets/answers.js` |
+| `content/dates.json` | The day each page's own words last changed. `tools/pages.js` writes it and uses it in the page and in `sitemap.xml`. Do not edit |
 | `tools/learn.js`, `assets/learn.js` | Builds the Learn section (`learn/`), and its search. `assets/learn-in.js`, `learn-us.js`, `learn-uk.js` and `learn-ca.js` are written by it for the home search and the tool pages |
 | `assets/flags/` | Country flags from flag-icons (MIT License, Copyright (c) 2013 Panayiotis Lipiridis) |
 | `assets/rates-set.js` | Values the owner saved on the admin page. They win over `calc.js`, `world-calc.js` and the Indian holiday list |
