@@ -161,7 +161,7 @@
   const hits = (t) => t.toLowerCase().includes(find.toLowerCase());
   const pick = (items, now, set, name) => { const d = make('div', { className: 'pick' }, ...items.map(([id, t]) => { const b = make('button', { type: 'button', textContent: t, onclick: () => { set(id); draw(); $(`.pick[aria-label="${name}"] [aria-pressed=true]`).focus(); } }); b.setAttribute('aria-pressed', id === now); return b; })); d.setAttribute('role', 'group'); d.setAttribute('aria-label', name); return d; };
 
-  const TABS = [['home', 'Dashboard'], ['calc', 'Tools'], ['learn', 'Learn'], ['next', 'Coming up'], ['pages', 'Pages'], ['past', 'History'], ['jobs', 'GitHub Actions']];
+  const TABS = [['home', 'Dashboard'], ['calc', 'Tools'], ['learn', 'Learn'], ['next', 'Coming up'], ['pages', 'Pages'], ['past', 'History'], ['jobs', 'GitHub Actions'], ['help', 'Help']];
   const late = (g) => V.isDue(P, g) && !draft.ok.has(g.id), soon = (d, days = 30) => d - new Date() < days * 864e5;
   const go = (to, c = 'all', h = '') => { walk = null; tab = to; country = c; how = h; find = ''; draw(); scrollTo(0, 0); };
   const pending = () => draft.set.size + draft.ok.size + draft.changed.size;
@@ -170,7 +170,7 @@
     if (!D) { panel.replaceChildren(make('h1', { textContent: 'Admin panel' }), make('p', { className: 'bad', textContent: 'The list did not load. Reload this page to try again.' })); return; }
     const n = { calc: G.filter((g) => !g.learn && late(g)).length + news().length, learn: G.filter((g) => g.learn && late(g)).length }, view = make('div', { id: 'view' });
     $('#tabs').replaceChildren(pick(TABS.map(([id, t]) => [id, n[id] ? `${t} (${n[id]})` : t]), tab, (id) => { tab = id; one = walk = null; country = 'all'; how = ''; find = ''; scrollTo(0, 0); }, 'Section')); panel.replaceChildren(make('h1', { className: 'sr', textContent: TABS.find(([id]) => id === tab)[1] }), view);
-    if (walk) guide(view); else ({ home, calc: values, learn: values, next, pages, past, jobs: jobsTab })[tab](view); bar();
+    if (walk) guide(view); else ({ home, calc: values, learn: values, next, pages, past, jobs: jobsTab, help })[tab](view); bar();
   }
 
   /* ---------- the dashboard: what needs the owner today, then what comes next ---------- */
@@ -212,6 +212,8 @@
   }
   const changes = (f) => Object.entries(f.set).slice(0, 4).map(([p, x]) => { const w = where(p); return make('span', { className: 'change' }, `${w.v.n}${w.y ? ' ' + w.y : ''}: ${V.text(w.v, V.value(P, w.v.p, w.y))} → `, make('strong', { textContent: V.text(w.v, x) })); }).concat(Object.keys(f.set).length > 4 ? [make('span', { className: 'change', textContent: `and ${Object.keys(f.set).length - 4} more` })] : []);
   const asDraft = (f) => ({ set: new Map(Object.entries(f.set)), ok: new Set(), changed: new Set() });
+  const word = (t, x) => make('p', {}, make('strong', { textContent: t + ': ' }), x);
+  const meanings = () => [word('Automatic', 'GitHub reads the official page and updates your site. You do nothing.'), word('You confirm', 'GitHub finds the new number. You press “Put it live”.'), word('By hand', 'The official site cannot be read by GitHub. On the check day, you compare and press one button.')];
   // Below the work of today: the next dates, what changed lately, each country, and what the words mean.
   function lists() {
     const to = (n, open, name, bad) => button(String(n), open, 'plain' + (bad && n ? ' bad' : ''), name), near = Ev.coming(G, V.nextCheck).slice(0, 5), past_ = D.history.slice(0, 5);
@@ -222,8 +224,7 @@
       const mine = G.filter((g) => g.c === c), tools = mine.filter((g) => !g.learn), own = (h) => tools.filter((g) => h.includes(g.how)).length, f = FLAG[c], due = mine.filter(late), w = news().filter((x) => G.find((g) => g.id === x.g).c === c).length, d = mine.filter((g) => checks().includes(g)).map(V.nextCheck).sort((a, b) => a - b)[0];
       return [make('strong', { textContent: f }), to(due.length + w, () => (due.length ? begin(due) : go('calc', c, 'due')), `${f}: ${due.length + w} need you now`, true), d ? (d <= new Date() ? 'Now' : day(d)) : '–', to(own(['auto']), () => go('calc', c, 'auto'), `${f}: automatic`), to(own(['watch']), () => go('calc', c, 'watch'), `${f}: you confirm`), to(own(['hand', 'code']), () => go('calc', c, 'hand'), `${f}: by hand`), to(mine.length - tools.length, () => go('learn', c, 'all'), `${f}: Learn checks`), String(Object.keys(D.used.names[c]).length), String(D.used.count[c])];
     })); lines.classList.add('home');
-    const word = (t, x) => make('p', {}, make('strong', { textContent: t + ': ' }), x);
-    return [two, make('h2', { textContent: 'Every country' }), lines, make('div', { className: 'words' }, word('Automatic', 'GitHub reads the official page and updates your site. You do nothing.'), word('You confirm', 'GitHub finds the new number. You press “Put it live”.'), word('By hand', 'The official site cannot be read by GitHub. On the check day, you compare and press one button.'))];
+    return [two, make('h2', { textContent: 'Every country' }), lines, make('div', { className: 'words' }, ...meanings()), button('How this panel works', () => go('help'), 'plain')];
   }
 
   /* ---------- one check at a time ---------- */
@@ -398,6 +399,36 @@
       })));
     };
     show();
+  }
+
+  /* ---------- help: how to run the site from here ---------- */
+  function help(view) {
+    const open = (t, to, c, h) => button(t, () => go(to, c, h)), steps = (...l) => make('ol', {}, ...l.map((textContent) => make('li', { textContent })));
+    const ask_ = (q, ...a) => make('details', {}, make('summary', { textContent: q }), ...a.map((x) => (typeof x === 'string' ? make('p', { textContent: x }) : x)));
+    const part = (t, ...l) => make('section', {}, make('h2', { textContent: t }), ...l);
+    view.append(make('div', { className: 'help' },
+      part('Your routine', make('p', { textContent: 'You do not need to open this page every day. GitHub opens a reminder when a check is due, and emails you if email is on in your GitHub notification settings.' }),
+        steps('Open the Dashboard and read the first line.', 'If it says “Nothing needs you today”, you are finished.', 'If something needs you, press “Start” and do one check at a time.', 'At the end, press “Review and save”, then “Put it live”.'),
+        make('p', { textContent: 'Regular checks come in the first week of a month, one country each day: India on the 2nd, the US on the 3rd, the UK on the 4th, Canada on the 5th and Australia on the 6th. Many months have only a few.' }), open('Open the Dashboard', 'home')),
+      part('How do I…',
+        ask_('Do a check?', steps('Press “Start”, or “Check it” beside one topic.', 'Open the official page and find the same numbers.', 'If they are the same, press “Nothing changed”.', 'If one is different, type the new number and press “Use the new values”.', 'If you cannot find it, press “Skip”. It stays on your list.'), open('Open the Dashboard', 'home')),
+        ask_('Change one value right now?', steps('On the Dashboard, type its name in the search box, for example PPF.', 'Type the new number in the “New value” box.', 'Press “Review and save”, then “Put it live”.'), 'Every calculator and Learn page that uses the number changes together, in a few minutes.', open('Open the Dashboard', 'home')),
+        ask_('Save a change that starts later?', 'Type the new value as usual. Before you press the last button, pick the start date. It then goes live by itself on that day. Until then you can cancel it in “Coming up”.', open('Open Coming up', 'next')),
+        ask_('Put a value live that GitHub found?', 'It shows at the top of the Dashboard, with the old and the new number. Open the official page to be sure, then press “Put it live”.', open('See what GitHub watches', 'calc', 'all', 'watch')),
+        ask_('Undo a mistake?', 'Open History, find the change and press “Undo”. You check it once more before it goes live.', open('Open History', 'past')),
+        ask_('Add a new tax year?', 'When a new year is due, the check says which year is missing and asks for every number. If the government has not published it yet, press “Skip”.', open('See the next dates', 'next')),
+        ask_('Handle a rule that changed in words?', steps('Press “A rule changed”. Those Learn pages then show visitors a notice.', 'Save.', 'On the Dashboard, press “Copy a message for Claude” and paste it in your chat.', 'When the words are rewritten, open the check again and press “The words are right now”.'), open('Open the Learn checks', 'learn', 'all', 'all')),
+        ask_('Correct a number that a visitor reported?', 'Open Pages, search for the page and press “See the numbers”. You can change them there.', open('Open Pages', 'pages')),
+        ask_('Check that the whole site works?', 'Open Pages and press “Check every page”. It looks for pages that do not open, broken links and missing titles.', open('Open Pages', 'pages'))),
+      part('What each tab is for', table(['Tab', 'Use it to'], [['Dashboard', 'See what needs you today'], ['Tools', 'See and change every number in the calculators'], ['Learn', 'Check the Learn pages and change their numbers'], ['Coming up', 'See future dates and the changes you planned'], ['Pages', 'Find any page, and check the whole site'], ['History', 'See what changed, and undo it'], ['GitHub Actions', 'Run or pause the automatic jobs']])),
+      part('What the words mean', ...meanings()),
+      part('If something goes wrong',
+        ask_('The site still shows the old number', 'Wait a few minutes, then refresh the page. If it is still old, open GitHub Actions and see if “Save from this panel” worked.', open('Open GitHub Actions', 'jobs')),
+        ask_('It says “This is very different”', 'The number is far from the old one, so nothing is saved. Look for a missing dot or an extra zero.'),
+        ask_('A job failed', 'Your site keeps its last good numbers, so visitors see no error. Press “Run now” to try again. If it fails for two days, an official page has probably changed. Tell Claude in your chat.', open('Open GitHub Actions', 'jobs')),
+        ask_('I forgot my password, or my key stopped working', 'A key lasts about one year. On the sign-in page, press “Forgot the password, or have a new key”, make a new key with the four steps there, and choose a password.'),
+        ask_('I use a new phone or computer', 'The key and password are saved in one browser only. Set up the new one the same way as the first time.')),
+      part('Keep it safe', make('p', { textContent: 'Never share your key or password, not even with Claude, and never show them in a screenshot. If you think someone saw your key, delete it on GitHub and make a new one.' }), make('p', {}, link('https://github.com/settings/personal-access-tokens', 'Your keys on GitHub'), ' · ', link('https://github.com/settings/notifications', 'Your email settings on GitHub')))));
   }
 
   /* ---------- saving ---------- */
