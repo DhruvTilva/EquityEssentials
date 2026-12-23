@@ -21,7 +21,8 @@ Full terms: https://dhruvtilva.github.io/EquityEssentials/terms/#copying
 
 Parts that belong to others keep their own licence:
   - assets/flags/: flag-icons, MIT License (assets/flags/LICENSE.txt)
-  - assets/anek*.woff2: Anek Latin, SIL Open Font License 1.1
+  - assets/figtree*.woff2: Figtree, SIL Open Font License 1.1
+    (licenses/figtree-ofl.txt)
   - style.css, an old file that no page uses: Apache License 2.0
     (licenses/apache-2.0.txt)
 

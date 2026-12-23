@@ -52,7 +52,7 @@ Then open http://localhost:8000.
 | `in/index.html`, `us/index.html`, `uk/index.html`, `ca/index.html`, `au/index.html` | One pattern per country. Edit the menu and footer here. `data-country` picks the country |
 | `assets/content.js` | Dictionary, guides, scam checklist and books |
 | `assets/view.js` | The HTML of the home, tool and guide pages, shared by the browser and `tools/pages.js` |
-| `assets/anek*.woff2` | The site's lettering, Anek Latin (SIL Open Font License 1.1). Kept here so pages load nothing from other companies |
+| `assets/figtree*.woff2` | The site's lettering, Figtree (SIL Open Font License 1.1). Kept here so pages load nothing from other companies |
 | `assets/answers.js` | The “Quick answers” tables, worked out by each calculator itself, and the titles and descriptions that search engines show |
 | `assets/us-states.js` | The 51 state paycheck pages under `us/take-home/`: official tax office links, tax bands and the comparison with nearby states. The numbers come from `more-calc.js` |
 | `assets/sources.js` | The official page linked under each tool, by country. Add one when a new tool uses an official rate |
