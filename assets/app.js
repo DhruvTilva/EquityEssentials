@@ -477,6 +477,7 @@
     // Tax rates are in the top bar outside India, and under Learn in India.
     $$('.top nav a').forEach((a) => (a.href === (sec === 'learn' ? ROOT + 'learn/' : V.url(sec)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     if (!first) main.focus({ preventScroll: true }); first = false;
+    dispatchEvent(new Event('ee:page')); // ads.js, when the site has ads
   }
   // Fix the menu's links first, because the address changes without loading a new page.
   $$('.top a[href], footer a[href]').forEach((a) => { a.href = a.href; });

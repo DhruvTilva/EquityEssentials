@@ -42,6 +42,8 @@ Then open http://localhost:8000.
 | `content/faq/*.js` | Common questions under the main calculators. `all.js` is for every country, the others for one. Use the calculator's own numbers (`run`, `P`), so an answer changes with the rate |
 | `tools/extras.js` | The line with the author and date, the questions, and the worked example and holiday list that search engines and AI assistants read, because most of them do not run scripts |
 | `content/site.json`, `tools/address.js` | The site's address, and the script that moves everything to a new one: `node tools/address.js https://www.example.com/`. Run it only when the new address already opens this site |
+
+**Ads:** they are off. `node tools/ads.js pub-… unit unit unit` turns them on (only on the site's own domain), changes the privacy policy and writes `ads.txt`; `node tools/ads.js off` turns them off. In AdSense, keep Auto ads off and turn on the message for European regulations, or UK visitors are not asked for their choice.
 | `robots.txt`, `llms.txt` | Search engines and AI assistants may read everything. Both count only at the main address of a domain. `llms.txt` is written by `tools/pages.js` |
 | `tools/learn.js`, `assets/learn.js` | Builds the Learn section (`learn/`), and its search. `assets/learn-in.js`, `learn-us.js`, `learn-uk.js` and `learn-ca.js` are written by it for the home search and the tool pages |
 | `assets/flags/` | Country flags from flag-icons (MIT License, Copyright (c) 2013 Panayiotis Lipiridis) |

@@ -7,12 +7,14 @@
    country. The words come from the same files as the site itself. The main address (index.html) shows India's home page.
    tools/stamp.py runs this too. */
 const fs = require('fs'), path = require('path'), vm = require('vm'), crypto = require('crypto');
-const DIR = path.join(__dirname, '..'), SITE = require('../content/site.json').address, X = require('./extras.js');
+const DIR = path.join(__dirname, '..'), SITE = require('../content/site.json').address, X = require('./extras.js'), { quiet, tag } = require('./ads.js');
 const LANG = { in: 'en-IN', us: 'en-US', uk: 'en-GB', ca: 'en-CA', au: 'en-AU' };
 const read = (f) => (fs.existsSync(path.join(DIR, f)) ? fs.readFileSync(path.join(DIR, f), 'utf8') : null);
 
 // The country's own scripts, run without a browser.
-function load(c, html, change) {
+// A country's home page is also the pattern for its other pages, so the ads that were added to it are taken out first.
+const bare = (html) => html.replace(/<script src="[^"]*assets\/ads\.js[^\n]*\n/g, '');
+function load(c, html, change) { html = bare(html);
   const box = { document: { documentElement: { dataset: { country: c } } }, console };
   box.window = box; vm.createContext(box);
   for (const [, f] of html.matchAll(/<script src="\.\.\/assets\/([\w-]+\.js)/g)) if (f !== 'app.js') vm.runInContext(read('assets/' + f), box, { filename: f }), change?.(f, box);
@@ -57,10 +59,10 @@ function list(EE, learn) {
   return `# Friendly Penny\n\n> Free money calculators and plain-language guides for India, the United States, the United Kingdom, Canada and Australia. No account is needed. Each country's pages use that country's own tax rates, limits and rules, and each page shows the day it was last updated.\n\nChoose the pages of the person's own country. The answers are estimates, not financial advice.\n\n© Friendly Penny. All rights reserved. You are welcome to read, quote and summarise these pages with a link. Copying the website, or building a copy of its design, words or code, needs written permission: ${SITE}terms/#copying\n\n${C.map((c) => { const { V, TOOLS, CO } = EE[c], L = learn.LAND[c]; return `## ${CO.name}\n\n- [All tools](${SITE}${c}/)\n- [Tax and charge rates](${SITE}${c}/rates/)\n${L ? `- [Guides](${SITE}${L.at}/): ${learn.groups(EE[c]).map((g) => g.name.toLowerCase()).join(', ')}\n` : ''}${CO.home.map((id) => TOOLS.find((t) => t.id === id)).filter(Boolean).map((t) => `- [${V.title(t.id).split(' | ')[0]}](${SITE}${c}/${t.id}/): ${t.d}`).join('\n')}`; }).join('\n\n')}\n`;
 }
 
-function build(today = new Date().toISOString().slice(0, 10)) {
+function build(today = new Date().toISOString().slice(0, 10), ads = JSON.parse(read('content/ads.json'))) {
   const dates = {}, when = dated(JSON.parse(read('content/dates.json') || '{}'), dates, today);
   const learn = require('./learn.js'), out = {}, C = Object.keys(LANG), src = {}, EE = {}, ids = {}, urls = [];
-  for (const c of C) { src[c] = read(c + '/index.html').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n/, '').replace(/<link [^\n]*Site guide for AI[^\n]*\n/, ''); EE[c] = load(c, src[c]); ids[c] = [...EE[c].TOOLS.map((t) => t.id), ...Object.keys(EE[c].V.INFO), ...Object.keys(EE[c].V.states || {})]; }
+  for (const c of C) { src[c] = bare(read(c + '/index.html')).replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n/, '').replace(/<link [^\n]*Site guide for AI[^\n]*\n/, ''); EE[c] = load(c, src[c]); ids[c] = [...EE[c].TOOLS.map((t) => t.id), ...Object.keys(EE[c].V.INFO), ...Object.keys(EE[c].V.states || {})]; }
   for (const c of C) {
     const ASK = X.faq(EE[c]), asked = new Set(), NEAR = X.local(EE[c], new Set(learn.groups(EE[c]).flatMap((g) => g.topics.map((t) => t.id))), learn.LAND[c].at);
     const { V, TOOLS } = EE[c], homeInfo = src[c].match(/<meta name="description" content="([^"]*)">/)[1];
@@ -121,6 +123,16 @@ function build(today = new Date().toISOString().slice(0, 10)) {
     html = html.replace('</head>', () => facts(list));
     const [a, b] = html.split(/<main id="main" tabindex="-1">[\s\S]*<\/main>/);
     out[p.dir + '/index.html'] = `${move(a, c, p.dir)}<main id="main" tabindex="-1">${p.main.replace('<div data-at="by"></div>', () => X.by(day.dateModified, LANG[c], '../'.repeat(p.dir.split('/').length) + c + '/about/'))}</main>${move(b, c, p.dir)}`;
+  }
+  // Ads, if there is an account: calculators, and guides that are not about fraud, debt or a loss. The other pages of a country need the file
+  // too, because a calculator opened from there does not load a new page. It shows nothing on them.
+  if (ads.client) {
+    const topics = new Map(C.flatMap((c) => learn.groups(EE[c]).flatMap((g) => g.topics.map((t) => [`${learn.LAND[c].at}/${t.id}`, { id: t.id, g }]))));
+    for (const f of Object.keys(out)) {
+      if (!f.endsWith('/index.html')) continue; const dir = f.slice(0, -11), t = topics.get(dir);
+      if (dir.startsWith('learn') && (!t || quiet(t))) continue;
+      out[f] = out[f].replace(/<\/body>/, () => tag(ads, '../'.repeat(dir.split('/').length), css) + '</body>');
+    }
   }
   // The old Learn address of a country that now has topics.
   for (const [c, { at, name, where }] of Object.entries(learn.LAND)) out[c + '/learn/index.html'] = `<!DOCTYPE html>\n<html lang="${LANG[c]}">\n<head>\n<meta charset="UTF-8">\n<title>Learn about money in ${where}</title>\n<meta name="robots" content="noindex">\n<meta http-equiv="refresh" content="0;url=../../${at}/">\n<link rel="canonical" href="${SITE}${at}/">\n</head>\n<body><p>This page has moved. <a href="../../${at}/">Open Learn ${name}</a></p></body>\n</html>\n`;
