@@ -21,8 +21,8 @@
 <link rel="icon" href="../../assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#0b45d9">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../../assets/site.css?v=333cc0b5">
+<link rel="preload" href="../../assets/anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css?v=0a9fbcab">
 <script>try{const t=localStorage.getItem('ee.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Penny Basics UK","item":"https://dhruvtilva.github.io/EquityEssentials/uk/"},{"@type":"ListItem","position":2,"name":"Rent or buy","item":"https://dhruvtilva.github.io/EquityEssentials/uk/rent-or-buy/"}]},{"@type":"WebApplication","name":"Rent or buy calculator","description":"Should I rent or buy a home? Rent is not always wasted money, and a home is not always a good deal. This compares both fairly.","url":"https://dhruvtilva.github.io/EquityEssentials/uk/rent-or-buy/","applicationCategory":"FinanceApplication","operatingSystem":"Any","inLanguage":"en-GB","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}]}</script>
 </head>
@@ -36,7 +36,7 @@
   <details class="country"><summary aria-label="Country: United Kingdom. Change country"><span class="full">United Kingdom</span><span class="short">UK</span> <i>£</i><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></summary><div><a href="../../in/" data-to="in">India <i>₹</i></a><a href="../../us/" data-to="us">United States <i>$</i></a><a href="../" data-to="uk" aria-current="true">United Kingdom <i>£</i></a><a href="../../ca/" data-to="ca">Canada <i>C$</i></a><a href="../../au/" data-to="au">Australia <i>A$</i></a></div></details>
   <button id="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg></button>
 </header>
-<main id="main" tabindex="-1"><section class="band tool"><div class="head"><svg class="ic home" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" d="M2 12l5-5 5 5"/><path fill="none" d="M4 11v8h6v-8"/><circle cx="17" cy="9" r="3"/><path fill="none" d="M17 12v8M17 17h3"/></svg><div><h1>Rent or buy</h1><p>See which one leaves you with more money.</p></div></div><p class="about">Rent is not always wasted money, and a home is not always a good deal. This compares both fairly. It counts the costs of owning, and what your deposit could earn if you invested it.</p>
+<main id="main" tabindex="-1"><section class="band tool"><p class="crumb"><a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>All tools</a></p><div class="head"><svg class="ic home" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" d="M2 12l5-5 5 5"/><path fill="none" d="M4 11v8h6v-8"/><circle cx="17" cy="9" r="3"/><path fill="none" d="M17 12v8M17 17h3"/></svg><div><h1>Rent or buy</h1><p>See which one leaves you with more money.</p></div></div><p class="about">Rent is not always wasted money, and a home is not always a good deal. This compares both fairly. It counts the costs of owning, and what your deposit could earn if you invested it.</p>
       <div class="calc"><form class="form" autocomplete="off"><noscript>Please turn on JavaScript to use this calculator.</noscript></form><div class="out"></div></div>
       <div class="notes"><div><h2>Watch out</h2><p>Nobody knows how home prices will move, so try 0% growth too. Tax savings and tax on investments are not counted. Feeling settled also has a value that no calculator can show.</p></div><div><h2>How it is worked out</h2><p>Both people spend the same each month. Whoever pays less for housing invests the difference. The mortgage lasts 25 years. At the end the home is sold, the loan is repaid and the cost of selling is taken off.</p></div></div>
       <h2 class="next">Try next</h2><ul class="cards three-up"><li><a href="../affordability/"><svg class="ic home" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" d="M3 12l9-8 9 8"/><path fill="none" d="M6 10v10h12V10"/><path fill="none" d="M9 15l2 2 4-4"/></svg><b>How much can I borrow?</b><span>Find the home price that fits your income.</span></a></li><li><a href="../mortgage/"><svg class="ic home" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path fill="none" d="M9 13h6M9 16h6"/></svg><b>Mortgage</b><span>See your payment now and when your deal ends.</span></a></li><li><a href="../lumpsum/"><svg class="ic invest" viewBox="0 0 24 24" aria-hidden="true"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path fill="none" d="M5 6.500v11c0 1.7 3 3 7 3s7-1.3 7-3v-11M5 12c0 1.7 3 3 7 3s7-1.3 7-3"/></svg><b>Compound interest</b><span>See what your money becomes when growth earns growth.</span></a></li></ul></section></main>
@@ -46,18 +46,18 @@
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../../assets/rates-set.js"></script>
-<script src="../../assets/calc.js?v=333cc0b5"></script>
+<script src="../../assets/calc.js?v=0a9fbcab"></script>
 <script src="../../assets/world-live.js"></script>
-<script src="../../assets/world-calc.js?v=333cc0b5"></script>
-<script src="../../assets/more-calc.js?v=333cc0b5"></script>
-<script src="../../assets/tools.js?v=333cc0b5"></script>
-<script src="../../assets/content.js?v=333cc0b5"></script>
-<script src="../../assets/world.js?v=333cc0b5"></script>
-<script src="../../assets/more.js?v=333cc0b5"></script>
-<script src="../../assets/uk.js?v=333cc0b5"></script>
-<script src="../../assets/sources.js?v=333cc0b5"></script>
-<script src="../../assets/view.js?v=333cc0b5"></script>
-<script src="../../assets/app.js?v=333cc0b5"></script>
+<script src="../../assets/world-calc.js?v=0a9fbcab"></script>
+<script src="../../assets/more-calc.js?v=0a9fbcab"></script>
+<script src="../../assets/tools.js?v=0a9fbcab"></script>
+<script src="../../assets/content.js?v=0a9fbcab"></script>
+<script src="../../assets/world.js?v=0a9fbcab"></script>
+<script src="../../assets/more.js?v=0a9fbcab"></script>
+<script src="../../assets/uk.js?v=0a9fbcab"></script>
+<script src="../../assets/sources.js?v=0a9fbcab"></script>
+<script src="../../assets/view.js?v=0a9fbcab"></script>
+<script src="../../assets/app.js?v=0a9fbcab"></script>
 <script>/* If the tools did not start, the browser may hold an old file. Get every file again, once. */
 addEventListener('load',()=>{let s;try{s=sessionStorage}catch(e){return}if(window.EE_READY){s.removeItem('ee.retry');return}if(s.getItem('ee.retry')){document.querySelector('#main p').textContent='The tools did not load. Please refresh the page, or try another browser.';return}s.setItem('ee.retry','1');Promise.all([...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(x=>fetch(x.src||x.href,{cache:'reload'}))).then(()=>location.reload())})</script>
 </body>

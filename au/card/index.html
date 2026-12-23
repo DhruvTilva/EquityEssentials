@@ -21,8 +21,8 @@
 <link rel="icon" href="../../assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#0b45d9">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../../assets/site.css?v=333cc0b5">
+<link rel="preload" href="../../assets/anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css?v=0a9fbcab">
 <script>try{const t=localStorage.getItem('ee.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Penny Basics Australia","item":"https://dhruvtilva.github.io/EquityEssentials/au/"},{"@type":"ListItem","position":2,"name":"Credit card payoff","item":"https://dhruvtilva.github.io/EquityEssentials/au/card/"}]},{"@type":"WebApplication","name":"Credit card payoff calculator","description":"How long until my credit card is paid off? Card interest is very high, and small payments mostly cover the interest. Enter what you owe and what you pay each month.","url":"https://dhruvtilva.github.io/EquityEssentials/au/card/","applicationCategory":"FinanceApplication","operatingSystem":"Any","inLanguage":"en-AU","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"AUD"}}]}</script>
 </head>
@@ -36,7 +36,7 @@
   <details class="country"><summary aria-label="Country: Australia. Change country"><span class="full">Australia</span><span class="short">Australia</span> <i>A$</i><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></summary><div><a href="../../in/" data-to="in">India <i>₹</i></a><a href="../../us/" data-to="us">United States <i>$</i></a><a href="../../uk/" data-to="uk">United Kingdom <i>£</i></a><a href="../../ca/" data-to="ca">Canada <i>C$</i></a><a href="../" data-to="au" aria-current="true">Australia <i>A$</i></a></div></details>
   <button id="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg></button>
 </header>
-<main id="main" tabindex="-1"><section class="band tool"><div class="head"><svg class="ic daily" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path fill="none" d="M3 10h18M7 15h4"/></svg><div><h1>Credit card payoff</h1><p>See when your card is clear and what it costs.</p></div></div><p class="about">Card interest is very high, and small payments mostly cover the interest. Enter what you owe and what you pay each month. You see when the debt ends, and how much a little extra helps.</p>
+<main id="main" tabindex="-1"><section class="band tool"><p class="crumb"><a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>All tools</a></p><div class="head"><svg class="ic daily" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path fill="none" d="M3 10h18M7 15h4"/></svg><div><h1>Credit card payoff</h1><p>See when your card is clear and what it costs.</p></div></div><p class="about">Card interest is very high, and small payments mostly cover the interest. Enter what you owe and what you pay each month. You see when the debt ends, and how much a little extra helps.</p>
       <div class="calc"><form class="form" autocomplete="off"><noscript>Please turn on JavaScript to use this calculator.</noscript></form><div class="out"></div></div>
       <div class="notes"><div><h2>Watch out</h2><p>This works only if you stop using the card for new spending. If debt worries you, call the free National Debt Helpline on 1800 007 007.</p></div><div><h2>How it is worked out</h2><p>Every month, one-twelfth of the yearly rate is added to what you owe, and then your payment is taken off.</p></div></div>
       <h2 class="next">Try next</h2><ul class="cards three-up"><li><a href="../budget/"><svg class="ic daily" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path fill="none" d="M12 3v9l6.500 6.200"/></svg><b>Budget planner</b><span>See where your money goes and what is left.</span></a></li><li><a href="../mortgage/"><svg class="ic home" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11l8-7 8 7v9H4z"/><path fill="none" d="M9 13h6M9 16h6"/></svg><b>Mortgage</b><span>See your repayment and what an offset saves.</span></a></li><li><a href="../goal/"><svg class="ic invest" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r="1"/></svg><b>Goal planner</b><span>Find the monthly amount to reach your goal.</span></a></li></ul></section></main>
@@ -46,18 +46,18 @@
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../../assets/rates-set.js"></script>
-<script src="../../assets/calc.js?v=333cc0b5"></script>
+<script src="../../assets/calc.js?v=0a9fbcab"></script>
 <script src="../../assets/world-live.js"></script>
-<script src="../../assets/world-calc.js?v=333cc0b5"></script>
-<script src="../../assets/more-calc.js?v=333cc0b5"></script>
-<script src="../../assets/tools.js?v=333cc0b5"></script>
-<script src="../../assets/content.js?v=333cc0b5"></script>
-<script src="../../assets/world.js?v=333cc0b5"></script>
-<script src="../../assets/more.js?v=333cc0b5"></script>
-<script src="../../assets/au.js?v=333cc0b5"></script>
-<script src="../../assets/sources.js?v=333cc0b5"></script>
-<script src="../../assets/view.js?v=333cc0b5"></script>
-<script src="../../assets/app.js?v=333cc0b5"></script>
+<script src="../../assets/world-calc.js?v=0a9fbcab"></script>
+<script src="../../assets/more-calc.js?v=0a9fbcab"></script>
+<script src="../../assets/tools.js?v=0a9fbcab"></script>
+<script src="../../assets/content.js?v=0a9fbcab"></script>
+<script src="../../assets/world.js?v=0a9fbcab"></script>
+<script src="../../assets/more.js?v=0a9fbcab"></script>
+<script src="../../assets/au.js?v=0a9fbcab"></script>
+<script src="../../assets/sources.js?v=0a9fbcab"></script>
+<script src="../../assets/view.js?v=0a9fbcab"></script>
+<script src="../../assets/app.js?v=0a9fbcab"></script>
 <script>/* If the tools did not start, the browser may hold an old file. Get every file again, once. */
 addEventListener('load',()=>{let s;try{s=sessionStorage}catch(e){return}if(window.EE_READY){s.removeItem('ee.retry');return}if(s.getItem('ee.retry')){document.querySelector('#main p').textContent='The tools did not load. Please refresh the page, or try another browser.';return}s.setItem('ee.retry','1');Promise.all([...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(x=>fetch(x.src||x.href,{cache:'reload'}))).then(()=>location.reload())})</script>
 </body>

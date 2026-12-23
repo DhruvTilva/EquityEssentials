@@ -19,8 +19,8 @@
 <link rel="icon" href="../../assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#0b45d9">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../../assets/site.css?v=333cc0b5">
+<link rel="preload" href="../../assets/anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css?v=0a9fbcab">
 <script>try{const t=localStorage.getItem('ee.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Penny Basics India","item":"https://dhruvtilva.github.io/EquityEssentials/in/"},{"@type":"ListItem","position":2,"name":"Gratuity","item":"https://dhruvtilva.github.io/EquityEssentials/in/gratuity/"}]},{"@type":"WebApplication","name":"Gratuity calculator","description":"How much gratuity will I get when I leave my job? Gratuity is a thank-you payment from your employer when you leave after 5 years or more.","url":"https://dhruvtilva.github.io/EquityEssentials/in/gratuity/","applicationCategory":"FinanceApplication","operatingSystem":"Any","inLanguage":"en-IN","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}]}</script>
 </head>
@@ -34,7 +34,7 @@
   <details class="country"><summary aria-label="Country: India. Change country"><span class="full">India</span><span class="short">India</span> <i>₹</i><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></summary><div><a href="../" data-to="in" aria-current="true">India <i>₹</i></a><a href="../../us/" data-to="us">United States <i>$</i></a><a href="../../uk/" data-to="uk">United Kingdom <i>£</i></a><a href="../../ca/" data-to="ca">Canada <i>C$</i></a><a href="../../au/" data-to="au">Australia <i>A$</i></a></div></details>
   <button id="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg></button>
 </header>
-<main id="main" tabindex="-1"><section class="band tool"><div class="head"><svg class="ic tax" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10"/><path d="M3 7h18v3H3zM12 7v13M12 7c-4 0-5-4-2-4 2 0 2 4 2 4zM12 7c4 0 5-4 2-4-2 0-2 4-2 4z"/></svg><div><h1>Gratuity</h1><p>See what you get for your years of service.</p></div></div><p class="about">Gratuity is a thank-you payment from your employer when you leave after 5 years or more. You get about half a month’s pay for each year you worked.</p>
+<main id="main" tabindex="-1"><section class="band tool"><p class="crumb"><a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>All tools</a></p><div class="head"><svg class="ic tax" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="10" width="16" height="10"/><path d="M3 7h18v3H3zM12 7v13M12 7c-4 0-5-4-2-4 2 0 2 4 2 4zM12 7c4 0 5-4 2-4-2 0-2 4-2 4z"/></svg><div><h1>Gratuity</h1><p>See what you get for your years of service.</p></div></div><p class="about">Gratuity is a thank-you payment from your employer when you leave after 5 years or more. You get about half a month’s pay for each year you worked.</p>
       <div class="calc"><form class="form" autocomplete="off"><noscript>Please turn on JavaScript to use this calculator.</noscript></form><div class="out"></div></div>
       <div class="notes"><div><h2>Watch out</h2><p>Since 21 November 2025, basic pay and DA must be at least half of your total pay for this. The legal maximum is ₹20 lakh, but a company may pay more.</p></div><div><h2>How it is worked out</h2><p>Pay × 15 ÷ 26 × years, and more than 6 extra months counts as a year. If the employer is not covered, it is pay × 15 ÷ 30 × full years. Up to ₹20 lakh is tax-free over your lifetime.</p></div></div>
       <h2 class="next">Try next</h2><ul class="cards three-up"><li><a href="../leave/"><svg class="ic tax" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path fill="none" d="M4 10h16M8 3v4M16 3v4M9 15l2 2 4-4"/></svg><b>Leave encashment</b><span>See the pay for unused leave, and its tax.</span></a></li><li><a href="../salary/"><svg class="ic tax" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path fill="none" d="M3 10h18"/><circle cx="16.500" cy="14.500" r="1.300"/></svg><b>In-hand salary</b><span>Turn your CTC into monthly take-home pay.</span></a></li><li><a href="../epf/"><svg class="ic save" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11z"/><path fill="none" d="M9 20v-6h6v6"/></svg><b>EPF</b><span>See your provident fund at retirement.</span></a></li></ul></section></main>
@@ -44,15 +44,15 @@
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../../assets/rates-set.js"></script>
-<script src="../../assets/calc.js?v=333cc0b5"></script>
-<script src="../../assets/in-calc.js?v=333cc0b5"></script>
-<script src="../../assets/tools.js?v=333cc0b5"></script>
-<script src="../../assets/content.js?v=333cc0b5"></script>
-<script src="../../assets/in.js?v=333cc0b5"></script>
-<script src="../../assets/in-tools.js?v=333cc0b5"></script>
-<script src="../../assets/sources.js?v=333cc0b5"></script>
-<script src="../../assets/view.js?v=333cc0b5"></script>
-<script src="../../assets/app.js?v=333cc0b5"></script>
+<script src="../../assets/calc.js?v=0a9fbcab"></script>
+<script src="../../assets/in-calc.js?v=0a9fbcab"></script>
+<script src="../../assets/tools.js?v=0a9fbcab"></script>
+<script src="../../assets/content.js?v=0a9fbcab"></script>
+<script src="../../assets/in.js?v=0a9fbcab"></script>
+<script src="../../assets/in-tools.js?v=0a9fbcab"></script>
+<script src="../../assets/sources.js?v=0a9fbcab"></script>
+<script src="../../assets/view.js?v=0a9fbcab"></script>
+<script src="../../assets/app.js?v=0a9fbcab"></script>
 <script>/* If the tools did not start, the browser may hold an old file. Get every file again, once. */
 addEventListener('load',()=>{let s;try{s=sessionStorage}catch(e){return}if(window.EE_READY){s.removeItem('ee.retry');return}if(s.getItem('ee.retry')){document.querySelector('#main p').textContent='The tools did not load. Please refresh the page, or try another browser.';return}s.setItem('ee.retry','1');Promise.all([...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(x=>fetch(x.src||x.href,{cache:'reload'}))).then(()=>location.reload())})</script>
 </body>

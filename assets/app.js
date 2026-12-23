@@ -249,7 +249,7 @@
   function portfolio() {
     let list = store.get('folio', []), edit = null;
     const save = () => { store.set('folio', list); draw(); };
-    main.innerHTML = `<section class="band"><h1>Portfolio</h1><p style="margin-top:12px">Add what you own to see your real profit and where your risk is. Prices are the ones you type in, not live. Everything stays on this device.</p>
+    main.innerHTML = `<section class="band">${back('home')}<h1>Portfolio</h1><p style="margin-top:12px">Add what you own to see your real profit and where your risk is. Prices are the ones you type in, not live. Everything stays on this device.</p>
       <form class="add"><div><label for="pf-name">Company</label><input id="pf-name" maxlength="60" autocomplete="off"></div><div><label for="pf-qty">Quantity</label><input id="pf-qty" type="number" step="any" min="0" inputmode="decimal"></div><div><label for="pf-avg">Average price ${Y}</label><input id="pf-avg" type="number" step="any" min="0" inputmode="decimal"></div><div><label for="pf-now">Price now ${Y}</label><input id="pf-now" type="number" step="any" min="0" inputmode="decimal"></div><button class="b main" style="min-height:48px">Add</button></form><p class="hint down" id="pf-err" role="alert"></p><div id="pf"></div></section>`;
     const form = $('form', main), box = $('#pf'), I = ['name', 'qty', 'avg', 'now'].map((k) => $('#pf-' + k));
     const valid = (r) => r.name && r.qty > 0 && r.avg > 0 && r.now >= 0 && [r.qty, r.avg, r.now].every(Number.isFinite);
@@ -307,18 +307,18 @@
   }
   const until = (d) => { const n = Math.round((Date.parse(d) - Date.parse(new Date(Date.now() - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10))) / 864e5); return n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : n > 1 ? `In ${n} days` : ''; };
   async function actions() {
-    main.innerHTML = '<section class="band"><h1>Dividends, bonuses and splits</h1><p style="margin-top:12px">Loading the records…</p></section>';
+    main.innerHTML = `<section class="band">${back('home')}<h1>Dividends, bonuses and splits</h1><p style="margin-top:12px">Loading the records…</p></section>`;
     let recent;
     try { recent = await loadData('actions-recent'); } catch { if (route() === 'actions') $('p', main).textContent = 'The records could not be loaded. Check your connection and open this page again.'; return; }
     if (route() !== 'actions') return;
-    const iso = (d) => new Date(d - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), today = iso(Date.now()), back = iso(Date.now() - 30 * 864e5);
+    const iso = (d) => new Date(d - new Date().getTimezoneOffset() * 6e4).toISOString().slice(0, 10), today = iso(Date.now()), month = iso(Date.now() - 30 * 864e5);
     // The archive is a much larger file, so it is only fetched when someone picks older dates.
     let all = recent.rows, whole = false;
     const up = all.filter((r) => r.d >= today).reverse(), years = [];
     for (let n = +today.slice(0, 4); n >= 2023; n--) years.push(n);
     const { updated } = recent, age = updated ? (Date.now() - Date.parse(updated)) / 864e5 : Infinity;
     let page = 0;
-    main.innerHTML = `<section class="band"><h1>Dividends, bonuses and splits</h1><p style="margin-top:12px">See what companies have announced and what they paid before. To receive a benefit, buy the share before its ex-date.</p>
+    main.innerHTML = `<section class="band">${back('home')}<h1>Dividends, bonuses and splits</h1><p style="margin-top:12px">See what companies have announced and what they paid before. To receive a benefit, buy the share before its ex-date.</p>
       <p class="hint" style="margin-top:10px">${updated ? `Updated ${new Date(updated).toLocaleString(CO.loc, { day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit' })}. ` : ''}Source: BSE. Checked twice a day.</p>${age > 4 ? `<p class="note"><strong>These records may be out of date.</strong> Check the exchange website before you act.</p>` : ''}
       <div class="filters"><div><label for="ca-q">Company or symbol</label><input id="ca-q" type="search" autocomplete="off" placeholder="For example, TCS"></div><div><label for="ca-t">Type</label><select id="ca-t"><option value="">All types</option>${Object.keys(MEAN).map((t) => `<option>${t}</option>`).join('')}</select></div><div><label for="ca-y">When</label><select id="ca-y">${up.length ? '<option value="up">Upcoming</option><option value="30">Last 30 days</option>' : ''}<option value="">All dates</option>${years.map((y) => `<option>${y}</option>`).join('')}</select></div></div><div id="ca"></div></section>`;
     const q = $('#ca-q'), t = $('#ca-t'), y = $('#ca-y'), box = $('#ca');
@@ -329,7 +329,7 @@
         if (!box.isConnected) return;
       }
       const s = q.value.trim().toLowerCase();
-      const w = y.value, pool = w === 'up' ? up : w === '30' ? all.filter((r) => r.d < today && r.d >= back) : all.filter((r) => r.d.startsWith(w));
+      const w = y.value, pool = w === 'up' ? up : w === '30' ? all.filter((r) => r.d < today && r.d >= month) : all.filter((r) => r.d.startsWith(w));
       let hit = pool.filter((r) => (t.value ? r.t === t.value : r.t !== 'Meeting' && r.t !== 'Other'));
       if (s) { const exact = hit.filter((r) => r.s.toLowerCase() === s); hit = exact.length ? exact : hit.filter((r) => (r.s + ' ' + r.c).toLowerCase().includes(s)); }
       shown = hit;
@@ -371,7 +371,7 @@
     },
   };
   async function market(id) {
-    const m = MARKET[id], title = `<h1>${m.h}</h1><p style="margin-top:12px;max-width:760px">${m.p}</p>`;
+    const m = MARKET[id], title = `${back('home')}<h1>${m.h}</h1><p style="margin-top:12px;max-width:760px">${m.p}</p>`;
     main.innerHTML = `<section class="band">${title}<p class="hint" role="status">Loading…</p></section>`;
     let data;
     try { data = await loadData('market-' + (m.file || id)); } catch { if (route() === id) $('.hint', main).textContent = 'This list could not be loaded. Check your connection and open this page again.'; return; }
@@ -408,7 +408,7 @@
       : !trades(now) ? ['The market is closed today', `${off[today] ? `Today is a holiday for ${off[today]}.` : 'It does not open on Saturdays and Sundays.'} ${opens}`]
         : mins < K.open ? [`The market opens at ${at(K.open)} today`, runs] : mins < end ? ['The market is open now', runs] : ['The market is closed for today', opens];
     const list = days.filter((h) => h[0] >= today);
-    main.innerHTML = `<section class="band"><h1>Market holidays</h1><p style="margin-top:12px;max-width:760px">Shares trade from Monday to Friday, ${at(K.open)} to ${at(K.close)} ${K.name}. On these days the market stays closed${K.early ? ' or closes early' : ''}, so you cannot buy or sell${K.early ? ' as usual' : ''}.</p>
+    main.innerHTML = `<section class="band">${back('home')}<h1>Market holidays</h1><p style="margin-top:12px;max-width:760px">Shares trade from Monday to Friday, ${at(K.open)} to ${at(K.close)} ${K.name}. On these days the market stays closed${K.early ? ' or closes early' : ''}, so you cannot buy or sell${K.early ? ' as usual' : ''}.</p>
       <div class="note"><strong style="font-size:21px">${title}</strong><p style="margin-top:4px">${esc(text)}</p></div>
       ${list.length ? `<table class="stack" style="margin-top:28px"><thead><tr><th>Holiday</th><th>Date</th><th>Day</th></tr></thead><tbody>${list.map(([d, n, x]) => `<tr><td>${esc(n)}${x ? `<br><span class="soft">${esc(x === 'early' ? `Closes early, at ${at(K.early)}` : x)}</span>` : ''}</td><td data-l="Date">${day(d)}</td><td data-l="Day">${weekday(d)}</td></tr>`).join('')}</tbody></table>` : ''}
       <p class="hint" style="margin-top:14px">${IN ? `Source: ${K.source} for ${last}.` : `Worked out from the usual rules of ${K.source}.`} ${K.also ? K.also + ' ' : ''}Exchanges sometimes change a date${IN ? ' or open on a weekend for a special session' : ''}. Holidays on Saturdays and Sundays are not listed.</p></section>`;
@@ -464,12 +464,20 @@
   }
   // Fix the menu's links first, because the address changes without loading a new page.
   $$('.top a[href], footer a[href]').forEach((a) => { a.href = a.href; });
-  addEventListener('popstate', go);
+  // Going back returns to the same place on the page.
+  const twins = (href) => $$('a[href]', main).filter((x) => x.href === href);
+  addEventListener('popstate', (e) => {
+    go(); const { y = 0, to, end, gap } = e.state || {}; scrollTo({ top: y, behavior: 'instant' });
+    // The link that was used may have moved, because "Used recently" was added above it.
+    const a = to && twins(to).at(-end); if (a) scrollBy({ top: a.getBoundingClientRect().top - gap, behavior: 'instant' });
+  });
   // Links within a country open at once. Opening one in a new tab works as usual.
   document.addEventListener('click', (e) => {
     const a = e.target.closest('a[href]');
     if (!a || a.dataset.to || a.target || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !a.href.startsWith(V.base)) return;
-    e.preventDefault(); if (a.href !== location.href) history.pushState(null, '', a.href); go();
+    e.preventDefault();
+    if (a.closest('.crumb') && history.state?.from === a.href) { history.back(); return; }
+    if (a.href !== location.href) { const from = location.href; const same = twins(a.href), i = same.indexOf(a); history.scrollRestoration = 'manual'; history.replaceState({ ...history.state, y: scrollY, to: i < 0 ? '' : a.href, end: same.length - i, gap: a.getBoundingClientRect().top }, ''); history.pushState({ from }, '', a.href); } go();
   });
   $('#skip').onclick = (e) => { e.preventDefault(); main.focus(); };
   $('#theme').onclick = () => {

@@ -38,7 +38,7 @@
   }
   const table = (head, rows, cls = '') => `<table class="${cls}"><thead><tr>${head.map((h, i) => `<th${i ? ' class="n"' : ''}>${esc(h)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((c, i) => `<td data-l="${esc(head[i])}"${i ? ' class="n"' : ''}>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
   const pages = (list) => `<ul class="ask">${list.map(([id, n, d]) => `<li><a href="${V.url(id)}"><b>${esc(n)}</b><span>${esc(d)}</span></a></li>`).join('')}</ul>`;
-  const back = () => `<p class="crumb"><a href="${V.url('learn')}">Learn</a></p>`;
+  const back = (to = 'learn') => `<p class="crumb"><a href="${V.url(to)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>${to === 'home' ? 'All tools' : 'Learn'}</a></p>`;
   const open = (id) => (id ? ` <a href="${V.url(id)}">${esc(byId(id) ? byId(id).name + ' calculator' : (OTHER.find((o) => o[0] === id && ['portfolio', 'actions', 'results', 'insider', 'watchlist', 'holidays'].includes(id)) || PAGES.find((o) => o[0] === id))?.[1] || 'Read more')}</a>` : '');
   const steps = (title, intro, list) => `<section class="band">${back()}<h1>${title}</h1><p style="margin-top:12px">${intro}</p><ol class="steps">${list.map(([h, d, id]) => `<li><h3>${esc(h)}</h3><p>${esc(d)}${open(id)}</p></li>`).join('')}</ol></section>`;
   function rates() {
@@ -52,7 +52,7 @@
       <h2 style="margin-bottom:12px">On your profit</h2>${table(['What you earned', 'Tax', 'Good to know'], [['Shares held 12 months or less', RATES.stcg + '%', `Plus ${RATES.cess}% cess`], ['Shares held more than 12 months', RATES.ltcg + '%', `First ${words(RATES.ltcgExempt)} a year is tax-free`], ['Dividends', 'Your income slab', `${RATES.tds.rate}% TDS above ${F.inr(RATES.tds.above)} a year from one company`], ['Intraday trading', 'Your income slab', 'Treated as speculative business income'], ['Futures and options', 'Your income slab', 'Treated as business income'], ['Buybacks', 'As capital gains', 'Since 1 April 2026']], 'stack')}${CO.rateTables().map(([h, head, rows]) => `<h2 style="margin:36px 0 12px">${esc(h)}</h2>${table(head, rows, 'stack')}`).join('')}<p style="margin-top:20px">Rates change, often with the Union Budget. Confirm with your broker or a tax adviser before you rely on them.</p><p style="margin-top:20px"><a class="b main" href="${V.url('brokerage')}">Work out my charges</a></p></section>`;
   }
   const books = () => `<section class="band">${back()}<h1>Books worth reading</h1><p style="margin:12px 0 28px">Links go to Amazon. We earn nothing from them.</p><div class="three">${T.books.map(([n, d, u]) => `<div><h3>${esc(n)}</h3><p class="soft">${esc(d.length > 230 ? d.slice(0, d.lastIndexOf('. ', 330) + 1 || 230) : d)}</p><a href="${esc(u)}" target="_blank" rel="noopener">See on Amazon</a></div>`).join('')}</div></section>`;
-  const about = () => `<section class="band text"><h1>About Penny Basics</h1>
+  const about = () => `<section class="band text">${back('home')}<h1>About Penny Basics</h1>
 <p class="lead">All your money tools in one place, with answers in plain words.</p>
 <p>Loans, tax, savings and shares can be confusing. Penny Basics helps you work out the numbers yourself, before you sign, invest or spend.</p>
 <h2>What you get</h2>
@@ -85,7 +85,7 @@
   const homeTop = `<h1>Simple money tools for ${CO.short ? 'the ' + CO.short : CO.name}</h1><p>Pick a tool, enter your numbers and get a clear answer. Free, no account needed.</p>`;
   // A related tool may not exist in this country, so the gap is filled from its home page.
   const related = (t) => [...new Set([...t.rel, ...CO.home, 'average', 'lumpsum'])].filter((id) => id !== t.id).map(byId).filter(Boolean).slice(0, 3);
-  const tool = (t) => `<section class="band tool"><div class="head">${icon(t.icon, t.cat)}<div><h1>${esc(t.name)}</h1><p>${esc(t.d)}</p></div></div><p class="about">${esc(t.about)}</p>
+  const tool = (t) => `<section class="band tool">${back('home')}<div class="head">${icon(t.icon, t.cat)}<div><h1>${esc(t.name)}</h1><p>${esc(t.d)}</p></div></div><p class="about">${esc(t.about)}</p>
       <div class="calc"><form class="form" autocomplete="off"></form><div class="out"></div></div>
       <div class="notes"><div><h2>Watch out</h2><p>${esc(t.watch)}</p></div><div><h2>How it is worked out</h2><p>${esc(t.how)}</p>${EE.SRC?.[t.id] ? `<p class="src">Rates can change. Check the official page before you decide: ${EE.SRC[t.id].map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n)}</a>`).join(', ')}</p>` : ''}</div></div>
       <h2 class="next">Try next</h2><ul class="cards three-up">${related(t).map((r) => `<li><a href="${V.url(r.id)}">${icon(r.icon, r.cat)}<b>${esc(r.name)}</b><span>${esc(r.d)}</span></a></li>`).join('')}</ul></section>`;

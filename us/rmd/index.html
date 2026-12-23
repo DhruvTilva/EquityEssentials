@@ -18,8 +18,8 @@
 <link rel="icon" href="../../assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#0b45d9">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../../assets/site.css?v=333cc0b5">
+<link rel="preload" href="../../assets/anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css?v=0a9fbcab">
 <script>try{const t=localStorage.getItem('ee.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Penny Basics US","item":"https://dhruvtilva.github.io/EquityEssentials/us/"},{"@type":"ListItem","position":2,"name":"Required withdrawal (RMD)","item":"https://dhruvtilva.github.io/EquityEssentials/us/rmd/"}]},{"@type":"WebApplication","name":"Required withdrawal (RMD) calculator","description":"How much do I have to withdraw from my IRA this year? From age 73 you must take some money out of a traditional IRA or 401(k) every year.","url":"https://dhruvtilva.github.io/EquityEssentials/us/rmd/","applicationCategory":"FinanceApplication","operatingSystem":"Any","inLanguage":"en-US","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 </head>
@@ -33,7 +33,7 @@
   <details class="country"><summary aria-label="Country: United States. Change country"><span class="full">United States</span><span class="short">US</span> <i>$</i><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></summary><div><a href="../../in/" data-to="in">India <i>₹</i></a><a href="../" data-to="us" aria-current="true">United States <i>$</i></a><a href="../../uk/" data-to="uk">United Kingdom <i>£</i></a><a href="../../ca/" data-to="ca">Canada <i>C$</i></a><a href="../../au/" data-to="au">Australia <i>A$</i></a></div></details>
   <button id="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg></button>
 </header>
-<main id="main" tabindex="-1"><section class="band tool"><div class="head"><svg class="ic invest" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4z"/><path fill="none" d="M12 13v4M8 6l4-4 4 4M12 2v8"/></svg><div><h1>Required withdrawal (RMD)</h1><p>See how much you must take from your IRA or 401(k).</p></div></div><p class="about">From age 73 you must take some money out of a traditional IRA or 401(k) every year. This is called a required minimum distribution, or RMD. If you take too little, you pay a penalty.</p>
+<main id="main" tabindex="-1"><section class="band tool"><p class="crumb"><a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>All tools</a></p><div class="head"><svg class="ic invest" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10h16v10H4z"/><path fill="none" d="M12 13v4M8 6l4-4 4 4M12 2v8"/></svg><div><h1>Required withdrawal (RMD)</h1><p>See how much you must take from your IRA or 401(k).</p></div></div><p class="about">From age 73 you must take some money out of a traditional IRA or 401(k) every year. This is called a required minimum distribution, or RMD. If you take too little, you pay a penalty.</p>
       <div class="calc"><form class="form" autocomplete="off"><noscript>Please turn on JavaScript to use this calculator.</noscript></form><div class="out"></div></div>
       <div class="notes"><div><h2>Watch out</h2><p>The penalty is up to 25% of what you did not take. The withdrawal is normally taxed as income. Roth IRAs have no required withdrawal while you live. If your spouse is your only heir and more than 10 years younger, you may take less.</p></div><div><h2>How it is worked out</h2><p>Account value on December 31 last year ÷ the number for your age in the IRS Uniform Lifetime Table.</p><p class="src">Rates can change. Check the official page before you decide: <a href="https://www.irs.gov/publications/p590b" target="_blank" rel="noopener">IRS, required withdrawals</a></p></div></div>
       <h2 class="next">Try next</h2><ul class="cards three-up"><li><a href="../ira/"><svg class="ic invest" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.500 6h5zM19 7l-2.500 6h5z"/></svg><b>Roth or traditional IRA</b><span>Compare what you keep from each after tax.</span></a></li><li><a href="../401k/"><svg class="ic invest" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10l8-6 8 6v10z"/><path fill="none" d="M12 9v7M9.500 13.500l2.500 2.500 2.500-2.500"/></svg><b>401(k)</b><span>See what your 401(k) and employer match can become.</span></a></li><li><a href="../social-security/"><svg class="ic invest" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" d="M4 19V9M10 19V5M16 19v-7M22 19H2"/></svg><b>Social Security</b><span>Compare starting at 62, 67 or 70.</span></a></li></ul></section></main>
@@ -43,18 +43,18 @@
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../../assets/rates-set.js"></script>
-<script src="../../assets/calc.js?v=333cc0b5"></script>
+<script src="../../assets/calc.js?v=0a9fbcab"></script>
 <script src="../../assets/world-live.js"></script>
-<script src="../../assets/world-calc.js?v=333cc0b5"></script>
-<script src="../../assets/more-calc.js?v=333cc0b5"></script>
-<script src="../../assets/tools.js?v=333cc0b5"></script>
-<script src="../../assets/content.js?v=333cc0b5"></script>
-<script src="../../assets/world.js?v=333cc0b5"></script>
-<script src="../../assets/more.js?v=333cc0b5"></script>
-<script src="../../assets/us.js?v=333cc0b5"></script>
-<script src="../../assets/sources.js?v=333cc0b5"></script>
-<script src="../../assets/view.js?v=333cc0b5"></script>
-<script src="../../assets/app.js?v=333cc0b5"></script>
+<script src="../../assets/world-calc.js?v=0a9fbcab"></script>
+<script src="../../assets/more-calc.js?v=0a9fbcab"></script>
+<script src="../../assets/tools.js?v=0a9fbcab"></script>
+<script src="../../assets/content.js?v=0a9fbcab"></script>
+<script src="../../assets/world.js?v=0a9fbcab"></script>
+<script src="../../assets/more.js?v=0a9fbcab"></script>
+<script src="../../assets/us.js?v=0a9fbcab"></script>
+<script src="../../assets/sources.js?v=0a9fbcab"></script>
+<script src="../../assets/view.js?v=0a9fbcab"></script>
+<script src="../../assets/app.js?v=0a9fbcab"></script>
 <script>/* If the tools did not start, the browser may hold an old file. Get every file again, once. */
 addEventListener('load',()=>{let s;try{s=sessionStorage}catch(e){return}if(window.EE_READY){s.removeItem('ee.retry');return}if(s.getItem('ee.retry')){document.querySelector('#main p').textContent='The tools did not load. Please refresh the page, or try another browser.';return}s.setItem('ee.retry','1');Promise.all([...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(x=>fetch(x.src||x.href,{cache:'reload'}))).then(()=>location.reload())})</script>
 </body>

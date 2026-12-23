@@ -19,8 +19,8 @@
 <link rel="icon" href="../../assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#0b45d9">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../../assets/site.css?v=333cc0b5">
+<link rel="preload" href="../../assets/anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css?v=0a9fbcab">
 <script>try{const t=localStorage.getItem('ee.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Penny Basics India","item":"https://dhruvtilva.github.io/EquityEssentials/in/"},{"@type":"ListItem","position":2,"name":"Recurring deposit (RD)","item":"https://dhruvtilva.github.io/EquityEssentials/in/rd/"}]},{"@type":"WebApplication","name":"Recurring deposit (RD) calculator","description":"What will my monthly deposits become? A recurring deposit is like a small FD every month.","url":"https://dhruvtilva.github.io/EquityEssentials/in/rd/","applicationCategory":"FinanceApplication","operatingSystem":"Any","inLanguage":"en-IN","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"INR"}}]}</script>
 </head>
@@ -34,7 +34,7 @@
   <details class="country"><summary aria-label="Country: India. Change country"><span class="full">India</span><span class="short">India</span> <i>₹</i><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></summary><div><a href="../" data-to="in" aria-current="true">India <i>₹</i></a><a href="../../us/" data-to="us">United States <i>$</i></a><a href="../../uk/" data-to="uk">United Kingdom <i>£</i></a><a href="../../ca/" data-to="ca">Canada <i>C$</i></a><a href="../../au/" data-to="au">Australia <i>A$</i></a></div></details>
   <button id="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg></button>
 </header>
-<main id="main" tabindex="-1"><section class="band tool"><div class="head"><svg class="ic save" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path fill="none" d="M4 10h16M8 3v4M16 3v4M12 13v4M10 15h4"/></svg><div><h1>Recurring deposit (RD)</h1><p>See what a fixed monthly deposit becomes.</p></div></div><p class="about">A recurring deposit is like a small FD every month. You put in the same amount each month, and the bank or post office pays a fixed rate until the end.</p>
+<main id="main" tabindex="-1"><section class="band tool"><p class="crumb"><a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>All tools</a></p><div class="head"><svg class="ic save" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path fill="none" d="M4 10h16M8 3v4M16 3v4M12 13v4M10 15h4"/></svg><div><h1>Recurring deposit (RD)</h1><p>See what a fixed monthly deposit becomes.</p></div></div><p class="about">A recurring deposit is like a small FD every month. You put in the same amount each month, and the bank or post office pays a fixed rate until the end.</p>
       <div class="calc"><form class="form" autocomplete="off"><noscript>Please turn on JavaScript to use this calculator.</noscript></form><div class="out"></div></div>
       <div class="notes"><div><h2>Watch out</h2><p>RD interest is taxed at your slab, like an FD. Missing a month usually means a small fee.</p></div><div><h2>How it is worked out</h2><p>Each deposit earns interest from its own month, added every 3 months.</p></div></div>
       <h2 class="next">Try next</h2><ul class="cards three-up"><li><a href="../fd/"><svg class="ic save" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path fill="none" d="M12 5v2M12 17v2"/></svg><b>Fixed deposit (FD)</b><span>See what your FD pays when it ends.</span></a></li><li><a href="../sip/"><svg class="ic invest" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" d="M5 20v-4M10 20v-7M15 20V9M20 20V4"/></svg><b>SIP</b><span>See what investing every month can grow into.</span></a></li><li><a href="../post-office/"><svg class="ic save" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18v12H3z"/><path fill="none" d="M3 7l9 7 9-7"/></svg><b>Post office schemes</b><span>Check NSC, KVP, monthly income and senior schemes.</span></a></li></ul></section></main>
@@ -44,15 +44,15 @@
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../../assets/rates-set.js"></script>
-<script src="../../assets/calc.js?v=333cc0b5"></script>
-<script src="../../assets/in-calc.js?v=333cc0b5"></script>
-<script src="../../assets/tools.js?v=333cc0b5"></script>
-<script src="../../assets/content.js?v=333cc0b5"></script>
-<script src="../../assets/in.js?v=333cc0b5"></script>
-<script src="../../assets/in-tools.js?v=333cc0b5"></script>
-<script src="../../assets/sources.js?v=333cc0b5"></script>
-<script src="../../assets/view.js?v=333cc0b5"></script>
-<script src="../../assets/app.js?v=333cc0b5"></script>
+<script src="../../assets/calc.js?v=0a9fbcab"></script>
+<script src="../../assets/in-calc.js?v=0a9fbcab"></script>
+<script src="../../assets/tools.js?v=0a9fbcab"></script>
+<script src="../../assets/content.js?v=0a9fbcab"></script>
+<script src="../../assets/in.js?v=0a9fbcab"></script>
+<script src="../../assets/in-tools.js?v=0a9fbcab"></script>
+<script src="../../assets/sources.js?v=0a9fbcab"></script>
+<script src="../../assets/view.js?v=0a9fbcab"></script>
+<script src="../../assets/app.js?v=0a9fbcab"></script>
 <script>/* If the tools did not start, the browser may hold an old file. Get every file again, once. */
 addEventListener('load',()=>{let s;try{s=sessionStorage}catch(e){return}if(window.EE_READY){s.removeItem('ee.retry');return}if(s.getItem('ee.retry')){document.querySelector('#main p').textContent='The tools did not load. Please refresh the page, or try another browser.';return}s.setItem('ee.retry','1');Promise.all([...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(x=>fetch(x.src||x.href,{cache:'reload'}))).then(()=>location.reload())})</script>
 </body>

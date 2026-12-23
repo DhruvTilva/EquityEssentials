@@ -18,8 +18,8 @@
 <link rel="icon" href="../../assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#0b45d9">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../../assets/site.css?v=333cc0b5">
+<link rel="preload" href="../../assets/anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css?v=0a9fbcab">
 <script>try{const t=localStorage.getItem('ee.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Penny Basics UK","item":"https://dhruvtilva.github.io/EquityEssentials/uk/"},{"@type":"ListItem","position":2,"name":"Dividend tax","item":"https://dhruvtilva.github.io/EquityEssentials/uk/dividend-tax/"}]},{"@type":"WebApplication","name":"Dividend tax calculator","description":"How much tax will I pay on my dividends? A dividend is cash that a company pays you for holding its shares. The first £500 each tax year is tax-free.","url":"https://dhruvtilva.github.io/EquityEssentials/uk/dividend-tax/","applicationCategory":"FinanceApplication","operatingSystem":"Any","inLanguage":"en-GB","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}]}</script>
 </head>
@@ -33,7 +33,7 @@
   <details class="country"><summary aria-label="Country: United Kingdom. Change country"><span class="full">United Kingdom</span><span class="short">UK</span> <i>£</i><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></summary><div><a href="../../in/" data-to="in">India <i>₹</i></a><a href="../../us/" data-to="us">United States <i>$</i></a><a href="../" data-to="uk" aria-current="true">United Kingdom <i>£</i></a><a href="../../ca/" data-to="ca">Canada <i>C$</i></a><a href="../../au/" data-to="au">Australia <i>A$</i></a></div></details>
   <button id="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg></button>
 </header>
-<main id="main" tabindex="-1"><section class="band tool"><div class="head"><svg class="ic stocks" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path fill="none" d="M9 11h6M9 15h6"/></svg><div><h1>Dividend tax</h1><p>Work out the tax on your dividends.</p></div></div><p class="about">A dividend is cash that a company pays you for holding its shares. The first £500 each tax year is tax-free. After that the rate is 10.75%, 35.75% or 39.35%, depending on your income.</p>
+<main id="main" tabindex="-1"><section class="band tool"><p class="crumb"><a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>All tools</a></p><div class="head"><svg class="ic stocks" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3h10l4 4v14H5z"/><path fill="none" d="M9 11h6M9 15h6"/></svg><div><h1>Dividend tax</h1><p>Work out the tax on your dividends.</p></div></div><p class="about">A dividend is cash that a company pays you for holding its shares. The first £500 each tax year is tax-free. After that the rate is 10.75%, 35.75% or 39.35%, depending on your income.</p>
       <div class="calc"><form class="form" autocomplete="off"><noscript>Please turn on JavaScript to use this calculator.</noscript></form><div class="out"></div></div>
       <div class="notes"><div><h2>Watch out</h2><p>Dividends from foreign companies may already have tax taken abroad. Dividends inside an ISA or pension do not count.</p></div><div><h2>How it is worked out</h2><p>Rates for 2026 to 2027. Dividends are added on top of your other income. Any unused part of your £12,570 personal allowance is used first, then the £500.</p><p class="src">Rates can change. Check the official page before you decide: <a href="https://www.gov.uk/tax-on-dividends" target="_blank" rel="noopener">GOV.UK, dividends</a></p></div></div>
       <h2 class="next">Try next</h2><ul class="cards three-up"><li><a href="../isa/"><svg class="ic invest" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6z"/><path fill="none" d="M9 12l2 2 4-4"/></svg><b>Stocks and shares ISA</b><span>See how your ISA grows and the tax it saves.</span></a></li><li><a href="../capital-gains/"><svg class="ic stocks" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" d="M6 18L18 6"/><circle cx="7.500" cy="7.500" r="2.500"/><circle cx="16.500" cy="16.500" r="2.500"/></svg><b>Capital gains tax</b><span>Check the tax on shares you sold at a profit.</span></a></li><li><a href="../reinvest/"><svg class="ic invest" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" d="M5 12a7 7 0 0 1 12-5l2 2M19 12a7 7 0 0 1-12 5l-2-2"/><path fill="none" d="M19 4v5h-5M5 20v-5h5"/></svg><b>Dividend reinvestment</b><span>See what reinvested dividends add over time.</span></a></li></ul></section></main>
@@ -43,18 +43,18 @@
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../../assets/rates-set.js"></script>
-<script src="../../assets/calc.js?v=333cc0b5"></script>
+<script src="../../assets/calc.js?v=0a9fbcab"></script>
 <script src="../../assets/world-live.js"></script>
-<script src="../../assets/world-calc.js?v=333cc0b5"></script>
-<script src="../../assets/more-calc.js?v=333cc0b5"></script>
-<script src="../../assets/tools.js?v=333cc0b5"></script>
-<script src="../../assets/content.js?v=333cc0b5"></script>
-<script src="../../assets/world.js?v=333cc0b5"></script>
-<script src="../../assets/more.js?v=333cc0b5"></script>
-<script src="../../assets/uk.js?v=333cc0b5"></script>
-<script src="../../assets/sources.js?v=333cc0b5"></script>
-<script src="../../assets/view.js?v=333cc0b5"></script>
-<script src="../../assets/app.js?v=333cc0b5"></script>
+<script src="../../assets/world-calc.js?v=0a9fbcab"></script>
+<script src="../../assets/more-calc.js?v=0a9fbcab"></script>
+<script src="../../assets/tools.js?v=0a9fbcab"></script>
+<script src="../../assets/content.js?v=0a9fbcab"></script>
+<script src="../../assets/world.js?v=0a9fbcab"></script>
+<script src="../../assets/more.js?v=0a9fbcab"></script>
+<script src="../../assets/uk.js?v=0a9fbcab"></script>
+<script src="../../assets/sources.js?v=0a9fbcab"></script>
+<script src="../../assets/view.js?v=0a9fbcab"></script>
+<script src="../../assets/app.js?v=0a9fbcab"></script>
 <script>/* If the tools did not start, the browser may hold an old file. Get every file again, once. */
 addEventListener('load',()=>{let s;try{s=sessionStorage}catch(e){return}if(window.EE_READY){s.removeItem('ee.retry');return}if(s.getItem('ee.retry')){document.querySelector('#main p').textContent='The tools did not load. Please refresh the page, or try another browser.';return}s.setItem('ee.retry','1');Promise.all([...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(x=>fetch(x.src||x.href,{cache:'reload'}))).then(()=>location.reload())})</script>
 </body>

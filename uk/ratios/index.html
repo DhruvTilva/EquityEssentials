@@ -22,8 +22,8 @@
 <link rel="icon" href="../../assets/icon.svg?v=2" type="image/svg+xml">
 <link rel="manifest" href="../../manifest.webmanifest">
 <meta name="theme-color" content="#0b45d9">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400;500;600;700&display=swap">
-<link rel="stylesheet" href="../../assets/site.css?v=333cc0b5">
+<link rel="preload" href="../../assets/anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../assets/site.css?v=0a9fbcab">
 <script>try{const t=localStorage.getItem('ee.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Penny Basics UK","item":"https://dhruvtilva.github.io/EquityEssentials/uk/"},{"@type":"ListItem","position":2,"name":"P/E, P/B and ROE","item":"https://dhruvtilva.github.io/EquityEssentials/uk/ratios/"}]},{"@type":"WebApplication","name":"P/E, P/B and ROE calculator","description":"Is this share cheap or expensive? These numbers help you judge a share’s price. P/E is what you pay for £1 of yearly profit.","url":"https://dhruvtilva.github.io/EquityEssentials/uk/ratios/","applicationCategory":"FinanceApplication","operatingSystem":"Any","inLanguage":"en-GB","isAccessibleForFree":true,"offers":{"@type":"Offer","price":"0","priceCurrency":"GBP"}}]}</script>
 </head>
@@ -37,7 +37,7 @@
   <details class="country"><summary aria-label="Country: United Kingdom. Change country"><span class="full">United Kingdom</span><span class="short">UK</span> <i>£</i><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></summary><div><a href="../../in/" data-to="in">India <i>₹</i></a><a href="../../us/" data-to="us">United States <i>$</i></a><a href="../" data-to="uk" aria-current="true">United Kingdom <i>£</i></a><a href="../../ca/" data-to="ca">Canada <i>C$</i></a><a href="../../au/" data-to="au">Australia <i>A$</i></a></div></details>
   <button id="theme" type="button" aria-label="Switch between light and dark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="currentColor"/></svg></button>
 </header>
-<main id="main" tabindex="-1"><section class="band tool"><div class="head"><svg class="ic value" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.5 6h5zM19 7l-2.5 6h5z"/></svg><div><h1>P/E, P/B and ROE</h1><p>Check if a share is cheap or expensive.</p></div></div><p class="about">These numbers help you judge a share’s price. P/E is what you pay for £1 of yearly profit. P/B compares the price with what the company owns after its debts. ROE shows how much profit it makes on shareholders’ money.</p>
+<main id="main" tabindex="-1"><section class="band tool"><p class="crumb"><a href="../"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>All tools</a></p><div class="head"><svg class="ic value" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" d="M12 4v16M7 20h10M5 7h14"/><path d="M5 7l-2.5 6h5zM19 7l-2.5 6h5z"/></svg><div><h1>P/E, P/B and ROE</h1><p>Check if a share is cheap or expensive.</p></div></div><p class="about">These numbers help you judge a share’s price. P/E is what you pay for £1 of yearly profit. P/B compares the price with what the company owns after its debts. ROE shows how much profit it makes on shareholders’ money.</p>
       <div class="calc"><form class="form" autocomplete="off"><noscript>Please turn on JavaScript to use this calculator.</noscript></form><div class="out"></div></div>
       <div class="notes"><div><h2>Watch out</h2><p>Compare only with companies in the same business. Banks, software and steel companies have very different normal ratios. A low P/E can also mean profits are about to fall.</p></div><div><h2>How it is worked out</h2><p>P/E = price ÷ EPS. P/B = price ÷ book value. ROE = EPS ÷ book value. PEG = P/E ÷ growth rate.</p></div></div>
       <h2 class="next">Try next</h2><ul class="cards three-up"><li><a href="../graham/"><svg class="ic value" viewBox="0 0 24 24" aria-hidden="true"><path fill="none" d="M3 12l3 0 3 7 5-14h7"/></svg><b>Graham number</b><span>Find the most a careful investor would pay.</span></a></li><li><a href="../dcf/"><svg class="ic value" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V9l8-5 8 5v11z"/><path fill="none" d="M9 20v-6h6v6"/></svg><b>Fair value (DCF)</b><span>Estimate what the whole business is worth.</span></a></li><li><a href="../take-home/"><svg class="ic tax" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="13" rx="2"/><path fill="none" d="M3 10h18"/><circle cx="16.500" cy="14.500" r="1.300"/></svg><b>Take-home pay</b><span>See your pay after tax, National Insurance and more.</span></a></li></ul></section></main>
@@ -47,18 +47,18 @@
 </footer>
 <div id="toast" role="status" aria-live="polite"></div>
 <script src="../../assets/rates-set.js"></script>
-<script src="../../assets/calc.js?v=333cc0b5"></script>
+<script src="../../assets/calc.js?v=0a9fbcab"></script>
 <script src="../../assets/world-live.js"></script>
-<script src="../../assets/world-calc.js?v=333cc0b5"></script>
-<script src="../../assets/more-calc.js?v=333cc0b5"></script>
-<script src="../../assets/tools.js?v=333cc0b5"></script>
-<script src="../../assets/content.js?v=333cc0b5"></script>
-<script src="../../assets/world.js?v=333cc0b5"></script>
-<script src="../../assets/more.js?v=333cc0b5"></script>
-<script src="../../assets/uk.js?v=333cc0b5"></script>
-<script src="../../assets/sources.js?v=333cc0b5"></script>
-<script src="../../assets/view.js?v=333cc0b5"></script>
-<script src="../../assets/app.js?v=333cc0b5"></script>
+<script src="../../assets/world-calc.js?v=0a9fbcab"></script>
+<script src="../../assets/more-calc.js?v=0a9fbcab"></script>
+<script src="../../assets/tools.js?v=0a9fbcab"></script>
+<script src="../../assets/content.js?v=0a9fbcab"></script>
+<script src="../../assets/world.js?v=0a9fbcab"></script>
+<script src="../../assets/more.js?v=0a9fbcab"></script>
+<script src="../../assets/uk.js?v=0a9fbcab"></script>
+<script src="../../assets/sources.js?v=0a9fbcab"></script>
+<script src="../../assets/view.js?v=0a9fbcab"></script>
+<script src="../../assets/app.js?v=0a9fbcab"></script>
 <script>/* If the tools did not start, the browser may hold an old file. Get every file again, once. */
 addEventListener('load',()=>{let s;try{s=sessionStorage}catch(e){return}if(window.EE_READY){s.removeItem('ee.retry');return}if(s.getItem('ee.retry')){document.querySelector('#main p').textContent='The tools did not load. Please refresh the page, or try another browser.';return}s.setItem('ee.retry','1');Promise.all([...document.querySelectorAll('script[src],link[rel=stylesheet]')].map(x=>fetch(x.src||x.href,{cache:'reload'}))).then(()=>location.reload())})</script>
 </body>
