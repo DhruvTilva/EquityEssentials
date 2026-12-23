@@ -7,11 +7,15 @@
    that turns the page's words into { path: value }. */
 const fs = require('node:fs'), path = require('node:path'), { execFileSync } = require('node:child_process');
 const V = require('../big-boss/values.js'), { site, ROOT } = require('./site.js'), OUT = path.join(ROOT, 'big-boss/found.json');
-const num = (s) => +s.replace(/[,£$]/g, ''), UK = 'https://www.gov.uk/', IRS = 'https://www.irs.gov/';
+const num = (s) => +s.replace(/[,£$]/g, ''), UK = 'https://www.gov.uk/', POST = 'https://www.indiapost.gov.in/banking-services/savings', IRS = 'https://www.irs.gov/';
 // Picks one number for each path. All of them must be there, or the page has changed.
 const pick = (t, list) => { const out = {}; for (const [p, r] of Object.entries(list)) { const m = t.match(r); if (!m) return null; out[p] = num(m[1]); } return out; };
 
+// The rate that India Post shows after the short name of a scheme.
+const post = (name) => new RegExp(`\\(${name}\\) Rate of Interest: ([\\d.]+)% `);
 const WATCH = [
+  { g: 'in-ppf', page: POST, read: (t) => pick(t, { 'in.ppf.rate': post('PPF') }) },
+  { g: 'in-post', page: POST, read: (t) => pick(t, { 'in.post.ssy': post('SSA'), 'in.post.scss': post('SCSS'), 'in.post.nsc': post('NSC'), 'in.post.mis': post('MIS'), 'in.post.kvp': post('KVP') }) },
   { g: 'uk-bonds', page: 'https://www.nsandi.com/products/premium-bonds', read: (t) => pick(t, { 'uk.work.bonds.rate': /annual prize fund rate\?\s*([\d.]+)%/, 'uk.work.bonds.odds': /odds of winning\?\s*([\d,]+) to 1/ }) },
   { g: 'uk-pension', page: UK + 'tax-on-your-private-pension/annual-allowance', read: (t) => pick(t, { 'uk.pension': /This is £([\d,]+) this tax year/ }) },
   { g: 'uk-lisa-home', page: UK + 'lifetime-isa', read: (t, html) => pick(html, { 'uk.lisaHome': /property costs more than £([\d,]+)/ }) },
@@ -47,9 +51,9 @@ async function irsYear(y, get, toText = pdf) {
 }
 
 async function look(get, S, old, { now = new Date(), toText } = {}) {
-  const { P, G } = S, found = new Map(), failed = [], today = now.toISOString().slice(0, 10);
+  const { P, G } = S, found = new Map(), failed = [], same = new Set(), today = now.toISOString().slice(0, 10);
   const add = (g, page, set) => {
-    const group = G.find((x) => x.id === g), news = Object.entries(set).filter(([p, x]) => JSON.stringify(V.get(P, p)) !== JSON.stringify(x)); if (!news.length) return;
+    const group = G.find((x) => x.id === g), news = Object.entries(set).filter(([p, x]) => JSON.stringify(V.get(P, p)) !== JSON.stringify(x)); if (!news.length) return same.add(g);
     for (const [p, x] of news) { const v = group.v.find((o) => o.p === p || V.at(o.p, p.match(/\.(20\d\d)\./)?.[1]) === p); const bad = V.wrong(v, x, V.value(P, v.p, p.match(/\.(20\d\d)\./)?.[1])); if (bad) return failed.push(`${group.n} (${bad})`); }
     const f = found.get(g) || { g, page, d: old.find((o) => o.g === g && news.every(([p, x]) => JSON.stringify(o.set[p]) === JSON.stringify(x)))?.d || today, set: {} }; Object.assign(f.set, Object.fromEntries(news)); found.set(g, f);
   };
@@ -60,21 +64,25 @@ async function look(get, S, old, { now = new Date(), toText } = {}) {
   // From October, until the owner has put it live.
   const y = V.newYear(P, { ...G.find((g) => g.id === 'us-tax-year'), due: [10] }, now), had = old.find((x) => x.g === 'us-tax-year' && y && Object.keys(x.set)[0].includes(y));
   if (had) found.set(had.g, had); else if (y) try { const r = await irsYear(+y, get, toText); if (r) add(r.g, r.page, r.set); } catch (e) { failed.push('US tax tables: ' + e.message); }
-  return { found: [...found.values()].sort((a, b) => (a.g < b.g ? -1 : 1)), failed: [...new Set(failed)] };
+  return { found: [...found.values()].sort((a, b) => (a.g < b.g ? -1 : 1)), failed: [...new Set(failed)], same: [...same] };
 }
+/* Groups whose official page still shows the site's rates, but whose text names an earlier quarter.
+   Waits until the 6th, because the page can be a few days late with new rates. */
+const late = ({ P, G }, same, now = new Date()) => G.filter((g) => g.label && same.includes(g.id) && now.getUTCDate() > 5 && Object.entries(g.label).some(([p, k]) => V.get(P, `${g.c}.${p}`) !== V.LABEL[k](now))).map((g) => g.id);
 const LINK = 'https://dhruvtilva.github.io/EquityEssentials/big-boss/';
 // The email table. A long group is shown as one line.
 function note(S, list) {
   const line = (g, f, [p, x]) => { const y = p.match(/\.(20\d\d)\b/)?.[1], v = g.v.find((o) => o.p === p || V.at(o.p, y) === p); return `| ${V.COUNTRY[g.c]}: ${v.n} | ${V.text(v, V.value(S.P, v.p, y))} | ${V.text(v, x)} | [Official page](${f.page}) |`; };
   return `| Value | On the site now | New value | Check here |\n|---|---|---|---|\n${list.flatMap((f) => { const g = S.G.find((x) => x.id === f.g), e = Object.entries(f.set); return e.length > 8 ? [`| ${V.COUNTRY[g.c]}: ${g.n} | ${V.yearsOf(S.P, g).at(-1) || ''} | ${e.length} new numbers | [Official page](${f.page}) |`] : e.map((x) => line(g, f, x)); }).join('\n')}\n\n**[Open the admin page](${LINK})** and press “Put it live”. Then close this issue.\n`;
 }
-module.exports = { WATCH, look, words, irs, irsYear, note };
+module.exports = { WATCH, look, late, words, irs, irsYear, note };
 
 if (require.main === module) (async () => {
   const text = fs.readFileSync(OUT, 'utf8'), old = JSON.parse(text), S = site();
   const get = async (u, kind) => { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; rate-check)' }, signal: AbortSignal.timeout(40000) }); if (!r.ok) throw new Error(r.status); return kind ? Buffer.from(await r.arrayBuffer()) : r.text(); };
-  const { found, failed } = await look(get, S, old), next = JSON.stringify(found, null, 1) + '\n';
+  const { found, failed, same } = await look(get, S, old), next = JSON.stringify(found, null, 1) + '\n';
   if (next !== text) fs.writeFileSync(OUT, next);
+  const ok = late(S, same); if (ok.length) { const { save, write } = require('./save_values.js'); write(save({ ok }, { how: 'Official page' })); console.log('Same rates in the new quarter: ' + ok.join(', ')); }
   console.log(`${WATCH.length} pages looked at, ${found.length} groups with new values`);
   const fresh = found.filter((f) => !old.some((o) => o.g === f.g && JSON.stringify(o.set) === JSON.stringify(f.set)));
   if (process.argv[2] && fresh.length) fs.writeFileSync(process.argv[2], note(S, fresh));

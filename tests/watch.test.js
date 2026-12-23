@@ -1,8 +1,10 @@
 const test = require('node:test'), assert = require('node:assert');
-const { WATCH, look, irs, irsYear, words, note } = require('../tools/watch.js'), { site } = require('../tools/site.js'), V = require('../big-boss/values.js');
+const { WATCH, look, late, irs, irsYear, words, note } = require('../tools/watch.js'), { site } = require('../tools/site.js'), V = require('../big-boss/values.js');
 const S = site(), v = (p) => V.get(S.P, p), n = (x) => x.toLocaleString('en-US'), K = v('uk.work'), U = v('us');
 // The words that each reader looks for, with the site's own numbers in them.
+const SAVINGS = (o = {}) => { const p = { ...v('in.post'), ppf: v('in.ppf.rate'), ...o }; return `<p>Income Scheme Account (MIS)</p><p>Rate of Interest: ${p.mis}% per annum</p> Account (SCSS) Rate of Interest: ${p.scss}% per annum Account (PPF) Rate of Interest: ${p.ppf}% per annum (compounded yearly) Account (SSA) Rate of Interest: ${p.ssy}% per annum (KVP) Rate of Interest: ${p.kvp}% (compounded yearly) (VIII Issue) (NSC) Rate of Interest: ${p.nsc}% payable`; };
 const PAGES = (o = {}) => ({
+  savings: SAVINGS(o.post),
   'premium-bonds': `<h3>What's the annual prize fund rate?</h3><p>${o.rate ?? K.bonds.rate}%, variable</p><h3>What are the odds of winning?</h3><p>${n(o.odds ?? K.bonds.odds)} to 1 for every £1</p>`,
   'annual-allowance': `<p>This is &pound;${n(v('uk.pension'))} this tax year.</p>`, 'lifetime-isa': `If the property costs more than £${n(v('uk.lisaHome'))}, you pay`,
   'income-tax-rates': `Basic rate £12,571 to £50,270 ${v('uk.income.0')}% Higher rate £50,271 to £125,140 ${v('uk.income.1')}% Additional rate over £125,140 ${v('uk.income.2')}%`,
@@ -14,8 +16,16 @@ const get = (o) => async (u, kind) => { if (kind) throw new Error('404'); return
 
 test('every watched group is in the list, and every watch group has a reader', () => { const l = S.G.filter((g) => g.how === 'watch').map((g) => g.id); assert.deepEqual([...new Set(['us-tax-year', ...WATCH.map((w) => w.g)])].sort(), l.sort()); });
 test('finds only values that differ from the site', async () => {
-  assert.deepEqual(await look(get(), S, [], now), { found: [], failed: [] });
+  assert.deepEqual(await look(get(), S, [], now), { found: [], failed: [], same: [...new Set(WATCH.map((w) => w.g))] });
   const { found } = await look(get({ rate: 4.9 }), S, [], now); assert.deepEqual(found.map((f) => [f.g, f.set]), [['uk-bonds', { 'uk.work.bonds.rate': 4.9 }]]); assert.match(note(S, found), /Prize rate \| .*% \| 4\.9%/);
+});
+test('offers a new PPF or post office rate, and moves the quarter on when nothing changed', async () => {
+  const day = (d) => new Date(d), { found, same } = await look(get({ post: { ppf: 7.3, nsc: 7.9 } }), S, [], now);
+  assert.deepEqual(found.map((f) => [f.g, f.set]), [['in-post', { 'in.post.nsc': 7.9 }], ['in-ppf', { 'in.ppf.rate': 7.3 }]]); assert.ok(!same.includes('in-ppf'));
+  const q = (y) => V.LABEL.quarter(day(y)), P = { ...S.P, in: { ...S.P.in, ppf: { ...S.P.in.ppf, quarter: q('2026-12-01') }, post: { ...S.P.in.post, quarter: q('2026-12-01') } } }, T = { ...S, P };
+  assert.deepEqual(late(T, ['in-ppf', 'in-post', 'uk-bonds'], day('2027-01-06')), ['in-ppf', 'in-post']); assert.deepEqual(late(T, ['in-post'], day('2027-01-06')), ['in-post']);
+  assert.deepEqual(late(T, ['in-ppf'], day('2027-01-04')), []); assert.deepEqual(late(T, ['in-ppf'], day('2026-12-20')), []);
+  const { save } = require('../tools/save_values.js'), out = save({ ok: ['in-ppf'] }, { now: day('2027-04-08'), how: 'Official page' }); assert.match(out['assets/rates-set.js'], /"quarter":"April to June 2027"/);
 });
 test('a value that cannot be right is reported, not offered', async () => { const r = await look(get({ odds: 2 }), S, [], now); assert.deepEqual(r.found, []); assert.equal(r.failed.length, 1); });
 test('a page that cannot be read keeps what was found before', async () => {

@@ -120,7 +120,7 @@ function differ(a, b) {
 }
 const saved = (f) => { try { return execFileSync('git', ['show', 'HEAD:' + f], { cwd: ROOT, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] }); } catch { return read(f); } };
 
-module.exports = { save, differ, saved, learnText, find };
+module.exports = { save, write, differ, saved, learnText, find };
 if (require.main === module) try {
   if (process.argv[2] === '--log') {
     const list = differ(site(saved), site()); console.log(list.length, 'changed');

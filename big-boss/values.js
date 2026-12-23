@@ -12,7 +12,7 @@
   const ZONE = { in: 'Asia/Kolkata', us: 'America/New_York', uk: 'Europe/London', ca: 'America/Toronto', au: 'Australia/Sydney' };
   const SIGN = { in: '₹', us: '$', uk: '£', ca: '$', au: '$' };
   const FILES = ['rates-set.js', 'world-live.js', 'calc.js', 'in-calc.js', 'world-calc.js', 'more-calc.js', 'content.js'];
-  const G = 'https://www.gov.uk/', TAX = 'https://www.incometax.gov.in/', NSI = 'https://www.nsiindia.gov.in/', PF = 'https://www.epfindia.gov.in/', NSE = 'https://www.nseindia.com/';
+  const G = 'https://www.gov.uk/', TAX = 'https://www.incometax.gov.in/', POST = 'https://www.indiapost.gov.in/banking-services/savings', PF = 'https://www.epfindia.gov.in/', NSE = 'https://www.nseindia.com/';
   const ATO = 'https://www.ato.gov.au/', CRA = 'https://www.canada.ca/en/revenue-agency', T4127 = CRA + '/services/forms-publications/payroll/t4127-payroll-deductions-formulas.html', IRS = 'https://www.irs.gov/', EMP = G + 'government/collections/rates-and-thresholds-for-employers';
   const Q = [1, 4, 7, 10], WHO = { single: 'single', joint: 'married couple', head: 'head of household' };
   const STATES = { nsw: 'New South Wales', vic: 'Victoria', vicHome: 'Victoria, own home', qld: 'Queensland', qldHome: 'Queensland, own home', wa: 'Western Australia', sa: 'South Australia', tas: 'Tasmania', act: 'ACT', actHome: 'ACT, own home' };
@@ -32,8 +32,8 @@
     const tops = (path, names) => names.map((n, i) => [`${path}.${i}`, n, 'money']);
 
     /* ---------- India ---------- */
-    add('in', 'Savings', 'ppf', 'PPF', NSI, Q, [['ppf.rate', 'PPF interest rate', 'pct'], ['ppf.min', 'Lowest yearly payment', 'money'], ['ppf.max', 'Highest yearly payment', 'money']], { label: { 'ppf.quarter': 'quarter' } });
-    add('in', 'Savings', 'post', 'Post office schemes', NSI, Q, [['post.ssy', 'Sukanya Samriddhi (SSY)', 'pct'], ['post.scss', 'Senior Citizens Savings (SCSS)', 'pct'], ['post.nsc', 'National Savings Certificate (NSC)', 'pct'], ['post.mis', 'Monthly Income Scheme (MIS)', 'pct'], ['post.kvp', 'Kisan Vikas Patra (KVP)', 'pct']], { label: { 'post.quarter': 'quarter' } });
+    add('in', 'Savings', 'ppf', 'PPF', POST, Q, [['ppf.rate', 'PPF interest rate', 'pct'], ['ppf.min', 'Lowest yearly payment', 'money'], ['ppf.max', 'Highest yearly payment', 'money']], { how: 'watch', label: { 'ppf.quarter': 'quarter' } });
+    add('in', 'Savings', 'post', 'Post office schemes', POST, Q, [['post.ssy', 'Sukanya Samriddhi (SSY)', 'pct'], ['post.scss', 'Senior Citizens Savings (SCSS)', 'pct'], ['post.nsc', 'National Savings Certificate (NSC)', 'pct'], ['post.mis', 'Monthly Income Scheme (MIS)', 'pct'], ['post.kvp', 'Kisan Vikas Patra (KVP)', 'pct']], { how: 'watch', label: { 'post.quarter': 'quarter' } });
     add('in', 'Savings', 'epf-rate', 'EPF interest', PF, [4, 7], [['epf.rate', 'EPF interest rate', 'pct']], { label: { 'epf.year': 'pfyear' } });
     add('in', 'Savings', 'epf-rules', 'EPF rules', PF, [4], [['epf.limit', 'Monthly pay limit', 'money'], ['epf.share', 'Part of pay that you put in', 'pct'], ['epf.eps', 'Part of pay that goes to the pension', 'pct']]);
     add('in', 'Tax', 'new-tax', 'Income tax, new regime', TAX, [2, 4], [...P.in.tax.tops.map((_, i) => [`tax.tops.${i}`, `Band ${i + 1}: income up to`, 'money']), ...P.in.tax.rates.map((_, i) => [`tax.rates.${i}`, `Band ${i + 1}: tax rate`, 'pct', { max: 45 }]), ['tax.free', 'No tax if income is up to', 'money'], ['tax.std', 'Standard deduction from salary', 'money'], ['cess', 'Cess on tax', 'pct']]);
