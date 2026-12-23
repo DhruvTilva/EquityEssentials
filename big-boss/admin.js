@@ -10,7 +10,7 @@
   const V = window.Values, panel = $('#panel'), C = V.COUNTRY, FLAG = { in: 'India', us: 'US', uk: 'UK', ca: 'Canada', au: 'Australia' };
   // What the owner has typed or pressed but not saved yet.
   const draft = { set: new Map(), ok: new Set(), changed: new Set() }, year = {}, open_ = new Set();
-  let key = '', D = null, P, G, tab = 'todo', country = 'in', how = 'all', find = '';
+  let key = '', D = null, P, G, tab = 'todo', country = 'all', how = 'all', find = '';
 
   /* The key, locked with the password */
   const b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))), raw = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -75,9 +75,9 @@
   function usedIn(g) {
     const u = D.used.used[g.id] || { t: g.t || [], l: [] }, N = D.used.names;
     const t = [...u.t.map((id) => link(`../${g.c}/${id}/`, N[g.c][id] || id)), ...(g.id === 'us-state-tax' ? [link('../us/take-home/', '51 state pages')] : [])], l = u.l.map((id) => link(`../learn/${g.c === 'in' ? 'india' : g.c}/${id}/`, N['learn-' + g.c][id] || id));
-    const ul = (x) => make('ul', { className: 'used' }, ...x.map((a) => make('li', {}, a))), more = (x, n) => make('details', {}, make('summary', { textContent: n }), ul(x));
+    const line = (x) => make('span', { className: 'used' }, ...x.flatMap((a, i) => (i ? [', ', a] : [a]))), more = (x, n) => make('details', {}, make('summary', { textContent: n }), line(x));
     if (!t.length && !l.length) return ['Rates page only'];
-    return [...(t.length ? [ul(t.slice(0, 4))] : []), ...(t.length > 4 ? [more(t.slice(4), `${t.length - 4} more`)] : []), ...(l.length ? [more(l, plural(l.length, 'Learn page'))] : [])];
+    return [...(t.length ? [line(t.slice(0, 3))] : []), ...(t.length > 3 ? [more(t.slice(3), `${t.length - 3} more`)] : []), ...(l.length ? [more(l, plural(l.length, 'Learn page'))] : [])];
   }
   function nextOf(g) {
     const [t, cls] = HOW[g.how], tag = make('span', { className: 'tag ' + cls, textContent: t });
@@ -88,37 +88,40 @@
     return [make('strong', { className: V.isDue(P, g) ? 'bad' : '', textContent: y ? `Add ${y} now` : d <= new Date() ? 'Check now' : day(d) }), tag];
   }
 
-  /* ---------- the grid ---------- */
-  const HEADS = ['What', 'On the site', 'New value', 'Used in', 'Next check'];
+  /* ---------- the grid: one line for each value, with its topic beside it ---------- */
+  const HEADS = ['Topic', 'Value', 'On the site', 'New value', 'Next check', 'Used in'];
   function grid(groups, only) {
     const t = make('table', { className: 'grid' }, make('thead', {}, make('tr', {}, ...HEADS.map((textContent) => make('th', { textContent })))));
     for (const g of groups) t.append(block(g, only));
     return t;
   }
   function block(g, only) {
-    const body = make('tbody', {}), again = () => { const n = block(g, only); body.replaceWith(n); return n; };
-    const small = g.v.length <= 14 || open_.has(g.id) || (find && !hits(g.n + ' ' + g.s)), rows = g.v.filter((v) => !find || hits(g.n + ' ' + g.s) || hits(v.n)), y = yearOf(g);
-    const name = make('th', { scope: 'rowgroup' }, make('strong', { textContent: only ? `${C[g.c]}: ${g.n}` : g.n }), ' ', link(g.page, 'Official page'), ...(g.ask ? [make('span', { className: 'hint', textContent: g.ask })] : []));
-    const act = make('td', { className: 'act' });
+    const body = make('tbody', {}), again = (focus) => { const n = block(g, only); body.replaceWith(n); if (focus) n.querySelector(focus)?.focus(); bar(); };
+    const whole = !find || hits(g.n + ' ' + g.s), rows = g.v.filter((v) => whole || hits(v.n)), small = g.v.length <= 14 || open_.has(g.id) || !whole || rows.some((v) => draft.set.has(pathOf(g, v))), y = yearOf(g);
+    const lines = !g.v.length ? [make('tr', {}, Object.assign(make('td', { colSpan: 3, className: 'fine', textContent: 'Only words, no numbers' })))]
+      : !small ? [make('tr', {}, Object.assign(make('td', { colSpan: 3 }, button(`Show ${g.v.length} values`, () => { open_.add(g.id); again('input,td button'); }))))] : rows.map((v) => row(g, v, again));
+    const name = make('th', { scope: 'rowgroup', rowSpan: lines.length }, make('strong', { textContent: g.n }), ' ', link(g.page, 'Official page'), make('span', { className: 'hint', textContent: [only || country === 'all' ? C[g.c] : '', g.learn ? '' : g.s].filter(Boolean).join(' · ') }), ...(g.ask ? [make('span', { className: 'hint', textContent: g.ask })] : []));
     if (g.years) {
-      const known = V.yearsOf(P, g), next = String(+known.at(-1) + 1), all = [...known, ...(g.how === 'auto' || g.after ? [] : [next])], s = make('select', { onchange: () => { year[g.id] = s.value; again().querySelector('select').focus(); } }, ...all.map((x) => make('option', { value: x, textContent: known.includes(x) ? x : `Add ${x}`, selected: x === y })));
-      s.setAttribute('aria-label', `Year for ${g.n}`); act.append(s);
+      const known = V.yearsOf(P, g), next = String(+known.at(-1) + 1), all = [...known, ...(g.how === 'auto' || g.after ? [] : [next])], s = make('select', { onchange: () => { year[g.id] = s.value; again('select'); } }, ...all.map((x) => make('option', { value: x, textContent: known.includes(x) ? x : `Add ${x}`, selected: x === y })));
+      s.setAttribute('aria-label', `Year for ${g.n}`); name.append(s);
     }
-    if (g.how === 'hand' || g.how === 'code') { const on = draft.ok.has(g.id), b = button(on ? '✓ Still right' : 'Still right', () => { on ? draft.ok.delete(g.id) : (draft.ok.add(g.id), draft.changed.delete(g.id)); again().querySelector('.right').focus(); bar(); }, 'right', `${g.n}: still right`); b.setAttribute('aria-pressed', on); if (!isNew(g)) act.append(b); }
-    if (g.learn) { const on = draft.changed.has(g.id), b = button(on ? '✓ Rules changed' : 'Rules changed', () => { on ? draft.changed.delete(g.id) : (draft.changed.add(g.id), draft.ok.delete(g.id)); again().querySelector('.changed').focus(); bar(); }, 'changed', `${g.n}: rules changed`); b.setAttribute('aria-pressed', on); act.append(b); }
-    act.dataset.l = 'New value';
-    body.append(make('tr', { className: 'g' }, name, make('td', { className: 'gap' }), act, cell('Used in', ...usedIn(g)), cell('Next check', ...nextOf(g))));
-    if (!small) body.append(make('tr', {}, Object.assign(make('td', { colSpan: 5 }, button(`Show ${g.v.length} values`, () => { open_.add(g.id); again().querySelector('input,button').focus(); }))))); else for (const v of rows) body.append(row(g, v));
+    const check = make('td', { className: 'act', rowSpan: lines.length }, ...nextOf(g)); check.dataset.l = 'Next check';
+    const press = (cls, text, mine, other) => { const on = mine.has(g.id), b = button(on ? '✓ ' + text : text, () => { on ? mine.delete(g.id) : (mine.add(g.id), other.delete(g.id)); again('.' + cls); }, cls, `${g.n}: ${text.toLowerCase()}`); b.setAttribute('aria-pressed', on); check.append(b); };
+    if ((g.how === 'hand' || g.how === 'code') && !isNew(g)) press('right', 'Still right', draft.ok, draft.changed);
+    if (g.learn) press('changed', 'Rules changed', draft.changed, draft.ok);
+    const used = cell('Used in', ...usedIn(g)); used.rowSpan = lines.length; used.className = 'in';
+    lines[0].prepend(name); lines[0].append(check, used); body.append(...lines);
     return body;
   }
-  function row(g, v) {
-    const p = pathOf(g, v), now = nowOf(g, v), tr = make('tr', { className: draft.set.has(p) ? 'edited' : '' }), put = make('td'), again = () => { const n = row(g, v); tr.replaceWith(n); return n; };
+  function row(g, v, again) {
+    const p = pathOf(g, v), now = nowOf(g, v), tr = make('tr', { className: draft.set.has(p) ? 'edited' : '' }), put = make('td');
     put.dataset.l = 'New value';
     const old = make('span', { textContent: V.text(v, now) }), hint = make('span', { className: 'hint', id: 'h-' + p }); hint.setAttribute('role', 'status');
     if (g.how === 'auto') put.append(make('span', { className: 'fine', textContent: '–' }));
     else if (['bands', 'pay', 'days'].includes(v.k)) {
-      const has = draft.set.has(p); if (has) put.append(make('strong', { textContent: V.text(v, draft.set.get(p)) }), ' ', button('Undo', () => { draft.set.delete(p); again().querySelector('button').focus(); bar(); }, '', `Undo ${v.n}`), ' ');
-      put.append(button('Change', () => listBox(g, v, again), '', `Change ${v.n}`));
+      const again_ = () => again(`[aria-label="Change ${v.n}"]`);
+      put.append(button('Change', () => listBox(g, v, again_), '', `Change ${v.n}`));
+      if (draft.set.has(p)) put.append(button('Undo', () => { draft.set.delete(p); again_(); }, '', `Undo ${v.n}`), make('strong', { className: 'hint', textContent: V.text(v, draft.set.get(p)) }));
     } else {
       const i = make('input', { inputMode: 'decimal', autocomplete: 'off', value: draft.set.has(p) ? draft.set.get(p) : '', placeholder: isNew(g) ? 'needed' : '' }); i.setAttribute('aria-label', `${v.n}, new value`); i.setAttribute('aria-describedby', hint.id);
       const say = () => {
@@ -126,9 +129,11 @@
         if (!t || bad || same) draft.set.delete(p); else draft.set.set(p, n);
         i.setAttribute('aria-invalid', !!bad); hint.className = 'hint' + (bad ? ' bad' : ''); hint.textContent = bad || (same ? 'Same as now' : t ? V.text(v, n) : ''); tr.className = draft.set.has(p) ? 'edited' : ''; bar();
       };
+      // Enter goes to the next box, as in a spreadsheet.
+      i.onkeydown = (e) => { if (e.key === 'Enter') { const all = [...document.querySelectorAll('.grid input')]; all[all.indexOf(i) + (e.shiftKey ? -1 : 1)]?.focus(); } };
       i.oninput = say; put.append(i, hint); if (draft.set.has(p)) hint.textContent = V.text(v, draft.set.get(p));
     }
-    tr.append(cell('What', v.n), cell('On the site', isNew(g) ? make('span', { className: 'fine', textContent: `${V.yearsOf(P, g).at(-1)}: ${old.textContent}` }) : old), put, make('td', { className: 'gap' }), make('td', { className: 'gap' }));
+    tr.append(cell('Value', v.n), cell('On the site', isNew(g) ? make('span', { className: 'fine', textContent: `${V.yearsOf(P, g).at(-1)}: ${old.textContent}` }) : old), put);
     return tr;
   }
 
@@ -143,7 +148,7 @@
     const form = make('form', {}, make('h2', { textContent: `${g.n}: ${v.n}${g.years ? ' ' + yearOf(g) : ''}` }), make('p', {}, link(g.page, 'Open the official page')),
       ...(area ? [make('p', { className: 'hint', textContent: 'One weekday holiday on each line: the date, then its name.' }), area] : [make('p', { className: 'hint', textContent: v.k === 'pay' ? 'For the limit, type ss for the Social Security limit, or “no limit”.' : 'From low to high. The last line has “no limit”.' }), make('div', { className: 'line head' }, ...HEAD.map((textContent) => make('span', { textContent }))), lines, button('Add a line', () => add().querySelector('input').focus())]),
       err, make('div', { className: 'go' }, make('button', { className: 'b main', textContent: 'Use this' }), close()));
-    const box = dialog(form, () => done().querySelector('button')?.focus());
+    const box = dialog(form, done);
     form.onsubmit = (e) => {
       e.preventDefault();
       const x = area ? area.value.split('\n').map((l) => l.trim()).filter(Boolean).map((l) => { const m = l.match(/^(\S+)\s+(.+)$/); return m ? [m[1], m[2]] : [l, '']; }) : [...lines.children].map((l) => { const c = [...l.querySelectorAll('input')].map((i) => i.value); return v.k === 'bands' ? [limit(c[0]), plain(c[1])] : [c[0].trim().toLowerCase(), plain(c[1]), /^ss$/i.test(c[2].trim()) ? 'ss' : limit(c[2]) ?? 0]; });
@@ -160,11 +165,17 @@
   function draw() {
     if (!D) { panel.replaceChildren(make('h1', { textContent: 'Admin panel' }), make('p', { className: 'bad', textContent: 'The list did not load. Reload this page to try again.' })); return; }
     const count = news().length + due().length, view = make('div', { id: 'view' });
-    panel.replaceChildren(make('h1', { textContent: 'Admin panel' }), pick([['todo', `To do (${count})`], ['calc', 'Calculators'], ['learn', 'Learn pages'], ['next', 'Coming up'], ['past', 'History']], tab, (id) => { tab = id; find = ''; }, 'Section'), view);
+    $('#tabs').replaceChildren(pick([['todo', `To do (${count})`], ['calc', 'Calculators'], ['learn', 'Learn pages'], ['next', 'Coming up'], ['past', 'History']], tab, (id) => { tab = id; find = ''; scrollTo(0, 0); }, 'Section')); panel.replaceChildren(make('h1', { className: 'sr', textContent: 'Admin panel' }), view);
     ({ todo, calc, learn: learnTab, next, past })[tab](view); bar();
   }
   function todo(view) {
     const runs = make('div', { className: 'runs' }, 'Checking the last updates…'); view.append(runs); running(runs);
+    // One line for each country: how much updates by itself, and what waits for you.
+    const go = (c, t, h) => button(t, () => { tab = 'calc'; country = c; how = h; find = ''; draw(); }, 'plain', `${FLAG[c]}: ${t}, open the list`);
+    view.append(table(['Country', 'Due now', 'Next check', 'You check', 'By itself', 'Found for you', 'Code change', 'Learn checks'], Object.keys(FLAG).map((c) => {
+      const l = G.filter((g) => g.c === c && !g.learn), n = (h) => l.filter((g) => g.how === h).length, now = G.filter((g) => g.c === c && V.isDue(P, g)).length, d = coming().find((x) => x.g.c === c && x.d > new Date());
+      return [make('strong', { textContent: FLAG[c] }), now ? make('strong', { className: 'bad', textContent: now }) : '0', d ? day(d.d) : '–', go(c, n('hand') + ' topics', 'hand'), go(c, n('auto') + ' topics', 'auto'), n('watch') ? go(c, n('watch') + ' topics', 'watch') : '0', n('code') ? go(c, n('code') + ' topics', 'code') : '0', String(G.filter((g) => g.learn && g.c === c).length)];
+    })));
     view.append(make('h2', { textContent: 'New values found for you' }));
     if (!news().length) view.append(fine('Nothing new. Official pages that can be read are checked every working day.'));
     for (const f of news()) {
@@ -181,18 +192,20 @@
     i.oninput = () => { find = i.value.trim(); $('#rows').replaceChildren(...rowsOf()); }; return i;
   }
   let rowsOf = () => [];
-  const bySection = (l) => { const s = [...new Set(l.map((g) => g.s))]; return l.length ? s.flatMap((n) => [make('h2', { textContent: n }), grid(l.filter((g) => g.s === n))]) : [fine('Nothing matches.')]; };
   const match = (g) => !find || hits(g.n + ' ' + g.s) || g.v.some((v) => hits(v.n));
+  const only = (g) => country === 'all' || g.c === country;
+  const list_ = (l) => (l.length ? [grid(l)] : [fine('Nothing matches.')]);
+  const countries = (has) => pick([['all', 'All'], ...has.map((c) => [c, FLAG[c]])], has.includes(country) ? country : 'all', (c) => { country = c; }, 'Country');
   function calc(view) {
-    rowsOf = () => bySection(G.filter((g) => !g.learn && g.c === country && (how === 'all' || g.how === how) && match(g)));
-    const n = (h) => G.filter((g) => !g.learn && g.c === country && g.how === h).length;
-    view.append(pick(Object.entries(FLAG), country, (c) => { country = c; }, 'Country'), pick([['all', 'All'], ['hand', `Check by hand (${n('hand')})`], ['watch', `Found for you (${n('watch')})`], ['auto', `Updates by itself (${n('auto')})`], ['code', `Needs a code change (${n('code')})`]].filter(([h]) => h === 'all' || h === how || n(h)), how, (h) => { how = h; }, 'How it is updated'), searchBox(), make('div', { id: 'rows' }, ...rowsOf()));
+    const mine = G.filter((g) => !g.learn && only(g)), n = (h) => mine.filter((g) => g.how === h).length;
+    rowsOf = () => list_(mine.filter((g) => (how === 'all' || g.how === how || (how === 'due' && V.isDue(P, g))) && match(g)));
+    const s = make('select', { onchange: () => { how = s.value; draw(); $('.tools select').focus(); } }, ...[['all', `Every topic (${mine.length})`], ['due', `Due now (${mine.filter((g) => V.isDue(P, g)).length})`], ['hand', `Check by hand (${n('hand')})`], ['watch', `Found for you (${n('watch')})`], ['auto', `Updates by itself (${n('auto')})`], ['code', `Needs a code change (${n('code')})`]].map(([value, textContent]) => make('option', { value, textContent, selected: value === how }))); s.setAttribute('aria-label', 'How it is updated');
+    view.append(make('div', { className: 'tools' }, countries(Object.keys(FLAG)), s, searchBox()), make('div', { id: 'rows' }, ...rowsOf()));
   }
   function learnTab(view) {
-    const has = Object.keys(FLAG).filter((c) => G.some((g) => g.learn && g.c === c)), c = has.includes(country) ? country : has[0];
-    rowsOf = () => { const l = G.filter((g) => g.learn && g.c === c && match(g)); return l.length ? [grid(l)] : [fine('Nothing matches.')]; };
-    if (has.length > 1) view.append(pick(has.map((x) => [x, FLAG[x]]), c, (x) => { country = x; }, 'Country'));
-    view.append(make('p', { textContent: `${C[c]}. “Rules changed” puts a notice on those pages until the words are rewritten. A number that a calculator also uses is changed in Calculators, and these pages follow.` }), searchBox(), make('div', { id: 'rows' }, ...rowsOf()));
+    const has = Object.keys(FLAG).filter((c) => G.some((g) => g.learn && g.c === c)); if (country !== 'all' && !has.includes(country)) country = 'all';
+    rowsOf = () => list_(G.filter((g) => g.learn && only(g) && match(g)));
+    view.append(make('div', { className: 'tools' }, countries(has), searchBox()), make('p', { textContent: '“Rules changed” puts a notice on those pages until the words are rewritten. Numbers that a calculator also uses are changed in Calculators.' }), make('div', { id: 'rows' }, ...rowsOf()));
   }
   const coming = () => G.filter((g) => (g.how === 'hand' || g.how === 'code') && g.due.length).map((g) => ({ d: V.nextCheck(g), g })).sort((a, b) => a.d - b.d || (a.g.c < b.g.c ? -1 : 1));
   function next(view) {

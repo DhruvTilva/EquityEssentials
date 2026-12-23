@@ -208,7 +208,7 @@
     if (!ws.length) return [];
     // “texas” or “paycheck in texas” opens that state's own page.
     const said = ` ${all.replace(/\./g, '').replace('washington dc', 'washington, d.c.')} `, there = Object.values(V.states || {}).filter((t) => said.includes(` ${t.state.toLowerCase()} `) || (all.length > 2 && t.state.toLowerCase().startsWith(all))).filter((t, i, l) => !l.some((o) => o !== t && said.includes(` ${o.state.toLowerCase()} `) && o.state.length > t.state.length)).slice(0, 3).map((t) => ({ id: t.id, n: t.name, d: t.d }));
-    return [...there, ...INDEX.map((e) => ({ e, s: ws.reduce((s, w) => s + (e.n.toLowerCase().includes(w) ? 5 : 0) + ((e.d + ' ' + (e.w ? '' : e.f || EXTRA[e.id] || '')).toLowerCase().includes(w) ? 2 : 0), 0) + (all.length > 2 && !e.w && ` ${e.n} ${EXTRA[e.id] || ''}`.toLowerCase().includes(' ' + all) ? 9 : 0) - (e.w || 0) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).map((r) => r.e).filter((e, i, l) => e.id === 'glossary' || l.findIndex((x) => x.id === e.id) === i)].slice(0, 7);
+    return [...there, ...INDEX.map((e) => ({ e, s: ws.reduce((s, w) => s + (e.n.toLowerCase().includes(w) ? 5 : 0) + ((e.d + ' ' + (e.w ? '' : e.f || EXTRA[e.id] || '')).toLowerCase().includes(w) ? 2 : 0), 0) + (all.length > 2 && !e.w && ` ${e.n} ${EXTRA[e.id] || ''}`.toLowerCase().includes(' ' + all) ? (e.f ? 9 : 20) : 0) - (e.w || 0) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).map((r) => r.e).filter((e, i, l) => e.id === 'glossary' || l.findIndex((x) => x.id === e.id) === i)].slice(0, 7);
   };
   let cat = 'all';
   /* ---------- countries ---------- */

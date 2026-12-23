@@ -31,7 +31,7 @@
       asOf: 'December 2026', year: '2026 to 2027',
       allowance: 12570, taper: 100000, basic: 37700, additional: 125140,
       income: [20, 40, 45], dividend: [10.75, 35.75, 39.35], dividendFree: 500,
-      cgt: [18, 24], cgtFree: 3000, isa: 20000, lisaHome: 450000, lisa: { max: 4000, bonus: 25, exit: 25 }, stamp: 0.5, pension: 60000,
+      cgt: [18, 24], cgtFree: 3000, isa: 20000, lisaHome: 450000, lisa: { max: 4000, bonus: 25, exit: 25 }, lisaOver: 20, stamp: 0.5, pension: 60000,
       // Pay, student loans and savings. ni: [starts at, full rate up to, rate, rate above]. Loan amounts are yearly.
       work: {
         ni: [12570, 50270, 8, 2], scot: [[3967, 19], [16956, 20], [31092, 21], [62430, 42], [125140, 45], [X, 48]],

@@ -1,6 +1,6 @@
-/* The Learn section: learn/ (pick a country), learn/india/ and learn/us/ (search and all topics) and one page for every topic.
+/* The Learn section: learn/ (pick a country), learn/india/, learn/us/ and learn/uk/ (search and all topics) and one page for every topic.
 
-     node tools/learn.js     writes assets/learn-in.js and learn-us.js, the short lists that each country's tools and search use
+     node tools/learn.js     writes assets/learn-in.js, learn-us.js and learn-uk.js, the short lists that each country's tools and search use
 
    The words are in content/in/*.js and content/us/*.js, one file for each group. To add a country, add it to LAND here and
    in assets/view.js. Every example is worked out by the site's own calculators.
@@ -11,6 +11,7 @@ const DIR = path.join(__dirname, '..'), read = (f) => fs.readFileSync(path.join(
 const LAND = {
   in: { at: 'learn/india', name: 'India', where: 'India', lead: 'Money in India, explained in plain words.', hint: 'Search: SIP, credit score, UPI…', info: 'Plain answers to common money questions in India: SIP, shares, loans, credit score, insurance and scams.', look: ['rates', 'books'], lookText: 'Rates, words and good books.', jump: 'Rates, dictionary and books' },
   us: { at: 'learn/us', name: 'US', where: 'the US', lead: 'Money in the United States, explained in plain words.', hint: 'Search: credit score, tax refund, 401(k)…', info: 'Plain answers to common money questions in the US: credit scores, taxes, debt, student loans, homes, health costs and scams.', look: ['rates'], lookText: 'This year’s limits, and money words in plain language.', jump: 'Tax rates and dictionary' },
+  uk: { at: 'learn/uk', name: 'UK', where: 'the UK', lead: 'Money in the UK, explained in plain words.', hint: 'Search: tax code, ISA, Universal Credit…', info: 'Plain answers to common money questions in the UK: bills, benefits, debt, tax, renting, mortgages, pensions and scams.', look: ['rates'], lookText: 'This year’s rates, and money words in plain language.', jump: 'Tax rates and dictionary' },
 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const plain = (s) => s.replace(/<[^>]+>/g, '');
@@ -36,6 +37,8 @@ const { facts: FACTS, checks: CHECKS } = JSON.parse(fs.readFileSync(path.join(DI
 const changed = (c) => new Set(CHECKS.filter((k) => k.changed && (k.c || 'in') === c).flatMap((k) => k.topics));
 
 const ICON = {
+  cars: ['invest', '<path d="M4 16v-3l2-6h12l2 6v3zM4 13h16M6.500 16v2.500M17.500 16v2.500"/>'], later: ['value', '<path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/>'], tax: ['tax', '<path d="M6 4h12v16H6zM9 8h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/>'],
+  job: ['tax', '<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>'], students: ['learn', '<path d="M2 9l10-5 10 5-10 5zM6 11.500V16c3 2.500 9 2.500 12 0v-4.500"/>'],
   filing: ['tax', '<path d="M6 3h9l4 4v14H6zM15 3v4h4M9 12h7M9 16h5"/>'], taxes: ['invest', '<path d="M4 12a8 8 0 1 0 16 0 8 8 0 0 0-16 0M12 7v10M9 9.500h6M9 12.500h6"/>'],
   business: ['daily', '<path d="M4 9l2-5h12l2 5M4 9v11h16V9zM9 20v-6h6v6"/>'], abroad: ['learn', '<path d="M12 3a9 9 0 1 0 .01 0M3 12h18M12 3c-5 5-5 13 0 18M12 3c5 5 5 13 0 18"/>'],
   funds: ['learn', '<path d="M12 3v9h9a9 9 0 1 1-9-9zM16 3.5A9 9 0 0 1 20.5 8H16z"/>'], cards: ['value', '<path d="M3 6h18v12H3zM3 10h18M7 15h4"/>'],
@@ -48,6 +51,7 @@ const ICON = {
   help: ['save', '<path d="M4 9l8-5 8 5zM4 20h16M6 9v8M18 9v8M12 12v5M9.5 14.5h5"/>'],
   credit: ['invest', '<path d="M4 18a8 8 0 1 1 16 0M12 18l4-6"/>'], debt: ['daily', '<path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/>'], student: ['learn', '<path d="M2 9l10-5 10 5-10 5zM6 11.500V16c3 2.500 9 2.500 12 0v-4.500"/>'],
   work: ['tax', '<path d="M4 8h16v11H4zM9 8V5h6v3M4 13h16"/>'], rent: ['save', '<path d="M8 8.500a3.500 3.500 0 1 0 .01 0M11.500 12H21v4M17 12v3"/>'], health: ['options', '<path d="M9 4h6v5h5v6h-5v5H9v-5H4V9h5z"/>'],
+  bills: ['daily', '<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'], benefits: ['save', '<path d="M4 9l8-5 8 5zM4 20h16M6 9v8M18 9v8M12 12v5M9.5 14.5h5"/>'], rights: ['learn', '<path d="M12 4v16M7 20h10M5 7h14M5 7l-3 6h6zM19 7l-3 6h6z"/>'],
   retire: ['save', '<path d="M12 4a8 8 0 1 0 .01 0M12 8v4l3 2"/>'],
   safe: ['options', '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'], look: ['value', '<path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/>'],
 };
@@ -59,7 +63,7 @@ function groups(EE) {
   const now = (id, k) => TOOLS.find((t) => t.id === id).f.find((f) => f.k === k).d; // today's rate, as the calculator has it
   // A number that a calculator also uses is kept only there. `from` is its path in big-boss/values.js.
   const fact = (id) => { const f = FACTS[id]; if (!f) throw new Error('No number ' + id); return f.from ? f.from.split('.').reduce((o, k) => o[k], P) : f.value; };
-  const shown = (id) => { const v = fact(id), k = FACTS[id].kind; return k === 'pct' ? v + '%' : k === 'usd' ? (c === 'us' ? '$' : 'US$') + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'num' ? String(v) : v >= 1e5 ? words(v) : F.inr(v); };
+  const shown = (id) => { const v = fact(id), k = FACTS[id].kind; return k === 'pct' ? v + '%' : k === 'usd' ? (c === 'us' ? '$' : 'US$') + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'gbp' ? '£' + v.toLocaleString('en-GB', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'num' ? String(v) : v >= 1e5 ? words(v) : F.inr(v); };
   const fill = (o, uses) => (typeof o === 'string' ? o.replace(/\{\{([a-z-]+)\}\}/g, (_, id) => { uses.add(id); return shown(id); }) : Array.isArray(o) ? o.map((v) => fill(v, uses)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fill(v, uses)])) : o);
   const topic = (t) => { if (/\{\{/.test(t.t + t.d + t.find)) throw new Error('No numbers from the list in the title of ' + t.id); const uses = new Set(); return { ...fill(t, uses), uses: [...uses] }; };
   const x = { ...pic, fact, now, words, inr: F.inr, num: F.num, run, P: P[c], line: pic.line(F.inr, (v) => words(v)) };
