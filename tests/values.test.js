@@ -29,3 +29,7 @@ test('every yearly event names real groups and has a date', () => {
   assert.ok(list[0].d >= new Date('2026-12-16')); assert.ok(list.every((x, i) => !i || x.d >= list[i - 1].d));
   for (const g of G) if (g.how === 'hand' || g.how === 'code') assert.ok(shown.has(g.id), g.id + ' is never coming up');
 });
+test('the history keeps the old value, so that it can be put back', () => {
+  const { save } = require('../tools/save_values.js'), out = save({ set: { 'in.ppf.rate': 7.3 } }), h = JSON.parse(out['big-boss/history.json'])[0];
+  assert.equal(h.p, 'in.ppf.rate'); assert.equal(h.old, V.get(P, 'in.ppf.rate')); assert.ok(save({ set: { [h.p]: h.old } }));
+});

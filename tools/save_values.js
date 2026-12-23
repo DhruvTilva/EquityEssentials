@@ -64,7 +64,7 @@ function save(change, { get = read, now = new Date(), how = 'you' } = {}) {
 
   /* Save */
   const groups = new Map(items.map((i) => [i.g.id, i.g]));
-  for (const i of items) history.unshift({ d: day(i.g.c), c: i.g.c, n: `${i.g.n}: ${i.v.n}${i.y ? ', ' + i.y : ''}`, was: V.text(i.v, i.y ? P_at(P, i) : V.get(P, i.p)), now: V.text(i.v, i.x), how });
+  for (const i of items) history.unshift({ d: day(i.g.c), c: i.g.c, n: `${i.g.n}: ${i.v.n}${i.y ? ', ' + i.y : ''}`, was: V.text(i.v, i.y ? P_at(P, i) : V.get(P, i.p)), now: V.text(i.v, i.x), how, ...back(i.p, V.get(P, i.p)) });
   trySave(set, values, items, P);
   for (const i of items) if (i.p.startsWith('facts.')) learn.facts[i.p.split('.')[1]].value = i.x;
   // Changing one number of a small group means that its page was looked at.
@@ -82,6 +82,8 @@ function save(change, { get = read, now = new Date(), how = 'you' } = {}) {
   const after = site((f) => out[f] || get(f)); found = found.map((f) => ({ ...f, set: Object.fromEntries(Object.entries(f.set).filter(([p, x]) => JSON.stringify(V.get(after.P, p)) !== JSON.stringify(x))) })).filter((f) => Object.keys(f.set).length);
   out[FOUND] = json(found); return out;
 }
+// The value before, so that the admin page can put it back. A new year has none.
+const back = (p, x) => (x === undefined ? {} : { p, old: copy(x) });
 const P_at = (P, i) => V.value(P, i.v.p, i.y);
 
 // Writes the values into `set`, then loads the calculators with them, to see that every list still makes sense.

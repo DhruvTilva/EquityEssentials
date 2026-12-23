@@ -42,7 +42,6 @@ function used() {
   }
   for (const g of G) if (g.learn) out[g.id] = { t: [], l: g.topics };
   out['in-holidays'] = { t: ['holidays'], l: [] };
-  for (const c of Object.keys(learn.LAND)) { const seen = new Set(G.filter((g) => g.c === c).flatMap((g) => out[g.id]?.l || [])), k = 'learn-' + c; names[k] = Object.fromEntries(Object.entries(names[k]).filter(([id]) => seen.has(id))); }
   return { names, count: topicCount, used: out };
 }
 module.exports = { used };

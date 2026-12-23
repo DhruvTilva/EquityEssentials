@@ -10,7 +10,7 @@
   const V = window.Values, Ev = window.Events, panel = $('#panel'), C = V.COUNTRY, FLAG = { in: 'India', us: 'US', uk: 'UK', ca: 'Canada', au: 'Australia' };
   // What the owner has typed or pressed but not saved yet.
   const draft = { set: new Map(), ok: new Set(), changed: new Set() }, year = {}, open_ = new Set();
-  let key = '', D = null, P, G, tab = 'home', country = 'all', how = '', kind = 'all', find = '', jobs = null;
+  let key = '', D = null, P, G, tab = 'home', country = 'all', how = '', kind = 'all', find = '', jobs = null, one = null, urls = null;
 
   /* The key, locked with the password */
   const b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))), raw = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -161,14 +161,14 @@
   const hits = (t) => t.toLowerCase().includes(find.toLowerCase());
   const pick = (items, now, set, name) => { const d = make('div', { className: 'pick' }, ...items.map(([id, t]) => { const b = make('button', { type: 'button', textContent: t, onclick: () => { set(id); draw(); $(`.pick[aria-label="${name}"] [aria-pressed=true]`).focus(); } }); b.setAttribute('aria-pressed', id === now); return b; })); d.setAttribute('role', 'group'); d.setAttribute('aria-label', name); return d; };
 
-  const TABS = [['home', 'Dashboard'], ['calc', 'Tools'], ['learn', 'Learn'], ['next', 'Coming up'], ['past', 'History'], ['jobs', 'GitHub Actions']];
+  const TABS = [['home', 'Dashboard'], ['calc', 'Tools'], ['learn', 'Learn'], ['next', 'Coming up'], ['pages', 'Pages'], ['past', 'History'], ['jobs', 'GitHub Actions']];
   const late = (g) => V.isDue(P, g) && !draft.ok.has(g.id), soon = (d, days = 30) => d - new Date() < days * 864e5;
   const go = (to, c = 'all', h = '') => { tab = to; country = c; how = h; find = ''; draw(); scrollTo(0, 0); };
   function draw() {
     if (!D) { panel.replaceChildren(make('h1', { textContent: 'Admin panel' }), make('p', { className: 'bad', textContent: 'The list did not load. Reload this page to try again.' })); return; }
     const n = { calc: G.filter((g) => !g.learn && late(g)).length + news().length, learn: G.filter((g) => g.learn && late(g)).length }, view = make('div', { id: 'view' });
-    $('#tabs').replaceChildren(pick(TABS.map(([id, t]) => [id, n[id] ? `${t} (${n[id]})` : t]), tab, (id) => { tab = id; country = 'all'; how = ''; find = ''; scrollTo(0, 0); }, 'Section')); panel.replaceChildren(make('h1', { className: 'sr', textContent: TABS.find(([id]) => id === tab)[1] }), view);
-    ({ home, calc: values, learn: values, next, past, jobs: jobsTab })[tab](view); bar();
+    $('#tabs').replaceChildren(pick(TABS.map(([id, t]) => [id, n[id] ? `${t} (${n[id]})` : t]), tab, (id) => { tab = id; one = null; country = 'all'; how = ''; find = ''; scrollTo(0, 0); }, 'Section')); panel.replaceChildren(make('h1', { className: 'sr', textContent: TABS.find(([id]) => id === tab)[1] }), view);
+    ({ home, calc: values, learn: values, next, pages, past, jobs: jobsTab })[tab](view); bar();
   }
 
   // Only counts. Each one opens the list behind it.
@@ -221,21 +221,78 @@
     view.append(make('p', { textContent: '“About” means that the exact day is not fixed. If you already know a new value, type it in Tools and pick its start date. It then goes live by itself.' }));
   }
 
+  // Every page of the site. Choosing one shows the numbers behind it, so a mistake that somebody reports is quick to correct.
+  const BASE = new URL('../', location.href).href;
+  async function sitemap() {
+    if (urls) return urls;
+    const t = await fetch('../sitemap.xml', { cache: 'no-store' }).then((r) => { if (!r.ok) throw new Error(); return r.text(); });
+    return (urls = [...t.matchAll(/<loc>[^<]*?\/EquityEssentials\/([^<]*)<\/loc>/g)].map(([, at]) => {
+      const w = at.split('/').filter(Boolean), topic = w[0] === 'learn', c = topic ? (w[1] === 'india' ? 'in' : w[1]) : w[0], id = topic ? w[2] : w[1], N = D.used.names, state = at.startsWith('us/take-home/') && w[2];
+      const words = (s) => s[0].toUpperCase() + s.slice(1).replace(/-/g, ' '), name = topic ? (id ? N['learn-' + c]?.[id] || words(id) : c ? `Learn ${FLAG[c]}` : 'Learn') : state ? `Paycheck: ${words(state)}` : id ? N[c]?.[id] || words(id) : FLAG[c] ? `${FLAG[c]} home page` : words(w[0] || 'home');
+      return { at, c: FLAG[c] ? c : '', name, kind: topic && id ? 'Learn page' : state ? 'State page' : N[c]?.[id] ? 'Tool' : 'Other', g: id ? G.filter((g) => { const u = D.used.used[g.id]; return g.c === c && ((topic ? u?.l : u?.t)?.includes(id) || (state && ['us-state-tax', 'us-state-pay'].includes(g.id))); }) : [] };
+    }));
+  }
+  function pages(view) {
+    const box = make('div', { id: 'rows' }, fine('Loading…'));
+    if (one) {
+      const u = BASE + one.at, copied = make('span', { className: 'good' }); copied.setAttribute('role', 'status');
+      const g = G.filter((x) => one.g.some((y) => y.id === x.id));
+      view.append(button('← All pages', () => { one = null; draw(); }, 'plain'), make('h2', { textContent: one.name }), make('p', {}, link(u, 'Open the page'), ' · ', link('https://www.google.com/search?q=' + encodeURIComponent('site:' + u), 'Is it in Google?'), ' ', button('Copy the link', async () => { try { await navigator.clipboard.writeText(u); copied.textContent = ' Copied'; } catch { copied.textContent = ' ' + u; } }), copied));
+      view.append(g.length ? grid(g) : fine('No changing numbers are listed for this page.')); return;
+    }
+    const i = make('input', { type: 'search', value: find, placeholder: 'Find a page, for example gratuity' }), all = button('Check every page', () => checkSite(box, all), 'main'); i.setAttribute('aria-label', 'Find a page');
+    view.append(make('div', { className: 'tools' }, countries(Object.keys(FLAG)), all, i), box);
+    const show = () => {
+      const w = find.toLowerCase().split(/\s+/).filter(Boolean), l = urls.filter((x) => (country === 'all' || x.c === country) && w.every((s) => (x.name + ' ' + x.at).toLowerCase().includes(s)));
+      box.replaceChildren(make('p', { className: 'fine', textContent: `${plural(l.length, 'page')}${l.length > 60 ? '. The first 60 are shown.' : ''}` }), l.length ? table(['Page', 'Country', 'Kind', 'Numbers behind it', ''], l.slice(0, 60).map((x) => [link(BASE + x.at, x.name), FLAG[x.c] || 'All', x.kind, x.g.length ? x.g.slice(0, 3).map((g) => g.n).join(', ') + (x.g.length > 3 ? ` and ${x.g.length - 3} more` : '') : '–', x.g.length ? button('See the numbers', () => { one = x; draw(); scrollTo(0, 0); }, '', `See the numbers: ${x.name}`) : ''])) : fine('Nothing matches.'));
+    };
+    i.oninput = () => { find = i.value.trim(); if (urls) show(); };
+    sitemap().then(() => { if (box.isConnected) show(); }, () => box.replaceChildren(make('p', { className: 'bad', textContent: 'The list of pages did not load. Reload to try again.' })));
+  }
+  // Opens every page in the background and lists what a visitor or Google would find wrong.
+  async function checkSite(box, start) {
+    start.disabled = true; const say = make('p', { textContent: 'Starting…' }), bad = [], titles = new Map(), links = new Map(); say.setAttribute('role', 'status'); box.replaceChildren(say);
+    const get = async (u) => { for (let n = 0; ; n++) try { const r = await fetch(u, { cache: 'no-store' }); if (r.status < 500 || n) return r; } catch (e) { if (n) throw e; } };
+    const each = async (l, work) => { let n = 0; await Promise.all(Array.from({ length: 8 }, async () => { while (n < l.length && box.isConnected) await work(l[n++], n); })); };
+    try { await sitemap(); } catch { say.textContent = 'The list of pages did not load. Reload to try again.'; start.disabled = false; return; }
+    await each(urls, async (x, n) => {
+      const u = BASE + x.at, add = (t) => bad.push([x, t]); if (n % 20 === 0) say.textContent = `Checking page ${n} of ${urls.length}…`;
+      let r; try { r = await get(u); } catch { add('It did not open'); return; }
+      if (!r.ok) { add(`It did not open (${r.status})`); return; }
+      const d = new DOMParser().parseFromString(await r.text(), 'text/html'), t = d.title.trim();
+      if (!t) add('It has no title'); else if (titles.has(t)) add(`Same title as ${titles.get(t)}`); else titles.set(t, x.name);
+      if (!d.querySelector('meta[name=description]')?.content) add('It has no description for Google');
+      if (!d.querySelector('h1')) add('It has no heading');
+      d.querySelectorAll('script,style').forEach((e) => e.remove()); const odd = d.body.textContent.match(/NaN|undefined|\{\{|\[\[/); if (odd) add(`It shows “${odd[0]}”`);
+      for (const a of d.querySelectorAll('a[href]')) { let h; try { h = new URL(a.getAttribute('href'), u); } catch { add('It has a broken link'); continue; } const at = h.origin + h.pathname; if (at.startsWith(BASE) && !links.has(at)) links.set(at, x); }
+    });
+    const known = new Set(urls.map((x) => BASE + x.at)), rest = [...links].filter(([u]) => !known.has(u));
+    await each(rest, async ([u, x]) => { let ok; try { ok = (await get(u)).ok; } catch { ok = false; } if (!ok) bad.push([x, `A link does not work: ${u.slice(BASE.length)}`]); });
+    if (!box.isConnected) return;
+    start.disabled = false; say.className = bad.length ? 'bad' : 'good'; say.textContent = bad.length ? `${plural(urls.length, 'page')} checked. ${plural(bad.length, 'problem')} found.` : `All ${urls.length} pages work, and so do the links between them.`;
+    if (bad.length) box.append(table(['Page', 'Problem'], bad.slice(0, 100).map(([x, t]) => [link(BASE + x.at, x.name), t])));
+  }
+
   // One time line: every changed value and every run on GitHub.
   const WHO = { you: 'You', auto: 'By itself', planned: 'Planned by you' }, time = (d) => new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
   const state = (r) => { const [t, cls] = !r ? ['Not run yet', 'soft'] : r.status !== 'completed' ? ['Running now', ''] : { success: ['Worked', 'good'], failure: ['Failed', 'bad'], cancelled: ['Replaced by a newer run', 'soft'] }[r.conclusion] || [r.conclusion, 'soft']; return make('strong', { className: cls, textContent: t }); };
+  // Puts an old value back, if nothing changed it again since.
+  function undo(h) {
+    const w = h.p && where(h.p); if (!w || w.g.how === 'auto' || V.text(w.v, V.get(P, h.p)) !== h.now || h.was === h.now) return '';
+    return button('Undo', () => review({ set: new Map([[h.p, h.old]]), ok: new Set(), changed: new Set() }), '', `Undo: ${h.n}`);
+  }
   function past(view) {
     const box = make('div', {}, fine('Loading…'));
     const KIND = [['all', 'Everything'], ['value', 'Value changes'], ['run', 'GitHub Actions']];
     view.append(make('div', { className: 'tools' }, pick(KIND, kind, (k) => { kind = k; }, 'Kind')), box);
-    const changes = D.history.slice(0, 200).map((h) => ({ d: h.d, k: 'value', row: [day(h.d), 'Value change', `${FLAG[h.c]}: ${h.n}`, [`${h.was} → `, make('strong', { textContent: h.now })], WHO[h.how] || h.how] }));
+    const changes = D.history.slice(0, 200).map((h) => ({ d: h.d, k: 'value', row: [day(h.d), 'Value change', `${FLAG[h.c]}: ${h.n}`, [`${h.was} → `, make('strong', { textContent: h.now })], WHO[h.how] || h.how, undo(h)] }));
     const draw_ = (runs, bad) => {
       const l = [...changes, ...runs].filter((x) => kind === 'all' || x.k === kind).sort((a, b) => (a.d < b.d ? 1 : -1)).slice(0, 150);
-      box.replaceChildren(...(bad && kind !== 'value' ? [make('p', { className: 'bad', textContent: 'GitHub did not send its list of runs. Reload to try again.' })] : []), l.length ? table(['Date', 'Kind', 'What', 'Result', 'By'], l.map((x) => x.row)) : fine('No changes yet. Every change to a value will be listed here.'));
+      box.replaceChildren(...(bad && kind !== 'value' ? [make('p', { className: 'bad', textContent: 'GitHub did not send its list of runs. Reload to try again.' })] : []), l.length ? table(['Date', 'Kind', 'What', 'Result', 'By', ''], l.map((x) => x.row)) : fine('No changes yet. Every change to a value will be listed here.'));
     };
     if (kind === 'value') { draw_([]); return; }
     // The publishing step runs after every change, so it is left out.
-    ask(`${API}actions/runs?per_page=100`).then((r) => draw_(r.workflow_runs.filter((x) => JOBS[fileOf(x)]).map((x) => ({ d: x.updated_at, k: 'run', row: [time(x.updated_at), 'GitHub Action', link(x.html_url, JOBS[fileOf(x)][0]), state(x), x.event === 'schedule' ? 'By itself' : 'You'] }))), () => draw_([], true));
+    ask(`${API}actions/runs?per_page=100`).then((r) => draw_(r.workflow_runs.filter((x) => JOBS[fileOf(x)] && x.event !== 'dynamic').map((x) => ({ d: x.updated_at, k: 'run', row: [time(x.updated_at), 'GitHub Action', link(x.html_url, JOBS[fileOf(x)][0]), state(x), x.event === 'schedule' ? 'By itself' : 'You', ''] }))), () => draw_([], true));
   }
 
   /* ---------- GitHub Actions ---------- */
@@ -245,6 +302,7 @@
     'update-world.yml': ['Rates and new values', 'Reads the official UK, US and exchange rate pages. Updates what it can and lists the rest as “new values found”.', 'Monday to Friday, about 22:07 in India', {}],
     'planned-values.yml': ['Planned changes', 'Puts your planned changes live on their start date.', '4 times a day', {}],
     'reminder.yml': ['Reminder', 'Opens a GitHub issue with what you should check. Started here, it only shows the list on GitHub.', 'On the 2nd of each month, and 28 December', { date: V.today('in') }],
+    'pages-build-deployment': ['Publish the site', 'Puts every change on the live site.', 'After every change', null],
     'save-values.yml': ['Save from this panel', 'Checks and publishes what you save here.', 'When you press “Put it live”', null],
   };
   const fileOf = (x) => (x.path || '').split('/').pop().split('@')[0];
@@ -253,7 +311,7 @@
   const loadJobs = (again) => (asked = !again && asked || (async () => {
     try {
       const { workflows } = await ask(`${API}actions/workflows?per_page=50`);
-      jobs = await Promise.all(Object.keys(JOBS).map(async (f) => ({ f, state: workflows.find((w) => fileOf(w) === f)?.state || 'active', last: await lastRun(f) })));
+      jobs = await Promise.all(Object.keys(JOBS).map(async (f) => { const w = workflows.find((x) => fileOf(x) === f); return { f, state: w?.state || 'active', last: w && await lastRun(w.id) }; }));
     } catch { jobs = null; asked = null; }
   })());
   function jobsTab(view) {
@@ -267,7 +325,7 @@
         const run = button('Run now', async () => { busy(true); await send(j.f, inputs, (t, c) => tell(`${name}: ${t}`, c), 'Done.' + (j.f === 'reminder.yml' ? ' Open the last run to read the list.' : ' New values show here in a few minutes, after you reload.'), 'The last run says why.'); await show(true); }, 'main', `Run now: ${name}`);
         const turn = button(off ? 'Turn on' : 'Pause', async () => { busy(true); try { await ask(`${API}actions/workflows/${j.f}/${off ? 'enable' : 'disable'}`, { method: 'PUT' }); tell(`${name}: ${off ? 'it runs by itself again.' : 'paused. It does not run until you turn it on.'}`, 'good'); } catch { tell(`${name}: GitHub did not accept this. Please try again.`, 'bad'); } await show(true); }, '', `${off ? 'Turn on' : 'Pause'}: ${name}`);
         run.disabled = off;
-        return [make('strong', { textContent: name }), what, off ? make('strong', { className: 'bad', textContent: 'Paused' }) : when, [state(j.last), ...(j.last ? [' ', link(j.last.html_url, time(j.last.updated_at))] : [])], inputs ? [run, turn] : 'Works with the save button'];
+        return [make('strong', { textContent: name }), what, off ? make('strong', { className: 'bad', textContent: 'Paused' }) : when, [state(j.last), ...(j.last ? [' ', link(j.last.html_url, time(j.last.updated_at))] : [])], inputs ? [run, turn] : 'Starts by itself'];
       })));
     };
     show();
@@ -314,9 +372,9 @@
     if (d.cancel) D.planned = D.planned.filter((x) => x.id !== d.cancel.id);
     else if (later) D.planned.push({ id: '', from: later, set: change.set });
     else {
-      const lines = Object.entries(change.set).map(([p, x]) => { const w = where(p); return { w, p, x, was: V.text(w.v, V.value(P, w.v.p, w.y)) }; });
-      for (const { w, p, x, was } of lines) {
-        D.history.unshift({ d: t, c: w.g.c, n: `${w.g.n}: ${w.v.n}${w.y ? ', ' + w.y : ''}`, was, now: V.text(w.v, x), how: 'you' });
+      const lines = Object.entries(change.set).map(([p, x]) => { const w = where(p); const o = V.get(P, p); return { w, p, x, old: o === undefined ? o : JSON.parse(JSON.stringify(o)), was: V.text(w.v, V.value(P, w.v.p, w.y)) }; });
+      for (const { w, p, x, was, old } of lines) {
+        D.history.unshift({ d: t, c: w.g.c, n: `${w.g.n}: ${w.v.n}${w.y ? ', ' + w.y : ''}`, was, now: V.text(w.v, x), how: 'you', ...(old === undefined ? {} : { p, old }) });
         if (p.startsWith('holidays.')) (window.RATES_SET.holidays ??= {})[w.y] = x;
         else { const way = p.split('.'), k = way.pop(); let o = P; way.forEach((s, i) => { const to = way.slice(0, i + 1).join('.'); o = o[s] ??= JSON.parse(JSON.stringify(w.y && s === w.y ? V.get(P, to.replace(w.y, String(w.y - 1))) || {} : {})); }); o[k] = x; }
       }
