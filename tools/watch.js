@@ -50,6 +50,11 @@ async function irsYear(y, get, toText = pdf) {
   return null;
 }
 
+// Opens each page once, although several groups may read it, and tries again when a site does not answer.
+function patient(get, wait = 4000) {
+  const had = new Map(), go = async (u) => { for (let i = 0; ; i++) { try { return await get(u); } catch (e) { if (i === 2 || e.message === '404') { console.log(`${u}: ${e.cause?.code || e.message}`); throw e; } await new Promise((r) => setTimeout(r, wait * (i + 1))); } } };
+  return (u, kind) => (kind ? get(u, kind) : had.get(u) || had.set(u, go(u)).get(u));
+}
 async function look(get, S, old, { now = new Date(), toText } = {}) {
   const { P, G } = S, found = new Map(), failed = [], same = new Set(), today = now.toISOString().slice(0, 10);
   const add = (g, page, set) => {
@@ -75,12 +80,12 @@ function note(S, list) {
   const line = (g, f, [p, x]) => { const y = p.match(/\.(20\d\d)\b/)?.[1], v = g.v.find((o) => o.p === p || V.at(o.p, y) === p); return `| ${V.COUNTRY[g.c]}: ${v.n} | ${V.text(v, V.value(S.P, v.p, y))} | ${V.text(v, x)} | [Official page](${f.page}) |`; };
   return `| Value | On the site now | New value | Check here |\n|---|---|---|---|\n${list.flatMap((f) => { const g = S.G.find((x) => x.id === f.g), e = Object.entries(f.set); return e.length > 8 ? [`| ${V.COUNTRY[g.c]}: ${g.n} | ${V.yearsOf(S.P, g).at(-1) || ''} | ${e.length} new numbers | [Official page](${f.page}) |`] : e.map((x) => line(g, f, x)); }).join('\n')}\n\n**[Open the admin page](${LINK})** and press “Put it live”. Then close this issue.\n`;
 }
-module.exports = { WATCH, look, late, words, irs, irsYear, note };
+module.exports = { WATCH, look, late, patient, words, irs, irsYear, note };
 
 if (require.main === module) (async () => {
   const text = fs.readFileSync(OUT, 'utf8'), old = JSON.parse(text), S = site();
   const get = async (u, kind) => { const r = await fetch(u, { headers: { 'User-Agent': 'Mozilla/5.0 (compatible; rate-check)' }, signal: AbortSignal.timeout(40000) }); if (!r.ok) throw new Error(r.status); return kind ? Buffer.from(await r.arrayBuffer()) : r.text(); };
-  const { found, failed, same } = await look(get, S, old), next = JSON.stringify(found, null, 1) + '\n';
+  const { found, failed, same } = await look(patient(get), S, old), next = JSON.stringify(found, null, 1) + '\n';
   if (next !== text) fs.writeFileSync(OUT, next);
   const ok = late(S, same); if (ok.length) { const { save, write } = require('./save_values.js'); write(save({ ok }, { how: 'Official page' })); console.log('Same rates in the new quarter: ' + ok.join(', ')); }
   console.log(`${WATCH.length} pages looked at, ${found.length} groups with new values`);

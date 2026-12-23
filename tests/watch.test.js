@@ -1,5 +1,5 @@
 const test = require('node:test'), assert = require('node:assert');
-const { WATCH, look, late, irs, irsYear, words, note } = require('../tools/watch.js'), { site } = require('../tools/site.js'), V = require('../big-boss/values.js');
+const { WATCH, look, late, patient, irs, irsYear, words, note } = require('../tools/watch.js'), { site } = require('../tools/site.js'), V = require('../big-boss/values.js');
 const S = site(), v = (p) => V.get(S.P, p), n = (x) => x.toLocaleString('en-US'), K = v('uk.work'), U = v('us');
 // The words that each reader looks for, with the site's own numbers in them.
 const SAVINGS = (o = {}) => { const p = { ...v('in.post'), ppf: v('in.ppf.rate'), ...o }; return `<p>Income Scheme Account (MIS)</p><p>Rate of Interest: ${p.mis}% per annum</p> Account (SCSS) Rate of Interest: ${p.scss}% per annum Account (PPF) Rate of Interest: ${p.ppf}% per annum (compounded yearly) Account (SSA) Rate of Interest: ${p.ssy}% per annum (KVP) Rate of Interest: ${p.kvp}% (compounded yearly) (VIII Issue) (NSC) Rate of Interest: ${p.nsc}% payable`; };
@@ -26,6 +26,10 @@ test('offers a new PPF or post office rate, and moves the quarter on when nothin
   assert.deepEqual(late(T, ['in-ppf', 'in-post', 'uk-bonds'], day('2027-01-06')), ['in-ppf', 'in-post']); assert.deepEqual(late(T, ['in-post'], day('2027-01-06')), ['in-post']);
   assert.deepEqual(late(T, ['in-ppf'], day('2027-01-04')), []); assert.deepEqual(late(T, ['in-ppf'], day('2026-12-20')), []);
   const { save } = require('../tools/save_values.js'), out = save({ ok: ['in-ppf'] }, { now: day('2027-04-08'), how: 'Official page' }); assert.match(out['assets/rates-set.js'], /"quarter":"April to June 2027"/);
+});
+test('opens a page once, and tries again when it does not answer', async () => {
+  let n = 0; const g = patient(async () => { if (++n < 3) throw new Error('503'); return 'ok'; }, 0); assert.deepEqual(await Promise.all([g('a'), g('a')]), ['ok', 'ok']); assert.equal(n, 3);
+  await assert.rejects(patient(async () => { throw new Error('404'); }, 0)('b'));
 });
 test('a value that cannot be right is reported, not offered', async () => { const r = await look(get({ odds: 2 }), S, [], now); assert.deepEqual(r.found, []); assert.equal(r.failed.length, 1); });
 test('a page that cannot be read keeps what was found before', async () => {
