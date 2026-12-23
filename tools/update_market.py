@@ -30,7 +30,7 @@ MIN_VALUE = 10_000_000  # ₹1 crore. Smaller insider trades are left out.
 
 
 def get(url, accept={"Accept": "application/json", "Accept-Encoding": "gzip"}):
-    request = urllib.request.Request(url, headers={"User-Agent": "EquityEssentials-updater/1.0", "Referer": SITE + "/", **accept})
+    request = urllib.request.Request(url, headers={"User-Agent": "rate-check/1.0", "Referer": SITE + "/", **accept})
     for attempt in range(3):
         try:
             with urllib.request.urlopen(request, timeout=30) as response:

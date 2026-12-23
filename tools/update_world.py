@@ -33,7 +33,7 @@ CURRENCIES = "AUD BRL CAD CHF CNY CZK DKK EUR GBP HKD HUF IDR ILS INR JPY KRW MX
 def get(url, tries=3):
     for n in range(tries):
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "EquityEssentials-rate-check/1.0"})
+            req = urllib.request.Request(url, headers={"User-Agent": "rate-check/1.0"})
             with urllib.request.urlopen(req, timeout=30) as r:
                 return r.read().decode("utf-8", "replace")
         except OSError:

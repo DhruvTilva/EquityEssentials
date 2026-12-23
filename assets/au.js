@@ -79,7 +79,7 @@
         ['On your investments', ['What you earned', 'How it is taxed'], [['Shares held more than 12 months', `Half the profit is added to your income`], ['Shares held 12 months or less', 'The whole profit is added to your income'], ['Dividends', 'Added to your income, less franking credits']]],
         ['Super', ['What', 'Amount'], [['Employer must pay', R.sg + '% of your salary'], ['Yearly limit, before tax', F.inr(R.cap)], ['Yearly limit, after tax', F.inr(R.afterTaxCap)], ['Tax when money goes in', R.superTax + '%']]],
       ],
-      after: `Most people also pay the ${R.medicare}% Medicare levy. From 1 July 2027 the rules for profit on shares change, and the lowest tax rate falls from ${R.income[1][1]}% to 14%.`, source: 'Based on figures published by the Australian Taxation Office (ATO).',
+      after: `Most people also pay the ${R.medicare}% Medicare levy. ${Date.now() < new Date(R.reform) ? `From 1 July 2027 the rules for profit on shares change, and the lowest tax rate falls from ${R.income[1][1]}% to ${R.nextLow}%.` : ''}`, source: 'Based on figures published by the Australian Taxation Office (ATO).',
     }),
     scam: { look: 'Look up the person or firm on ASIC’s professional registers at moneysmart.gov.au before paying anything.', help: 'Call your bank straight away and ask it to stop the payment. Then report it at <strong>scamwatch.gov.au</strong> and <strong>cyber.gov.au</strong>. If they have your ID, call IDCARE on <strong>1800 595 160</strong>. The first few hours matter most.' },
   });

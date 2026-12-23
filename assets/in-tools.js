@@ -21,8 +21,8 @@
           say: `You and your employer add ${words(e.mine + e.boss)} over ${n} years, and interest adds ${words(e.interest)}. The pension part is separate and is paid to you monthly after 58.`, chart: growth(e.points),
         };
       },
-      about: 'EPF is a retirement account for salaried people. You put in 12% of your basic pay every month and your employer puts in the same. A part of the employer’s share goes to your pension.',
-      how: `${E.rate}% is the EPF rate for ${E.year}. The employer’s pension part is 8.33% of pay up to ${F.inr(E.limit)}, the limit since 17 September 2026. The rest goes to your EPF.`,
+      about: `EPF is a retirement account for salaried people. You put in ${E.share}% of your basic pay every month and your employer puts in the same. A part of the employer’s share goes to your pension.`,
+      how: `${E.rate}% is the EPF rate for ${E.year}. The employer’s pension part is ${E.eps}% of pay up to ${F.inr(E.limit)}, the current limit. The rest goes to your EPF.`,
       watch: 'The rate is announced every year and can change. If your pay was above the limit when you first joined EPF, you may have no EPS pension, and the whole employer share goes to EPF. Taking money out before 5 years of service can be taxed.',
       rel: ['nps', 'ppf', 'salary'],
     },
@@ -139,7 +139,7 @@
       },
       about: `India has two ways to work out income tax. The new regime has lower rates but few deductions. The old one lets you take off things like 80C and HRA. This shows which one costs you less.`,
       how: `New regime: no tax on income up to ${words(T.free)} after the ${F.inr(T.std)} standard deduction for salary. Old regime: standard deduction ${F.inr(R.old.std)}. Both add ${R.cess}% cess, and a surcharge above ₹50 lakh. Rates as of ${R.asOf}.`,
-      watch: 'Do not include profit from shares, mutual funds or property, or lottery wins. They have their own rates. The tax-free limit up to ₹12 lakh is for people living in India.',
+      watch: `Do not include profit from shares, mutual funds or property, or lottery wins. They have their own rates. The tax-free limit up to ${words(T.free)} is for people living in India.`,
       rel: ['salary', 'hra', 'advance-tax'],
     },
     {
@@ -155,7 +155,7 @@
         };
       },
       about: 'CTC is what a company spends on you in a year. It includes PF and often gratuity, which do not reach your bank account each month. This shows the pay that does.',
-      how: 'In-hand pay = CTC − employer’s PF − gratuity − your PF − professional tax − income tax. PF is 12% from you and 12% from your employer.',
+      how: `In-hand pay = CTC − employer’s PF − gratuity − your PF − professional tax − income tax. PF is ${R.epf.share}% from you and ${R.epf.share}% from your employer.`,
       watch: 'A yearly bonus inside your CTC is not paid every month, so take it out of the CTC first. In the old regime this counts only PF as a deduction. Use the income tax calculator to add others.',
       rel: ['income-tax', 'epf', 'hra'],
     },
@@ -209,13 +209,13 @@
       run(v) {
         const due = Math.max(0, v.tax - v.tds), now = new Date(), y = now.getFullYear() - (now.getMonth() < 3 ? 1 : 0), dates = R.advance.map(([p, m], i) => [p, `15 ${m} ${i === 3 ? y + 1 : y}`]);
         if (v.old === 'yes') return { main: ['Advance tax', 0, 'inr'], rows: [], say: 'You do not have to pay advance tax. Pay any tax left when you file your return.' };
-        if (due < 10000) return { main: ['Advance tax', 0, 'inr'], rows: [['Tax left after TDS', due, 'inr']], say: 'You do not have to pay advance tax, because less than ₹10,000 is left after TDS.' };
+        if (due < R.advanceMin) return { main: ['Advance tax', 0, 'inr'], rows: [['Tax left after TDS', due, 'inr']], say: `You do not have to pay advance tax, because less than ${F.inr(R.advanceMin)} is left after TDS.` };
         // After 15 March the last date has passed, so the whole amount is due.
         const next = dates.find(([, d]) => new Date(d + ' 23:59') >= now) || dates[3], pay = Math.max(0, (due * next[0]) / 100 - v.paid);
         return { main: [`Pay by ${next[1]}`, pay, 'inr'], rows: [['Tax left after TDS', due, 'inr'], ...dates.map(([p, d]) => [`Total paid by ${d} (${p}%)`, (due * p) / 100, 'inr'])], say: pay ? `By ${next[1]} you should have paid ${next[0]}% of your tax for the year.` : 'You have already paid enough for the next date.' };
       },
-      about: 'If you owe ₹10,000 or more in tax after TDS, you must pay it during the year, in four parts. This is common if you have share profits, rent or your own work.',
-      how: '15% by 15 June, 45% by 15 September, 75% by 15 December and 100% by 15 March.',
+      about: `If you owe ${F.inr(R.advanceMin)} or more in tax after TDS, you must pay it during the year, in four parts. This is common if you have share profits, rent or your own work.`,
+      how: `${R.advance.map(([p, m]) => `${p}% by 15 ${m}`).join(', ').replace(/, (?=[^,]*$)/, ' and ')}.`,
       watch: 'If you pay late, interest is usually 1% a month. If a share profit comes later in the year, pay the tax on it with the next part. People using the presumptive scheme pay everything by 15 March.',
       rel: ['income-tax', 'capital-gains', 'tds'],
     },
@@ -226,12 +226,12 @@
       f: [pick('on', 'What is the payment for?', Object.fromEntries(Object.entries(R.tdsOn).map(([k, x]) => [k, x[0]]))), money('a', 'Amount', 60000, { lk: Object.fromEntries(Object.entries(R.tdsOn).map(([k, x]) => [k, x[3] === 'a year' ? 'Total in a year' : x[3] === 'a month' ? 'Rent per month' : 'Price of the property'])) }), pick('pan', 'Has the person given a PAN?', YESNO)],
       labelBy: 'on',
       run(v) {
-        const [, rate, limit, per] = R.tdsOn[v.on], hit = v.on === 'home' ? v.a >= limit : v.a > limit, r = v.pan === 'no' ? 20 : rate, t = hit ? (v.a * r) / 100 : 0, bill = /person|firm/.test(v.on) && !hit && v.a > 30000;
-        return { main: ['TDS', t, 'inr'], rows: [['Rate', r, 'pct'], ['Paid after TDS', v.a - t, 'inr'], ['Limit before TDS starts', `${F.inr(limit)} ${per}`, 'x']], say: hit ? `${F.pct(r)} is cut from the whole amount. The person who receives the money can count it against their tax when they file a return.` : `No TDS, because the amount is within the limit.${bill ? ' But if any single bill is above ₹30,000, TDS is cut from it.' : ''}` };
+        const [, rate, limit, per] = R.tdsOn[v.on], hit = v.on === 'home' ? v.a >= limit : v.a > limit, r = v.pan === 'no' ? R.noPan : rate, t = hit ? (v.a * r) / 100 : 0, bill = /person|firm/.test(v.on) && !hit && v.a > R.oneBill;
+        return { main: ['TDS', t, 'inr'], rows: [['Rate', r, 'pct'], ['Paid after TDS', v.a - t, 'inr'], ['Limit before TDS starts', `${F.inr(limit)} ${per}`, 'x']], say: hit ? `${F.pct(r)} is cut from the whole amount. The person who receives the money can count it against their tax when they file a return.` : `No TDS, because the amount is within the limit.${bill ? ` But if any single bill is above ${F.inr(R.oneBill)}, TDS is cut from it.` : ''}` };
       },
       about: 'TDS is tax cut from a payment before the money reaches you. The payer sends it to the government in your name, and you adjust it when you file your return.',
-      how: 'If the total goes above the limit, TDS is usually cut from the whole amount at the rate shown. Without a PAN, the rate is usually 20%.',
-      watch: 'TDS is not extra tax. If too much was cut, you get it back when you file your return. For salary, use the in-hand salary calculator. Limits for contractors also apply to each single bill above ₹30,000.',
+      how: `If the total goes above the limit, TDS is usually cut from the whole amount at the rate shown. Without a PAN, the rate is usually ${R.noPan}%.`,
+      watch: `TDS is not extra tax. If too much was cut, you get it back when you file your return. For salary, use the in-hand salary calculator. Limits for contractors also apply to each single bill above ${F.inr(R.oneBill)}.`,
       rel: ['income-tax', 'advance-tax', 'gst'],
     },
     {
@@ -377,7 +377,7 @@
   CO.home.splice(8, 0, 'income-tax', 'salary', 'epf', 'fd');
   CO.rateTables = () => [
     ['Government savings', ['Scheme', 'Rate a year'], [['EPF', E.rate + '%'], ['PPF', R.ppf.rate + '%'], ['Sukanya Samriddhi', P.ssy + '%'], ['Senior Citizens Savings Scheme', P.scss + '%'], ['National Savings Certificate', P.nsc + '%'], ['Kisan Vikas Patra', P.kvp + '%'], ['Monthly Income Scheme', P.mis + '%']]],
-    ['Income tax, new regime', ['Yearly income after deductions', 'Rate'], [...T.tops.map((x, i) => [`Up to ${words(x)}`, i ? i * 5 + '%' : 'None']), [`Above ${words(T.tops[5])}`, '30%']]],
+    ['Income tax, new regime', ['Yearly income after deductions', 'Rate'], [...T.tops.map((x, i) => [`Up to ${words(x)}`, T.rates[i] ? T.rates[i] + '%' : 'None']), [`Above ${words(T.tops[5])}`, T.rates[6] + '%']]],
   ];
   const G = window.EE_TEXT.glossary;
   G.push(['EPF', 'A retirement account for salaried people. You and your employer both put in 12% of basic pay.', 'epf'], ['NPS', 'A government pension scheme that invests your money until you are 60.', 'nps'], ['TDS', 'Tax cut from a payment before the money reaches you.', 'tds'], ['HRA', 'The part of a salary meant for rent. Some of it can be tax-free in the old tax regime.', 'hra'], ['CTC', 'Everything a company spends on you in a year, not only what reaches your bank account.', 'salary'], ['MTF', 'Buying shares with a loan from your broker, with interest charged every day.', 'mtf']);

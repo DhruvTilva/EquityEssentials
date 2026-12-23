@@ -224,6 +224,6 @@
     return { atRetire, corpus, savedGrown, gap, sip: gap ? sipForGoal(gap, pre, n) : 0, years: n };
   }
 
-  const api = { RATES, average, sharesForTarget, tradeCost, breakeven, positionSize, recovery, pivots, bonusSplit, capitalGains, blackScholes, optionPnl, graham, dcf, sip, sipForGoal, lumpsum, fdOrFund, swp, cagr, xirr, ppf, emi, retirement };
+  const api = { put, RATES, average, sharesForTarget, tradeCost, breakeven, positionSize, recovery, pivots, bonusSplit, capitalGains, blackScholes, optionPnl, graham, dcf, sip, sipForGoal, lumpsum, fdOrFund, swp, cagr, xirr, ppf, emi, retirement };
   if (typeof module !== 'undefined') module.exports = api; else root.Calc = api;
 })(this);

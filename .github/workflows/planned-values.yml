@@ -1,0 +1,37 @@
+name: Planned changes
+
+# Puts a value live on the start date that the owner picked. It runs soon after midnight in each country.
+on:
+  schedule:
+    - cron: '9 0,6,14,19 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  issues: write
+
+concurrency: update-actions
+
+jobs:
+  planned:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/save_values.js --planned
+      - name: Test and publish, if a start date has come
+        run: |
+          git diff --quiet && exit 0
+          node tools/summary.js | tee -a "$GITHUB_STEP_SUMMARY" > changed.md
+          node tools/used.js
+          node --test tests/values.test.js tests/learn.test.js tests/world-live.test.js tests/more-live.test.js
+          bash tools/publish.sh 'Planned change is live'
+          bash tools/open_issue.sh "Planned change is live: $(date +'%-d %B %Y')" changed.md
+      - name: Tell the owner
+        if: failure() && github.event_name == 'schedule'
+        run: |
+          echo "A planned change could not be put live. Open the admin page and save it again. [See the run]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)" > note.md
+          bash tools/open_issue.sh "A planned change failed" note.md

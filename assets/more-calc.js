@@ -83,7 +83,8 @@
       },
       sales: { ab: 5, bc: 12, mb: 12, nb: 15, nl: 15, ns: 14, nt: 5, nu: 5, on: 13, pe: 15, qc: 14.975, sk: 11, yt: 5 },
       land: { toronto: B('55000:0.5 250000:1 400000:1.5 2000000:2 3000000:2.5 4000000:4.4 5000000:5.45 10000000:6.5 20000000:7.55 :8.6'), on: B('55000:0.5 250000:1 400000:1.5 2000000:2 :2.5'), bc: B('200000:1 2000000:2 3000000:3 :5'), mb: B('30000:0 90000:0.5 150000:1 200000:1.5 :2'), qc: B('64400:0.5 322600:1 :1.5'), montreal: B('64400:0.5 322600:1 552300:1.5 1104700:2 2136500:2.5 3113000:3.5 :4'), nb: B(':1'), ns: B(':1.5'), pe: B(':1'), nl: B(':0.4'), sk: B(':0.4'), ab: B(':0.1') },
-      stress: { floor: 5.25, add: 2 }, premium: [[80, 0], [85, 2.8], [90, 3.1], [95, 4]],
+      stress: { floor: 5.25, add: 2 }, cppRule: { free: 3500, second: 4 }, down: { low: 500000, high: 1500000 },
+      first: { on: 4000, toronto: 4475, bc: 8000, bcFrom: 835000, bcTo: 860000, newFrom: 1100000, newTo: 1150000 }, premium: [[80, 0], [85, 2.8], [90, 3.1], [95, 4]],
     },
     uk: {
       home: { england: B('125000:0 250000:2 925000:5 1500000:10 :12'), first: B('300000:0 500000:5'), more: 5, scotland: B('145000:0 250000:2 325000:5 750000:10 :12'), scotFirst: 175000, scotMore: 8, wales: B('225000:0 400000:6 750000:7.5 1500000:10 :12'), walesMore: B('180000:5 250000:8.5 400000:10 750000:12.5 1500000:15 :17') },
@@ -91,7 +92,7 @@
       leave: { week: 751, years: 20 }, vat: { main: 20, low: 5 },
     },
     au: {
-      help: { from: 69528, mid: 129717, top: 186050 }, offset: { max: 700, from: 37500, mid: 45000 }, gst: 10, buffer: 3, leave: { base: 13598, year: 6801 },
+      help: { from: 69528, mid: 129717, top: 186050 }, offset: { max: 700, from: 37500, mid: 45000 }, helpRate: [15, 17, 10], gst: 10, buffer: 3, first: { nsw: [800000, 1000000], vic: [600000, 750000], qld: [700000, 800000], qldOff: 17350, wa: [600000, 800000], waRate: 16.15 }, leave: { base: 13598, year: 6801 },
       duty: {
         nsw: B('18000:1.25 38000:1.5 103000:1.75 387000:3.5 1290000:4.5 3870000:5.5 :7'), vic: B('25000:1.4 130000:2.4 960000:6 :6.5'), vicHome: B('25000:1.4 130000:2.4 440000:5 :6'),
         qld: B('5000:0 75000:1.5 540000:3.5 1000000:4.5 :5.75'), qldHome: B('350000:1 540000:3.5 1000000:4.5 :5.75'), wa: B('120000:1.9 150000:2.85 360000:3.8 725000:4.75 :5.15'),
@@ -152,7 +153,7 @@
   /* ---------- Canada ---------- */
   function caPay({ year, salary, prov, give = 0 }) {
     const P = WORLD.ca.pay[year], Q = prov === 'qc', F = WORLD.ca.income[year], rrsp = Math.min(salary * pct(give), WORLD.ca.rrsp[year]);
-    const [rate, first, second] = P.cpp, all = Q ? P.qpp : rate, earn = Math.max(0, Math.min(salary, first) - 3500), extra2 = Math.max(0, Math.min(salary, second) - first) * 0.04;
+    const [rate, first, second] = P.cpp, all = Q ? P.qpp : rate, earn = Math.max(0, Math.min(salary, first) - WORLD.ca.cppRule.free), extra2 = Math.max(0, Math.min(salary, second) - first) * pct(WORLD.ca.cppRule.second);
     const cpp = earn * pct(all) + extra2, core = earn * pct(all - 1), more = earn * 0.01 + extra2;
     const ei = Math.min(salary, P.ei[1]) * pct(Q ? P.eiQc : P.ei[0]), parent = Q ? Math.min(salary, P.qpip[1]) * pct(P.qpip[0]) : 0;
     const income = Math.max(0, salary - rrsp - more), slide = Math.min(1, Math.max(0, (income - F[2][0]) / (F[3][0] - F[2][0]))), free = P.free[0] - (P.free[0] - P.free[1]) * slide;
@@ -171,22 +172,22 @@
     return { fed, prov: tax, cpp, ei: ei + parent, rrsp, net: salary - rrsp - fed - tax - cpp - ei - parent };
   }
   function landTax({ place, price, first, fresh }) {
-    const L = WORLD.ca.land, on = place === 'toronto' ? 'on' : place, tax = bandTax(L[on], price); let city = 0, off = 0;
+    const L = WORLD.ca.land, H = WORLD.ca.first, on = place === 'toronto' ? 'on' : place, tax = bandTax(L[on], price); let city = 0, off = 0;
     if (place === 'toronto') city = bandTax(L.toronto, price);
-    if (first && on === 'on') off = Math.min(tax, 4000) + (city ? Math.min(city, 4475) : 0);
+    if (first && on === 'on') off = Math.min(tax, H.on) + (city ? Math.min(city, H.toronto) : 0);
     if (first && place === 'pe') off = tax;
-    if (place === 'bc') { const fade = (from, to) => Math.min(1, Math.max(0, (to - price) / (to - from))); off = Math.max(first ? Math.min(tax, 8000) * fade(835000, 860000) : 0, fresh ? tax * fade(1100000, 1150000) : 0); }
+    if (place === 'bc') { const fade = (from, to) => Math.min(1, Math.max(0, (to - price) / (to - from))); off = Math.max(first ? Math.min(tax, H.bc) * fade(H.bcFrom, H.bcTo) : 0, fresh ? tax * fade(H.newFrom, H.newTo) : 0); }
     const fee = place === 'ab' ? 50 : place === 'nl' ? 98 : 0;
     return { tax: tax + fee, city, off, total: tax + fee + city - off };
   }
   // CMHC premium. A mortgage longer than 25 years costs 0.2% more.
   const caFee = (share, years) => { const f = WORLD.ca.premium.find(([top]) => share <= top + 1e-9)?.[1] ?? 99; return f ? f + (years > 25 ? 0.2 : 0) : 0; };
-  const caMinDown = (price) => (price >= 1500000 ? price * 0.2 : Math.min(price, 500000) * 0.05 + Math.max(0, price - 500000) * 0.1);
+  const caMinDown = (price) => { const D = WORLD.ca.down; return price >= D.high ? price * 0.2 : Math.min(price, D.low) * 0.05 + Math.max(0, price - D.low) * 0.1; };
   const highest = (ok, top = 1e8) => { let a = 0, b = top; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; } return a; };
   function caAfford({ income, debts, home, down, rate, years }) {
     const C = WORLD.ca, room = Math.max(0, Math.min((income / 12) * 0.39 - home, (income / 12) * 0.44 - home - debts)), test = Math.max(C.stress.floor, rate + C.stress.add);
     const loan = (p) => { const l = Math.max(0, p - down), share = (l / p) * 100; return l * (1 + pct(caFee(share, years))); };
-    const price = highest((p) => down >= caMinDown(p) - 0.01 && (p < 1500000 || down >= p * 0.2) && monthly(loan(p), W.canadaRate(test), years * 12) <= room);
+    const price = highest((p) => down >= caMinDown(p) - 0.01 && (p < C.down.high || down >= p * 0.2) && monthly(loan(p), W.canadaRate(test), years * 12) <= room);
     return { price, loan: loan(price || 1), fee: loan(price || 1) - Math.max(0, price - down), pay: monthly(loan(price || 1), W.canadaRate(rate), years * 12), test, room, held: price > 0 && down < caMinDown(price * 1.002) };
   }
 
@@ -208,18 +209,18 @@
   /* ---------- Australia ---------- */
   function auPay({ salary, inside, debt }) {
     const A = WORLD.au, pay = inside ? salary / (1 + pct(A.sg)) : salary, O = A.offset, back = pay <= O.from ? O.max : pay <= O.mid ? O.max - (pay - O.from) * 0.05 : Math.max(0, O.max - (O.mid - O.from) * 0.05 - (pay - O.mid) * 0.015);
-    const medicare = Math.min(pay * pct(A.medicare), Math.max(0, pay - A.medicareFrom) * 0.1), tax = Math.max(0, bandTax(A.income, pay) - back), K = A.help;
-    const loan = !debt || pay <= K.from ? 0 : pay > K.top ? pay * 0.1 : Math.min(pay * 0.1, bandTax([[K.from, 0], [K.mid, 15], [X, 17]], pay));
+    const medicare = Math.min(pay * pct(A.medicare), Math.max(0, pay - A.medicareFrom) * 0.1), tax = Math.max(0, bandTax(A.income, pay) - back), K = A.help, [low, high, cap] = A.helpRate;
+    const loan = !debt || pay <= K.from ? 0 : pay > K.top ? pay * pct(cap) : Math.min(pay * pct(cap), bandTax([[K.from, 0], [K.mid, low], [X, high]], pay));
     return { pay, tax, medicare, loan, super: pay * pct(A.sg), net: pay - tax - medicare - loan };
   }
   function auDuty({ state, buyer, price, fresh }) {
-    const D = WORLD.au.duty, p = state === 'nt' || state === 'vic' ? price : Math.ceil(price / 100) * 100, own = buyer !== 'invest', first = buyer === 'first', cut = (v, from, to) => (price <= from ? 0 : price < to ? v : null);
+    const D = WORLD.au.duty, E = WORLD.au.first, p = state === 'nt' || state === 'vic' ? price : Math.ceil(price / 100) * 100, own = buyer !== 'invest', first = buyer === 'first', cut = (v, from, to) => (price <= from ? 0 : price < to ? v : null);
     let full, tax;
     if (state === 'nt') { const v = p / 1000; full = p <= 525000 ? 0.06571441 * v * v + 15 * v : p * pct(p < 3e6 ? 4.95 : p < 5e6 ? 5.75 : 5.95); tax = full; }
-    if (state === 'nsw') { full = bandTax(D.nsw, p); tax = first ? cut((bandTax(D.nsw, 1e6) * (price - 800000)) / 200000, 800000, 1e6) ?? full : full; }
-    if (state === 'vic') { full = p > 960000 && p <= 2e6 ? p * 0.055 : p > 2e6 ? 110000 + (p - 2e6) * pct(D.vic[3][1]) : bandTax(D.vic, p); tax = own && p <= 550000 ? bandTax(D.vicHome, p) : full; if (first) tax = cut((full * (price - 600000)) / 150000, 600000, 750000) ?? full; }
-    if (state === 'qld') { full = bandTax(D.qld, p); const home = bandTax(D.qldHome, p); tax = !own ? full : !first ? home : fresh ? 0 : Math.max(0, home - (price < 710000 ? 17350 : price < 800000 ? 17350 - 1735 * Math.floor((price - 700000) / 10000) : 0)); }
-    if (state === 'wa') { full = bandTax(D.wa, p); tax = first ? cut((p - 600000) * 0.1615, 600000, 800000) ?? full : full; }
+    if (state === 'nsw') { full = bandTax(D.nsw, p); tax = first ? cut((bandTax(D.nsw, E.nsw[1]) * (price - E.nsw[0])) / (E.nsw[1] - E.nsw[0]), ...E.nsw) ?? full : full; }
+    if (state === 'vic') { full = p > 960000 && p <= 2e6 ? p * 0.055 : p > 2e6 ? 110000 + (p - 2e6) * pct(D.vic[3][1]) : bandTax(D.vic, p); tax = own && p <= 550000 ? bandTax(D.vicHome, p) : full; if (first) tax = cut((full * (price - E.vic[0])) / (E.vic[1] - E.vic[0]), ...E.vic) ?? full; }
+    if (state === 'qld') { full = bandTax(D.qld, p); const home = bandTax(D.qldHome, p); tax = !own ? full : !first ? home : fresh ? 0 : Math.max(0, home - (price < E.qld[1] ? E.qldOff * (1 - Math.max(0, Math.floor((price - E.qld[0]) / 10000)) * (10000 / (E.qld[1] - E.qld[0]))) : 0)); }
+    if (state === 'wa') { full = bandTax(D.wa, p); tax = first ? cut((p - E.wa[0]) * pct(E.waRate), ...E.wa) ?? full : full; }
     if (state === 'sa') { full = bandTax(D.sa, p); tax = first && fresh ? 0 : full; }
     if (state === 'tas') { full = Math.max(50, bandTax(D.tas, p) - 2.5); tax = full; }
     if (state === 'act') { const flat = p * 0.0454; full = p > 1455000 ? flat : bandTax(D.act, p); tax = !own ? full : first ? 0 : p > 1455000 ? flat : bandTax(D.actHome, p); }

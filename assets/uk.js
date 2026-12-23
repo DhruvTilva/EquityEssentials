@@ -18,7 +18,7 @@
         };
       },
       about: 'Your employer takes tax and National Insurance from your salary before paying you. This shows what reaches your bank account. Your pension and student loan are taken off too.',
-      how: `Rates for ${R.year}. No tax on the first ${F.inr(R.allowance)}. National Insurance is ${K.ni[2]}% between ${F.inr(K.ni[0])} and ${F.inr(K.ni[1])}, and ${K.ni[3]}% above that. Student loans take 9% of pay above the plan’s limit.`,
+      how: `Rates for ${R.year}. No tax on the first ${F.inr(R.allowance)}. National Insurance is ${K.ni[2]}% between ${F.inr(K.ni[0])} and ${F.inr(K.ni[1])}, and ${K.ni[3]}% above that. Student loans take ${K.share.main}% of pay above the plan’s limit.`,
       watch: 'This is for one job with a normal tax code. Bonuses, a second job, company benefits or being over State Pension age change the result. Many work pensions count only a part of your salary.',
       rel: ['pension', 'student-loan', 'mortgage'],
     },
@@ -36,8 +36,8 @@
           chart: { x: a.points.map((p) => p.year), xl: 'Year', series: [{ n: 'You still owe', d: a.points.map((p) => p.bal) }] },
         };
       },
-      about: 'A UK student loan works more like a tax than a normal loan. You pay 9% of what you earn above a limit, and anything left after a set number of years is cancelled. So paying extra can be a waste of money.',
-      how: `Repayment limits for ${R.year}: Plan 1 ${F.inr(K.loans[1])}, Plan 2 ${F.inr(K.loans[2])}, Plan 4 ${F.inr(K.loans[4])}, Plan 5 ${F.inr(K.loans[5])}. Postgraduate loans take 6% above ${F.inr(K.loans.pg)}. Interest stays at today’s rate: ${K.interest[1]}% for most plans, and up to ${K.plan2.top}% for Plan 2 when you earn more.`,
+      about: `A UK student loan works more like a tax than a normal loan. You pay ${K.share.main}% of what you earn above a limit, and anything left after a set number of years is cancelled. So paying extra can be a waste of money.`,
+      how: `Repayment limits for ${R.year}: Plan 1 ${F.inr(K.loans[1])}, Plan 2 ${F.inr(K.loans[2])}, Plan 4 ${F.inr(K.loans[4])}, Plan 5 ${F.inr(K.loans[5])}. Postgraduate loans take ${K.share.pg}% above ${F.inr(K.loans.pg)}. Interest stays at today’s rate: ${K.interest[1]}% for most plans, and up to ${K.plan2.top}% for Plan 2 when you earn more.`,
       watch: 'Interest rates and limits change every year, so this is an estimate. Small changes in your future salary can change the answer a lot. Keep some savings before you pay extra, because you cannot get that money back.',
       rel: ['take-home', 'savings-tax', 'goal'],
     },
@@ -158,7 +158,7 @@
       },
       about: `A Lifetime ISA helps you save for your first home or for life after 60. You put in up to ${F.inr(R.lisa.max)} a year and the government adds ${R.lisa.bonus}%. You must open it before you turn 40.`,
       how: 'Your money and the bonus go in once a year and grow together. Amounts you put in count towards your yearly ISA limit.',
-      watch: 'It works only for a first home that costs £450,000 or less. The rules may change, so read the latest ones on GOV.UK before you open one.',
+      watch: `It works only for a first home that costs ${F.inr(R.lisaHome)} or less. The rules may change, so read the latest ones on GOV.UK before you open one.`,
       rel: ['isa', 'mortgage', 'goal'],
     },
   ], { isa: ['r', 'band'], 'capital-gains': ['cost', 'used'], pension: ['r'], lisa: ['r'], 'take-home': ['how', 'pg'], 'student-loan': ['raise', 'lift'] });

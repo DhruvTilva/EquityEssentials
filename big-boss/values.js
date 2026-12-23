@@ -1,0 +1,200 @@
+/* The one list of every number that can change: which country and section it belongs to, where to check it, and when.
+   The admin page, the reminders, the save action, the watcher and the history all use it.
+   tests/values.test.js fails when a calculator holds a number that is missing here, so a new tool cannot be forgotten.
+
+   A group is checked together on one official page:  add(country, section, id, name, page, months, values, more)
+   A value is [path, name, kind, more].  A path starts at the country, and {y} stands for a tax year.
+   kinds: pct, money, num (one number), bands ([limit, rate] rows), pay (what for, rate and limit), days (market holidays)
+   how:   auto (a GitHub Action reads and saves it), watch (an Action finds it, the owner puts it live), hand (checked by the owner),
+          code (part of a formula, so the words or the maths must be rewritten) */
+(function (root) {
+  const COUNTRY = { in: 'India', us: 'United States', uk: 'United Kingdom', ca: 'Canada', au: 'Australia' };
+  const ZONE = { in: 'Asia/Kolkata', us: 'America/New_York', uk: 'Europe/London', ca: 'America/Toronto', au: 'Australia/Sydney' };
+  const SIGN = { in: '₹', us: '$', uk: '£', ca: '$', au: '$' };
+  const FILES = ['rates-set.js', 'world-live.js', 'calc.js', 'in-calc.js', 'world-calc.js', 'more-calc.js', 'content.js'];
+  const G = 'https://www.gov.uk/', TAX = 'https://www.incometax.gov.in/', NSI = 'https://www.nsiindia.gov.in/', PF = 'https://www.epfindia.gov.in/', NSE = 'https://www.nseindia.com/';
+  const ATO = 'https://www.ato.gov.au/', CRA = 'https://www.canada.ca/en/revenue-agency', T4127 = CRA + '/services/forms-publications/payroll/t4127-payroll-deductions-formulas.html', IRS = 'https://www.irs.gov/', EMP = G + 'government/collections/rates-and-thresholds-for-employers';
+  const Q = [1, 4, 7, 10], WHO = { single: 'single', joint: 'married couple', head: 'head of household' };
+  const STATES = { nsw: 'New South Wales', vic: 'Victoria', vicHome: 'Victoria, own home', qld: 'Queensland', qldHome: 'Queensland, own home', wa: 'Western Australia', sa: 'South Australia', tas: 'Tasmania', act: 'ACT', actHome: 'ACT, own home' };
+  const PLACE = { toronto: 'Toronto', montreal: 'Montreal' };
+
+  // The site's own numbers, from a window or a sandbox that has loaded FILES. `learn` is content/in/checks.json.
+  function numbers(w, learn) {
+    const set = w.RATES_SET.holidays || {}, days = {};
+    for (const h of [...w.EE_TEXT.holidays.filter((d) => !set[d[0].slice(0, 4)]), ...Object.values(set).flat()].sort((a, b) => (a[0] < b[0] ? -1 : 1))) (days[h[0].slice(0, 4)] ??= []).push(h);
+    return { in: w.Calc.RATES, ...w.World.WORLD, holidays: days, facts: learn ? learn.facts : {}, live: w.WORLD_LIVE || {} };
+  }
+  const get = (P, path) => path.split('.').reduce((o, k) => (o == null ? o : o[k]), P);
+
+  function groups(P, learn) {
+    const out = [];
+    const add = (c, s, id, n, page, due, v, more = {}) => out.push({ c, s, id: `${c}-${id}`, n, page, due, how: 'hand', ...more, v: v.map(([p, name, k, o]) => ({ p: /^(facts|holidays)\./.test(p) ? p : `${c}.${p}`, n: name, k, ...o })) });
+    const tops = (path, names) => names.map((n, i) => [`${path}.${i}`, n, 'money']);
+
+    /* ---------- India ---------- */
+    add('in', 'Savings', 'ppf', 'PPF', NSI, Q, [['ppf.rate', 'PPF interest rate', 'pct'], ['ppf.min', 'Lowest yearly payment', 'money'], ['ppf.max', 'Highest yearly payment', 'money']], { label: { 'ppf.quarter': 'quarter' } });
+    add('in', 'Savings', 'post', 'Post office schemes', NSI, Q, [['post.ssy', 'Sukanya Samriddhi (SSY)', 'pct'], ['post.scss', 'Senior Citizens Savings (SCSS)', 'pct'], ['post.nsc', 'National Savings Certificate (NSC)', 'pct'], ['post.mis', 'Monthly Income Scheme (MIS)', 'pct'], ['post.kvp', 'Kisan Vikas Patra (KVP)', 'pct']], { label: { 'post.quarter': 'quarter' } });
+    add('in', 'Savings', 'epf-rate', 'EPF interest', PF, [4, 7], [['epf.rate', 'EPF interest rate', 'pct']], { label: { 'epf.year': 'pfyear' } });
+    add('in', 'Savings', 'epf-rules', 'EPF rules', PF, [4], [['epf.limit', 'Monthly pay limit', 'money'], ['epf.share', 'Part of pay that you put in', 'pct'], ['epf.eps', 'Part of pay that goes to the pension', 'pct']]);
+    add('in', 'Tax', 'new-tax', 'Income tax, new regime', TAX, [2, 4], [...P.in.tax.tops.map((_, i) => [`tax.tops.${i}`, `Band ${i + 1}: income up to`, 'money']), ...P.in.tax.rates.map((_, i) => [`tax.rates.${i}`, `Band ${i + 1}: tax rate`, 'pct', { max: 45 }]), ['tax.free', 'No tax if income is up to', 'money'], ['tax.std', 'Standard deduction from salary', 'money'], ['cess', 'Cess on tax', 'pct']]);
+    add('in', 'Tax', 'old-tax', 'Income tax, old regime', TAX, [2, 4], [['old.nil.a', 'No tax up to, under 60', 'money'], ['old.nil.b', 'No tax up to, age 60 to 79', 'money'], ['old.nil.c', 'No tax up to, age 80 or over', 'money'], ['old.tops.0', 'Band 1: income up to', 'money'], ['old.tops.1', 'Band 2: income up to', 'money'], ...[0, 1, 2].map((i) => [`old.rates.${i}`, `Band ${i + 1}: tax rate`, 'pct']), ['old.free', 'Full rebate if income is up to', 'money'], ['old.std', 'Standard deduction from salary', 'money'], ['old.c80', 'Yearly limit for PF, PPF, ELSS and similar (80C)', 'money']]);
+    add('in', 'Tax', 'surcharge', 'Surcharge on high income', TAX, [2, 4], P.in.surcharge.flatMap((_, i) => [[`surcharge.${i}.0`, `Step ${i + 1}: income above`, 'money'], [`surcharge.${i}.1`, `Step ${i + 1}: surcharge`, 'pct']]));
+    add('in', 'Tax', 'gains', 'Tax on shares and funds', TAX, [2, 4], [['stcg', 'Held up to 12 months', 'pct'], ['ltcg', 'Held over 12 months', 'pct'], ['ltcgExempt', 'Tax-free profit each year', 'money'], ['tds.rate', 'TDS on dividends', 'pct'], ['tds.above', 'TDS on dividends starts above', 'money']]);
+    add('in', 'Tax', 'tds', 'TDS rates and limits', TAX, [2, 4], [...Object.entries(P.in.tdsOn).filter(([k]) => k !== 'dividend').flatMap(([k, x]) => [[`tdsOn.${k}.1`, `${x[0]}: TDS`, 'pct'], [`tdsOn.${k}.2`, `${x[0]}: starts above`, 'money']]), ['noPan', 'Rate without a PAN', 'pct'], ['oneBill', 'Contractor: limit for one bill', 'money']]);
+    add('in', 'Tax', 'job-end', 'Gratuity, leave pay and advance tax', TAX, [2, 4], [['gratuity', 'Tax-free gratuity, at most', 'money'], ['leave', 'Tax-free leave pay, at most', 'money'], ['advanceMin', 'Advance tax starts at', 'money'], ...P.in.advance.slice(0, 3).map(([, m], i) => [`advance.${i}.0`, `Advance tax to pay by 15 ${m}`, 'pct'])]);
+    add('in', 'Trading charges', 'stt', 'Securities transaction tax (STT)', TAX, [2, 4], [['seg.delivery.sttBuy', 'Delivery, buying', 'pct'], ['seg.delivery.sttSell', 'Delivery, selling', 'pct'], ['seg.intraday.sttSell', 'Intraday, selling', 'pct'], ['seg.futures.sttSell', 'Futures, selling', 'pct'], ['seg.options.sttSell', 'Options, selling', 'pct'], ['sttExercise', 'Options that end in profit', 'pct']]);
+    add('in', 'Trading charges', 'nse', 'Exchange and SEBI charges', NSE, [4, 10], [...Object.entries({ delivery: 'Delivery', intraday: 'Intraday', futures: 'Futures', options: 'Options' }).map(([k, n]) => [`seg.${k}.txn`, `${n}: NSE charge`, 'pct']), ['sebi', 'SEBI fee', 'pct'], ['gst', 'GST on brokerage and charges', 'pct']]);
+    add('in', 'Trading charges', 'stamp', 'Stamp duty on buying', 'https://www.sebi.gov.in/', [4], Object.entries({ delivery: 'Delivery', intraday: 'Intraday', futures: 'Futures', options: 'Options' }).map(([k, n]) => [`seg.${k}.stamp`, n, 'pct']));
+    add('in', 'Market', 'holidays', 'Market holidays', 'https://www.bseindia.com/static/markets/marketinfo/listholi.aspx', [12], [['holidays.{y}', 'Weekday holidays', 'days']], { years: 'holidays', ask: 'BSE publishes the list for the new year in December.' });
+
+    /* ---------- United Kingdom ---------- */
+    const auto = { how: 'auto' };
+    add('uk', 'Tax on pay', 'income', 'Income tax', G + 'income-tax-rates', [], [['allowance', 'Tax-free income', 'money'], ['basic', 'Size of the basic rate band', 'money'], ['additional', 'Highest rate starts above', 'money'], ['taper', 'Tax-free income shrinks above', 'money']], auto);
+    add('uk', 'Tax on pay', 'income-rates', 'Income tax rates', G + 'income-tax-rates', [4, 12], [['income.0', 'Basic rate', 'pct'], ['income.1', 'Higher rate', 'pct'], ['income.2', 'Additional rate', 'pct']], { how: 'watch' });
+    add('uk', 'Tax on pay', 'scot', 'Scottish income tax', G + 'scottish-income-tax', [], [['work.scot', 'Tax bands', 'bands', { max: 60 }]], auto);
+    add('uk', 'Tax on pay', 'ni', 'National Insurance', EMP, [], [['work.ni.0', 'Starts above', 'money'], ['work.ni.1', 'Full rate up to', 'money'], ['work.ni.2', 'Full rate', 'pct'], ['work.ni.3', 'Rate above that', 'pct']], auto);
+    add('uk', 'Tax on pay', 'loans', 'Student loan limits and interest', G + 'repaying-your-student-loan', [], [...['1', '2', '4', '5', 'pg'].flatMap((p) => { const n = p === 'pg' ? 'Postgraduate' : 'Plan ' + p; return [[`work.loans.${p}`, `${n}: pay back above`, 'money'], [`work.interest.${p}`, `${n}: interest`, 'pct']]; }), ['work.plan2.top', 'Plan 2: highest interest', 'pct'], ['work.plan2.from', 'Plan 2: highest interest from pay of', 'money']], auto);
+    add('uk', 'Tax on pay', 'loan-share', 'Student loan, part of pay', G + 'repaying-your-student-loan', [4], [['work.share.main', 'Plans 1 to 5', 'pct'], ['work.share.pg', 'Postgraduate', 'pct']], { how: 'watch' });
+    add('uk', 'Investing and saving', 'gains', 'Tax on profit and dividends', G + 'capital-gains-tax', [], [['cgt.0', 'Profit, basic rate', 'pct'], ['cgt.1', 'Profit, higher rate', 'pct'], ['cgtFree', 'Tax-free profit', 'money'], ['dividend.0', 'Dividends, basic rate', 'pct'], ['dividend.1', 'Dividends, higher rate', 'pct'], ['dividend.2', 'Dividends, additional rate', 'pct'], ['dividendFree', 'Tax-free dividends', 'money'], ['stamp', 'Stamp duty on shares', 'pct']], auto);
+    add('uk', 'Investing and saving', 'isa', 'ISA and Lifetime ISA', G + 'individual-savings-accounts', [], [['isa', 'ISA yearly limit', 'money'], ['lisa.max', 'Lifetime ISA yearly limit', 'money'], ['lisa.bonus', 'Lifetime ISA bonus', 'pct'], ['lisa.exit', 'Lifetime ISA exit charge', 'pct']], auto);
+    add('uk', 'Investing and saving', 'lisa-home', 'Lifetime ISA home price', G + 'lifetime-isa', [4], [['lisaHome', 'Highest price of a first home', 'money']], { how: 'watch' });
+    add('uk', 'Investing and saving', 'savings', 'Tax-free savings interest', G + 'apply-tax-free-interest-on-savings', [], [['work.psa.0', 'Basic rate payers', 'money'], ['work.psa.1', 'Higher rate payers', 'money'], ['work.starter', 'Starting rate for savings', 'money']], auto);
+    add('uk', 'Investing and saving', 'savings-tax', 'Tax on savings interest', G + 'apply-tax-free-interest-on-savings', [4, 12], [...[0, 1, 2].map((i) => [`work.savings.before.${i}`, `Until 5 April 2027: ${['basic', 'higher', 'additional'][i]} rate`, 'pct']), ...[0, 1, 2].map((i) => [`work.savings.after.${i}`, `From 6 April 2027: ${['basic', 'higher', 'additional'][i]} rate`, 'pct'])]);
+    add('uk', 'Investing and saving', 'bonds', 'Premium Bonds', 'https://www.nsandi.com/products/premium-bonds', Q, [['work.bonds.rate', 'Prize rate', 'pct'], ['work.bonds.odds', 'Odds: one in', 'num']], { how: 'watch' });
+    add('uk', 'Investing and saving', 'pension', 'Pension', G + 'tax-on-your-private-pension/annual-allowance', [4], [['pension', 'Yearly limit', 'money']], { how: 'watch' });
+    add('uk', 'Home', 'home', 'Stamp Duty in England', G + 'stamp-duty-land-tax', [], [['home.england', 'Tax bands', 'bands'], ['home.first', 'First home', 'bands', { open: 1 }], ['home.more', 'Extra home, added to each rate', 'pct']], auto);
+    add('uk', 'Home', 'scotland', 'Home tax in Scotland', 'https://revenue.scot/taxes/land-buildings-transaction-tax', [4, 12], [['home.scotland', 'Tax bands', 'bands'], ['home.scotFirst', 'First home: no tax up to', 'money'], ['home.scotMore', 'Extra home, on the whole price', 'pct']]);
+    add('uk', 'Home', 'wales', 'Home tax in Wales', 'https://www.gov.wales/land-transaction-tax-rates-and-bands', [4, 12], [['home.wales', 'Tax bands', 'bands'], ['home.walesMore', 'Tax bands, extra home', 'bands']]);
+    add('uk', 'Family and work', 'family', 'Child Benefit and Inheritance Tax', G + 'child-benefit', [], [['child.first', 'First child, per week', 'money'], ['child.next', 'Each other child, per week', 'money'], ['child.from', 'Paid back from income of', 'money'], ['child.to', 'All paid back at', 'money'], ['estate.free', 'Inheritance Tax starts above', 'money'], ['estate.home', 'Extra for a home', 'money'], ['estate.rate', 'Inheritance Tax', 'pct'], ['estate.taper', 'Extra for a home shrinks above', 'money']], auto);
+    add('uk', 'Family and work', 'leave', 'Redundancy pay and VAT', G + 'redundancy-your-rights/statutory-redundancy-pay', [], [['leave.week', 'Weekly pay that counts', 'money'], ['leave.years', 'Years that count', 'num'], ['vat.main', 'VAT', 'pct'], ['vat.low', 'VAT, reduced', 'pct']], auto);
+
+    /* ---------- United States ---------- */
+    const seven = P.us.rates.slice(0, 6).map((r) => `${r}% band up to`);
+    add('us', 'Tax', 'tax-year', 'Federal tax, for each year', IRS + 'newsroom', [11, 12, 1], [...Object.entries(WHO).flatMap(([k, n]) => [...tops(`years.{y}.income.${k}`, seven.map((b) => `${n}: ${b}`)), [`years.{y}.deduction.${k}`, `${n}: standard deduction`, 'money'], [`years.{y}.gains.${k}.0`, `${n}: 0% on long-term profit up to`, 'money'], [`years.{y}.gains.${k}.1`, `${n}: 15% on long-term profit up to`, 'money']])], { how: 'watch', years: 'us.years', whole: 1, ask: 'The IRS publishes these in one document each autumn. From October we look for it every working day.' });
+    add('us', 'Tax', 'rates', 'Federal tax rates', IRS + 'filing/federal-income-tax-rates-and-brackets', [11], P.us.rates.map((_, i) => [`rates.${i}`, `Band ${i + 1}: tax rate`, 'pct']));
+    add('us', 'Tax', 'rules', 'Investment tax, Social Security and Medicare', IRS + 'taxtopics/tc751', [1], [['niit.rate', 'Extra tax on investments', 'pct'], ...Object.entries(WHO).map(([k, n]) => [`niit.${k}`, `Extra tax starts above, ${n}`, 'money']), ['lossLimit', 'Loss that reduces other income', 'money'], ['fica.ss', 'Social Security', 'pct'], ['fica.medicare', 'Medicare', 'pct'], ['fica.extra', 'Medicare, high pay', 'pct']], { how: 'watch' });
+    add('us', 'Pay and retirement', 'wage', 'Social Security wage limit', IRS + 'taxtopics/tc751', [], [['wageBase.{y}', 'Pay that counts', 'money']], { how: 'auto', years: 'us.wageBase' });
+    add('us', 'Pay and retirement', 'limits', '401(k) and IRA limits', IRS + 'retirement-plans', [], [['years.{y}.k401', '401(k)', 'money'], ['years.{y}.k401at50', '401(k), extra from age 50', 'money'], ['years.{y}.k401at60', '401(k), extra at 60 to 63', 'money'], ['years.{y}.total', '401(k) with the employer’s part', 'money'], ['years.{y}.ira', 'IRA', 'money'], ['years.{y}.iraAt50', 'IRA, extra from age 50', 'money']], { how: 'auto', years: 'us.years' });
+    add('us', 'Pay and retirement', 'roth', 'Roth IRA income limits', IRS + 'retirement-plans/amount-of-roth-ira-contributions-that-you-can-make-for-' + new Date().getFullYear(), [11], ['single', 'joint'].flatMap((k) => [[`years.{y}.roth.${k}.0`, `${WHO[k]}: limit starts to shrink at`, 'money'], [`years.{y}.roth.${k}.1`, `${WHO[k]}: nothing allowed from`, 'money']]), { years: 'us.years', after: 1 });
+    const S = Object.entries(P.us.states);
+    add('us', 'States', 'state-tax', 'State income tax', 'https://taxfoundation.org/data/all/state/state-income-tax-rates/', [1, 7], S.filter(([, s]) => s.single.length > 1 || s.single[0][1]).flatMap(([k, s]) => Object.entries(WHO).flatMap(([f, n], i) => [[`states.${k}.${f}`, `${s.n}, ${n}`, 'bands', { max: 15 }], ...(Array.isArray(s.off) && !/^(ct|sc|ut|wi)$/.test(s.rule) ? [[`states.${k}.off.${i}`, `${s.n}, ${n}: deduction`, 'money']] : []), ...(Array.isArray(s.credit) ? [[`states.${k}.credit.${i}`, `${s.n}, ${n}: credit`, 'money']] : [])])), { whole: 1, ask: 'Enter a new rate on the day it starts, or pick its start date when you save.' });
+    add('us', 'States', 'state-pay', 'State insurance taken from pay', 'https://edd.ca.gov/en/payroll_taxes/rates_and_withholding/', [1, 12], Object.keys(P.us.insure).map((k) => [`insure.${k}.{y}`, P.us.states[k].n, 'pay', { opt: 1 }]), { years: 'us.years', after: 1, whole: 1, ask: 'The official page is California’s. For another state, search its name with “employee paid leave rate”.' });
+
+    /* ---------- Canada ---------- */
+    const prov = P.ca.names, lastCa = Object.keys(P.ca.pay).at(-1);
+    add('ca', 'Tax and savings', 'tax-year', 'Federal tax, TFSA and RRSP, for each year', CRA + '.html', [11], [...[0, 1, 2, 3].map((i) => [`income.{y}.${i}.0`, `Tax band ${i + 1}: income up to`, 'money']), ...[0, 1, 2, 3, 4].map((i) => [`income.{y}.${i}.1`, `Tax band ${i + 1}: rate`, 'pct']), ['tfsa.{y}', 'TFSA yearly limit', 'money'], ['rrsp.{y}', 'RRSP yearly limit', 'money']], { years: 'ca.tfsa', whole: 1 });
+    add('ca', 'Tax and savings', 'rules', 'Savings and profit rules', CRA + '.html', [1], [['rrspShare', 'RRSP, part of income', 'pct'], ['fhsa.year', 'FHSA yearly limit', 'money'], ['fhsa.life', 'FHSA lifetime limit', 'money'], ['fhsa.years', 'FHSA years', 'num'], ['inclusion', 'Taxed part of a profit', 'pct']]);
+    add('ca', 'Pay', 'pay-year', 'CPP, EI and tax-free amount, for each year', T4127, [12], [['pay.{y}.free.0', 'Tax-free amount', 'money'], ['pay.{y}.free.1', 'Tax-free amount, high income', 'money'], ['pay.{y}.job', 'Employment amount', 'money'], ['pay.{y}.cpp.0', 'CPP rate', 'pct'], ['pay.{y}.cpp.1', 'CPP first limit', 'money'], ['pay.{y}.cpp.2', 'CPP second limit', 'money'], ['pay.{y}.ei.0', 'EI rate', 'pct'], ['pay.{y}.ei.1', 'EI limit', 'money'], ['pay.{y}.qpp', 'Quebec: QPP rate', 'pct'], ['pay.{y}.eiQc', 'Quebec: EI rate', 'pct'], ['pay.{y}.qpip.0', 'Quebec: parental insurance rate', 'pct'], ['pay.{y}.qpip.1', 'Quebec: parental insurance limit', 'money'], ['pay.{y}.surtax.0', 'Ontario surtax, first limit', 'money'], ['pay.{y}.surtax.1', 'Ontario surtax, second limit', 'money'], ['pay.{y}.cut', 'Ontario tax reduction', 'money']], { years: 'ca.pay' });
+    add('ca', 'Pay', 'provinces', 'Income tax in each province, for each year', T4127, [7, 12], Object.keys(P.ca.pay[lastCa].prov).flatMap((k) => [...(k === 'yt' ? [] : [[`pay.{y}.prov.${k}.free`, `${prov[k]}: tax-free amount`, 'money']]), [`pay.{y}.prov.${k}.bands`, `${prov[k]}: tax bands`, 'bands', { max: 30 }]]), { years: 'ca.pay', whole: 1 });
+    add('ca', 'Pay', 'cpp-rule', 'CPP rules', CRA + '.html', [1], [['cppRule.free', 'Pay without CPP', 'money'], ['cppRule.second', 'Rate on the second part', 'pct']]);
+    add('ca', 'Home', 'land', 'Land transfer tax', 'https://www.ontario.ca/document/land-transfer-tax', [1, 4], [...Object.keys(P.ca.land).map((k) => [`land.${k}`, PLACE[k] || prov[k], 'bands']), ['first.on', 'First home saving, Ontario', 'money'], ['first.toronto', 'First home saving, Toronto', 'money'], ['first.bc', 'First home saving, British Columbia', 'money'], ['first.bcFrom', 'British Columbia: first home saving shrinks above', 'money'], ['first.bcTo', 'British Columbia: first home saving ends at', 'money'], ['first.newFrom', 'British Columbia: new home saving shrinks above', 'money'], ['first.newTo', 'British Columbia: new home saving ends at', 'money']], { whole: 1 });
+    add('ca', 'Home', 'mortgage', 'Mortgage rules', 'https://www.cmhc-schl.gc.ca/', [1, 7], [['stress.floor', 'Test rate, at least', 'pct'], ['stress.add', 'Test rate, added to yours', 'pct'], ['down.low', '5% down up to', 'money'], ['down.high', '20% down from', 'money'], ...P.ca.premium.flatMap(([t], i) => (i ? [[`premium.${i}.1`, `Insurance for a loan up to ${t}% of the price`, 'pct']] : []))]);
+    add('ca', 'Shopping and family', 'sales', 'GST, HST and PST', CRA + '/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate.html', [1, 4, 7], Object.keys(P.ca.sales).map((k) => [`sales.${k}`, prov[k], 'pct']), { whole: 1 });
+    add('ca', 'Shopping and family', 'child', 'Canada Child Benefit', CRA + '/services/child-family-benefits/canada-child-benefit/how-much.html', [7], [['child.under', 'Child under 6, per year', 'money'], ['child.over', 'Child 6 to 17, per year', 'money'], ['child.from', 'First income limit', 'money'], ['child.to', 'Second income limit', 'money']]);
+
+    /* ---------- Australia ---------- */
+    add('au', 'Tax', 'income', 'Income tax', ATO + 'tax-rates-and-codes/tax-rates-australian-residents', [5, 7], [...P.au.income.slice(0, -1).map((_, i) => [`income.${i}.0`, `Band ${i + 1}: income up to`, 'money']), ...P.au.income.map((_, i) => [`income.${i}.1`, `Band ${i + 1}: rate`, 'pct', { max: 60 }]), ['medicare', 'Medicare levy', 'pct'], ['medicareFrom', 'Medicare levy starts above', 'money'], ['offset.max', 'Low income offset', 'money'], ['offset.from', 'Offset shrinks above', 'money'], ['offset.mid', 'Offset, second step', 'money'], ['nextLow', 'Lowest rate from 1 July 2027', 'pct']], { label: { year: 'auyear' } });
+    add('au', 'Tax', 'gains', 'Profit and company tax', ATO + 'individuals-and-families/investments-and-assets/capital-gains-tax', [5, 7], [['discount', 'Part of a long-term profit without tax', 'pct'], ['minTax', 'Lowest tax on profit from July 2027', 'pct'], ['company.30', 'Company tax, large companies', 'pct'], ['company.25', 'Company tax, small companies', 'pct'], ['gst', 'GST', 'pct']]);
+    add('au', 'Super and pay', 'super', 'Super', ATO + 'tax-rates-and-codes/key-superannuation-rates-and-thresholds', [2, 7], [['sg', 'Employer super', 'pct'], ['cap', 'Yearly limit before tax', 'money'], ['afterTaxCap', 'Yearly limit after tax', 'money'], ['superTax', 'Tax when money goes in', 'pct']], { label: { year: 'auyear' } });
+    add('au', 'Super and pay', 'help', 'Study loans (HELP)', ATO + 'tax-rates-and-codes/study-and-training-support-loans-rates-and-repayment-thresholds', [6, 7], [['help.from', 'Pay back above', 'money'], ['help.mid', 'Second limit', 'money'], ['help.top', 'Third limit', 'money'], ['helpRate.0', 'Rate, first part', 'pct'], ['helpRate.1', 'Rate, second part', 'pct'], ['helpRate.2', 'Most of your pay', 'pct']]);
+    add('au', 'Super and pay', 'leave', 'Redundancy tax-free limit', ATO + 'tax-rates-and-codes/key-superannuation-rates-and-thresholds/employment-termination-payments', [7], [['leave.base', 'Base amount', 'money'], ['leave.year', 'For each year', 'money']]);
+    add('au', 'Home', 'duty', 'Stamp duty', 'https://www.revenue.nsw.gov.au/taxes-duties-levies-royalties/transfer-duty', [7], [...Object.keys(P.au.duty).map((k) => [`duty.${k}`, STATES[k], 'bands']), ...['nsw', 'vic', 'qld', 'wa'].flatMap((k) => [[`first.${k}.0`, `${STATES[k]}: first home, full saving up to`, 'money'], [`first.${k}.1`, `${STATES[k]}: first home, saving ends at`, 'money']]), ['first.qldOff', 'Queensland: most a first home buyer saves', 'money'], ['first.waRate', 'Western Australia: rate between the two limits', 'pct']], { whole: 1, ask: 'The official page is for New South Wales, which changes its limits every July. Search the other states by name.' });
+    add('au', 'Home', 'buffer', 'Home loan test', 'https://www.apra.gov.au/', [7], [['buffer', 'Added to your rate', 'pct']]);
+
+    /* ---------- lists that update by themselves ---------- */
+    const L = P.live, days = (L.ukHolidays || []).at(-1);
+    add('uk', 'Family and work', 'bank-holidays', 'Bank holidays', G + 'bank-holidays', [], [], { how: 'auto', shown: days ? 'Listed up to ' + days[0] : 'none', t: ['holidays'] });
+    add('us', 'Tax', 'fx', 'Exchange rates for every country', 'https://www.ecb.europa.eu/stats/eurofxref/', [], [], { how: 'auto', shown: L.fx ? 'From ' + L.fx.day : 'none', t: ['transfer'] });
+
+    /* ---------- parts of formulas ---------- */
+    const code = (c, s, id, n, page, due, ask) => add(c, s, id, n, page, due, [], { how: 'code', ask });
+    code('in', 'Tax', 'formulas', 'HRA, gratuity and NPS formulas', TAX, [2, 4], 'HRA parts (10%, 40%, 50% of pay), gratuity (15 days for each year), Atal Pension payments, and the 20% of NPS that must buy a pension.');
+    code('in', 'Tax', 'gst-list', 'GST rates to choose from', 'https://www.cbic.gov.in/', [4, 10], 'The GST calculator offers 5%, 18%, 40% and 3% for gold.');
+    code('uk', 'Family and work', 'formulas', 'Redundancy weeks', G + 'redundancy-your-rights/statutory-redundancy-pay', [4], 'Half a week, one week or one and a half weeks of pay for each year, by age.');
+    code('us', 'States', 'state-rules', 'Special rules in some states', 'https://taxfoundation.org/data/all/state/state-income-tax-rates/', [1], 'Alabama, Arkansas, Connecticut, Missouri, Ohio, Oregon, Rhode Island, South Carolina, Utah and Wisconsin change deductions or credits with income.');
+    code('us', 'Pay and retirement', 'ages', 'Social Security ages and yearly withdrawals', 'https://www.ssa.gov/', [1], 'What each starting age pays, and the IRS life table for people over 72.');
+    code('ca', 'Pay', 'formulas', 'Ontario, Quebec and British Columbia extras', T4127, [1], 'Ontario health premium, Quebec federal tax cut, British Columbia tax reduction, and CPP by starting age.');
+    code('au', 'Home', 'formulas', 'Duty in the Northern Territory and small rules', 'https://treasury.nt.gov.au/', [7], 'The Northern Territory uses its own formula. The ACT and Tasmania have small extra rules.');
+    code('au', 'Tax', 'reform', 'New tax on profit from 1 July 2027', ATO, [6, 7], 'The rule for profit on shares changes on 1 July 2027. That calculator needs new maths.');
+
+    /* ---------- the Learn pages ---------- */
+    for (const k of learn ? learn.checks : []) out.push({ c: k.c || 'in', s: k.name, id: 'learn-' + k.id, learn: k.id, n: k.name, page: k.page, due: k.months, how: 'hand', ask: k.ask, topics: k.topics, changed: k.changed, last: k.last, v: k.facts.filter((f) => !learn.facts[f].from).map((f) => { const x = learn.facts[f]; return { p: `facts.${f}.value`, n: x.name, k: x.kind === 'inr' || x.kind === 'usd' ? 'money' : x.kind, sign: x.kind === 'usd' ? 'US$' : '₹', min: x.min, max: x.max }; }) });
+    return out;
+  }
+
+  /* ---------- years ---------- */
+  const yearsOf = (P, g) => (g.years ? Object.keys(get(P, g.years)).filter((y) => /^\d{4}$/.test(y)) : []);
+  const at = (path, y) => path.replace('{y}', y);
+  // The next tax year that has no numbers yet, once the first of its autumn check months has come.
+  function newYear(P, g, today = new Date()) {
+    if (!g.years || g.how === 'auto' || g.after) return null;
+    const y = today.getUTCFullYear() + (today.getUTCMonth() + 1 >= Math.min(...g.due.filter((m) => m > 9), 13) ? 1 : 0);
+    return +yearsOf(P, g).at(-1) < y ? String(y) : null;
+  }
+  // The value for a year. Some lists keep an older year's rule until a new one is entered.
+  const value = (P, path, y) => { const v = get(P, y ? at(path, y) : path); if (v !== undefined || !y) return v; const l = Object.keys(get(P, path.split('.{y}')[0]) || {}).filter((k) => k < y).sort(); return l.length ? get(P, at(path, l.at(-1))) : undefined; };
+
+  /* ---------- checking and showing ---------- */
+  const num = (n, c) => n.toLocaleString(c === 'in' ? 'en-IN' : 'en-US', { maximumFractionDigits: 6 });
+  const signOf = (v) => v.sign || SIGN[v.p.slice(0, 2)] || '₹';
+  function text(v, x) {
+    const c = v.p.startsWith('facts') ? (v.sign === '₹' ? 'in' : '') : v.p.slice(0, 2), m = (n) => signOf(v) + num(n, c);
+    if (x == null) return 'none';
+    if (v.k === 'pct') return num(x) + '%';
+    if (v.k === 'money') return m(x);
+    if (v.k === 'bands') return x.length === 1 ? x[0][1] + '% on everything' : x.map(([t, r]) => (t == null || t === Infinity ? `then ${r}%` : `${r}% to ${m(t)}`)).join(', ');
+    if (v.k === 'pay') return x.map(([n, r, cap]) => `${n} ${r}%${cap === 'ss' ? ' to the Social Security limit' : cap ? ' to ' + m(cap) : ''}`).join(', ');
+    if (v.k === 'days') return `${x.length} ${x.length === 1 ? 'day' : 'days'}`;
+    return num(x, c);
+  }
+  // Returns why a new value cannot be right, or ''. The admin page and the save action both use it.
+  function wrong(v, x, now) {
+    const one = (n, k, old, lo, hi) => {
+      if (typeof n !== 'number' || !Number.isFinite(n) || n < 0) return 'Type a plain number';
+      if (lo != null && (n < lo || n > hi)) return `It must be from ${num(lo)} to ${num(hi)}`;
+      if (hi != null && n > hi) return `It cannot be more than ${num(hi)}`;
+      if (k === 'pct' && n > 100) return 'A percent cannot be more than 100';
+      if (lo == null && old && k !== 'pct' && (n < old * 0.4 || n > old * 2.5)) return `This is very different from ${num(old)}. Look for a missing or an extra zero`;
+      if (lo == null && old && k === 'pct' && (n > old * 5 + 1)) return `This is very different from ${num(old)}%. Look for a missing dot`;
+      return '';
+    };
+    if (v.k === 'bands') {
+      if (!Array.isArray(x) || !x.length || x.length > 15 || !x.every((r) => Array.isArray(r) && r.length === 2)) return 'Give each band a limit and a rate';
+      if (!v.open && x.at(-1)[0] != null) return 'The last band has no limit';
+      const t = x.filter((r) => r[0] != null).map((r) => r[0]);
+      if (t.length !== (v.open ? x.length : x.length - 1) || t.some((n, i) => typeof n !== 'number' || !Number.isFinite(n) || n <= 0 || (i && n <= t[i - 1]))) return 'The limits must go from low to high';
+      return x.map((r) => one(r[1], 'pct', null, 0, v.max || 25)).find(Boolean) || '';
+    }
+    if (v.k === 'pay') {
+      if (!Array.isArray(x) || !x.length || x.length > 5) return 'Add what it is for, the percent and the limit';
+      for (const r of x) if (!Array.isArray(r) || r.length !== 3 || !/^[a-z][a-z -]{2,50}$/.test(r[0]) || typeof r[1] !== 'number' || !(r[1] > 0 && r[1] < 3) || !(r[2] === 'ss' || (Number.isFinite(r[2]) && r[2] >= 0))) return 'Each line needs plain words, a percent below 3 and a limit';
+      return '';
+    }
+    if (v.k === 'days') {
+      const y = v.p.split('.')[1];
+      if (!Array.isArray(x) || x.length < 8 || x.length > 25 || new Set(x.map((d) => d[0])).size !== x.length) return 'Give the whole list for the year, each date once';
+      for (const [d, n] of x) { if (!/^\d{4}-\d\d-\d\d$/.test(d) || !d.startsWith(y) || Number.isNaN(+new Date(d)) || !/^\w[\w .,'’()/&-]{1,60}$/.test(n || '')) return `Each line must look like ${y}-01-26 Republic Day`; if (!(new Date(d).getUTCDay() % 6)) return `${d} is a Saturday or Sunday. List weekday holidays only`; }
+      return '';
+    }
+    return one(x, v.k, typeof now === 'number' ? now : null, v.min, v.max ?? (v.k === 'pct' ? 100 : undefined));
+  }
+
+  /* ---------- dates ---------- */
+  const today = (c) => new Date().toLocaleDateString('en-CA', { timeZone: ZONE[c] || 'Asia/Kolkata' });
+  // When a group must be checked again: the 2nd of its next month after the last check. The reminder comes on the same day.
+  function nextCheck(g) {
+    if (!g.due.length) return null;
+    const last = g.last || '2026-12-23', [y, m] = last.split('-').map(Number);
+    for (let i = 0; ; i++) { const d = new Date(Date.UTC(y, m - 1 + i, 2)); if (g.due.includes(d.getUTCMonth() + 1) && d > new Date(last)) return d; }
+  }
+  // A watched page is read every day, so the owner is asked only if a tax year has begun and nothing was found.
+  const isDue = (P, g, now = new Date()) => { const y = newYear(P, g, now); return g.how === 'watch' ? !!y && +y <= now.getUTCFullYear() : g.how !== 'auto' && (!!g.changed || !!y || (!!g.due.length && nextCheck(g) <= now)); };
+  const LABEL = {
+    quarter: (d) => `${['January to March', 'April to June', 'July to September', 'October to December'][Math.floor(d.getUTCMonth() / 3)]} ${d.getUTCFullYear()}`,
+    pfyear: (d) => { const y = d.getUTCFullYear() - (d.getUTCMonth() ? 1 : 2); return `${y}-${String((y + 1) % 100).padStart(2, '0')}`; },
+    auyear: (d) => { const y = d.getUTCFullYear() - (d.getUTCMonth() < 6 ? 1 : 0); return `${y}-${String((y + 1) % 100).padStart(2, '0')}`; },
+  };
+
+  const api = { COUNTRY, FILES, LABEL, numbers, groups, get, at, value, yearsOf, newYear, text, wrong, nextCheck, isDue, today };
+  if (typeof module !== 'undefined') module.exports = api; else root.Values = api;
+})(this);

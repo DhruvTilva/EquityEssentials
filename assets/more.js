@@ -31,7 +31,7 @@
           };
         },
         about: 'Your employer takes federal tax, state tax, Social Security and Medicare from your pay. This shows what reaches your bank account. All 50 states and Washington, D.C. are included.',
-        how: `Federal bands and the standard deduction for the year you pick. Social Security is ${R.fica.ss}% up to ${F.inr(R.wageBase[2027] || Math.max(...Object.values(R.wageBase)))} of pay in 2027 (${F.inr(R.wageBase[2026])} in 2026), and Medicare is ${R.fica.medicare}%. State tax is for a person with no children. For 2027 it includes the state tax changes that were final in December 2026. A few states adjust their limits later. State insurance and paid leave show the most a worker can be asked to pay.`,
+        how: `Federal bands and the standard deduction for the year you pick. Social Security is ${R.fica.ss}% up to ${Object.entries(R.wageBase).slice(-2).reverse().map(([y, x], i) => (i ? ` (${F.inr(x)} in ${y})` : `${F.inr(x)} of pay in ${y}`)).join('')}, and Medicare is ${R.fica.medicare}%. State tax is for a person with no children. It includes the state tax changes that were final in ${R.asOf}. A few states adjust their limits later. State insurance and paid leave show the most a worker can be asked to pay.`,
         watch: 'This is an estimate for one job. For a couple it counts only this pay. Child credits, bonuses and what you wrote on your W-4 change the real amount. Some employers pay part of the state insurance for you.', rel: ['pay-rate', 'budget', '401k'], more: ['give', 'health', 'local', 'year'],
       };
     },
@@ -47,7 +47,7 @@
         };
       },
       about: 'Your employer takes federal and provincial tax, CPP and EI from your salary. This shows what reaches your bank account in the province where you live.',
-      how: `Tax bands from the Canada Revenue Agency for the year you pick, with the basic personal amounts. CPP is ${R.pay[2027].cpp[0]}% in 2027 and ${R.pay[2026].cpp[0]}% in 2026, with a second part on higher pay. The Ontario surtax and health premium are counted. Quebec tax comes from the province’s own yearly table.`,
+      how: `Tax bands from the Canada Revenue Agency for the year you pick, with the basic personal amounts. CPP is ${Object.entries(R.pay).slice(-2).reverse().map(([y, x]) => `${x.cpp[0]}% in ${y}`).join(' and ')}, with a second part on higher pay. The Ontario surtax and health premium are counted. Quebec tax comes from the province’s own yearly table.`,
       watch: 'This is an estimate for one job with only the basic credits. Work benefits, union dues, children and low-income credits change the real amount.', rel: ['pay-rate', 'budget', 'rrsp'], more: ['give', 'year'],
     }),
     au: () => ({
@@ -61,7 +61,7 @@
         };
       },
       about: 'Your employer takes income tax and the Medicare levy from your pay, and your study loan if you have one. This shows what reaches your bank account. Super is paid on top.',
-      how: `Rates for ${R.year}, with the low income tax offset. The Medicare levy is ${R.medicare}%. Study loans take 15% of pay above ${F.inr(R.help.from)}, 17% above ${F.inr(R.help.mid)}, and never more than 10% of your pay. Employer super is ${R.sg}%.`,
+      how: `Rates for ${R.year}, with the low income tax offset. The Medicare levy is ${R.medicare}%. Study loans take ${R.helpRate[0]}% of pay above ${F.inr(R.help.from)}, ${R.helpRate[1]}% above ${F.inr(R.help.mid)}, and never more than ${R.helpRate[2]}% of your pay. Employer super is ${R.sg}%.`,
       watch: 'This is for one job as an Australian resident who claims the tax-free threshold. The Medicare levy surcharge, salary packaging and other income are not counted. Your payslip can be slightly different and is settled at tax time.', rel: ['super', 'pay-rate', 'budget'], more: ['per'],
     }),
   };
@@ -98,7 +98,7 @@
         };
       },
       about: 'Most provinces charge a tax when a home gets a new owner. You pay it in cash when you take over the home, so you need it on top of your down payment. Toronto charges its own tax too.',
-      how: 'Each part of the price has its own rate, for example 0.5% to 2.5% in Ontario and 1% to 3% in British Columbia. First-time buyers can save up to $4,000 in Ontario, $4,475 more in Toronto and $8,000 in British Columbia.',
+      how: `Each part of the price has its own rate, for example ${R.land.on[0][1]}% to ${R.land.on.at(-1)[1]}% in Ontario. First-time buyers can save up to ${F.inr(R.first.on)} in Ontario, ${F.inr(R.first.toronto)} more in Toronto and ${F.inr(R.first.bc)} in British Columbia.`,
       watch: 'First-time savings have conditions, such as living in the home and being a citizen or permanent resident. Buyers from abroad can pay much more. Many other cities in Quebec and Nova Scotia have their own rates.', rel: ['mortgage', 'affordability', 'fhsa'], more: ['fresh'],
     }),
     au: () => {
@@ -114,7 +114,7 @@
           };
         },
         about: 'Stamp duty is a state tax you pay when you buy a home. It is often the biggest cost after the deposit. Every state has its own rates, and most help first home buyers.',
-        how: `Rates and first home rules of each state for ${R.year}. For example, New South Wales has no duty for a first home up to $800,000, Victoria up to $600,000 and Queensland up to $700,000.`,
+        how: `Rates and first home rules of each state for ${R.year}. For example, New South Wales has no duty for a first home up to ${F.inr(R.first.nsw[0])}, Victoria up to ${F.inr(R.first.vic[0])} and Queensland up to ${F.inr(R.first.qld[0])}.`,
         watch: 'Small registration fees are not included. Buyers from abroad pay extra. States also give grants and off-the-plan savings that are not counted here, so check your state revenue office before you sign.', rel: ['mortgage', 'affordability', 'rent-or-buy'], more: ['fresh'],
       };
     },

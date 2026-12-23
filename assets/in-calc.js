@@ -4,24 +4,26 @@
   const C = typeof module !== 'undefined' ? require('./calc.js') : root.Calc, R = C.RATES, X = Infinity, pct = (n) => n / 100;
   const base = {
     post: { ssy: 8.2, scss: 8.2, nsc: 7.7, mis: 7.4, kvp: 7.5, quarter: 'October to December 2026' },
-    epf: { rate: 8.25, year: '2025-26', limit: 25000 }, // limit: monthly pay, from 17 September 2026
-    // New regime: top of each band for 0, 5, 10, 15, 20 and 25%. Above the last one it is 30%.
-    tax: { tops: [400000, 800000, 1200000, 1600000, 2000000, 2400000], free: 1200000, std: 75000 },
+    epf: { rate: 8.25, year: '2025-26', limit: 25000, share: 12, eps: 8.33 }, // limit: monthly pay, from 17 September 2026. share and eps: part of pay, in percent
+    // New regime: top of each band, and the rate of each band. The last rate has no top.
+    tax: { tops: [400000, 800000, 1200000, 1600000, 2000000, 2400000], rates: [0, 5, 10, 15, 20, 25, 30], free: 1200000, std: 75000 },
   };
   for (const k in base) R[k] = { ...base[k], ...R[k] };
   Object.assign(R, {
-    old: { std: 50000, free: 500000, nil: { a: 250000, b: 300000, c: 500000 }, c80: 150000 },
+    old: { std: 50000, free: 500000, nil: { a: 250000, b: 300000, c: 500000 }, c80: 150000, tops: [500000, 1000000], rates: [5, 20, 30] },
     surcharge: [[5e6, 10], [1e7, 15], [2e7, 25], [5e7, 37]], // the new regime stops at 25%
-    gratuity: 2000000, leave: 2500000, advance: [[15, 'June'], [45, 'September'], [75, 'December'], [100, 'March']],
+    noPan: 20, oneBill: 30000, advanceMin: 10000, gratuity: 2000000, leave: 2500000, advance: [[15, 'June'], [45, 'September'], [75, 'December'], [100, 'March']],
     // [name, rate, limit, what the limit counts, rate without PAN]
     tdsOn: {
       bank: ['Bank or post office interest', 10, 50000, 'a year'], senior: ['Bank interest, age 60 or over', 10, 100000, 'a year'],
       rent: ['Rent paid by a business', 10, 50000, 'a month'], tenant: ['Rent paid by a person', 2, 50000, 'a month'],
       pro: ['Professional fees', 10, 50000, 'a year'], commission: ['Commission or brokerage', 2, 20000, 'a year'],
       person: ['Contractor: a person', 1, 100000, 'a year'], firm: ['Contractor: a company or firm', 2, 100000, 'a year'],
-      home: ['Buying a property', 1, 5000000, 'in total'], dividend: ['Dividends', R.tds.rate, R.tds.above, 'a year'],
+      home: ['Buying a property', 1, 5000000, 'in total'],
     },
   });
+  C.put(R, root.RATES_SET?.in);
+  R.tdsOn.dividend = ['Dividends', R.tds.rate, R.tds.above, 'a year'];
   // Atal Pension Yojana: monthly payment for ages 18 to 40, for each pension amount.
   const APY = {
     1000: [42, 46, 50, 54, 59, 64, 70, 76, 82, 90, 97, 106, 116, 126, 138, 151, 165, 181, 198, 218, 240, 264, 291],
@@ -36,7 +38,7 @@
   // Tax on taxable income, after every deduction. age: a under 60, b 60 to 79, c 80 or over.
   function incomeTax(income, regime, age = 'a') {
     const isNew = regime === 'new', T = R.tax, O = R.old, free = isNew ? T.free : O.free;
-    const bands = isNew ? [...T.tops, X].map((top, i) => [top, i * 5]) : [[O.nil[age], 0], [500000, 5], [1000000, 20], [X, 30]];
+    const bands = isNew ? [...T.tops, X].map((top, i) => [top, T.rates[i]]) : [[O.nil[age], 0], ...[...O.tops, X].map((top, i) => [top, O.rates[i]])];
     const plain = (x) => { const t = inBands(x, bands); return x <= free ? 0 : isNew ? Math.min(t, x - free) : t; };
     const steps = R.surcharge.filter(([, r]) => !isNew || r <= 25), n = steps.filter(([s]) => income > s).length;
     let tax = plain(income), sur = 0;
@@ -56,7 +58,7 @@
     return { now, was, taxableNew: n, taxableOld: o, needed: hi };
   }
   function salary({ ctc, basic, pf, grat, pt, regime }) {
-    const pay = ctc * pct(basic), on = pf === 'none' ? 0 : pf === 'limit' ? Math.min(pay, R.epf.limit * 12) : pay, share = on * 0.12;
+    const pay = ctc * pct(basic), on = pf === 'none' ? 0 : pf === 'limit' ? Math.min(pay, R.epf.limit * 12) : pay, share = on * pct(R.epf.share);
     const gratuity = grat ? (pay * 15) / 26 / 12 : 0, gross = Math.max(0, ctc - share - gratuity);
     const taxable = regime === 'new' ? gross - R.tax.std : gross - R.old.std - pt - Math.min(R.old.c80, share);
     const tax = incomeTax(Math.max(0, taxable), regime).total;
@@ -81,7 +83,7 @@
   function epf({ pay, on, rise, saved, rate, years }) {
     let bal = saved, mine = 0, boss = 0, eps = 0; const points = [{ year: 0, value: saved, invested: saved }];
     for (let y = 1; y <= years; y++) {
-      const b = on === 'limit' ? Math.min(pay, R.epf.limit) : pay, me = b * 0.12, pension = Math.min(b, R.epf.limit) * 0.0833, them = me - pension;
+      const b = on === 'limit' ? Math.min(pay, R.epf.limit) : pay, me = b * pct(R.epf.share), pension = Math.min(b, R.epf.limit) * pct(R.epf.eps), them = me - pension;
       let interest = 0;
       for (let m = 0; m < 12; m++) { interest += (bal * pct(rate)) / 12; bal += me + them; }
       bal += interest; mine += me * 12; boss += them * 12; eps += pension * 12; pay *= 1 + pct(rise);

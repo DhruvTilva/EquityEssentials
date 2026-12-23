@@ -2,8 +2,8 @@ name: Rate reminder
 
 on:
   schedule:
-    # 2 January, February, April, July and October, and 28 December
-    - cron: '11 9 2 1,2,4,7,10 *'
+    # The 2nd of every month, and 28 December for the new year
+    - cron: '11 9 2 * *'
     - cron: '11 9 28 12 *'
   workflow_dispatch:
     inputs:

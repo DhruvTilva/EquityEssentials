@@ -1,0 +1,35 @@
+name: Save values
+
+# The buttons on the admin page use this. Only people who can write to this repository can run it.
+on:
+  workflow_dispatch:
+    inputs:
+      change:
+        description: What to save, as written by the admin page. See tools/save_values.js
+        required: true
+
+permissions:
+  contents: write
+  pages: write
+
+# Everything that saves waits in one queue, so two updates never push at the same time
+concurrency: update-actions
+
+jobs:
+  save:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check and save
+        env:
+          CHANGE: ${{ inputs.change }}
+        run: node tools/save_values.js
+      - run: node tools/used.js
+      - run: node --test tests/values.test.js tests/learn.test.js tests/world-live.test.js tests/more-live.test.js
+      - name: Before and now
+        run: node tools/summary.js | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/publish.sh 'Values saved on the admin page'

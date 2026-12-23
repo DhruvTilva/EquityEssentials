@@ -12,11 +12,11 @@ const LANG = { in: 'en-IN', us: 'en-US', uk: 'en-GB', ca: 'en-CA', au: 'en-AU' }
 const read = (f) => (fs.existsSync(path.join(DIR, f)) ? fs.readFileSync(path.join(DIR, f), 'utf8') : null);
 
 // The country's own scripts, run without a browser.
-function load(c, html) {
+function load(c, html, change) {
   const box = { document: { documentElement: { dataset: { country: c } } }, console };
   box.window = box; vm.createContext(box);
-  for (const [, f] of html.matchAll(/<script src="\.\.\/assets\/([\w-]+\.js)/g)) if (f !== 'app.js') vm.runInContext(read('assets/' + f), box, { filename: f });
-  box.window.EE.TEXT = box.window.EE_TEXT; return box.window.EE;
+  for (const [, f] of html.matchAll(/<script src="\.\.\/assets\/([\w-]+\.js)/g)) if (f !== 'app.js') vm.runInContext(read('assets/' + f), box, { filename: f }), change?.(f, box);
+  box.window.EE.TEXT = box.window.EE_TEXT; box.window.EE.RATES = box.window.Calc.RATES; return box.window.EE;
 }
 function swap(html, find, to) {
   if (!find.test(html)) throw new Error('Not found in the pattern: ' + find);

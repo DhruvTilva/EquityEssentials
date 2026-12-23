@@ -48,7 +48,8 @@ function groups(EE) {
   const { TOOLS, F, words } = EE;
   const run = (id, v) => { const t = TOOLS.find((x) => x.id === id), r = t.run({ ...Object.fromEntries(t.f.map((f) => [f.k, f.d])), ...v }); return { main: r.main[1], rows: Object.fromEntries(r.rows.map(([k, x]) => [k, x])) }; };
   const now = (id, k) => TOOLS.find((t) => t.id === id).f.find((f) => f.k === k).d; // today's rate, as the calculator has it
-  const fact = (id) => { if (!FACTS[id]) throw new Error('No number ' + id); return FACTS[id].value; };
+  // A number that a calculator also uses is kept only there. `from` is its path in big-boss/values.js.
+  const fact = (id) => { const f = FACTS[id]; if (!f) throw new Error('No number ' + id); return f.from ? f.from.split('.').slice(1).reduce((o, k) => o[k], EE.RATES) : f.value; };
   const shown = (id) => { const v = fact(id), k = FACTS[id].kind; return k === 'pct' ? v + '%' : k === 'usd' ? 'US$' + v.toLocaleString('en-US') : k === 'num' ? String(v) : v >= 1e5 ? words(v) : F.inr(v); };
   const fill = (o, uses) => (typeof o === 'string' ? o.replace(/\{\{([a-z-]+)\}\}/g, (_, id) => { uses.add(id); return shown(id); }) : Array.isArray(o) ? o.map((v) => fill(v, uses)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fill(v, uses)])) : o);
   const topic = (t) => { if (/\{\{/.test(t.t + t.d + t.find)) throw new Error('No numbers from the list in the title of ' + t.id); const uses = new Set(); return { ...fill(t, uses), uses: [...uses] }; };

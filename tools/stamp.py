@@ -37,3 +37,4 @@ if __name__ == "__main__":
                 f.write(new)
             print("updated", p)
     subprocess.run(["node", "tools/pages.js"], check=True)
+    subprocess.run(["node", "tools/used.js"], check=True)

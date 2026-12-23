@@ -74,7 +74,7 @@ def convert(raw):
 
 def fetch(start, end):
     query = urllib.parse.urlencode({"ddlcategorys": "E", "ddlindustrys": "", "segment": "0", "strSearch": "S", "Fdate": f"{start:%Y%m%d}", "TDate": f"{end:%Y%m%d}"})
-    request = urllib.request.Request(f"{FEED}?{query}", headers={"User-Agent": "EquityEssentials-updater/1.0", "Accept": "application/json", "Referer": "https://www.bseindia.com/"})
+    request = urllib.request.Request(f"{FEED}?{query}", headers={"User-Agent": "rate-check/1.0", "Accept": "application/json", "Referer": "https://www.bseindia.com/"})
     for attempt in range(3):
         try:
             with urllib.request.urlopen(request, timeout=30) as response:

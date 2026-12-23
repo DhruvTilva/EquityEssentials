@@ -20,32 +20,31 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
+      - id: month
+        run: echo "m=$(date +%m)" >> "$GITHUB_OUTPUT"
       - run: python3 -m unittest discover tests
       # A part that fails keeps its last good values. The last step then reports it.
       - run: python3 tools/update_world.py
         id: world
         continue-on-error: true
-      - run: node --test tests/world-calc.test.js tests/world-live.test.js tests/more-calc.test.js tests/more-live.test.js
-      # Looks for new values of the rates that the owner puts live from the admin page
+      - run: node tools/used.js
+      - run: node --test tests/world-calc.test.js tests/world-live.test.js tests/more-calc.test.js tests/more-live.test.js tests/values.test.js
+      # From October the IRS publishes next year's tax tables as a PDF
+      - name: Install the PDF reader
+        if: github.event_name == 'workflow_dispatch' || contains(fromJSON('["10","11","12"]'), steps.month.outputs.m)
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      # Looks for new values that the owner puts live from the admin page
       - run: node tools/watch.js new.md
         continue-on-error: true
       - name: Before and now
         run: |
-          node tools/summary.js > table.md
-          cat table.md | tee -a "$GITHUB_STEP_SUMMARY"
+          node tools/summary.js | tee -a "$GITHUB_STEP_SUMMARY"
           node tools/summary.js --rates > changed.md
+          node tools/save_values.js --log
       - name: Save and publish
         env:
           GH_TOKEN: ${{ github.token }}
-        run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          node tools/pages.js
-          git add big-boss/found.json assets/world-live.js index.html sitemap.xml in us uk ca au learn
-          git diff --cached --quiet && exit 0
-          git commit -m 'Update world data'
-          git push
-          gh api -X POST "repos/${{ github.repository }}/pages/builds"
+        run: bash tools/publish.sh 'Update world data'
       - name: Email the owner when a rate changed
         env:
           GH_TOKEN: ${{ github.token }}

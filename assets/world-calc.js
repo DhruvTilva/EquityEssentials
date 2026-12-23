@@ -31,11 +31,11 @@
       asOf: 'December 2026', year: '2026 to 2027',
       allowance: 12570, taper: 100000, basic: 37700, additional: 125140,
       income: [20, 40, 45], dividend: [10.75, 35.75, 39.35], dividendFree: 500,
-      cgt: [18, 24], cgtFree: 3000, isa: 20000, lisa: { max: 4000, bonus: 25, exit: 25 }, stamp: 0.5, pension: 60000,
+      cgt: [18, 24], cgtFree: 3000, isa: 20000, lisaHome: 450000, lisa: { max: 4000, bonus: 25, exit: 25 }, stamp: 0.5, pension: 60000,
       // Pay, student loans and savings. ni: [starts at, full rate up to, rate, rate above]. Loan amounts are yearly.
       work: {
         ni: [12570, 50270, 8, 2], scot: [[3967, 19], [16956, 20], [31092, 21], [62430, 42], [125140, 45], [X, 48]],
-        loans: { 1: 26900, 2: 29385, 4: 33795, 5: 25000, pg: 21000 }, interest: { 1: 4.1, 2: 4.1, 4: 4.1, 5: 4.1, pg: 6 }, plan2: { top: 6, from: 52885 },
+        loans: { 1: 26900, 2: 29385, 4: 33795, 5: 25000, pg: 21000 }, interest: { 1: 4.1, 2: 4.1, 4: 4.1, 5: 4.1, pg: 6 }, plan2: { top: 6, from: 52885 }, share: { main: 9, pg: 6 },
         psa: [1000, 500, 0], starter: 5000, savings: { from: '2027-04-06', before: [20, 40, 45], after: [24, 44, 49] },
         bonds: { rate: 4.35, odds: 21000 },
       },
@@ -48,7 +48,7 @@
     au: {
       asOf: 'December 2026', year: '2026-27',
       income: [[18200, 0], [45000, 15], [135000, 30], [190000, 37], [X, 45]], medicare: 2, medicareFrom: 28011,
-      discount: 50, reform: '2027-07-01', minTax: 30, sg: 12, cap: 32500, afterTaxCap: 130000, superTax: 15, company: { 30: 30, 25: 25 },
+      discount: 50, reform: '2027-07-01', nextLow: 14, minTax: 30, sg: 12, cap: 32500, afterTaxCap: 130000, superTax: 15, company: { 30: 30, 25: 25 },
     },
   };
 
@@ -183,10 +183,10 @@
   // how: 'net' pension taken before tax, 'sac' salary sacrifice, 'ras' taken after tax with 20% added.
   function takeHome({ salary, pension, how, loan, pg, scot }) {
     const U = WORLD.uk, K = U.work, put = (salary * pension) / 100, pay = salary - (how === 'sac' ? put : 0), wide = how === 'ras' ? put : 0;
-    const bands = (scot ? K.scot : [[U.basic, 20], [U.additional, 40], [X, 45]]).map(([top, r]) => [top + wide, r]);
+    const bands = (scot ? K.scot : [[U.basic, U.income[0]], [U.additional, U.income[1]], [X, U.income[2]]]).map(([top, r]) => [top + wide, r]);
     const tax = bandTax(bands, Math.max(0, salary - put + wide - ukAllowance(salary - put)));
     const [start, top, rate, above] = K.ni, ni = Math.max(0, Math.min(pay, top) - start) * pct(rate) + Math.max(0, pay - top) * pct(above);
-    const debt = (loan ? Math.max(0, pay - K.loans[loan]) * 0.09 : 0) + (pg ? Math.max(0, pay - K.loans.pg) * 0.06 : 0);
+    const debt = (loan ? Math.max(0, pay - K.loans[loan]) * pct(K.share.main) : 0) + (pg ? Math.max(0, pay - K.loans.pg) * pct(K.share.pg) : 0);
     const mine = how === 'ras' ? put * 0.8 : how === 'net' ? put : 0;
     return { tax, ni, loan: debt, pension: put, net: pay - tax - ni - debt - mine };
   }
@@ -198,7 +198,7 @@
   }
   // Month by month until the loan is repaid or cancelled. Interest and thresholds follow today's rules.
   function studentLoan({ balance, plan, salary, raise, lift, left, extra }) {
-    const K = WORLD.uk.work, share = plan === 'pg' ? 0.06 : 0.09, points = [{ year: 0, bal: balance }];
+    const K = WORLD.uk.work, share = pct(plan === 'pg' ? K.share.pg : K.share.main), points = [{ year: 0, bal: balance }];
     let bal = balance, pay = salary, from = K.loans[plan], high = K.plan2.from, paid = 0, months = 0;
     for (let y = 1; y <= left && bal > 0.005; y++) {
       const base = K.interest[plan], rate = plan === '2' ? base + (K.plan2.top - base) * Math.min(1, Math.max(0, (pay - from) / (high - from))) : base;
