@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com; form-action 'none'; base-uri 'none'">
+<title>Admin | Friendly Penny</title>
+<link rel="icon" href="../assets/icon.svg?v=3">
+<link rel="preload" href="../assets/anek.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../assets/site.css?v=5190aff7">
+<link rel="stylesheet" href="admin.css">
+</head>
+<body>
+<header class="top"><a class="brand" href="./">Friendly Penny admin</a><button id="out" class="b" type="button" hidden>Sign out</button></header>
+<main id="main">
+  <section class="band" id="door">
+    <form id="enter" hidden>
+      <h1>Sign in</h1>
+      <input type="text" name="username" value="Friendly Penny admin" autocomplete="username" hidden>
+      <label for="pass">Your password</label>
+      <input id="pass" type="password" autocomplete="current-password" required>
+      <button class="b main">Open</button>
+      <p class="say" role="alert"></p>
+      <button id="forgot" class="plain" type="button">Forgot the password, or have a new key</button>
+    </form>
+    <form id="setup" hidden>
+      <h1>Set up this browser</h1>
+      <p>You do this once. After that, you only type your password.</p>
+      <input type="text" name="username" value="Friendly Penny admin" autocomplete="username" hidden>
+      <label for="key">Your GitHub key</label>
+      <input id="key" type="password" autocomplete="off" spellcheck="false" required>
+      <label for="new">Choose a password</label>
+      <input id="new" type="password" autocomplete="new-password" minlength="10" required aria-describedby="rule">
+      <p id="rule" class="hint">At least 10 characters.</p>
+      <button class="b main">Save and open</button>
+      <p class="say" role="alert"></p>
+      <details><summary>How do I get a key?</summary>
+        <ol>
+          <li>Open <a rel="noreferrer" target="_blank" href="https://github.com/settings/personal-access-tokens/new?name=Friendly+Penny+admin&amp;target_name=DhruvTilva&amp;expires_in=366&amp;actions=write">this GitHub page</a>.</li>
+          <li>Under “Repository access”, choose “Only select repositories” and pick EquityEssentials.</li>
+          <li>Under “Permissions”, set “Actions” to “Read and write”. Leave everything else.</li>
+          <li>Press “Generate token”, copy it and paste it above.</li>
+        </ol>
+        <p>Never share the key or the password. The key stays in this browser, locked with your password.</p>
+      </details>
+    </form>
+  </section>
+  <section class="band" id="panel" hidden></section>
+</main>
+<script src="../assets/rates-set.js"></script>
+<script src="../assets/world-live.js"></script>
+<script src="../assets/calc.js?v=5190aff7"></script>
+<script src="../assets/in-calc.js?v=5190aff7"></script>
+<script src="../assets/world-calc.js?v=5190aff7"></script>
+<script src="../assets/more-calc.js?v=5190aff7"></script>
+<script src="../assets/content.js?v=5190aff7"></script>
+<script src="../assets/learn-in.js?v=5190aff7"></script>
+<script src="rates.js"></script>
+<script src="admin.js"></script>
+</body>
+</html>

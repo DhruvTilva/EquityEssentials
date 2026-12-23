@@ -26,6 +26,9 @@ jobs:
         id: world
         continue-on-error: true
       - run: node --test tests/world-calc.test.js tests/world-live.test.js tests/more-calc.test.js tests/more-live.test.js
+      # Looks for new values of the rates that the owner puts live from the admin page
+      - run: node tools/watch.js new.md
+        continue-on-error: true
       - name: Before and now
         run: |
           node tools/summary.js > table.md
@@ -38,7 +41,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           node tools/pages.js
-          git add assets/world-live.js index.html sitemap.xml in us uk ca au learn
+          git add big-boss/found.json assets/world-live.js index.html sitemap.xml in us uk ca au learn
           git diff --cached --quiet && exit 0
           git commit -m 'Update world data'
           git push
@@ -48,6 +51,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           if [ -s changed.md ]; then bash tools/open_issue.sh "Rates updated on the site: $(date +'%-d %B %Y')" changed.md; fi
+          if [ -s new.md ]; then bash tools/open_issue.sh "New value to put live: $(date +'%-d %B %Y')" new.md; fi
       - name: Report a failed update
         if: steps.world.outcome == 'failure'
         run: exit 1

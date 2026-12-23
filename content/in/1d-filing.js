@@ -1,0 +1,121 @@
+module.exports = (x) => {
+  return {
+    id: 'filing', name: 'Filing your tax return', text: 'Dates, forms, mistakes and refunds.',
+    topics: [
+      {
+        id: 'file-tax-return', t: 'How to file your income tax return', d: 'The steps for a salaried person, and the dates to remember.', find: 'itr filing online last date itr-1 e-verify refund self file free belated july 31',
+        short: 'You can do it yourself, free, on the income tax website. For a simple salary it can take under an hour. The usual last date is 31 July, and you must also verify the return within 30 days.',
+        fig: x.flow([['Collect papers', 'Form 16 or 130, bank interest'], ['Check the statement', 'It must match your papers'], ['Fill in and pay', 'Most is already filled in'], ['Verify it', 'With an Aadhaar OTP']], 'Filing in four steps'),
+        body: [
+          ['Dates to remember', ['<b>31 July:</b> salaried people and most others without a business.', '<b>31 August:</b> small businesses and professionals without an audit.', '<b>31 December:</b> last date for a late return, with a fee.', '<b>31 March:</b> last date to correct a return you have already filed.', 'The government sometimes moves these dates, so check the website.']],
+          ['Which form?', 'ITR-1 is for simple cases: salary, up to two houses and interest, with total income up to ₹50 lakh. If you sold shares or funds with a bigger profit, you usually need ITR-2. With a business, freelance work or futures and options, it is ITR-3 or ITR-4. The website helps you choose.'],
+          ['Do I have to file?', 'If your income is above the basic limit, yes, even when the final tax is zero. It is also useful if tax was cut and you want it back, or if you want a loan or a visa.'],
+          ['Where is my refund?', 'It comes only to a bank account that you have checked (“validated”) on the website. It often takes a few weeks after you verify.'],
+        ],
+        avoid: ['Forgetting to verify. Without it, the return does not count.', 'Hiding savings interest or share profits. The department already sees them.', 'Claiming false deductions because someone promised a big refund.'],
+        tools: ['income-tax', 'capital-gains', 'advance-tax'], next: ['form-16', 'tax-notice', 'old-or-new-tax-regime'], src: [['Income Tax Department, filing', 'https://www.incometax.gov.in/']],
+      },
+      {
+        id: 'form-16', t: 'What is Form 16 (now Form 130)?', d: 'How to read the tax certificate from your employer.', find: 'form 16 part a part b download form 130 salary certificate tds 26as form 168',
+        short: 'It is a certificate from your employer. It shows how much you were paid and how much tax was cut. For salary paid from April 2026, its new name is Form 130.',
+        fig: x.flow([['Employer cuts tax', 'Every month'], ['Pays the government', 'Against your PAN'], ['Gives you the form', 'Usually by 15 June'], ['You file a return', 'And get back any extra']], 'Where the form fits'),
+        body: [
+          ['What to look at', ['Your PAN and name. One wrong letter can cause trouble.', 'Total salary and the deductions your employer counted.', 'Total tax cut. It must be the same as in your tax statement on the income tax website.']],
+          ['Old and new names', ['Form 16 is now Form 130.', 'Form 26AS, your yearly tax statement, is now Form 168.', 'The new names are for income from April 2026. For earlier years, you still use the old ones.']],
+          ['I changed jobs this year', 'Ask both employers for the form and add both salaries in your return. Each one may have given you the full tax-free amount, so you may have to pay some more tax. Tell the new employer about the old salary early to avoid a surprise.'],
+          ['I did not get one', 'Ask HR in writing. If no tax was cut, they may not have to give it. You can still file your return with your payslips and your tax statement.'],
+        ],
+        avoid: ['Thinking that this form is your tax return. You still have to file.', 'Leaving out interest from your bank because it is not in the form.', 'Sending it to strangers. It shows your PAN and salary.'],
+        tools: ['income-tax', 'salary', 'tds'], next: ['file-tax-return', 'tax-notice', 'what-is-tds'], src: [['Income Tax Department', 'https://www.incometax.gov.in/']],
+      },
+      {
+        id: 'tax-notice', t: 'Got an income tax notice? What to do', d: 'What the common messages mean, and how to reply calmly.', find: 'notice 143(1) defective return mismatch ais 26as reply demand fake email',
+        short: 'Do not panic. Most messages say that a number in your return does not match the department’s records. Read it on the official website, check your papers and reply before the date.',
+        fig: x.flow([['Check it is real', 'Log in to the website'], ['Read the reason', 'And the last date'], ['Compare', 'Your papers and the statement'], ['Reply online', 'Agree, or explain why not']], 'Four calm steps'),
+        body: [
+          ['Is it real?', 'Do not press links in an email or message. Open incometax.gov.in yourself, log in and look under “pending actions”. Real notices have a document number (DIN) that you can check on the website.'],
+          ['Common reasons', ['<b>Income is missing:</b> bank interest, dividends or share sales were not in your return.', '<b>Tax does not match:</b> your employer or bank reported it late or with a wrong PAN.', '<b>Something is wrong in the form:</b> you get time to correct it.', '<b>Only information:</b> a message that your return was accepted, with a refund or nothing to pay.']],
+          ['If the department is right', 'Pay the extra tax and interest, or correct your return if there is still time. A quick correction usually costs much less than waiting.'],
+          ['If you are right', 'Choose “disagree”, explain in short sentences and attach proof. For a large amount, or if you do not understand it, ask a chartered accountant.'],
+        ],
+        avoid: ['Ignoring it. Some notices become final if you do not reply.', 'Paying through a link in a message.', 'Replying without keeping a copy.'],
+        tools: ['income-tax', 'capital-gains', 'tds'], next: ['file-tax-return', 'form-16', 'digital-arrest'], src: [['Income Tax Department', 'https://www.incometax.gov.in/']],
+      },
+      {
+        id: 'tax-refund-late', t: 'Income tax refund not received? What to check', d: 'Four reasons for the delay, and how to ask for it again.', find: 'itr refund status delay reissue failed bank validate processed not credited',
+        short: 'First check that you verified your return. Then check that your bank account is “validated” on the income tax website. These two cause many delays. A refund often comes a few weeks after you verify.',
+        fig: x.flow([['Return verified?', 'If not, do it now'], ['Bank validated?', 'Same name as on your PAN'], ['Any old tax due?', 'It can be cut from the refund'], ['Refund failed?', 'Ask for it again']], 'Check in this order'),
+        body: [
+          ['How to ask for it again', ['Log in to incometax.gov.in.', 'Correct your bank details and wait until the account is validated.', 'Go to Services, then “Refund reissue”.', 'Choose the return and the account, then confirm with an OTP.']],
+          ['It says my refund was adjusted', 'You owed tax from an earlier year, and it was cut from this refund. If you do not agree, answer under “Response to outstanding demand”.'],
+          ['Still nothing?', 'Look under “pending actions” for a question that you have not answered. If there is none, make a complaint (grievance) on the same website.'],
+        ],
+        avoid: ['Pressing a “claim your refund” link in an SMS or email.', 'Using a closed or joint account that is not in your name.', 'Filing the same return again to make it faster.'],
+        tools: ['income-tax', 'tds'], next: ['file-tax-return', 'tax-notice', 'link-pan-aadhaar'], src: [['Income Tax Department', 'https://www.incometax.gov.in/']],
+      },
+      {
+        id: 'what-is-tds', t: 'What is TDS, and how do you get it back?', d: 'Why tax is cut before you are paid, and when it is returned.', find: 'tax deducted at source refund bank interest form 121 15g 15h freelance rent 10%',
+        short: 'TDS is tax that is cut before money reaches you. It is not extra tax. If more was cut than you owe, you get the difference back when you file your return.',
+        fig: x.bars([['You earned', 60000, x.inr(60000)], ['TDS cut', -x.run('tds', { on: 'bank', a: 60000 }).main, x.inr(x.run('tds', { on: 'bank', a: 60000 }).main)], ['Paid to you', x.run('tds', { on: 'bank', a: 60000 }).rows['Paid after TDS'], x.inr(x.run('tds', { on: 'bank', a: 60000 }).rows['Paid after TDS'])]], `${x.inr(60000)} of bank interest in a year`),
+        body: [
+          ['Where you may see it', ['Salary, every month.', `Bank interest above ${x.run('tds', { on: 'bank' }).rows['Limit before TDS starts']}.`, 'Freelance work and professional fees.', 'Dividends, high rent and buying a costly property.']],
+          ['How to get it back', ['Check your tax statement on the income tax website. The amount must be there.', 'File your return and include that income.', 'The website works out the refund. It comes to your bank account.']],
+          ['How to stop it', 'If your total income is so low that you owe no tax, you can give the bank a declaration each year so that it does not cut TDS. This is Form 121. Since April 2026 it replaces Forms 15G and 15H.'],
+        ],
+        avoid: ['Thinking that TDS means you need not file a return.', 'Not giving your PAN. The rate can go up to 20%.', 'Giving the no-TDS form when your income is really taxable.'],
+        tools: ['tds', 'income-tax', 'fd'], next: ['file-tax-return', 'form-16', 'fixed-deposit'], src: [['Income Tax Department', 'https://www.incometax.gov.in/']],
+      },
+      {
+        id: 'which-itr-form', t: 'Which income tax return form should you use?', d: 'ITR-1, 2, 3 or 4: find yours in one minute.', find: 'itr 1 2 3 4 sahaj sugam form choose capital gains freelance salary two houses crypto wrong form defective',
+        short: 'Only salary, bank interest and up to two houses? Usually ITR-1. Sold shares, funds or property? Usually ITR-2. If you run a business or work for yourself, it is ITR-3 or ITR-4.',
+        fig: x.flow([['ITR-1', 'Salary, interest, up to two houses'], ['ITR-2', 'You sold shares, funds, gold or a house'], ['ITR-4', 'A small business on the simple tax method'], ['ITR-3', 'Any other business, or futures and options']], 'Start at 1, and stop at the first one that fits everything you earned'),
+        body: [
+          ['When you cannot use ITR-1', ['Your total income is above ₹50 lakh.', 'You sold crypto, gold, property or shares within a year.', 'Your long-term profit from shares and funds is above the tax-free limit.', 'You have losses to carry to next year.', 'You own shares or a bank account outside India.', 'You are a director of a company, or you live abroad.']],
+          ['Salary and some freelance work?', 'Freelance income counts as a business or profession, so ITR-1 is not enough. See [[/freelancer-tax|how freelancers pay tax]].'],
+          ['What if you choose the wrong one?', 'The department can send a “defective return” notice and give you a short time to file again. Correct it before the date in the notice, or the return may not count.'],
+          ['The easy way', 'The income tax website asks a few questions and suggests a form. Check its answer against this list. Forms can change each year, so use the one for your year.'],
+        ],
+        avoid: ['Using ITR-1 again because you used it last year.', 'Leaving out one small share sale to keep a simpler form.', 'Paying someone a lot for a simple salary return.'],
+        tools: ['capital-gains', 'income-tax'], next: ['file-tax-return', 'check-tax-statement', 'correct-tax-return'], src: [['Income Tax Department', 'https://www.incometax.gov.in/']],
+      },
+      {
+        id: 'check-tax-statement', t: 'What does the tax department already know about you?', d: 'How to read your AIS statement, and fix a wrong entry.', find: 'ais annual information statement 26as form 168 tis wrong entry feedback mismatch bank interest shares',
+        short: 'A lot. Your bank, broker and employer report to it. You can see the list, called AIS, on the income tax website. Check it before you file, so that your return matches.',
+        fig: x.flow([['Log in', 'incometax.gov.in'], ['Open the AIS', 'Annual Information Statement'], ['Compare', 'With your own papers'], ['Give feedback', 'If an entry is wrong']], 'Ten minutes that can save you a notice'),
+        body: [
+          ['What is in it?', ['Salary, bank interest and dividends.', 'Shares and mutual funds that you bought and sold.', 'Tax already cut from your income.', 'Big payments, such as property or large cash deposits.']],
+          ['An entry is wrong', ['Open that entry and choose the feedback option.', 'Say what is wrong. For example, it is not yours, or it is shown twice.', 'Keep your proof, such as a bank statement.', 'Ask the bank, broker or employer to correct it too.', 'In your return, write the correct amount.']],
+          ['It is not a full list', 'AIS can miss income. You must still report money that is not in it, such as rent paid to you in cash.'],
+          ['What about Form 26AS?', 'It mainly shows the tax already cut or paid in your name. For income from April 2026, its new name is Form 168.'],
+        ],
+        avoid: ['Copying the AIS into your return without checking it.', 'Ignoring a small interest entry from an old account.', 'Reporting the same income twice.'],
+        tools: ['tds', 'income-tax'], next: ['file-tax-return', 'tax-notice', 'form-16'], src: [['Income Tax Department, AIS', 'https://www.incometaxindia.gov.in/w/annual-information-statement-ais-']],
+      },
+      {
+        id: 'correct-tax-return', t: 'Made a mistake in your tax return, or missed the date?', d: 'How to correct it, file late, and what it costs.', find: 'revised return belated return updated return itr-u late filing penalty 31 december 31 march forgot to file',
+        short: 'You can correct a return until the 31 March that comes after you file it. If you never filed, you can still file until 31 December with a fee. After that, there is a costlier way.',
+        fig: x.scale([['Until 31 December', 'File late', 'With a late fee'], ['Until 31 March', 'Correct it', 'If you already filed'], ['Later, up to 4 years', 'Updated return', 'With 25% to 70% extra tax']], 'What you can still do. For income up to March 2027, the first two dates fall in December 2027 and March 2028'),
+        body: [
+          ['How to correct a return', ['Log in and start a new return for the same year.', 'Choose “revised return” and give the number and date of the first one.', 'Correct the mistake, submit and verify again. The new return replaces the old one.', 'After 31 December, a correction can cost a fee of {{late-fee-low}} or {{late-fee}}.']],
+          ['What does filing late cost?', ['A fee of up to {{late-fee}}, or {{late-fee-low}} if your income is up to ₹5 lakh.', 'Interest of about 1% a month on tax that you still owe.', 'You usually cannot carry share losses to next year.', 'You may lose the choice of the old tax regime.']],
+          ['Missed both dates?', 'An “updated return” lets you report missed income for up to 4 years. You pay extra tax on top, and it grows with time. You cannot use it to ask for a refund or to lower your tax.'],
+        ],
+        avoid: ['Waiting for a notice before you correct a mistake.', 'Forgetting to verify the new return too.', 'Skipping the return because you cannot pay everything today. Late filing adds a fee.'],
+        tools: ['income-tax', 'advance-tax'], next: ['file-tax-return', 'tax-notice', 'which-itr-form'], src: [['Income Tax Department', 'https://www.incometax.gov.in/']],
+      },
+      {
+        id: 'advance-tax-dates', t: 'What is advance tax, and do you have to pay it?', d: 'The four dates, and who does not need to worry.', find: 'advance tax due dates 15 june september december march interest 234b 234c installments freelancer shares profit salary',
+        short: 'It is income tax paid in parts during the year. You need it only if you will still owe {{advance-min}} or more after TDS. Most people with only a salary do not, because the employer cuts the tax.',
+        fig: x.bars([['By 15 June', 15, '15%'], ['By 15 September', 45, '45%'], ['By 15 December', 75, '75%'], ['By 15 March', 100, '100%']], 'How much of the year’s tax must be paid by each date'),
+        body: [
+          ['Who should check?', ['People who work for themselves.', 'Anyone who earns rent, or a lot of bank interest.', 'Anyone who sold shares, gold or a house at a profit.', 'People who changed jobs during the year.']],
+          ['Who does not have to pay it?', 'People aged 60 or over without business income. They can pay any tax when they file. Small businesses and professionals on the simple tax method can pay it all at once by 15 March.'],
+          ['How to pay', ['Estimate your tax for the year with our [[income-tax|income tax calculator]].', 'Subtract the TDS, and use the [[advance-tax|advance tax calculator]] for each date.', 'On incometax.gov.in, open “e-Pay Tax” and choose “Advance Tax”.', 'Save the receipt. You need it for your return.']],
+          ['Paid too little, or late?', 'You pay interest of about 1% a month on the shortfall. If a profit from shares came by surprise, pay the tax on it by the next date.'],
+        ],
+        avoid: ['Choosing the wrong year on the payment page.', 'Forgetting bank interest and dividends in your estimate.', 'Paying the full year’s tax in June when your income is not certain.'],
+        tools: ['advance-tax', 'income-tax', 'tds'], next: ['freelancer-tax', 'tax-on-shares', 'what-is-tds'], src: [['Income Tax Department, paying tax', 'https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tax-payments']],
+      },
+    ],
+  };
+};

@@ -3,7 +3,7 @@
 //   node tools/summary.js --rates  rates without the daily exchange rates; prints nothing when no rate changed
 //   node tools/summary.js --india  Indian market data
 const fs = require('node:fs'), vm = require('node:vm'), path = require('node:path'), { execFileSync } = require('node:child_process');
-const { rows, facts, FILES } = require('../admin/rates.js'), root = path.join(__dirname, '..'), mode = process.argv[2];
+const { rows, facts, FILES } = require('../big-boss/rates.js'), root = path.join(__dirname, '..'), mode = process.argv[2];
 const now = (f) => fs.readFileSync(path.join(root, 'assets', f), 'utf8');
 const saved = (f) => execFileSync('git', ['show', 'HEAD:assets/' + f], { cwd: root, encoding: 'utf8', maxBuffer: 1 << 28, stdio: ['ignore', 'pipe', 'ignore'] });
 // A file added since the last save has no older version, so today's is used.

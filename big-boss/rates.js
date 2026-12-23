@@ -90,6 +90,8 @@
 
   // Everything the rows read, from a window that has loaded the site's rate files.
   const facts = (w) => { const set = w.RATES_SET.holidays || {}; return { R: w.Calc.RATES, W: w.World.WORLD, live: w.WORLD_LIVE || {}, holidays: [...w.EE_TEXT.holidays.filter((h) => !set[h[0].slice(0, 4)]), ...Object.values(set).flat()].sort((a, b) => (a[0] < b[0] ? -1 : 1)) }; };
-  const api = { rows, facts, FILES: ['rates-set.js', 'world-live.js', 'calc.js', 'in-calc.js', 'world-calc.js', 'more-calc.js', 'content.js'] };
+  // When a group of Learn rules must be checked again: the 2nd of its next month, when the reminder also comes.
+  const nextCheck = (c) => { const [y, m] = c.last.split('-').map(Number); for (let i = 0; ; i++) { const d = new Date(Date.UTC(y, m - 1 + i, 2)); if (c.months.includes(d.getUTCMonth() + 1) && d > new Date(c.last)) return d; } };
+  const api = { rows, facts, nextCheck, FILES: ['rates-set.js', 'world-live.js', 'calc.js', 'in-calc.js', 'world-calc.js', 'more-calc.js', 'content.js'] };
   if (typeof module !== 'undefined') module.exports = api; else root.Rates = api;
 })(this);

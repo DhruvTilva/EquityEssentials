@@ -1,7 +1,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs'), vm = require('node:vm');
-const { rows, facts, FILES } = require('../admin/rates.js');
+const { rows, facts, FILES } = require('../big-boss/rates.js');
 const page = vm.createContext({}); page.window = page;
 for (const f of FILES) vm.runInContext(fs.readFileSync(`${__dirname}/../assets/${f}`, 'utf8'), page);
 

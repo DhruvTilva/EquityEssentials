@@ -27,8 +27,10 @@ Then open http://localhost:8000.
 | `assets/world-calc.js` | Rates (`WORLD`) and maths for the US, UK, Canada and Australia |
 | `assets/more-calc.js`, `assets/more.js` | Pay, home, family, debt and budget tools for the US, UK, Canada and Australia, with their rates and maths. Limits for first homes, Canadian land taxes and the Australian Northern Territory are only here, so check them once a year |
 | `privacy/`, `terms/`, `contact/` | Plain pages, the same for every country. Before ads start, turn on Google's own consent message in AdSense (Privacy & messaging) and check that the privacy policy still matches |
-| `admin/` | The owner's page: every rate, and a button to change it. It opens only with the owner's GitHub key |
-| `admin/rates.js` | The one list of rates used by the admin page, the reminders and the before/now tables |
+| `big-boss/` | The owner's page: new values found, Learn pages to check, and every rate, each with a button to change it. It needs the owner's GitHub key, which the browser keeps locked with a password |
+| `big-boss/found.json` | New values that `tools/watch.js` found on official pages. The owner puts them live with one button |
+| `content/in/checks.json` | The numbers used in the Learn pages (`{{gst-goods}}` in the text), and which rules to check, when and where. The admin page changes it through `tools/set_learn.py` |
+| `big-boss/rates.js` | The one list of rates used by the admin page, the reminders and the before/now tables |
 | `tools/stamp.py` | Run after any change in `assets/`. It gives the files a new version, so browsers never mix old and new ones, and runs `tools/pages.js` |
 | `tools/pages.js` | Writes a real page for every tool and guide of every country, such as `in/epf/` and `us/401k/`, plus `index.html` and `sitemap.xml`. Do not edit those pages by hand |
 | `content/in/*.js` | The India topics under `learn/india/`, one file for each group. Add a topic here, then run `tools/stamp.py`. Examples use the site's own calculators, so they change with them |

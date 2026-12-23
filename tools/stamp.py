@@ -11,7 +11,7 @@ import hashlib
 import re
 import subprocess
 
-PAGES = ["in/index.html", "us/index.html", "uk/index.html", "ca/index.html", "au/index.html", "admin/index.html",
+PAGES = ["in/index.html", "us/index.html", "uk/index.html", "ca/index.html", "au/index.html", "big-boss/index.html",
          "privacy/index.html", "terms/index.html", "contact/index.html"]
 LIVE = {"rates-set.js", "world-live.js"}
 LINK = re.compile(r'((?:src|href)="(?:\.\./)?assets/)([\w-]+\.(?:js|css))(?:\?v=\w+)?"')

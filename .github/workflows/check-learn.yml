@@ -1,0 +1,49 @@
+name: Check a Learn page
+
+# The buttons on the admin page's "Learn updates" use this. Only people who can write to this repository can run it.
+on:
+  workflow_dispatch:
+    inputs:
+      check:
+        description: Which rules did you check? (an id from content/in/checks.json)
+        required: true
+      result:
+        description: right, or changed if the words need rewriting
+        type: choice
+        options: [right, changed]
+        required: true
+      values:
+        description: New numbers, if any. For example gst-goods=5000000; gst-services=2500000
+        required: false
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency: update-actions
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CHECK: ${{ inputs.check }}
+      RESULT: ${{ inputs.result }}
+      VALUES: ${{ inputs.values }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check and save
+        run: python3 tools/set_learn.py
+      - run: node --test tests/learn.test.js
+      - name: Publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          node tools/pages.js
+          git add content/in/checks.json index.html sitemap.xml in us uk ca au learn
+          git diff --cached --quiet && exit 0
+          git commit -m "Learn pages checked: $CHECK ($RESULT)"
+          git push
+          gh api -X POST "repos/${{ github.repository }}/pages/builds"
