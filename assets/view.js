@@ -41,7 +41,7 @@
   const back = (to = 'learn') => `<p class="crumb"><a href="${V.url(to)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>${to === 'home' ? 'All tools' : 'Learn'}</a></p>`;
   const open = (id) => (id ? ` <a href="${V.url(id)}">${esc(byId(id) ? byId(id).name + ' calculator' : (OTHER.find((o) => o[0] === id && ['portfolio', 'actions', 'results', 'insider', 'watchlist', 'holidays'].includes(id)) || PAGES.find((o) => o[0] === id))?.[1] || 'Read more')}</a>` : '');
   // Links to the official website, on pages with numbers that change.
-  const official = (id) => (EE.SRC?.[id] ? `<p class="src"><b>These numbers can change.</b> Check them on the official website: ${EE.SRC[id].map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n.replace(", ", ": "))}</a>`).join(', ')}.${EE.SRC_NOTE?.[id] ? ' ' + esc(EE.SRC_NOTE[id]) : ''}</p>` : '');
+  const official = (id) => { const l = EE.SRC?.[id]; return l ? `<div class="src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg><p><b>Official source${l.length > 1 ? 's' : ''}</b>${l.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${esc(n.replace(', ', ': '))}</a>`).join('')}${EE.SRC_NOTE?.[id] ? `<span>${esc(EE.SRC_NOTE[id])}</span>` : ''}</p></div>` : ''; };
   const steps = (title, intro, list) => `<section class="band">${back()}<h1>${title}</h1><p style="margin-top:12px">${intro}</p><ol class="steps">${list.map(([h, d, id]) => `<li><h3>${esc(h)}</h3><p>${esc(d)}${open(id)}</p></li>`).join('')}</ol></section>`;
   function rates() {
     if (CO.rates) {
