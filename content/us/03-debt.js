@@ -25,7 +25,7 @@ module.exports = (x) => {
           ['Cannot cover the minimums?', 'Call a nonprofit credit counselor. They can often get lower rates from card companies and give you one monthly payment.'],
         ],
         avoid: ['Spreading extra money over all cards.', 'Using the cleared card again.', 'Stopping payments because a company told you to.'],
-        tools: ['card', 'budget'], next: ['balance-transfer', 'debt-help-companies', 'how-card-interest-works'], src: [['National Foundation for Credit Counseling', 'https://www.nfcc.org/']],
+        tools: ['debt-order', 'card', 'budget'], next: ['balance-transfer', 'debt-help-companies', 'how-card-interest-works'], src: [['National Foundation for Credit Counseling', 'https://www.nfcc.org/']],
       },
       {
         id: 'balance-transfer', t: 'Is a 0% balance transfer worth it?', d: 'Yes, if you can clear it before the offer ends.', find: 'balance transfer card 0 apr fee 3% 5% consolidate credit card',
@@ -47,7 +47,7 @@ module.exports = (x) => {
           ['Think twice about using your home', 'A home equity loan has a lower rate, but it turns card debt into debt on your house. If you cannot pay, you could lose it.'],
         ],
         avoid: ['Filling the cards again. Then you have both debts.', 'Choosing by monthly payment only.', 'Paying any fee before you receive a loan. That is a scam.'],
-        tools: ['loan', 'card'], next: ['balance-transfer', 'debt-help-companies', 'home-equity'],
+        tools: ['debt-order', 'loan', 'card'], next: ['balance-transfer', 'debt-help-companies', 'home-equity'],
       },
       {
         id: 'debt-collector', t: 'A debt collector is calling. What should I do?', d: 'Make them prove it, in writing, before you pay a dollar.', find: 'collections agency phone calls validation letter harassment rights fdcpa collector threat',

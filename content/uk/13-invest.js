@@ -24,7 +24,7 @@ module.exports = (x) => {
           ['UK only?', 'British companies are only a small part of the world. A world fund spreads your risk more.'],
         ],
         avoid: ['Buying five funds that hold the same big American companies.', 'Thinking that it cannot fall. It can, sometimes a lot.'],
-        tools: ['sip', 'reinvest'], next: ['start-investing', 'investment-fees', 'market-crash'], src: [['MoneyHelper: Trackers', 'https://www.moneyhelper.org.uk/en/savings/investing/index-tracker-funds']],
+        tools: ['fund-fees', 'sip', 'reinvest'], next: ['start-investing', 'investment-fees', 'market-crash'], src: [['MoneyHelper: Trackers', 'https://www.moneyhelper.org.uk/en/savings/investing/index-tracker-funds']],
       },
       {
         id: 'investment-fees', t: 'How much do investment fees really cost?', d: '1% sounds small. Over 30 years, it is not.', find: 'platform fee ongoing charge ocf fund fees advice fee 1% compare cost investing hidden charges',
@@ -36,7 +36,7 @@ module.exports = (x) => {
           ['Each time you buy UK shares', `You usually pay ${U.stamp}% stamp duty. You do not pay it when you buy most funds.`],
         ],
         avoid: ['Trading often. Each trade costs money.', 'Paying for a costly fund because it won last year.'],
-        tools: ['share-costs', 'sip'], next: ['index-funds', 'start-investing', 'combine-pensions'],
+        tools: ['fund-fees', 'share-costs', 'sip'], next: ['index-funds', 'start-investing', 'combine-pensions'],
       },
       {
         id: 'market-crash', t: 'My investments are falling. Should I sell?', d: 'Usually not. Ask yourself two questions first.', find: 'stock market crash what to do pension dropped sell or hold recession losing money isa down',

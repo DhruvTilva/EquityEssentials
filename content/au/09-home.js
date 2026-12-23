@@ -123,7 +123,7 @@ module.exports = (x) => {
           ['If it gets tight', 'Ask for a lower rate first, then a longer loan, then [[/cannot-pay-home-loan|hardship help]].'],
         ],
         avoid: ['Fixing in panic after rates have already gone up. Do the sum first.', 'Paying with a credit card.'],
-        tools: ['mortgage'], next: ['refinance-home-loan', 'cannot-pay-home-loan', 'offset-or-redraw'], src: [['RBA: Cash rate', 'https://www.rba.gov.au/statistics/cash-rate/']],
+        tools: ['switch-loan', 'mortgage'], next: ['refinance-home-loan', 'cannot-pay-home-loan', 'offset-or-redraw'], src: [['RBA: Cash rate', 'https://www.rba.gov.au/statistics/cash-rate/']],
       },
       {
         id: 'refinance-home-loan', t: 'How do I get a lower home loan rate?', d: 'Ask first, then move.', find: 'refinance home loan ask for lower rate loyalty tax switch bank costs discharge fee cashback negotiate',
@@ -134,7 +134,7 @@ module.exports = (x) => {
           ['Costs to move', 'Often ' + m(500) + ' to ' + m(1000) + ' in fees. If you owe more than 80% of the value, you may pay LMI again.'],
         ],
         avoid: ['Starting again with 30 years. Keep the years that you have left.', 'Moving only for the cashback.'],
-        tools: ['mortgage', 'loan'], next: ['choose-home-loan', 'pay-off-home-faster', 'rate-rise-home-loan'], src: [['Moneysmart: Switching home loans', M + 'home-loans/switching-home-loans']],
+        tools: ['switch-loan', 'mortgage', 'loan'], next: ['choose-home-loan', 'pay-off-home-faster', 'rate-rise-home-loan'], src: [['Moneysmart: Switching home loans', M + 'home-loans/switching-home-loans']],
       },
       {
         id: 'pay-off-home-faster', t: 'How can I pay off my home loan sooner?', d: 'Small extra payments do a lot.', find: 'pay off mortgage early extra repayments fortnightly lump sum save interest years',

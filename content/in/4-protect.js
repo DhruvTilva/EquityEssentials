@@ -12,7 +12,7 @@ module.exports = (x) => ({
         ['Tell the truth in the form', 'Write down smoking, illnesses and other policies honestly. The price may go up a little, but a hidden fact can stop your family’s claim.'],
       ],
       avoid: ['Buying cover that is too small because the premium looks nice.', 'Mixing life cover with investment.', 'Not telling your family that the policy exists and where it is kept.'],
-      tools: ['emi', 'inflation', 'percentage'], next: ['insurance-or-investment', 'nominee', 'health-insurance'], src: [['IRDAI, policyholder site', 'https://policyholder.gov.in/']],
+      tools: ['life-cover', 'emi', 'inflation'], next: ['insurance-or-investment', 'nominee', 'health-insurance'], src: [['IRDAI, policyholder site', 'https://policyholder.gov.in/']],
     },
     {
       id: 'health-insurance', t: 'Why are health insurance claims rejected?', d: 'The common reasons, and what to check before you buy.', find: 'mediclaim cashless claim denied waiting period pre-existing disease room rent co-pay',

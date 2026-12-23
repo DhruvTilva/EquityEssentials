@@ -125,7 +125,7 @@ module.exports = (x) => {
           ['They say no?', 'Ask what must happen and by when. You can also ask for super, days off or training.'],
         ],
         avoid: ['Talking about your rent. Talk about your work.', 'Threatening to leave if you do not mean it.'],
-        tools: ['percentage', 'take-home'], next: ['read-my-payslip', 'salary-packaging', 'inflation-explained'], src: [['Fair Work Ombudsman: Pay', F + 'pay-and-wages']],
+        tools: ['pay-rise', 'percentage', 'take-home'], next: ['read-my-payslip', 'salary-packaging', 'inflation-explained'], src: [['Fair Work Ombudsman: Pay', F + 'pay-and-wages']],
       },
       {
         id: 'salary-packaging', t: 'Is salary packaging worth it?', d: 'Very good for hospital and charity staff.', find: 'salary sacrifice packaging novated lease hospital charity meal entertainment card fbt electric car worth it',

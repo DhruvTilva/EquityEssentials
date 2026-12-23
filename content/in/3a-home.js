@@ -15,7 +15,7 @@ module.exports = (x) => {
           ['Costs that people forget', 'Owners also pay stamp duty, repairs, society charges, property tax and furniture. Renters pay a deposit and moving costs, and the rent goes up.'],
         ],
         avoid: ['Thinking that rent is wasted money. Loan interest does not come back either.', 'Using all your savings for the first payment.', 'Buying only because someone says prices always go up.'],
-        tools: ['emi', 'loan-limit', 'sip'], next: ['home-down-payment', 'cost-of-buying-home', 'rent-agreement'],
+        tools: ['rent-or-buy', 'emi', 'loan-limit'], next: ['home-down-payment', 'cost-of-buying-home', 'rent-agreement'],
       },
       {
         id: 'home-down-payment', t: 'How much money do you need before buying a home?', d: 'The down payment, and the extra costs a loan does not cover.', find: 'down payment margin money home loan ltv 90% 80% 75% 20% own contribution',

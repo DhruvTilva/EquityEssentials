@@ -179,6 +179,13 @@
     return { fd, fdBeforeTax: fdAt(years, 1), fund: f.net, fundBeforeTax: f.value, fundTax: f.tax, needed: hi, points };
   }
 
+  // The yearly rate you really pay when fees are taken from what you receive.
+  function realRate(got, pay, months) {
+    let lo = 0, hi = 1000;
+    for (let k = 0; k < 100; k++) { const mid = (lo + hi) / 2; if (emi(got, mid, months).pay < pay) lo = mid; else hi = mid; }
+    return hi;
+  }
+
   const cagr = (from, to, years) => ((to / from) ** (1 / years) - 1) * 100;
 
   // flows: [{t: ms timestamp, amount}], money out negative, money in positive.
@@ -225,6 +232,57 @@
     return { atRetire, corpus, savedGrown, gap, sip: gap ? sipForGoal(gap, pre, n) : 0, years: n };
   }
 
-  const api = { put, RATES, average, sharesForTarget, tradeCost, breakeven, positionSize, recovery, pivots, bonusSplit, capitalGains, blackScholes, optionPnl, graham, dcf, sip, sipForGoal, lumpsum, fdOrFund, swp, cagr, xirr, ppf, emi, retirement };
+  function cardPayoff(balance, rate, pay) {
+    const i = rate / 1200; if (pay <= balance * i + 0.005) return null;
+    let bal = balance, months = 0, interest = 0; const points = [{ month: 0, bal }];
+    while (bal > 0.005 && months < 1200) { const add = bal * i; interest += add; bal = Math.max(0, bal + add - pay); months++; points.push({ month: months, bal }); }
+    return { months, interest, total: balance + interest, points };
+  }
+  // Both people spend the same each month. Whoever pays less for housing invests the difference.
+  function rentOrBuy({ price, down, rate, term, rent, years, grow, rentUp, earn, keep, buyCost, sellCost }) {
+    const first = down + price * pct(buyCost), loan = Math.max(0, price - down), r = rate, pay = loan ? emi(loan, r, term * 12).pay : 0, i = pct(earn) / 12;
+    let bal = loan, home = price, now = rent, renter = first, buyer = 0; const points = [{ year: 0, buy: price * (1 - pct(sellCost)) - bal, rent: renter }];
+    for (let y = 1; y <= years; y++) {
+      for (let m = 0; m < 12; m++) {
+        const own = (bal > 0.005 ? pay : 0) + (home * pct(keep)) / 12; renter *= 1 + i; buyer *= 1 + i;
+        if (own > now) renter += own - now; else buyer += now - own;
+        if (bal > 0.005) bal = Math.max(0, bal * (1 + r / 1200) - pay);
+      }
+      home *= 1 + pct(grow); now *= 1 + pct(rentUp); points.push({ year: y, buy: home * (1 - pct(sellCost)) - bal + buyer, rent: renter });
+    }
+    return { buy: points[years].buy, rent: renter, home, bal, pay, first, points, from: points.find((p) => p.year && p.buy > p.rent)?.year };
+  }
+
+  /* ---------- plans and debts ---------- */
+  // Several debts. The same total is paid every month; what is above the smallest payments goes to one debt first.
+  // first: 'rate' the highest rate, 'size' the smallest debt. Null if the payments never clear them.
+  function debtPlan(list, extra, first) {
+    const d = list.map((x, i) => ({ ...x, i, left: x.owe })), total = d.reduce((s, x) => s + x.pay, 0) + extra, order = [...d].sort(first === 'rate' ? (a, b) => b.rate - a.rate || a.owe - b.owe : (a, b) => a.owe - b.owe || b.rate - a.rate);
+    let months = 0, interest = 0; const ends = [], points = [{ month: 0, left: d.reduce((s, x) => s + x.left, 0) }];
+    while (d.some((x) => x.left > 0.005)) {
+      if (++months > 720) return null;
+      let money = total;
+      for (const x of d) { const add = (x.left * x.rate) / 1200; interest += add; x.left += add; }
+      for (const x of d) { const p = Math.min(x.pay, x.left); x.left -= p; money -= p; }
+      for (const x of order) { const p = Math.min(money, x.left); x.left -= p; money -= p; }
+      for (const x of order) if (x.left <= 0.005 && !ends.some((e) => e.i === x.i)) ends.push({ i: x.i, month: months });
+      points.push({ month: months, left: d.reduce((s, x) => s + x.left, 0) });
+    }
+    return { months, interest, ends, points, total };
+  }
+  // The same fund with two different yearly fees.
+  function fees({ start, monthly, years, rate, a, b }) {
+    const run = (fee) => sip(monthly, rate - fee, years, 0, start), x = run(a), y = run(b);
+    return { a: x.value, b: y.value, invested: x.invested, points: x.points.map((p, i) => ({ year: p.year, a: p.value, b: y.points[i].value })) };
+  }
+  // Money needed today to pay `yearly` for some years, when growth beats price rise by `real` percent.
+  const need = (yearly, years, real) => { const i = pct(real); return i ? yearly * (1 - (1 + i) ** -years) / i * (1 + i) : yearly * years; };
+  // Moving a loan to a lower rate, with the same end date.
+  function moveLoan({ left, rate, years, next, fee }) {
+    const old = emi(left, rate, years * 12), now = emi(left, next, years * 12), less = old.pay - now.pay;
+    return { old, now, less, save: old.interest - now.interest - fee, back: less > 0 ? Math.ceil(fee / less - 1e-9) : null };
+  }
+
+  const api = { put, RATES, average, sharesForTarget, tradeCost, breakeven, positionSize, recovery, pivots, bonusSplit, capitalGains, blackScholes, optionPnl, graham, dcf, sip, sipForGoal, lumpsum, fdOrFund, swp, cagr, xirr, ppf, emi, realRate, retirement, cardPayoff, rentOrBuy, debtPlan, fees, need, moveLoan };
   if (typeof module !== 'undefined') module.exports = api; else root.Calc = api;
 })(this);

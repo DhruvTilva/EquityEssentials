@@ -59,3 +59,9 @@ test('MTF and FIRE', () => {
   const m = I.mtf({ buy: 500, sell: 540, qty: 400, own: 30, rate: 15, days: 73, brokerPct: 0, brokerCap: 0 }); near(m.loan, 140000); near(m.interest, 4200); near(m.net, 16000 - m.charges - 4200);
   const f = I.fire({ expense: 40000, invest: 40000, saved: 0, r: 12, inf: 0, take: 4 }); near(f.today, 12000000); assert.ok(f.months > 140 && f.months < 146); assert.equal(I.fire({ expense: 100000, invest: 100, saved: 0, r: 1, inf: 9, take: 4 }).months, null);
 });
+
+test('a bonus inside the CTC is taxed but is not in the monthly pay', () => {
+  const a = { ctc: 2000000, basic: 50, pf: 'limit', grat: false, pt: 0, regime: 'new' }, x = I.salary(a), y = I.salary({ ...a, bonus: 300000 });
+  assert.equal(x.net, y.net); assert.ok(y.bonus > 0 && y.bonus < 300000); near(y.monthly * 12 + y.bonus, y.net);
+  near(I.salary({ ...a, cuts: 12000 }).monthly, x.monthly - 1000);
+});

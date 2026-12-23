@@ -52,7 +52,7 @@
         const r = W.reinvest(v.p, v.y, v.dg, v.pg, v.n), extra = r.value - r.spent;
         return {
           main: ['With reinvesting', r.value, 'inr'], rows: [['If you spend the dividends', r.spent, 'inr'], ['Extra from reinvesting', extra, 'inr'], ['Dividends spent along the way', r.cash, 'inr'], ['Yearly dividend at the end', r.income, 'inr']],
-          say: `Buying more shares with each dividend adds ${words(extra)} over ${v.n} years. By then your shares would pay about ${words(r.income)} a year.`,
+          say: `Buying more shares with each dividend adds ${words(extra)} over ${EE.H.plural(v.n, 'year')}. By then your shares would pay about ${words(r.income)} a year.`,
           chart: { x: r.points.map((p) => p.year), xl: 'Year', series: [{ n: 'Reinvested', d: r.points.map((p) => p.value) }, { n: 'Dividends spent', d: r.points.map((p) => p.invested) }] },
         };
       },

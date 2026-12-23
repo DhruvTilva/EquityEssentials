@@ -58,12 +58,13 @@
     for (let i = 0; i < 60; i++) { const mid = (lo + hi) / 2; if (incomeTax(Math.max(0, income - (salaried ? R.old.std : 0) - mid), 'old', age).total > now.total) lo = mid; else hi = mid; }
     return { now, was, taxableNew: n, taxableOld: o, needed: hi };
   }
-  function salary({ ctc, basic, pf, grat, pt, regime }) {
+  // bonus: a part of the CTC that is not paid every month. cuts: other yearly deductions from pay.
+  function salary({ ctc, basic, pf, grat, pt, regime, bonus = 0, cuts = 0 }) {
     const pay = ctc * pct(basic), on = pf === 'none' ? 0 : pf === 'limit' ? Math.min(pay, R.epf.limit * 12) : pay, share = on * pct(R.epf.share);
     const gratuity = grat ? (pay * 15) / 26 / 12 : 0, gross = Math.max(0, ctc - share - gratuity);
-    const taxable = regime === 'new' ? gross - R.tax.std : gross - R.old.std - pt - Math.min(R.old.c80, share);
-    const tax = incomeTax(Math.max(0, taxable), regime).total;
-    return { gross, pf: share, gratuity, tax, net: gross - share - pt - tax };
+    const taxOn = (g) => incomeTax(Math.max(0, regime === 'new' ? g - R.tax.std : g - R.old.std - pt - Math.min(R.old.c80, share)), regime).total;
+    const tax = taxOn(gross), extra = Math.max(0, bonus - (tax - taxOn(Math.max(0, gross - bonus)))), net = gross - share - pt - tax - cuts;
+    return { gross, pf: share, gratuity, tax, net, bonus: extra, monthly: (net - extra) / 12 };
   }
   const hra = ({ basic, got, rent, city }) => { const parts = [got, Math.max(0, rent - basic * 0.1), basic * (city === 'big' ? 0.5 : 0.4)], free = Math.min(...parts); return { free, taxed: got - free, by: parts.indexOf(free) }; };
   function gratuity({ basic, total, years, months, covered }) {

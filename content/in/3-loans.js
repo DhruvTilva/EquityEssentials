@@ -137,7 +137,7 @@ module.exports = (x) => {
           ['Keep the EMI the same', 'When the rate falls, do not lower the EMI. The loan then ends earlier, and you save much more. When rates rise, banks often make the loan longer without asking. Check your end date every year.'],
         ],
         avoid: ['Starting again with a new 20-year loan. The low EMI hides more interest.', 'Moving in the last few years, when little interest is left.', 'Buying insurance that is quietly added to the new loan.'],
-        tools: ['emi', 'prepay', 'loan-limit'], next: ['prepay-loan', 'what-is-emi', 'after-loan-closed'], src: [['RBI, charges for early payment', 'https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12878']],
+        tools: ['switch-loan', 'emi', 'prepay'], next: ['prepay-loan', 'what-is-emi', 'after-loan-closed'], src: [['RBI, charges for early payment', 'https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12878']],
       },
     ],
   };

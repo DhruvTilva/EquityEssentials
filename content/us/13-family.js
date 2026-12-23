@@ -71,7 +71,7 @@ module.exports = (x) => {
           ['A parent at home', 'They need cover too. Child care and housework would have to be paid for.'],
         ],
         avoid: ['Buying whole life as an “investment” before you use your 401(k) and IRA.', 'Hiding smoking or illness. The claim can be refused.', 'Naming a small child as beneficiary. Use an adult or a trust.'],
-        tools: ['budget'], next: ['make-a-will', 'survivor-benefits', 'having-a-baby'],
+        tools: ['life-cover', 'budget'], next: ['make-a-will', 'survivor-benefits', 'having-a-baby'],
       },
       {
         id: 'make-a-will', t: 'Do I need a will?', d: 'Yes, if you have children, a home, or wishes.', find: 'will estate plan power of attorney beneficiary trust probate online will advance directive',

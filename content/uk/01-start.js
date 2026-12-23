@@ -57,7 +57,7 @@ module.exports = (x) => {
           ['Prices rise, but my pay does not', 'If your pay goes up by less than inflation, you have really had a pay cut. Use that number when you ask for a rise.'],
         ],
         avoid: ['Leaving large savings in a current account.', 'Putting your emergency money in shares to “beat inflation”.'],
-        tools: ['inflation', 'lumpsum'], next: ['savings-accounts', 'start-investing', 'isa-explained'], src: [['Bank of England: Inflation', 'https://www.bankofengland.co.uk/explainers/what-is-inflation']],
+        tools: ['pay-rise', 'inflation', 'lumpsum'], next: ['savings-accounts', 'start-investing', 'isa-explained'], src: [['Bank of England: Inflation', 'https://www.bankofengland.co.uk/explainers/what-is-inflation']],
       },
       {
         id: 'open-bank-account', t: 'How do I open a bank account in the UK?', d: 'What to bring, and what to do if a bank says no.', find: 'basic bank account no proof of address new to uk bad credit refused id open account',

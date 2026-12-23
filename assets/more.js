@@ -158,56 +158,10 @@
     }),
   }[c]();
 
-  const OWN = { us: [2.5, 3, 7], uk: [1, 2, 2], ca: [2, 2.5, 5], au: [1.2, 5, 2.5] }[c];
   add([
     {
       id: 'affordability', cat: 'home', name: only({ us: 'Home affordability', uk: 'How much can I borrow?', ca: 'Mortgage affordability', au: 'Borrowing power' }), d: 'Find the home price that fits your income.', icon: ICON.afford, q: 'How expensive a home can I afford?',
       f: AFFORD.f, run: AFFORD.run, about: `Before you look at homes, know your number. Enter what you earn and what you have saved. You get a home price that lenders are likely to accept, and the payment that comes with it.`, how: AFFORD.how, watch: AFFORD.watch, rel: ['mortgage', c === 'us' ? 'rent-or-buy' : HOMETAX[c]().id, 'budget'],
-    },
-    {
-      id: 'rent-or-buy', cat: 'home', name: 'Rent or buy', d: 'See which one leaves you with more money.', icon: ICON.choose, q: 'Should I rent or buy a home?',
-      f: [money('price', 'Price of the home', HOME), money('rent', 'Rent for a similar home, per month', { us: 2000, uk: 1300, ca: 2400, au: 2800 }[c]), years('years', 'How long you will stay', 7, { max: 40 }), money('down', `Your ${DOWN.toLowerCase()}`, HOME / 5, { zero: true }), perc('rate', 'Mortgage interest rate', RATE, { zero: true, max: 30 }), perc('grow', 'Home price growth, per year', 3, { neg: true, zero: true, max: 20 }), perc('rentUp', 'Rent rises every year by', 3, { zero: true, max: 20 }), perc('earn', 'Return if you invest the money instead', 5, { zero: true, max: 20 }), perc('keep', 'Owner’s yearly costs', OWN[0], { zero: true, max: 10, help: 'Repairs, insurance and property tax, as a part of the home’s price.' }), perc('buyCost', 'Cost of buying', OWN[1], { zero: true, max: 15 }), perc('sellCost', 'Cost of selling', OWN[2], { zero: true, max: 15 })],
-      run(v) {
-        if (v.down > v.price) return { err: `Your ${DOWN.toLowerCase()} cannot be more than the price.` };
-        const r = M.rentOrBuy({ ...v, term: TERM, canada: c === 'ca' }), gap = r.buy - r.rent, buy = gap > 0;
-        return {
-          main: [Math.abs(gap) < 500 ? 'Both cost about the same' : `${buy ? 'Buying' : 'Renting'} leaves you ahead by`, Math.abs(gap), 'inr'], rows: [['If you buy, you would have', r.buy, 'inr'], ['If you rent and invest, you would have', r.rent, 'inr'], ['Monthly mortgage payment', r.pay, 'inr'], ['Buying is better from', r.from ? `year ${r.from}` : `not within ${EE.H.plural(v.years, 'year')}`, 'x']],
-          say: buy ? `After ${EE.H.plural(v.years, 'year')}, buying is better with these numbers. If you may move sooner, check a shorter time too.` : `After ${EE.H.plural(v.years, 'year')}, renting is better, but only if you really invest the money you save.`,
-          chart: { x: r.points.map((p) => p.year), xl: 'Year', series: [{ n: 'Buy', d: r.points.map((p) => p.buy) }, { n: 'Rent and invest', d: r.points.map((p) => p.rent) }] },
-        };
-      },
-      about: 'Rent is not always wasted money, and a home is not always a good deal. This compares both fairly. It counts the costs of owning, and what your deposit could earn if you invested it.',
-      how: `Both people spend the same each month. Whoever pays less for housing invests the difference. The mortgage lasts ${TERM} years. At the end the home is sold, the loan is repaid and the cost of selling is taken off.`,
-      watch: 'Nobody knows how home prices will move, so try 0% growth too. Tax savings and tax on investments are not counted. Feeling settled also has a value that no calculator can show.', rel: ['affordability', 'mortgage', 'lumpsum'],
-    },
-    {
-      id: 'card', cat: 'daily', name: 'Credit card payoff', d: 'See when your card is clear and what it costs.', icon: ICON.card, q: 'How long until my credit card is paid off?',
-      f: [money('bal', 'You owe now', 3000), perc('rate', 'Card interest rate, per year', { us: 22, uk: 24, ca: 21, au: 20 }[c], { zero: true, max: 100, help: 'Look for “APR” or “interest rate” on your statement.' }), money('pay', 'You pay every month', 100), money('more', 'And if you paid this much more', 50, { zero: true })],
-      run(v) {
-        const a = M.cardPayoff(v.bal, v.rate, v.pay); if (!a) return { err: `This never clears the card. The interest alone is about ${F.inr2((v.bal * v.rate) / 1200)} a month, so you have to pay more than that.` };
-        const b = v.more ? M.cardPayoff(v.bal, v.rate, v.pay + v.more) : null, step = Math.ceil(a.months / 60) || 1, pts = a.points.filter((p, i) => i % step === 0 || i === a.points.length - 1);
-        return {
-          main: ['Your card is clear in', span(a.months), 'x'], rows: [['Interest you pay', a.interest, 'inr'], ['Total you pay', a.total, 'inr'], ...(b ? [[`Paying ${F.inr(v.pay + v.more)} a month`, span(b.months), 'x'], ['Interest you save', a.interest - b.interest, 'inr']] : [])],
-          say: b ? `Paying ${F.inr(v.more)} more each month clears the card ${span(a.months - b.months)} sooner and saves you ${F.inr(a.interest - b.interest)}.` : `For every ${F.inr(100)} you owe now, you pay back ${F.inr((a.total / v.bal) * 100)}.`,
-          chart: { x: pts.map((p) => p.month), xl: 'Month', xf: 'num', series: [{ n: 'You still owe', d: pts.map((p) => p.bal) }] },
-        };
-      },
-      about: 'Card interest is very high, and small payments mostly cover the interest. Enter what you owe and what you pay each month. You see when the debt ends, and how much a little extra helps.',
-      how: 'Every month, one-twelfth of the yearly rate is added to what you owe, and then your payment is taken off.', watch: `This works only if you stop using the card for new spending. ${{ us: 'A balance transfer card can lower the interest for a while, but check its fee.', uk: 'A 0% balance transfer card can help, but check its fee. If debt worries you, StepChange gives free help.', ca: 'If debt worries you, a non-profit credit counsellor can help for free or at low cost.', au: 'If debt worries you, call the free National Debt Helpline on 1800 007 007.' }[c]}`, rel: ['budget', 'mortgage', 'goal'],
-    },
-    {
-      id: 'budget', cat: 'daily', name: 'Budget planner', d: 'See where your money goes and what is left.', icon: ICON.budget, q: 'Where does my money go each month?',
-      f: [money('pay', 'Money you get each month, after tax', { us: 4500, uk: 2400, ca: 4200, au: 5600 }[c]), money('home', 'Rent or mortgage', { us: 1500, uk: 850, ca: 1500, au: 2000 }[c], { zero: true }), money('bills', 'Power, water, phone and internet', { us: 350, uk: 280, ca: 300, au: 350 }[c], { zero: true }), money('food', 'Food at home', { us: 500, uk: 300, ca: 500, au: 650 }[c], { zero: true }), money('move', 'Car, fuel and transport', { us: 550, uk: 250, ca: 450, au: 450 }[c], { zero: true }), money('must', 'Insurance, health, childcare and loans', { us: 400, uk: 150, ca: 250, au: 400 }[c], { zero: true }), money('fun', 'Eating out, shopping and fun', { us: 600, uk: 300, ca: 500, au: 700 }[c], { zero: true })],
-      run(v) {
-        const needs = v.home + v.bills + v.food + v.move + v.must, left = v.pay - needs - v.fun, part = (n) => F.pct((n / v.pay) * 100);
-        return {
-          main: [left >= 0 ? 'Left over each month' : 'You spend too much by', Math.abs(left), 'inr'], ...(left < 0 ? { tone: -1 } : {}), rows: [['Left over in a year', left * 12, 'inr']],
-          table: { head: ['Part', 'You', 'Share', 'Guide'], rows: [['Needs', F.inr(needs), part(needs), `50% (${F.inr(v.pay * 0.5)})`], ['Fun', F.inr(v.fun), part(v.fun), `30% (${F.inr(v.pay * 0.3)})`], ['Saved', F.inr(left), left < 0 ? '−' + part(-left) : part(left), `20% (${F.inr(v.pay * 0.2)})`]] },
-          say: left < 0 ? 'More goes out than comes in. Start with the biggest amount you can change, not the smallest.' : left >= v.pay * 0.2 ? 'You keep 20% or more, which is a strong position. Move it to savings on the day you are paid.' : `To save 20%, you would need ${F.inr(v.pay * 0.2 - left)} more each month.${needs > v.pay * 0.5 ? ` Your needs take ${part(needs)}, so that is the first place to look.` : ''}`,
-        };
-      },
-      about: 'Enter what comes in and what goes out each month. You see what is left, next to the simple 50/30/20 guide: half for needs, 30% for fun and 20% for saving.',
-      how: 'Left over = money in − all spending. Needs are your home, bills, food, transport and other costs you cannot skip.', watch: 'The guide is only a starting point. In an expensive city, needs often take more than half. Add yearly costs, such as holidays and repairs, as one-twelfth each month.', rel: ['card', 'goal', 'take-home'],
     },
     {
       id: 'pay-rate', cat: 'tax', name: 'Hourly pay to salary', d: 'Turn hourly pay into yearly pay, or the other way.', icon: ICON.clock, q: 'What is my pay per hour, month and year?',
@@ -219,7 +173,7 @@
       about: `Compare jobs that show pay in different ways. For example, ${m(20)} an hour for 40 hours a week is about ${m(41600)} a year. All amounts are before tax.`, how: 'Pay per year = pay per hour × hours a week × paid weeks. A month is one-twelfth of a year.',
       watch: `${{ us: 'Overtime is often paid at 1.5 times your hourly pay and is not added here.', uk: 'Overtime is not added. Paid holiday is part of the 52 weeks.', ca: 'Overtime is not added. Vacation pay may be added to hourly pay instead of paid time off.', au: 'Casual jobs pay about 25% more per hour, because they have no paid leave or sick days.' }[c]} When you compare two jobs, look at the benefits as well.`, rel: ['take-home', 'budget', 'percentage'],
     },
-  ], { affordability: AFFORD.more, 'rent-or-buy': ['rentUp', 'earn', 'keep', 'buyCost', 'sellCost'], card: [], 'pay-rate': [] });
+  ], { affordability: AFFORD.more, 'pay-rate': [] });
 
   /* ---------- sales tax ---------- */
   const way = pick('how', 'You want to', { add: 'Add the tax to a price', take: 'Find the tax inside a price' });

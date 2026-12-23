@@ -16,15 +16,11 @@ Choose the pages of the person's own country. The answers are estimates, not fin
 - [SIP calculator India: see your returns](https://dhruvtilva.github.io/EquityEssentials/in/sip/): See what investing every month can grow into.
 - [Capital gains tax calculator India: shares](https://dhruvtilva.github.io/EquityEssentials/in/capital-gains/): Check the tax on shares you sold at a profit.
 - [PPF calculator India: maturity and interest](https://dhruvtilva.github.io/EquityEssentials/in/ppf/): Work out how your PPF account will grow.
+- [Loan EMI calculator: home, car, personal](https://dhruvtilva.github.io/EquityEssentials/in/emi/): Find your monthly instalment and total interest.
 - [Income tax calculator: new vs old regime](https://dhruvtilva.github.io/EquityEssentials/in/income-tax/): Compare the new and old tax regimes.
 - [Salary calculator India: CTC to in-hand](https://dhruvtilva.github.io/EquityEssentials/in/salary/): Turn your CTC into monthly take-home pay.
 - [EPF calculator India: PF balance and interest](https://dhruvtilva.github.io/EquityEssentials/in/epf/): See your provident fund at retirement.
 - [FD calculator India: maturity amount](https://dhruvtilva.github.io/EquityEssentials/in/fd/): See what your FD pays when it ends.
-- [Dividend yield calculator India](https://dhruvtilva.github.io/EquityEssentials/in/dividend-yield/): Work out the dividend income from your shares.
-- [FD vs mutual fund calculator, after tax](https://dhruvtilva.github.io/EquityEssentials/in/fd-or-fund/): Compare what you keep from each after tax.
-- [Step-up SIP calculator India](https://dhruvtilva.github.io/EquityEssentials/in/step-up-sip/): Compare a normal SIP with one you raise every year.
-- [Loan EMI calculator: home, car, personal](https://dhruvtilva.github.io/EquityEssentials/in/emi/): Find your monthly instalment and total interest.
-- [Bonus share and stock split calculator](https://dhruvtilva.github.io/EquityEssentials/in/bonus-split/): See your shares and price after a bonus or split.
 
 ## United States
 

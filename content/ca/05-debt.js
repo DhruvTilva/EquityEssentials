@@ -12,7 +12,7 @@ module.exports = (x) => {
           ['Find extra money', 'A tax refund, a cheaper phone plan or selling things you do not use can end a debt months earlier.'],
         ],
         avoid: ['Closing the card the day it is paid. Keep a free one for your score.', 'Paying everyone a bit extra, and nobody enough.'],
-        tools: ['card', 'loan'], next: ['balance-transfer', 'help-with-debt', 'which-goal-first'], src: [['FCAC: Paying off debt', F + 'debt.html']],
+        tools: ['debt-order', 'card', 'loan'], next: ['balance-transfer', 'help-with-debt', 'which-goal-first'], src: [['FCAC: Paying off debt', F + 'debt.html']],
       },
       {
         id: 'help-with-debt', t: 'I cannot pay my debts. Who can really help?', d: 'Two kinds of helpers. The rest are sellers.', find: 'debt help canada credit counselling non profit licensed insolvency trustee free consultation overwhelmed',
@@ -57,7 +57,7 @@ module.exports = (x) => {
           ['Three ways', ['A loan from a bank or credit union.', 'A plan from a non-profit counsellor. You often pay less interest, and the cards are closed.', 'Borrowing against your home. It is cheap, but you can lose the home.']],
         ],
         avoid: ['Turning card debt into mortgage debt for 25 years.', 'High-rate “consolidation” lenders that find you.'],
-        tools: ['loan', 'card'], next: ['personal-loan', 'help-with-debt', 'heloc-explained'],
+        tools: ['debt-order', 'loan', 'card'], next: ['personal-loan', 'help-with-debt', 'heloc-explained'],
       },
       {
         id: 'debt-collectors', t: 'A debt collector is calling. What are my rights?', d: 'They have rules, and you can ask for proof.', find: 'collection agency calls rights harassment written only stop calling ontario work phone statute limitations',

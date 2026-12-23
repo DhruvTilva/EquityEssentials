@@ -94,7 +94,7 @@ module.exports = (x) => {
           ['Over-50s plans', 'You can pay in more than the family gets back. Compare it with saving the same money.'],
         ],
         avoid: ['Buying the first one from your bank.', 'Stopping an old policy before the new one has started.'],
-        tools: ['mortgage', 'budget'], next: ['income-protection', 'make-a-will', 'inheritance-tax-explained'], src: [['MoneyHelper: Life insurance', 'https://www.moneyhelper.org.uk/en/everyday-money/insurance/what-is-life-insurance']],
+        tools: ['life-cover', 'mortgage', 'budget'], next: ['income-protection', 'make-a-will', 'inheritance-tax-explained'], src: [['MoneyHelper: Life insurance', 'https://www.moneyhelper.org.uk/en/everyday-money/insurance/what-is-life-insurance']],
       },
       {
         id: 'income-protection', t: 'What if I am ill for a year? Income protection', d: 'The cover that many people have never heard of.', find: 'income protection insurance critical illness difference sick pay self employed cover how much deferred period',

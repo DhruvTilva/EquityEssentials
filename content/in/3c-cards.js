@@ -14,7 +14,7 @@ module.exports = (x) => {
           ['How to use a card well', 'Set up auto-pay for the <b>total</b> amount due, not the minimum. Then a card costs you nothing extra and helps your credit score.'],
         ],
         avoid: ['Taking cash from an ATM with a credit card. Interest usually starts on the same day.', 'Thinking “minimum due” means the bill is settled.', 'Paying one card with another.'],
-        tools: ['emi', 'percentage', 'prepay'], next: ['credit-score', 'repay-or-invest', 'monthly-budget'],
+        tools: ['card', 'emi', 'percentage'], next: ['credit-score', 'repay-or-invest', 'monthly-budget'],
       },
       {
         id: 'close-credit-card', t: 'How to close a credit card', d: 'Close it cleanly, so no fee or bad mark comes later.', find: 'cancel credit card closure annual fee rbi 7 days 500 per day cibil unused card',
@@ -26,7 +26,7 @@ module.exports = (x) => {
           ['After it is closed', 'Cut the card through the chip. After a month or two, look at your free credit report. The card should show as closed, with zero due.'],
         ],
         avoid: ['Just cutting the card. The account stays open, and the fee still comes.', 'Leaving ₹20 unpaid. Late fees grow on it.', 'Keeping a card you never use and never check.'],
-        tools: ['percentage'], next: ['credit-card-minimum-due', 'credit-score', 'complain-about-bank'], src: [['RBI, card FAQs', 'https://www.rbi.org.in/Scripts/FAQView.aspx?Id=167']],
+        tools: ['debt-order', 'percentage'], next: ['credit-card-minimum-due', 'credit-score', 'complain-about-bank'], src: [['RBI, card FAQs', 'https://www.rbi.org.in/Scripts/FAQView.aspx?Id=167']],
       },
       {
         id: 'choose-credit-card', t: 'Which credit card should you take?', d: 'Choose by how you spend, not by the free gift.', find: 'best first credit card lifetime free cashback annual fee rewards lounge beginner student',

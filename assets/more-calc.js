@@ -3,6 +3,7 @@
    Sources: US: IRS Topic 751, SSA, and each state's 2026 and 2027 rules. Canada: CRA T4127 for 2026 and 2027, provincial land title pages.
    UK: GOV.UK, Scottish Budget 2026-27, gov.wales. Australia: ATO 2026-27 and each state revenue office. */
 (function (root) {
+  const C = typeof module !== 'undefined' ? require('./calc.js') : root.Calc;
   const W = typeof module !== 'undefined' ? require('./world-calc.js') : root.World, { WORLD, bandTax, usBands, put } = W, X = Infinity, pct = (n) => n / 100;
   // '100:1 200:2 :3' means 1% up to 100, 2% up to 200 and 3% on the rest.
   const B = (s) => s.split(' ').map((p) => p.split(':')).map(([top, r]) => [top ? +top : X, +r]);
@@ -238,26 +239,7 @@
     const price = Math.max(room / side < down ? room / side : (room + one * down) / (one + side), 0), loan = Math.max(0, price - down);
     return { price, loan, pay: loan * one, side: price * side, room, byDebt: (income / 12) * 0.36 - debts < (income / 12) * 0.28 };
   }
-  function cardPayoff(balance, rate, pay) {
-    const i = rate / 1200; if (pay <= balance * i + 0.005) return null;
-    let bal = balance, months = 0, interest = 0; const points = [{ month: 0, bal }];
-    while (bal > 0.005 && months < 1200) { const add = bal * i; interest += add; bal = Math.max(0, bal + add - pay); months++; points.push({ month: months, bal }); }
-    return { months, interest, total: balance + interest, points };
-  }
-  // Both people spend the same each month. Whoever pays less for housing invests the difference.
-  function rentOrBuy({ price, down, rate, term, rent, years, grow, rentUp, earn, keep, buyCost, sellCost, canada }) {
-    const first = down + price * pct(buyCost), loan = Math.max(0, price - down), r = canada ? W.canadaRate(rate) : rate, pay = loan ? monthly(loan, r, term * 12) : 0, i = pct(earn) / 12;
-    let bal = loan, home = price, now = rent, renter = first, buyer = 0; const points = [{ year: 0, buy: price * (1 - pct(sellCost)) - bal, rent: renter }];
-    for (let y = 1; y <= years; y++) {
-      for (let m = 0; m < 12; m++) {
-        const own = (bal > 0.005 ? pay : 0) + (home * pct(keep)) / 12; renter *= 1 + i; buyer *= 1 + i;
-        if (own > now) renter += own - now; else buyer += now - own;
-        if (bal > 0.005) bal = Math.max(0, bal * (1 + r / 1200) - pay);
-      }
-      home *= 1 + pct(grow); now *= 1 + pct(rentUp); points.push({ year: y, buy: home * (1 - pct(sellCost)) - bal + buyer, rent: renter });
-    }
-    return { buy: points[years].buy, rent: renter, home, bal, pay, first, points, from: points.find((p) => p.year && p.buy > p.rent)?.year };
-  }
+  const { cardPayoff } = C, rentOrBuy = (v) => C.rentOrBuy({ ...v, rate: v.canada ? W.canadaRate(v.rate) : v.rate });
   const payRate = (amount, per, hours, weeks) => { const year = amount * { hour: hours * weeks, day: (weeks * 5), week: weeks, month: 12, year: 1 }[per]; return { year, month: year / 12, week: year / weeks, day: year / weeks / 5, hour: year / (hours * weeks) }; };
   const salesTax = (amount, rate, how) => { const before = how === 'add' ? amount : amount / (1 + pct(rate)); return { before, tax: before * pct(rate), after: before * (1 + pct(rate)) }; };
 

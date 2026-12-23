@@ -111,7 +111,7 @@ module.exports = (x) => {
           ['Mortgage insurance from the bank', 'It pays the bank, not your family, and gets smaller as you pay. Your own term policy is often better. You can say no.'],
         ],
         avoid: ['Mixing insurance and investing because someone sells it well.', 'Hiding that you smoke.'],
-        tools: ['budget'], next: ['income-protection', 'having-a-baby', 'wills-explained'], src: [['FCAC: Life insurance', 'https://www.canada.ca/en/financial-consumer-agency/services/insurance/life.html']],
+        tools: ['life-cover', 'budget'], next: ['income-protection', 'having-a-baby', 'wills-explained'], src: [['FCAC: Life insurance', 'https://www.canada.ca/en/financial-consumer-agency/services/insurance/life.html']],
       },
       {
         id: 'income-protection', t: 'What if I cannot work for a long time?', d: 'Your income is your biggest asset.', find: 'disability insurance long term own occupation self employed critical illness cost canada group benefits',

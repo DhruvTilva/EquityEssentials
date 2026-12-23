@@ -34,7 +34,7 @@ module.exports = (x) => {
           ['How to move', 'Join the new fund online and ask it to bring the old money over. Then give your employer the new details.'],
         ],
         avoid: ['Moving because of a phone call or an advert that says “check your super”. This is how many people lost their savings.', 'Changing to cash after a bad month.'],
-        tools: ['super'], next: ['super-investment-options', 'find-lost-super', 'super-switching-scam'], src: [['ATO: YourSuper comparison tool', 'https://www.ato.gov.au/calculators-and-tools/super-yoursuper-comparison-tool']],
+        tools: ['fund-fees', 'super'], next: ['super-investment-options', 'find-lost-super', 'super-switching-scam'], src: [['ATO: YourSuper comparison tool', 'https://www.ato.gov.au/calculators-and-tools/super-yoursuper-comparison-tool']],
       },
       {
         id: 'super-investment-options', t: 'Which investment option should I pick in super?', d: 'It depends on how many years you have.', find: 'super balanced growth high growth option lifecycle conservative what is balanced shares age',
@@ -78,7 +78,7 @@ module.exports = (x) => {
           ['Ill or hurt?', 'You may claim even for something that happened years ago. You do not need a lawyer to start, and a lawyer can take a large part.'],
         ],
         avoid: ['Paying for the same cover in two funds.', 'Cancelling while you have a loan or children and no other cover.'],
-        tools: [], next: ['life-insurance', 'super-death-nomination', 'income-protection'], src: [['Moneysmart: Insurance through super', M + 'how-life-insurance-works/insurance-through-super']],
+        tools: ['life-cover'], next: ['life-insurance', 'super-death-nomination', 'income-protection'], src: [['Moneysmart: Insurance through super', M + 'how-life-insurance-works/insurance-through-super']],
       },
       {
         id: 'super-death-nomination', t: 'Who gets my super when I die?', d: 'Your will may not decide it.', find: 'super beneficiary binding death benefit nomination will lapse three years partner children tax adult',

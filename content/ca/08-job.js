@@ -94,7 +94,7 @@ module.exports = (x) => {
           ['No money for it?', 'Ask for more vacation, work from home, training, or a new talk in three months.'],
         ],
         avoid: ['Saying that you need money. Talk about your work.', 'Threatening to leave if you will not.'],
-        tools: ['take-home', 'pay-rate', 'percentage'], next: ['read-pay-stub', 'workplace-pension', 'lower-my-tax'], src: [['Job Bank: Wages', 'https://www.jobbank.gc.ca/']],
+        tools: ['pay-rise', 'take-home', 'pay-rate'], next: ['read-pay-stub', 'workplace-pension', 'lower-my-tax'], src: [['Job Bank: Wages', 'https://www.jobbank.gc.ca/']],
       },
     ],
   };

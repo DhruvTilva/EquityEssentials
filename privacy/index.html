@@ -20,7 +20,7 @@
 <link rel="icon" href="../assets/icon.svg?v=3" type="image/svg+xml">
 <meta name="theme-color" content="#0b45d9">
 <link rel="preload" href="../assets/figtree.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="../assets/site.css?v=a3dddd6b">
+<link rel="stylesheet" href="../assets/site.css?v=8734b0d7">
 <script>try{const t=localStorage.getItem('ee.theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebPage","name":"Privacy policy","url":"https://dhruvtilva.github.io/EquityEssentials/privacy/","inLanguage":"en","publisher":{"@type":"Organization","@id":"https://dhruvtilva.github.io/EquityEssentials/#org","name":"Friendly Penny","url":"https://dhruvtilva.github.io/EquityEssentials/"}}</script>
 </head>
@@ -34,7 +34,19 @@
 <p class="hint">Last updated: 23 December 2026</p>
 <p class="lead">The short version: there is no account, and what you type in a calculator stays on your device unless you share it. We never sell it, because we never receive it.</p>
 <h2>What stays on your device</h2>
-<p>Your browser remembers the numbers you typed, your portfolio, your favourites, the tools you used last, your country and your light or dark setting, so they are there when you come back. This is saved in your browser only. To delete it, clear the site data for this website in your browser settings.</p>
+<p>Your browser remembers the numbers you typed, your portfolio, your favourites, the tools you used last, your country and your light or dark setting, so they are there when you come back. This is saved in your browser only. You can delete all of it here. It cannot be brought back, so copy your portfolio backup first if you need it.</p>
+<p><button class="b" id="wipe" type="button">Delete everything saved on this device</button> <span id="wiped" role="status"></span></p>
+<script>
+// Two presses, so that nothing is lost by accident. The owner's own login (ee.admin) is not visitor data and stays.
+(() => {
+  const b = document.getElementById('wipe'), out = document.getElementById('wiped'); let sure = false;
+  b.onclick = () => {
+    if (!sure) { sure = true; b.textContent = 'Press again to delete'; setTimeout(() => { if (sure) { sure = false; b.textContent = 'Delete everything saved on this device'; } }, 6000); return; }
+    sure = false; b.textContent = 'Delete everything saved on this device';
+    try { Object.keys(localStorage).filter((k) => k.startsWith('ee.') && k !== 'ee.admin').forEach((k) => localStorage.removeItem(k)); out.textContent = 'Deleted. Nothing is saved now.'; } catch { out.textContent = 'Your browser does not save anything for this site.'; }
+  };
+})();
+</script>
 <p>If you press <strong>Share</strong> on a tool, the link you get contains the numbers you typed. We do not receive them, but anyone you give the link to can see them.</p>
 <h2>Cookies and tracking</h2>
 <p>This website sets no cookies, shows no ads and does not track visitors.</p>

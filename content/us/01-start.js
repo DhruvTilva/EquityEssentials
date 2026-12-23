@@ -49,7 +49,7 @@ module.exports = (x) => {
           ['Debt under about 5%', 'Low-rate mortgages and some student loans can be paid on the normal schedule while you build savings and invest.'],
         ],
         avoid: ['Emptying your savings to clear a card, then using the card again for the next surprise.', 'Missing a minimum payment on one debt to pay more on another.'],
-        tools: ['card', 'loan', '401k'], next: ['pay-off-card-debt', '401k-match', 'emergency-fund'],
+        tools: ['net-worth', 'card', 'loan'], next: ['pay-off-card-debt', '401k-match', 'emergency-fund'],
       },
       {
         id: 'how-money-grows', t: 'What is compound interest?', d: 'Why starting early matters more than starting big.', find: 'compounding interest on interest grow start early young invest time',
@@ -72,7 +72,7 @@ module.exports = (x) => {
           ['Your own inflation', 'The number in the news is an average. If rent, child care or insurance takes most of your pay, your own costs may rise faster.'],
         ],
         avoid: ['Keeping long-term savings in a checking account.', 'Planning for retirement with today’s prices.'],
-        tools: ['inflation', 'retirement'], next: ['high-yield-savings', 'start-investing', 'how-money-grows'], src: [['Bureau of Labor Statistics', 'https://www.bls.gov/cpi/']],
+        tools: ['pay-rise', 'inflation', 'retirement'], next: ['high-yield-savings', 'start-investing', 'how-money-grows'], src: [['Bureau of Labor Statistics', 'https://www.bls.gov/cpi/']],
       },
       {
         id: 'open-bank-account', t: 'How do I open a bank account without fees?', d: 'What to bring, what to compare, and what to do if a bank says no.', find: 'checking account savings best bank no fee chexsystems second chance credit union bank on unbanked',

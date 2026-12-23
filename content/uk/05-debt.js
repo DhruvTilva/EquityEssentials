@@ -34,7 +34,7 @@ module.exports = (x) => {
           ['Should I put them all in one loan?', 'Only if the rate is lower, the total cost is lower, and you close the cards. Most people who keep the cards fill them again.'],
         ],
         avoid: ['Keeping large savings while paying 25% on a card.', 'Spreading the extra over all the cards.'],
-        tools: ['card', 'loan'], next: ['balance-transfer', 'minimum-payment', 'free-debt-help'],
+        tools: ['debt-order', 'card', 'loan'], next: ['balance-transfer', 'minimum-payment', 'free-debt-help'],
       },
       {
         id: 'breathing-space', t: 'What is Breathing Space?', d: '60 days without interest, letters or bailiffs.', find: 'debt respite scheme breathing space 60 days stop interest bailiffs mental health crisis moratorium scotland',

@@ -12,7 +12,7 @@ module.exports = (x) => ({
         ['Do you need life insurance now?', 'Usually only if someone depends on your income, such as parents, a partner or children, or if someone shares a loan with you. Health insurance matters for everyone.'],
       ],
       avoid: ['Buying an insurance policy because a relative or bank employee pushed you.', 'Taking a phone or bike loan before you have any savings.', 'Spending first and hoping something is left to save.'],
-      tools: ['salary', 'sip', 'emergency'], next: ['monthly-budget', 'emergency-fund', 'term-insurance'],
+      tools: ['pay-rise', 'salary', 'sip'], next: ['monthly-budget', 'emergency-fund', 'term-insurance'],
     },
     {
       id: 'monthly-budget', t: 'How to make a monthly budget', d: 'Split your pay into needs, wants and savings in ten minutes.', find: '50 30 20 rule spending expenses save money',
@@ -25,7 +25,7 @@ module.exports = (x) => ({
         ['How to stick to it', ['Keep savings in a different account from the one you spend from.', 'Look at your bank statement once a month, not every day.', 'Set aside money each month for yearly costs such as insurance and festivals.']],
       ],
       avoid: ['Making a budget so strict that you stop after two weeks.', 'Forgetting costs that come once a year.', 'Counting money you put on a credit card as money you have.'],
-      tools: ['percentage', 'emergency', 'goal'], next: ['emergency-fund', 'first-salary', 'credit-card-minimum-due'],
+      tools: ['budget', 'percentage', 'emergency'], next: ['emergency-fund', 'first-salary', 'credit-card-minimum-due'],
     },
     {
       id: 'emergency-fund', t: 'What is an emergency fund?', d: 'How much to keep aside, where to keep it, and when to use it.', find: 'rainy day savings job loss six months expenses',
@@ -49,7 +49,7 @@ module.exports = (x) => ({
         ['Does everything rise at the same speed?', 'No. Medical bills and education often rise faster than the general rate, so use a higher rate when you plan for them.'],
       ],
       avoid: ['Keeping all long-term savings in cash or a basic savings account.', 'Planning retirement with today’s expenses.'],
-      tools: ['inflation', 'goal', 'retirement'], next: ['compounding', 'where-to-keep-money', 'what-is-sip'],
+      tools: ['pay-rise', 'inflation', 'goal'], next: ['compounding', 'where-to-keep-money', 'what-is-sip'],
     },
     {
       id: 'compounding', t: 'How compounding works', d: 'How your money earns, and then the earnings earn too.', find: 'compound interest chakravriddhi byaj power of compounding rule of 72 double',

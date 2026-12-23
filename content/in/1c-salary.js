@@ -15,7 +15,7 @@ module.exports = (x) => {
           ['Why did my in-hand pay change?', 'Basic pay now has to be a bigger part of the total in many companies, because of the new labour codes. That can put more in your PF and a little less in your bank. Tax also changes when you get a bonus or give your proofs late.'],
         ],
         avoid: ['Planning an EMI from the CTC.', 'Ignoring a payslip because the bank message looks right.', 'Counting next year’s bonus as certain.'],
-        tools: ['salary', 'epf', 'gratuity'], next: ['what-is-pf', 'first-salary', 'old-or-new-tax-regime'],
+        tools: ['pay-rise', 'salary', 'epf'], next: ['what-is-pf', 'first-salary', 'old-or-new-tax-regime'],
       },
       {
         id: 'what-is-pf', t: 'What is PF, and how do you check your balance?', d: 'How your provident fund grows and where to see it.', find: 'epf provident fund uan balance check missed call passbook umang interest employer share',

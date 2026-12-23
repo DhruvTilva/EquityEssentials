@@ -35,7 +35,7 @@ module.exports = (x) => {
           ['Broker or bank?', 'Ask a broker: “Do you look at the whole market, and what do you charge?” Many are paid by the lender.'],
         ],
         avoid: ['Changing jobs or buying a car on credit in the middle.', 'Many full applications in one month.', 'Gambling payments on your statements.'],
-        tools: ['affordability', 'mortgage'], next: ['improve-credit-score', 'steps-to-buy', 'how-much-can-i-borrow'],
+        tools: ['net-worth', 'affordability', 'mortgage'], next: ['improve-credit-score', 'steps-to-buy', 'how-much-can-i-borrow'],
       },
       {
         id: 'fixed-or-tracker', t: 'Fixed or tracker mortgage: which is better?', d: 'Pay for calm, or take the ups and downs.', find: 'fixed rate mortgage 2 year 5 year tracker variable svr standard variable rate which deal product fee',
@@ -106,7 +106,7 @@ module.exports = (x) => {
           ['The new payment is too high', 'You can make the loan longer, which lowers the payment but adds interest. Many lenders let you go back within six months. Talk to them before you miss anything.'],
         ],
         avoid: ['Falling to the standard rate by accident. On £200,000, 2% more is about £4,000 a year.', 'Leaving before the end date without checking the early exit charge.'],
-        tools: ['mortgage'], next: ['fixed-or-tracker', 'overpay-mortgage', 'cannot-pay-mortgage'],
+        tools: ['switch-loan', 'mortgage'], next: ['fixed-or-tracker', 'overpay-mortgage', 'cannot-pay-mortgage'],
       },
       {
         id: 'overpay-mortgage', t: 'Should I overpay my mortgage or save?', d: 'Compare two rates, and keep some cash.', find: 'overpay mortgage 10% limit or invest or savings pay off early charge offset',

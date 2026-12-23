@@ -91,7 +91,7 @@
       else if (f.cols) {
         const rows = x.filter((r) => r.some((c) => c !== ''));
         v[f.k] = rows.map((r) => Object.fromEntries(f.cols.map(([k], i) => [k, k === 'date' ? r[i] : num(r[i])])));
-        if (!rows.length || v[f.k].some((r) => Object.values(r).some((c) => (typeof c === 'number' ? !(c > 0) : !Date.parse(c))))) return bad(f.k, `Fill in every line under “${name}”, or remove the empty one.`);
+        if (!rows.length || v[f.k].some((r) => f.cols.some(([k,, o]) => (typeof r[k] === 'number' ? !(o?.zero ? r[k] >= 0 : r[k] > 0) : !Date.parse(r[k]))))) return bad(f.k, `Fill in every line under “${name}”, or remove the empty one.`);
       } else {
         const n = num(x);
         if (f.opt && x === '') { v[f.k] = 0; continue; }
@@ -124,7 +124,7 @@
   // Draws one calculator's form and live result.
   function mountTool(t, formEl, outEl) {
     const state = saved(t), sent = unpack(t, location.hash.slice(1)); let pin = null;
-    if (sent) { Object.assign(state, defaults(t), sent); history.replaceState(null, '', location.pathname + location.search); toast('These are the numbers someone shared with you'); }
+    if (sent) { const mine = location.hash.startsWith('#from=search&'); Object.assign(state, defaults(t), sent); history.replaceState(null, '', location.pathname + location.search); toast(mine ? 'Filled in from your search' : 'These are the numbers someone shared with you'); }
     const shown = (f, x) => (f.opts ? f.opts[x] : f.u === Y ? F.inr(+x) : f.u === '%' ? F.pct(+x) : f.u ? `${x} ${f.u}` : x);
     // The answer you kept, next to the one on the screen now.
     const versus = () => {
@@ -135,7 +135,7 @@
     };
     const field = (f) => {
       const id = `${t.id}-${f.k}`, name = f.lk && t.labelBy ? f.lk[state[t.labelBy]] : f.l;
-      if (f.cols) return `<div><span class="lab">${esc(f.l)}</span><div class="lines"><div class="soft hint" aria-hidden="true">${f.cols.map(([, l]) => `<span>${esc(l)}</span>`).join('')}</div>${state[f.k].map((r, i) => `<div>${f.cols.map(([k, l], j) => `<input id="${id}-${i}-${k}" data-k="${f.k}" data-i="${i}" data-j="${j}" type="${k === 'date' ? 'date' : 'number'}" step="any" inputmode="decimal" placeholder="${esc(l)}" aria-label="${esc(l)}, line ${i + 1}" value="${esc(r[j])}">`).join('')}<button class="x" type="button" data-del="${i}" data-k="${f.k}" aria-label="Remove line ${i + 1}"${state[f.k].length < 2 ? ' hidden' : ''}>×</button></div>`).join('')}</div><button class="b" type="button" data-more="${f.k}" style="margin-top:10px">Add a line</button></div>`;
+      if (f.cols) return `<div><span class="lab">${esc(f.l)}</span><div class="lines n${f.cols.length}"><div class="soft hint" aria-hidden="true">${f.cols.map(([, l]) => `<span>${esc(l)}</span>`).join('')}</div>${state[f.k].map((r, i) => `<div>${f.cols.map(([k, l], j) => `<input id="${id}-${i}-${k}" data-k="${f.k}" data-i="${i}" data-j="${j}" type="${k === 'date' ? 'date' : 'number'}" step="any" inputmode="decimal" placeholder="${esc(l)}" aria-label="${esc(l)}, line ${i + 1}" value="${esc(r[j])}">`).join('')}<button class="x" type="button" data-del="${i}" data-k="${f.k}" aria-label="Remove line ${i + 1}"${state[f.k].length < 2 ? ' hidden' : ''}>×</button></div>`).join('')}</div><button class="b" type="button" data-more="${f.k}" style="margin-top:10px">Add a line</button></div>`;
       if (f.opts) return `<div><label for="${id}">${esc(f.l)}</label><select id="${id}" data-k="${f.k}">${Object.entries(f.opts).map(([k, l]) => `<option value="${k}"${String(state[f.k]) === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select></div>`;
       if (f.type === 'date') return `<div><label for="${id}">${esc(f.l)}</label><input type="date" id="${id}" data-k="${f.k}" value="${esc(state[f.k])}"></div>`;
       return `<div><label for="${id}">${esc(name)}${f.opt ? ' <span class="soft">(optional)</span>' : ''}</label><div class="in${f.u === Y ? ' pre' : ''}"><input type="number" step="any" inputmode="decimal" id="${id}" data-k="${f.k}" value="${esc(state[f.k])}">${f.u ? `<i>${f.u}</i>` : ''}</div><div class="hint">${esc(f.help || readable(f, state[f.k]))}</div></div>`;
@@ -170,7 +170,7 @@
     };
     formEl.onclick = (e) => {
       const more = e.target.dataset.more, del = e.target.dataset.del;
-      if (more) { state[more].push(['', '']); fields(); $$(`[data-k="${more}"][data-j="0"]`, formEl).at(-1).focus(); }
+      if (more) { state[more].push(t.f.find((f) => f.k === more).cols.map(() => '')); fields(); $$(`[data-k="${more}"][data-j="0"]`, formEl).at(-1).focus(); }
       else if (del) { state[e.target.dataset.k].splice(+del, 1); fields(); $('input', formEl).focus(); } else return;
       keep(t, state); update();
     };
@@ -194,23 +194,15 @@
   }
 
   /* ---------- home and search ---------- */
-  const LEARN = window.EE_LEARN || [];
-  const EXTRA = { brokerage: 'zerodha groww charges stt gst', 'capital-gains': 'ltcg stcg income tax', goal: 'child education house', retirement: 'fire pension', 'option-price': 'delta theta vega black scholes', 'option-payoff': 'call put f&o', emi: 'home car loan', lumpsum: 'fd fixed deposit mutual fund', ratios: 'pe pb roe valuation', 'position-size': 'risk reward stop loss', portfolio: 'holdings profit loss tracker', actions: 'dividend bonus split buyback rights', results: 'quarterly earnings profit q3', insider: 'promoter sebi pit', watchlist: 'asm gsm surveillance', holidays: 'closed open today timing trading hours', 'step-up-sip': 'top up increase', 'fd-or-fund': 'fixed deposit versus tax', reinvest: 'drip', transfer: 'remittance currency exchange wire', mortgage: 'home loan house', loan: 'car loan personal loan', ...CO.terms };
-  const INDEX = [
-    ...TOOLS.map((t) => ({ id: t.id, n: t.name, d: t.q })),
-    { id: 'portfolio', n: 'Portfolio tracker', d: 'See all your holdings, profit and risk together.' }, ...(IN ? [{ id: 'actions', n: 'Dividends, bonuses, splits', d: 'Upcoming and past dividends, bonuses, splits, rights and buybacks.' }] : []),
-    ...OTHER.filter(([id]) => ['results', 'insider', 'watchlist', 'holidays'].includes(id)).map(([id, n, d]) => ({ id, n, d })),
-    ...PAGES.map(([id, n, d]) => ({ id, n, d })), ...T.glossary.map(([n, d, id]) => ({ id: id || 'glossary', n, d, w: 1 })),
-    ...LEARN.map(([id, n, d, f]) => ({ id: V.OWN + id, n, d: d, f })),
-  ];
-  const search = (q) => {
-    const all = q.toLowerCase().trim().replace(/\s*calculator$/, '');
-    const ws = q.toLowerCase().split(/[^a-z0-9&/%]+/).filter((w) => w.length > 1 && !['the', 'is', 'my', 'to', 'of', 'in', 'how', 'what', 'do', 'should', 'on', 'for', 'and', 'calculator'].includes(w));
-    if (!ws.length) return [];
-    // “texas” or “paycheck in texas” opens that state's own page.
-    const said = ` ${all.replace(/\./g, '').replace('washington dc', 'washington, d.c.')} `, there = Object.values(V.states || {}).filter((t) => said.includes(` ${t.state.toLowerCase()} `) || (all.length > 2 && t.state.toLowerCase().startsWith(all))).filter((t, i, l) => !l.some((o) => o !== t && said.includes(` ${o.state.toLowerCase()} `) && o.state.length > t.state.length)).slice(0, 3).map((t) => ({ id: t.id, n: t.name, d: t.d }));
-    return [...there, ...INDEX.map((e) => ({ e, s: ws.reduce((s, w) => s + (e.n.toLowerCase().includes(w) ? 5 : 0) + ((e.d + ' ' + (e.w ? '' : e.f || EXTRA[e.id] || '')).toLowerCase().includes(w) ? 2 : 0), 0) + (all.length > 2 && !e.w && ` ${e.n} ${EXTRA[e.id] || ''}`.toLowerCase().includes(' ' + all) ? (e.f ? 9 : 20) : 0) - (e.w || 0) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).map((r) => r.e).filter((e, i, l) => e.id === 'glossary' || l.findIndex((x) => x.id === e.id) === i)].slice(0, 7);
-  };
+  const { find } = window.EE.find;
+  // The answer to a question with numbers, such as “50 lakh home loan for 20 years”: worked out by the same calculator.
+  function answer(a) {
+    if (!a) return '';
+    const t = TOOLS.find((x) => x.id === a.id) || V.states?.[a.id]; if (!t) return '';
+    const state = { ...defaults(t), ...a.put }, p = parse(t, state), r = p.v && t.run(p.v); if (!r || r.err || (r.main[2] !== 'x' && !Number.isFinite(r.main[1]))) return '';
+    const used = t.f.filter((f) => f.k in a.put || (f.u === '%' && !f.more) || (f.u === 'years' && !f.more)).filter((f) => !f.opts).map((f) => `${f.lk && t.labelBy ? f.lk[state[t.labelBy]] : f.l}: ${f.u === Y ? F.inr(+state[f.k]) : f.u === '%' ? F.num(+state[f.k]) + '%' : `${F.num(+state[f.k])}${f.u ? ' ' + f.u : ''}`}`);
+    return `<a class="ans" href="${V.url(t.id)}#from=search&${pack(t, state)}"><span>${esc(t.name)}: ${esc(r.main[0].charAt(0).toLowerCase() + r.main[0].slice(1))}</span><b>${esc(F[r.main[2]](r.main[1]))}</b><span>${esc(used.join(' · '))}. Open to change the numbers.</span></a>`;
+  }
   let cat = 'all';
   /* ---------- countries ---------- */
   const chosen = () => { try { return localStorage.getItem('ee.country'); } catch { return null; } };
@@ -246,10 +238,14 @@
     show();
     const q = $('#q'), hits = $('#hits');
     q.oninput = () => {
-      const r = search(q.value);
-      hits.innerHTML = r.map((e) => `<a href="${V.url(e.id)}">${esc(e.n)}<span>${esc(e.d)}</span></a>`).join('') || (q.value.trim().length > 1 ? '<p>Nothing found. Try one word, such as “dividend” or “loan”.</p>' : '');
+      const { ask, list: r } = find(q.value);
+      const ans = answer(ask); hits.innerHTML = ans + (ans ? r.slice(1) : r).map((e) => `<a href="${V.url(e.id)}">${esc(e.n)}<span>${esc(e.d)}</span></a>`).join('') || (q.value.trim().length > 1 ? '<p>Nothing found. Try one word, such as “loan” or “tax”.</p>' : '');
     };
-    q.onkeydown = (e) => { if (e.key === 'Enter') { const a = $('a', hits); if (a) a.click(); } if (e.key === 'Escape') { q.value = ''; hits.innerHTML = ''; } };
+    q.onkeydown = (e) => { if (e.key === 'Enter') { const a = $('a', hits); if (a) a.click(); } if (e.key === 'Escape') { q.value = ''; hits.innerHTML = ''; } if (e.key === 'ArrowDown') { const a = $('a', hits); if (a) { e.preventDefault(); a.focus(); } } };
+    hits.onkeydown = (e) => {
+      const l = $$('a', hits), i = l.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); l[Math.min(i + 1, l.length - 1)].focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); (l[i - 1] || q).focus(); } else if (e.key === 'Escape') { q.value = ''; hits.innerHTML = ''; q.focus(); }
+    };
   }
 
   /* ---------- portfolio ---------- */

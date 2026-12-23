@@ -23,7 +23,7 @@ module.exports = (x) => {
           ['One is enough', 'A single all-in-one fund already holds Canada, the US and the rest of the world.'],
         ],
         avoid: ['Owning six funds that hold the same companies.', 'Choosing last year’s winner.'],
-        tools: ['sip', 'percentage'], next: ['investment-fees', 'start-investing', 'financial-advisor'],
+        tools: ['fund-fees', 'sip', 'percentage'], next: ['investment-fees', 'start-investing', 'financial-advisor'],
       },
       {
         id: 'investment-fees', t: 'Why do investment fees matter so much?', d: '2% sounds small. It is not.', find: 'mer management expense ratio high fees canada mutual funds 2% cost over 25 years total cost reporting statement',
@@ -34,7 +34,7 @@ module.exports = (x) => {
           ['Ask one question', '“What do I get for this fee?” If you never talk to an advisor, you may be paying for nothing.'],
         ],
         avoid: ['Selling in a hurry outside a TFSA or RRSP. You may have to pay tax.', 'Old funds with an exit fee. Ask for the date when it ends.'],
-        tools: ['sip', 'percentage'], next: ['choose-funds', 'financial-advisor', 'move-investments'], src: [['GetSmarterAboutMoney: Fees', 'https://www.getsmarteraboutmoney.ca/']],
+        tools: ['fund-fees', 'sip', 'percentage'], next: ['choose-funds', 'financial-advisor', 'move-investments'], src: [['GetSmarterAboutMoney: Fees', 'https://www.getsmarteraboutmoney.ca/']],
       },
       {
         id: 'market-falls', t: 'The market is falling. Should I sell?', d: 'Usually, do nothing.', find: 'stock market crash what to do sell now tsx down lost money tfsa recession panic',

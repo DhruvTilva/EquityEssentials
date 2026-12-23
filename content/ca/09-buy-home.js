@@ -115,7 +115,7 @@ module.exports = (x) => {
           ['What does moving cost?', 'Often a few hundred dollars. The new lender may pay it.'],
         ],
         avoid: ['Signing the first letter. It is often not their best rate.', 'Missing the date. You may be moved to an expensive open mortgage.'],
-        tools: ['mortgage', 'budget'], next: ['fixed-or-variable', 'job-lost-mortgage', 'pay-mortgage-faster'], src: [['FCAC: Renewing your mortgage', F + 'renew-mortgage.html']],
+        tools: ['switch-loan', 'mortgage', 'budget'], next: ['fixed-or-variable', 'job-lost-mortgage', 'pay-mortgage-faster'], src: [['FCAC: Renewing your mortgage', F + 'renew-mortgage.html']],
       },
       {
         id: 'mortgage-penalty', t: 'What does it cost to break my mortgage?', d: 'From a few thousand to very much.', find: 'mortgage prepayment penalty ird three months interest calculator break early sell house porting',
@@ -126,7 +126,7 @@ module.exports = (x) => {
           ['Ask for it in writing', 'Banks must tell you how they work it out. Most have a calculator on their website.'],
         ],
         avoid: ['Breaking it for a slightly lower rate without doing the sum.', 'Forgetting that you may have to give back a cash-back bonus.'],
-        tools: ['mortgage', 'percentage'], next: ['mortgage-renewal', 'pay-mortgage-faster', 'fixed-or-variable'], src: [['FCAC: Prepayment penalties', F + 'reduce-prepayment-penalties.html']],
+        tools: ['switch-loan', 'mortgage', 'percentage'], next: ['mortgage-renewal', 'pay-mortgage-faster', 'fixed-or-variable'], src: [['FCAC: Prepayment penalties', F + 'reduce-prepayment-penalties.html']],
       },
       {
         id: 'pay-mortgage-faster', t: 'Is it worth paying my mortgage faster?', d: 'Small extras, large savings.', find: 'pay off mortgage early lump sum prepayment privilege 10% 15% 20% extra payment or invest tfsa',

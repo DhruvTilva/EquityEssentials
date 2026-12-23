@@ -2,7 +2,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
 const fs = require('node:fs'), vm = require('node:vm');
-const load = (set) => { const p = vm.createContext({ console }); p.window = p; for (const f of ['rates-set.js', 'world-live.js', 'world-calc.js', 'more-calc.js']) { vm.runInContext(fs.readFileSync(`${__dirname}/../assets/${f}`, 'utf8'), p); if (f === 'rates-set.js' && set) p.RATES_SET = set; } return p; };
+const load = (set) => { const p = vm.createContext({ console }); p.window = p; for (const f of ['rates-set.js', 'calc.js', 'world-live.js', 'world-calc.js', 'more-calc.js']) { vm.runInContext(fs.readFileSync(`${__dirname}/../assets/${f}`, 'utf8'), p); if (f === 'rates-set.js' && set) p.RATES_SET = set; } return p; };
 
 test('saved values give sensible pay and home taxes', () => {
   const { More: M, World: W } = load(), R = W.WORLD, bands = (b) => { assert.equal(b.at(-1)[0], Infinity); assert.ok(b.every(([t], i) => !i || t > b[i - 1][0])); };

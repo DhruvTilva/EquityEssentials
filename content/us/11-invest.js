@@ -24,7 +24,7 @@ module.exports = (x) => {
           ['What is an expense ratio?', 'The yearly fee, taken quietly from the fund. Look for under 0.10% on a simple index fund.'],
         ],
         avoid: ['Buying five funds that all hold the same big companies.', 'Paying 1% or more for a fund that just follows the market.', 'Funds that promise double the daily move.'],
-        tools: ['sip', 'lumpsum'], next: ['start-investing', 'target-date-funds', 'market-falls'], src: [['SEC: Index funds', 'https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-4']],
+        tools: ['fund-fees', 'sip', 'lumpsum'], next: ['start-investing', 'target-date-funds', 'market-falls'], src: [['SEC: Index funds', 'https://www.investor.gov/introduction-investing/investing-basics/investment-products/mutual-funds-and-exchange-traded-4']],
       },
       {
         id: 'roth-or-traditional', t: 'Roth or traditional: which should I choose?', d: 'Pay tax now, or pay it later.', find: 'roth ira traditional ira 401k difference income limit contribution limit backdoor which is better',
@@ -59,7 +59,7 @@ module.exports = (x) => {
           ['Check the fee', 'Two funds with the same year can cost 0.10% or 0.70%. If yours is expensive, a simple index fund in the same plan may be better.'],
         ],
         avoid: ['Holding it together with five other funds. That undoes its balance.', 'Thinking it cannot fall. It can, even near your retirement year.'],
-        tools: ['401k', 'retirement'], next: ['index-funds', '401k-match', 'retirement-goal'],
+        tools: ['fund-fees', '401k', 'retirement'], next: ['index-funds', '401k-match', 'retirement-goal'],
       },
       {
         id: 'market-falls', t: 'Should I sell when the stock market falls?', d: 'A fall is normal. Selling turns it into a loss.', find: 'stock market crash down recession sell panic buy the dip lose money portfolio down',

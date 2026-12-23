@@ -7,6 +7,31 @@ module.exports = (x) => {
       ['Should I buy more when a share falls?', 'Only if you would buy the company today for the first time. A lower average price does not make the company better, and you put more money into one share.'],
       ['Does the average price include charges?', 'Not here. Your broker may add buying charges, so its average can be a little higher.'],
     ],
+    'debt-order': [
+      ['Is it better to pay the smallest debt or the highest interest first?', 'The highest interest rate first costs you the least money. The smallest debt first gives you a quick success, which helps some people to keep going. Both work if you stick to the plan.'],
+      ['Should I save or pay off debt first?', 'Keep a small amount for emergencies first, so that a surprise bill does not go on a card. Then put extra money on any debt with a high interest rate, because few investments earn as much as a card costs.'],
+      ['What if I cannot pay even the minimum?', 'Call the lender before you miss a payment and ask for a lower rate, a break or a longer plan. Do not take a new expensive loan to pay the old one.'],
+    ],
+    'net-worth': [
+      ['What is a good net worth for my age?', 'There is no right number, because pay, home prices and family costs differ so much. Compare yourself with last year instead. If the number goes up, you are doing well.'],
+      ['Do I count my home?', 'Yes, at the price you could sell it for today, with the loan taken off. But you live in it, so also look at your net worth without the home.'],
+      ['Can net worth be negative?', 'Yes. It means that you owe more than you own. It is common after studying or after a big loan, and it improves as you repay.'],
+    ],
+    'pay-rise': [
+      ['How do I work out my increase in percent?', `Take the new pay minus the old pay, divide it by the old pay, and multiply by 100. For example, from ${m(50000)} to ${m(54000)} is 8%.`],
+      ['What is a real increase?', 'It is the increase after price rise is taken off. If your pay goes up by the same percent as prices, you can only buy the same things as before.'],
+      ['Will I get all of the extra pay?', 'No. Tax and other cuts take a part of it. A higher tax rate applies only to the part of your pay above that limit, so an increase almost never leaves you with less.'],
+    ],
+    'fund-fees': [
+      ['Why does a small fee matter so much?', 'It is taken every year from all of your money, not only from the profit. The money it takes can no longer grow, so the gap gets wider each year.'],
+      ['Does a higher fee mean a better fund?', 'No. A high fee is certain, but a better result is not. Compare funds of the same kind, and let the fee help you decide between them.'],
+      ['Do I get a bill for the fee?', 'No. It is taken inside the fund, before you see the price, so many people never notice it.'],
+    ],
+    'life-cover': [
+      ['Do I need life insurance if I am single?', 'Often not. It is for people who depend on your pay, such as a partner, children or parents. You may still want enough to clear a loan that someone signed with you.'],
+      ['How long should the cover last?', 'Until your children can support themselves and your loans are paid. After that, your savings can do the job.'],
+      ['Is ten times my salary enough?', 'It is a quick guess that ignores your loans, your savings and how many years your family needs. Adding up the real needs, as here, gives a better number.'],
+    ],
     portfolio: [
       ['Can anyone see the shares I enter?', 'No. Your list is saved only in this browser, on this device. We never receive it. If you clear your browser data, the list is deleted, so keep a copy with the backup button.'],
       ['Are the prices live?', 'No. You type the price that you see in your broker’s app. This keeps the tracker free and private.'],

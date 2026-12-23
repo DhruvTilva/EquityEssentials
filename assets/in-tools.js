@@ -1,6 +1,8 @@
 /* India only: savings schemes, tax, salary, loan and trading-loan tools. The maths and rates are in in-calc.js. */
 (function () {
-  const C = window.Calc, I = window.InCalc, R = C.RATES, { F, words, months, add, H, CO, CATS } = window.EE, { money, perc, whole, years, pick, growth, balance } = H;
+  const C = window.Calc, I = window.InCalc, R = C.RATES, { F, words, months, add, H, CO, CATS } = window.EE, { money, perc, whole, years, pick, growth, balance, plural } = H;
+  // The tax year that the rates belong to: April to March.
+  const [mon, yr] = R.asOf.split(' '), y0 = +yr - (['January', 'February', 'March'].includes(mon) ? 1 : 0), YEAR = `${y0}-${String(y0 + 1).slice(2)}`;
   const P = R.post, E = R.epf, T = R.tax, YESNO = { yes: 'Yes', no: 'No' }, span = (m) => months(m) || 'less than a month';
   // Two new groups, placed before F&O and loans.
   const { options, daily } = CATS; delete CATS.options; delete CATS.daily;
@@ -18,7 +20,7 @@
         const n = 58 - v.age, e = I.epf({ ...v, years: n });
         return {
           main: ['At age 58', e.value, 'inr'], rows: [['You put in', e.mine, 'inr'], ['Employer puts in', e.boss, 'inr'], ['Interest', e.interest, 'inr'], ['Employer also pays into your pension (EPS)', e.eps, 'inr']],
-          say: `You and your employer add ${words(e.mine + e.boss)} over ${n} years, and interest adds ${words(e.interest)}. The pension part is separate and is paid to you monthly after 58.`, chart: growth(e.points),
+          say: `You and your employer add ${words(e.mine + e.boss)} over ${plural(n, 'year')}, and interest adds ${words(e.interest)}. The pension part is separate and is paid to you monthly after 58.`, chart: growth(e.points),
         };
       },
       about: `EPF is a retirement account for salaried people. You put in ${E.share}% of your basic pay every month and your employer puts in the same. A part of the employer’s share goes to your pension.`,
@@ -133,7 +135,7 @@
       run(v) {
         const t = I.compareTax({ ...v, salaried: v.salaried === 'yes' }), best = Math.min(t.now.total, t.was.total), gap = Math.abs(t.now.total - t.was.total), isNew = t.now.total <= t.was.total;
         return {
-          main: ['Tax to pay', best, 'inr'], rows: [['New regime', t.now.total, 'inr'], ['Old regime', t.was.total, 'inr'], ['Taxed income, new regime', t.taxableNew, 'inr'], ['Taxed income, old regime', t.taxableOld, 'inr'], ['Tax per month', best / 12, 'inr']],
+          main: [`Tax to pay, ${YEAR}`, best, 'inr'], rows: [['New regime', t.now.total, 'inr'], ['Old regime', t.was.total, 'inr'], ['Taxed income, new regime', t.taxableNew, 'inr'], ['Taxed income, old regime', t.taxableOld, 'inr'], ['Tax per month', best / 12, 'inr']],
           say: gap < 1 ? (best ? 'Both regimes cost you the same.' : 'You pay no tax in either regime.') : `The ${isNew ? 'new' : 'old'} regime is better for you and saves ${F.inr(gap)}.${isNew && t.now.total > 0 ? ` The old one wins only if your deductions are above about ${words(Math.ceil(t.needed / 1000) * 1000)}.` : ''}`,
         };
       },
@@ -146,17 +148,18 @@
       id: 'salary', cat: 'tax', name: 'In-hand salary', d: 'Turn your CTC into monthly take-home pay.',
       icon: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.500" cy="14.500" r="1.300"/>',
       q: 'What will I get in my bank account every month?',
-      f: [money('ctc', 'Your yearly CTC', 1200000), perc('basic', 'Basic pay, part of CTC', 50, { max: 100 }), pick('pf', 'PF is cut on', { full: 'Full basic pay', limit: `Up to ${F.inr(E.limit)} a month`, none: 'No PF' }), pick('grat', 'Is gratuity part of your CTC?', YESNO), pick('regime', 'Tax regime', { new: 'New', old: 'Old' }), money('pt', 'Professional tax, per year', 2400, { zero: true, max: 2500 })],
+      f: [money('ctc', 'Your yearly CTC', 1200000), perc('basic', 'Basic pay, part of CTC', 50, { max: 100 }), pick('pf', 'PF is cut on', { full: 'Full basic pay', limit: `Up to ${F.inr(E.limit)} a month`, none: 'No PF' }), pick('grat', 'Is gratuity part of your CTC?', YESNO), pick('regime', 'Tax regime', { new: 'New', old: 'Old' }), money('bonus', 'Bonus or variable pay inside your CTC, per year', 0, { zero: true }), money('cuts', 'Other cuts from your pay, per year', 0, { zero: true, help: 'For example, health insurance or a company loan.' }), money('pt', 'Professional tax, per year', 2400, { zero: true, max: 2500 })],
       run(v) {
         const s = I.salary({ ...v, grat: v.grat === 'yes' });
+        if (s.monthly <= 0 || v.bonus >= s.gross) return { err: 'The cuts and the bonus are bigger than the pay. Check these numbers.' };
         return {
-          main: ['You get every month', s.net / 12, 'inr'], rows: [['Income tax, per year', s.tax, 'inr'], ['Your PF, per year', s.pf, 'inr'], ['Employer’s PF, per year', s.pf, 'inr'], ...(s.gratuity ? [['Gratuity, per year', s.gratuity, 'inr']] : []), ['Professional tax, per year', v.pt, 'inr'], ['Take-home pay, per year', s.net, 'inr']],
+          main: ['You get every month', s.monthly, 'inr'], rows: [...(v.bonus ? [['Bonus after tax, once a year', s.bonus, 'inr']] : []), ['Income tax, per year', s.tax, 'inr'], ['Your PF, per year', s.pf, 'inr'], ['Employer’s PF, per year', s.pf, 'inr'], ...(s.gratuity ? [['Gratuity, per year', s.gratuity, 'inr']] : []), ['Professional tax, per year', v.pt, 'inr'], ...(v.cuts ? [['Other cuts, per year', v.cuts, 'inr']] : []), ['Take-home pay, per year', s.net, 'inr']],
           say: `You take home ${F.pct((s.net / v.ctc) * 100)} of your CTC.${s.pf ? ` Another ${words(s.pf * 2)} a year goes into your PF, which is still your money.` : ''}`,
         };
       },
       about: 'CTC is what a company spends on you in a year. It includes PF and often gratuity, which do not reach your bank account each month. This shows the pay that does.',
       how: `In-hand pay = CTC − employer’s PF − gratuity − your PF − professional tax − income tax. PF is ${R.epf.share}% from you and ${R.epf.share}% from your employer.`,
-      watch: 'A yearly bonus inside your CTC is not paid every month, so take it out of the CTC first. In the old regime this counts only PF as a deduction. Use the income tax calculator to add others.',
+      watch: 'A yearly bonus inside your CTC is not paid every month. Add it under “More options”, or your monthly pay will look too high. In the old regime this counts only PF as a deduction. Use the income tax calculator to add others.',
       rel: ['income-tax', 'epf', 'hra'],
     },
     {
@@ -362,7 +365,7 @@
       rel: ['mtf', 'position-size', 'brokerage'],
     },
   ], {
-    epf: ['on', 'rise', 'rate'], nps: ['saved', 'ann', 'ar'], fd: ['tax'], ssy: ['r'], 'post-office': ['who', 'r'], 'income-tax': ['age'], salary: ['grat', 'regime', 'pt'], gratuity: ['months', 'covered'], leave: ['used'], 'advance-tax': ['old'], tds: ['pan'],
+    epf: ['on', 'rise', 'rate'], nps: ['saved', 'ann', 'ar'], fd: ['tax'], ssy: ['r'], 'post-office': ['who', 'r'], 'income-tax': ['age'], salary: ['grat', 'regime', 'bonus', 'cuts', 'pt'], gratuity: ['months', 'covered'], leave: ['used'], 'advance-tax': ['old'], tds: ['pan'],
     fire: ['r', 'inf', 'take'], prepay: ['once'], 'loan-limit': ['share'], mtf: ['brokerPct', 'brokerCap'],
   });
   window.EE.TOOLS.find((t) => t.id === 'ppf').cat = 'save';

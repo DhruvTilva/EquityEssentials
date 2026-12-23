@@ -45,7 +45,7 @@ module.exports = (x) => {
           ['Make it easy', 'Cancel each card when it is clear. Send the same amount to the next one.'],
         ],
         avoid: ['Saving at 4% while a card costs 20%.', 'Going on using the card that you are paying off.'],
-        tools: ['card', 'budget'], next: ['balance-transfer', 'debt-consolidation', 'credit-card-interest'], src: [['Moneysmart: Pay off your credit card', M + 'credit-cards/pay-off-your-credit-card']],
+        tools: ['debt-order', 'card', 'budget'], next: ['balance-transfer', 'debt-consolidation', 'credit-card-interest'], src: [['Moneysmart: Pay off your credit card', M + 'credit-cards/pay-off-your-credit-card']],
       },
       {
         id: 'debt-consolidation', t: 'Should I put all my debts into one loan?', d: 'It helps only if the total cost falls.', find: 'debt consolidation loan refinance into mortgage one payment good or bad',
@@ -56,7 +56,7 @@ module.exports = (x) => {
           ['Before you sign', 'Add up all the fees, old and new. Ask a [[/free-debt-help|free counsellor]] to look at it.'],
         ],
         avoid: ['Using the cards again.', 'Companies that promise to “wipe” debt.'],
-        tools: ['loan', 'card'], next: ['pay-off-cards', 'refinance-home-loan', 'debt-agreement'], src: [['Moneysmart: Consolidating and refinancing debts', M + 'managing-debt/debt-consolidation-and-refinancing']],
+        tools: ['debt-order', 'loan', 'card'], next: ['pay-off-cards', 'refinance-home-loan', 'debt-agreement'], src: [['Moneysmart: Consolidating and refinancing debts', M + 'managing-debt/debt-consolidation-and-refinancing']],
       },
       {
         id: 'debt-collectors', t: 'A debt collector is calling. What are my rights?', d: 'Ask for proof before you pay.', find: 'debt collector harassment calls rights contact hours old debt six years statute barred proof letter',

@@ -23,7 +23,7 @@ module.exports = (x) => {
           ['It can still fall', 'If the whole market falls 30%, a wide ETF falls about 30% too.'],
         ],
         avoid: ['ETFs with “geared” or “inverse” in the name when you are new.', 'Owning ten ETFs. One to three is enough for most people.'],
-        tools: ['sip'], next: ['start-investing', 'choose-broker', 'market-falls'], src: [['Moneysmart: Exchange traded funds', M + 'managed-funds-and-etfs/exchange-traded-funds-etfs']],
+        tools: ['fund-fees', 'sip'], next: ['start-investing', 'choose-broker', 'market-falls'], src: [['Moneysmart: Exchange traded funds', M + 'managed-funds-and-etfs/exchange-traded-funds-etfs']],
       },
       {
         id: 'choose-broker', t: 'How do I choose a share trading app?', d: 'Ask who really holds your shares.', find: 'best broker australia chess sponsored hin custodian brokerage fee commsec selfwealth stake compare minimum 500',

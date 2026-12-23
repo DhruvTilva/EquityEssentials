@@ -37,7 +37,7 @@ module.exports = (x) => ({
         ['Who is it for?', 'It suits people who want shares for the long term but do not want to study companies or managers. It still falls when the market falls.'],
       ],
       avoid: ['Expecting it to beat the market. It is built to match it.', 'Buying five index funds that all copy the same list.', 'Choosing one without comparing its cost.'],
-      tools: ['sip', 'lumpsum', 'cagr'], next: ['direct-or-regular', 'spread-your-money', 'mutual-fund'], src: [['NSE Indices', 'https://www.niftyindices.com/']],
+      tools: ['fund-fees', 'sip', 'lumpsum'], next: ['direct-or-regular', 'spread-your-money', 'mutual-fund'], src: [['NSE Indices', 'https://www.niftyindices.com/']],
     },
     {
       id: 'direct-or-regular', t: 'Direct or regular mutual fund plan?', d: 'The same fund at two prices, and what the gap costs you.', find: 'direct plan regular plan commission expense ratio distributor switch',
@@ -49,7 +49,7 @@ module.exports = (x) => ({
         ['Can I change to direct?', 'Yes, but it counts as selling the old plan and buying the new one. You may have to pay tax on the profit or an exit charge, so check first. An easy way is to start new SIPs in the direct plan and leave the old money for now.'],
       ],
       avoid: ['Switching everything in one day without checking tax.', 'Thinking the direct plan is a different or riskier fund.', 'Choosing direct and then never reviewing your funds.'],
-      tools: ['sip', 'capital-gains', 'lumpsum'], next: ['index-fund', 'mutual-fund', 'what-is-sip'], src: [['AMFI, mutual fund association', 'https://www.amfiindia.com/']],
+      tools: ['fund-fees', 'sip', 'capital-gains'], next: ['index-fund', 'mutual-fund', 'what-is-sip'], src: [['AMFI, mutual fund association', 'https://www.amfiindia.com/']],
     },
     {
       id: 'types-of-mutual-funds', t: 'Which type of mutual fund is right for you?', d: 'Match the fund to the year you need the money.', find: 'large cap mid cap small cap flexi cap hybrid liquid fund category best mutual fund for beginners choose',
@@ -127,7 +127,7 @@ module.exports = (x) => ({
         ['The easy way', 'You do not have to sell at once. Stop the SIP in the old fund, start it in the new one, and move the old money when the fee and the tax are lower.'],
       ],
       avoid: ['Changing funds every year to follow the winner.', 'Judging a fund after six months.', 'Selling when the whole market is down.'],
-      tools: ['capital-gains', 'xirr', 'cagr'], next: ['direct-or-regular', 'withdraw-mutual-fund', 'market-falls'],
+      tools: ['fund-fees', 'capital-gains', 'xirr'], next: ['direct-or-regular', 'withdraw-mutual-fund', 'market-falls'],
     },
   ],
 });
