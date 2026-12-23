@@ -88,6 +88,7 @@ dt{color:var(--soft)}dd{margin:0;font-weight:600;text-align:right;font-variant-n
 .tip{position:absolute;top:26px;pointer-events:none;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:14px;white-space:nowrap;box-shadow:0 4px 14px #0003}
 .tip b{font-size:16px}
 details{margin-top:16px}summary{cursor:pointer;font-weight:600;padding-block:10px}
+.quick{margin-top:36px;max-width:860px}.quick table{margin:12px 0 8px}@media(max-width:560px){.quick th,.quick td{font-size:14px;padding-inline:5px}.quick th:first-child,.quick td:first-child{padding-left:0}.quick th:last-child,.quick td:last-child{padding-right:0}}
 .notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:24px 56px;margin-top:36px}.notes h2{margin-bottom:6px}
 /* tables */
 .scroll{overflow-x:auto}

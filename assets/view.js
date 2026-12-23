@@ -88,7 +88,7 @@
   // A related tool may not exist in this country, so the gap is filled from its home page.
   const related = (t) => [...new Set([...t.rel, ...CO.home, 'average', 'lumpsum'])].filter((id) => id !== t.id).map(byId).filter(Boolean).slice(0, 3);
   const tool = (t) => `<section class="band tool">${back('home')}<div class="head">${icon(t.icon, t.cat)}<div><h1>${esc(t.name)}</h1><p>${esc(t.d)}</p></div></div><p class="about">${esc(t.about)}</p>
-      <div class="calc"><form class="form" autocomplete="off"></form><div class="out"></div></div>${official(t.id)}
+      <div class="calc"><form class="form" autocomplete="off"></form><div class="out"></div></div>${official(t.id)}${V.quick(t)}
       <div class="notes"><div><h2>Watch out</h2><p>${esc(t.watch)}</p></div><div><h2>How it is worked out</h2><p>${esc(t.how)}</p></div></div>
       <h2 class="next">Try next</h2><ul class="cards three-up">${related(t).map((r) => `<li><a href="${V.url(r.id)}">${icon(r.icon, r.cat)}<b>${esc(r.name)}</b><span>${esc(r.d)}</span></a></li>`).join('')}</ul></section>`;
   // Pages that are only text: id → HTML.

@@ -42,7 +42,7 @@ function build() {
       const main = home ? `<section class="band home">${V.homeTop}<div id="list">${V.groups()}</div></section>` : t ? V.tool(t).replace('</form>', '<noscript>Please turn on JavaScript to use this calculator.</noscript></form>') : V.TEXT[id] ? V.TEXT[id]()
         : `<section class="band">${V.back('home')}<h1>${V.esc(V.INFO[id][0])}</h1><p style="margin-top:12px">${V.esc(V.INFO[id][1])}</p><noscript>Please turn on JavaScript to use this page.</noscript></section>`;
       // The dictionary is part of the Learn page, so Google is pointed there.
-      const at = `${SITE}${c}/${home ? '' : (id === 'glossary' ? 'learn' : id) + '/'}`, title = V.esc(V.title(id)), info = home ? homeInfo : V.esc(short(t ? `${t.q} ${t.about}` : V.INFO[id][1]));
+      const at = `${SITE}${c}/${home ? '' : (id === 'glossary' ? 'learn' : id) + '/'}`, title = V.esc(V.title(id)), info = home ? homeInfo : V.esc(short(t ? V.sum(t) : `${V.INFO[id][1]} For ${EE[c].CO.the}.`));
       const same = C.filter((k) => home || ids[k].includes(id)), alt = [...same.map((k) => [LANG[k], k]), ...(home ? [['x-default', 'in']] : [])];
       if (id !== 'glossary') urls.push(at);
       let html = src[c];

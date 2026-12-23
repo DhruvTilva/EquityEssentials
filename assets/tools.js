@@ -226,7 +226,7 @@
       id: 'sip', cat: 'invest', name: 'SIP', d: 'See what investing every month can grow into.',
       icon: '<path d="M5 20v-4M10 20v-7M15 20V9M20 20V4"/>',
       q: 'If I invest every month, how much will I have?',
-      f: [money('m', 'Every month', 10000), perc('r', RET, 12, { max: 50 }), years('n', 'For how long', 15), perc('step', 'Raise the amount every year by', 10, { zero: true, max: 100 }), perc('inf', 'Inflation', 6, { zero: true, max: 30 })],
+      f: [money('m', 'Every month', 10000), perc('r', RET, 12, { max: 50 }), years('n', 'For how long', 15), perc('step', 'Raise the amount every year by', 0, { zero: true, max: 100 }), perc('inf', 'Inflation', 6, { zero: true, max: 30 })],
       run(v) {
         const s = C.sip(v.m, v.r, v.n, v.step), flat = C.sip(v.m, v.r, v.n), real = s.value / (1 + v.inf / 100) ** v.n;
         return {
