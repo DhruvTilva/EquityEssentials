@@ -82,7 +82,7 @@ module.exports = (x) => {
       },
       {
         id: 'door-to-door-sales', t: 'Can I cancel what I signed at my door?', d: 'You have 10 working days.', find: 'door to door sales cooling off period 10 business days cancel contract telemarketing solar unsolicited do not knock',
-        short: 'Yes. If they came to your door or called you, and it costs more than ' + m(100) + ', you can cancel within 10 working days. You do not need a reason. Write it down and keep a copy.',
+        short: 'Yes. If they came to your door or called you, and it costs more than {{au-door}}, you can cancel within 10 working days. You do not need a reason. Write it down and keep a copy.',
         fig: x.flow([['Day 0', 'You sign'], ['10 working days', 'You can cancel'], ['Write', 'Email or letter'], ['Refund', 'They must pay back']], 'Your time to think'),
         body: [
           ['They must also', ['Show ID and say that they want to sell.', 'Leave at once if you ask.', 'Wait 10 working days before they take money, in most cases.']],

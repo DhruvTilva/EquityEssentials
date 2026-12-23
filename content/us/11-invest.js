@@ -77,7 +77,7 @@ module.exports = (x) => {
         short: 'All three are very safe. Use a CD for a fixed date, a Treasury bill for up to a year with no state tax, and an I bond to keep up with inflation for at least a year.',
         fig: x.vs('CD', ['Fixed rate from a bank', 'Insured up to {{bank-insurance}}', 'Penalty if you leave early'], 'Treasury bill', ['Lent to the US government', '4 weeks to 1 year', 'No state or local income tax']),
         body: [
-          ['I bonds', `The rate follows inflation. You cannot touch the money for 12 months, and you lose three months of interest if you leave before five years. The limit is ${m(10000)} a year for each person.`],
+          ['I bonds', `The rate follows inflation. You cannot touch the money for 12 months, and you lose three months of interest if you leave before five years. The limit is {{us-ibonds}} a year for each person.`],
           ['Where to buy', 'CDs from a bank or broker. Treasury bills from a broker or TreasuryDirect.gov. I bonds only from TreasuryDirect.gov.'],
           ['A simple trick', 'Split the money into parts that end every three months. Some of it is then always close.'],
         ],
@@ -89,7 +89,7 @@ module.exports = (x) => {
         short: `Profit on something you held for more than a year is taxed at 0%, 15% or 20%. A year or less, and it is taxed like your pay. In ${last}, a single person with taxable income up to ${m(Y.gains.single[0])} pays 0% on long-term profit.`,
         fig: x.bars([['Sold after 11 months', x.run('capital-gains', { term: 'short', buy: 10000, sell: 15000, status: 'single', income: 90000, cost: 0 }).main, m(x.run('capital-gains', { term: 'short', buy: 10000, sell: 15000, status: 'single', income: 90000, cost: 0 }).main)], ['Sold after 13 months', x.run('capital-gains', { term: 'long', buy: 10000, sell: 15000, status: 'single', income: 90000, cost: 0 }).main, m(x.run('capital-gains', { term: 'long', buy: 10000, sell: 15000, status: 'single', income: 90000, cost: 0 }).main)]], `Federal tax on ${m(5000)} profit, single, ${m(90000)} income`),
         body: [
-          ['Good to know', ['Nothing is due until you sell, except on dividends and fund payouts.', 'Losses cancel profits, and up to $3,000 more can lower your other income each year.', 'Inside an IRA or 401(k), you do not pay tax on each sale.', 'Most states add their own tax.']],
+          ['Good to know', ['Nothing is due until you sell, except on dividends and fund payouts.', 'Losses cancel profits, and up to {{us-loss}} more can lower your other income each year.', 'Inside an IRA or 401(k), you do not pay tax on each sale.', 'Most states add their own tax.']],
           ['Crypto', 'It is taxed like shares. Swapping one coin for another counts as a sale.'],
           ['The 30-day rule', 'If you sell at a loss and buy the same thing within 30 days before or after, you cannot use the loss now.'],
         ],

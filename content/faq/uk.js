@@ -60,11 +60,11 @@ module.exports = (x) => {
     'premium-bonds': [
       ['Are Premium Bonds safe?', 'Yes. They come from NS&I, which is backed by the Treasury. The risk is that you win little and prices rise.'],
       ['Do I pay tax on prizes?', 'No. All prizes are free of UK tax.'],
-      ['How much can I hold?', 'From £25 to £50,000 for each person.'],
+      ['How much can I hold?', 'From ' + m(P.rule.bondLeast) + ' to ' + m(P.rule.bondMost) + ' for each person.'],
     ],
     'self-employed': [
       ['How much should I put aside for tax if I am self-employed?', 'It depends on your profit. Many people move 20% to 30% of each payment to a separate account. The tool gives your own number.'],
-      ['What is a payment on account?', 'It is tax paid ahead for the next year. If your bill is more than £1,000, HMRC normally asks for half of it again in January and the other half in July.'],
+      ['What is a payment on account?', 'It is tax paid ahead for the next year. If your bill is more than ' + m(P.rule.onAccount) + ', HMRC normally asks for half of it again in January and the other half in July.'],
       ['Do I still pay Class 2 National Insurance?', 'Not if your profit is above the small profits limit. You are treated as if you paid it, so the year still counts for your State Pension. With a lower profit you can choose to pay.'],
     ],
     maternity: [

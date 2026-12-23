@@ -3,7 +3,7 @@ module.exports = (x) => ({
   topics: [
     {
       id: 'link-pan-aadhaar', t: 'PAN not linked with Aadhaar? How to fix it', d: 'Why your PAN stopped working, and the steps to restart it.', find: 'pan aadhaar link status inoperative pan 1000 fee name mismatch pan card inactive',
-      short: `If they are not linked, your PAN stops working for many things. Pay the ${x.inr(1000)} late fee on the income tax website, then send the link request. It can take from a few days to a month.`,
+      short: `If they are not linked, your PAN stops working for many things. Pay the {{pan-link-fee}} late fee on the income tax website, then send the link request. It can take from a few days to a month.`,
       fig: x.flow([['Check the status', '“Link Aadhaar status”'], ['Match your details', 'Name, birth date, gender'], ['Pay the fee', 'On the official website'], ['Send the request', 'With an OTP']], 'Linking in four steps'),
       body: [
         ['What happens if I do not?', ['Tax refunds stop.', 'Tax is cut at a higher rate from your interest and other income.', 'Opening a bank or demat account, or investing in funds, becomes difficult.']],

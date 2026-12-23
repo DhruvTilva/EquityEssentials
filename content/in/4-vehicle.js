@@ -22,7 +22,7 @@ module.exports = (x) => ({
         ['At the place', ['Do not run away. Get medical help.', 'Take photos before the vehicles are moved, if it is safe.', 'Note the other vehicle’s number and the driver’s phone.', 'Do not sign anything or agree that it was your fault.']],
         ['The claim', ['Call the insurer or use its app, and get a claim number.', 'Take the car to a garage on its list, so that the insurer pays the garage directly.', 'The insurer sends a surveyor, or asks for a video.', 'Give your licence, RC, policy and the police report if there is one.']],
         ['What you still pay', ['A fixed part of every claim.', 'Money cut for old parts, unless you have zero depreciation.', 'Wear and tear, tyres and old damage.']],
-        ['If a person was injured', `Accident victims can get cashless treatment up to ${x.inr(150000)} for 7 days in many hospitals. The police must be told within 24 hours. Money for injury or death is decided by a special accident court, and your insurer handles it if you were driving.`],
+        ['If a person was injured', `Accident victims can get cashless treatment up to {{accident-care}} for 7 days in many hospitals. The police must be told within 24 hours. Money for injury or death is decided by a special accident court, and your insurer handles it if you were driving.`],
         ['Refused because you were late?', 'Explain the reason in writing. See [[/insurance-claim-rejected|how to fight a refused claim]].'],
       ],
       avoid: ['Repairing first and telling the insurer later.', 'Starting the engine again after the car stood in water.', 'Letting someone without a licence drive.'],

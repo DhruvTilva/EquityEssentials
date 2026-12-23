@@ -41,7 +41,7 @@ module.exports = (x) => {
       {
         id: 'zelle-scams', t: 'Can I get money back from Zelle, Venmo or Cash App?', d: 'It depends on who pressed “send”.', find: 'zelle scam refund venmo cash app unauthorized marketplace sent money wrong person reg e dispute',
         short: 'If a thief sent it without your permission, the bank must usually refund you, if you report it quickly. If you sent it yourself because of a trick, it is harder, but ask anyway. Banks refund some imposter scams.',
-        fig: x.scale([['Within 2 days', 'Lose at most $50', 'With a lost or stolen card'], ['Within 60 days of the statement', 'Lose at most $500', 'So check every month'], ['Later than that', 'Could be all of it', 'For new losses after the 60 days']], 'Federal limits for payments you did not allow'),
+        fig: x.scale([['Within 2 days', 'Lose at most {{us-card-loss}}', 'With a lost or stolen card'], ['Within 60 days of the statement', 'Lose at most {{us-card-loss-late}}', 'So check every month'], ['Later than that', 'Could be all of it', 'For new losses after the 60 days']], 'Federal limits for payments you did not allow'),
         body: [
           ['What to say', 'If someone else got into your account, say “This was an unauthorized transfer. I am disputing it under Regulation E.” Send it in writing too. They normally have 10 business days to look into it, or must credit you while they continue.'],
           ['The bank says no?', 'Complain at consumerfinance.gov/complaint. Companies usually answer within 15 days.'],

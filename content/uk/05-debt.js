@@ -45,7 +45,7 @@ module.exports = (x) => {
           ['In a mental health crisis', 'The break lasts as long as the crisis treatment, plus 30 days.'],
           ['Scotland', 'It has a longer break, called a statutory moratorium. Northern Ireland does not have the same scheme.'],
         ],
-        avoid: ['Using it to wait. The debts are still there after it.', 'Taking new credit of £500 or more during the break.'],
+        avoid: ['Using it to wait. The debts are still there after it.', 'Taking new credit of {{uk-break-credit}} or more during the break.'],
         tools: ['budget'], next: ['free-debt-help', 'debt-solutions', 'bailiffs'], src: [['MoneyHelper: Breathing Space', 'https://www.moneyhelper.org.uk/en/money-troubles/dealing-with-debt/breathing-space-scheme-debt']],
       },
       {
@@ -53,7 +53,7 @@ module.exports = (x) => {
         short: 'A debt management plan is a slower way to pay it all. A DRO clears debts if you have very little. An IVA is a deal over several years. Bankruptcy clears most debts, but can take what you own.',
         fig: x.scale([['Lightest', 'Debt management plan', 'You pay it all, more slowly'], ['Middle', 'DRO or IVA', 'Part or all is cleared'], ['Strongest', 'Bankruptcy', 'You can lose a home or car']], 'In England, Wales and Northern Ireland'),
         body: [
-          ['DRO', 'For England and Wales: you owe {{uk-dro-limit}} or less, have under £75 left each month, own very little and do not own a home. There is no fee. After a year, the debts are gone.'],
+          ['DRO', 'For England and Wales: you owe {{uk-dro-limit}} or less, have under {{uk-dro-left}} left each month, own very little and do not own a home. There is no fee. After a year, the debts are gone.'],
           ['IVA', 'You pay for five or six years, and the rest is cleared. Fees are high, and if you cannot keep it up, you can end with the debt again. It suits fewer people than the adverts say.'],
           ['Bankruptcy', 'It usually lasts one year and has a fee. Some jobs do not allow it.'],
           ['Scotland', 'The choices have other names: the Debt Arrangement Scheme, a trust deed, and sequestration.'],
@@ -64,7 +64,7 @@ module.exports = (x) => {
       {
         id: 'bailiffs', t: 'Bailiffs are coming. What are my rights?', d: 'Keep the door shut and talk through it.', find: 'bailiff enforcement agent rights can they enter force entry what can they take scotland sheriff officer',
         short: 'You usually do not have to let them in. For most debts, they cannot push past you or break in on a first visit. Talk through the closed door, and ask for papers through the letterbox.',
-        fig: x.vs('They cannot take', ['Clothes, bedding and cooker', 'Things that belong to others', 'Work tools up to £1,350'], 'They may take', ['A car outside your home', 'A TV or games console', 'Jewellery']),
+        fig: x.vs('They cannot take', ['Clothes, bedding and cooker', 'Things that belong to others', 'Work tools up to {{uk-tools}}'], 'They may take', ['A car outside your home', 'A TV or games console', 'Jewellery']),
         body: [
           ['Today', ['Lock the doors, and do not leave one open.', 'Move your car away from the home, unless you need it on a Blue Badge.', 'Ask for their name, ID and the court paper.', 'Call National Debtline and offer a plan.']],
           ['When can they force entry?', 'For unpaid criminal fines and some tax debts, with a locksmith, and if they came in peacefully before.'],

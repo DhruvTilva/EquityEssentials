@@ -12,7 +12,7 @@ module.exports = (x) => {
         body: [
           ['Your age', 'If you were born between 6 April 1960 and 5 March 1961, it is 66 and some months. Born after that, it is 67. If you are younger, it may go up again.'],
           ['See your forecast', 'Sign in on GOV.UK. It shows the amount, the date and any missing years.'],
-          ['It does not come by itself', 'You must claim it. If you wait, it grows by about 5.8% for each year.'],
+          ['It does not come by itself', 'You must claim it. If you wait, it grows by about {{uk-wait}} for each year.'],
         ],
         avoid: ['Thinking that your partner’s years count for you.', 'Forgetting that it is taxable income.'],
         tools: ['state-pension', 'retirement'], next: ['state-pension-gaps', 'pension-credit', 'how-much-to-retire'], src: [['GOV.UK: State Pension forecast', 'https://www.gov.uk/check-state-pension'], ['GOV.UK: State Pension age', 'https://www.gov.uk/state-pension-age']],
@@ -31,7 +31,7 @@ module.exports = (x) => {
       },
       {
         id: 'workplace-pension', t: 'Should I stay in my workplace pension?', d: 'Leaving it means refusing part of your pay.', find: 'auto enrolment opt out workplace pension 5% 3% employer contribution tax relief is it worth it nest salary sacrifice',
-        short: 'Almost always yes. You put in money, your employer adds some, and you get tax back. In a usual scheme, 8% of part of your pay goes in, and at least 3% of it comes from your employer.',
+        short: 'Almost always yes. You put in money, your employer adds some, and you get tax back. In a usual scheme, {{uk-work-pension}} of part of your pay goes in, and at least {{uk-work-boss}} of it comes from your employer.',
         fig: x.split([['You', 50], ['Your employer', 37], ['Tax you do not pay', 13]], 'Who puts in each £80 (£40, £30 and £10)'),
         body: [
           ['Ask one question at work', '“If I pay in more, will you pay in more too?” Many employers do. It is the easiest pay rise you can get.'],
@@ -76,7 +76,7 @@ module.exports = (x) => {
       },
       {
         id: 'take-money-from-pension', t: 'How do I take money out of my pension?', d: 'Slowly, or you give a lot of it to the taxman.', find: 'drawdown annuity 25% tax free lump sum pension wise age 55 57 cash in pension emergency tax how to',
-        short: 'You can usually take 25% tax-free. The rest is taxed like pay. You can leave it invested and take some at a time (drawdown), buy an income for life (annuity), or mix both.',
+        short: 'You can usually take {{uk-pension-free}} tax-free. The rest is taxed like pay. You can leave it invested and take some at a time (drawdown), buy an income for life (annuity), or mix both.',
         fig: x.vs('Drawdown', ['You choose how much', 'It can grow or fall', 'It can run out'], 'Annuity', ['The same income for life', 'It never runs out', 'You cannot change your mind']),
         body: [
           ['Book the free talk', 'If you are 50 or over, Pension Wise gives you a free appointment, by phone or in person. Do it before you sign anything.'],
@@ -102,7 +102,7 @@ module.exports = (x) => {
         short: 'It tops up your income to {{uk-credit-one}} a week if you are single, or {{uk-credit-two}} for a couple, once you reach State Pension age. Even £1 of it can bring other help.',
         fig: x.vs('It can also bring', ['Winter Fuel Payment kept in full', 'Warm Home Discount', 'Free TV Licence from 75', 'Help with rent and council tax', 'Free dental care and eye tests'], 'It does not stop you if', ['You own your home', 'You have some savings', 'You get a small pension']),
         body: [
-          ['Savings', 'The first £10,000 does not matter at all. Above that, each £500 counts as £1 of income a week.'],
+          ['Savings', 'The first {{uk-credit-save}} does not matter at all. Above that, each £500 counts as £1 of income a week.'],
           ['How to claim', 'On GOV.UK or free by phone: 0800 99 1234. You can get up to three months of back pay.'],
           ['Is it for your mum or dad?', 'You can make the call together with them.'],
         ],

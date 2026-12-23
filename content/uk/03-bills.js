@@ -94,7 +94,7 @@ module.exports = (x) => {
           ['Pay less', ['Free if you are 75 or over and you or your partner get Pension Credit.', 'Half price if you are severely sight impaired.', 'You can pay in small weekly or monthly amounts.']],
           ['Do not need it?', 'Tell TV Licensing online, so that the letters stop for a time. You may get money back for the full months left.'],
         ],
-        avoid: ['Emails that say your licence “has failed” with a link. They are a common scam.', 'Watching live without one. The fine can be up to £1,000.'],
+        avoid: ['Emails that say your licence “has failed” with a link. They are a common scam.', 'Watching live without one. The fine can be up to {{uk-tv-fine}}.'],
         tools: ['budget'], next: ['pension-credit', 'cancel-subscriptions', 'priority-debts'], src: [['TV Licensing', 'https://www.tvlicensing.co.uk/']],
       },
       {

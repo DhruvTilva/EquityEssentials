@@ -31,7 +31,7 @@ module.exports = (x) => {
         fig: x.flow([['Claim', 'In myGov, on day one'], ['Papers', 'Payslips, ID, rent'], ['Agree', 'A plan to look for work'], ['Report', 'Your income, every two weeks']], 'How it goes'),
         body: [
           ['You may have to wait', ['Savings above some thousands of dollars can mean a wait of up to 13 weeks.', 'Holiday pay and redundancy pay can also delay the first payment.', 'In real hardship, ask for the wait to be dropped.']],
-          ['You can work a little', 'You keep the full payment while you earn up to ' + m(150) + ' in two weeks. Above that, it goes down step by step, not all at once.'],
+          ['You can work a little', 'You keep the full payment while you earn up to {{au-work-free}} in two weeks. Above that, it goes down step by step, not all at once.'],
         ],
         avoid: ['Forgetting to report. Your payment stops.', 'Leaving a job without talking to Centrelink first. You may wait longer.'],
         tools: ['budget'], next: ['report-income-centrelink', 'lost-my-job', 'rent-assistance'], src: [['Services Australia: JobSeeker Payment', S + 'jobseeker-payment']],
@@ -107,7 +107,7 @@ module.exports = (x) => {
       {
         id: 'carer-payments', t: 'I look after someone. Is there money for me?', d: 'Two payments, and you may get both.', find: 'carer payment carer allowance difference per fortnight rate look after parent disabled child eligible',
         short: 'Carer Payment is for people who cannot work much because they give constant care. Carer Allowance is a smaller extra payment of about {{au-carer-allowance}} every two weeks. You can get it even if you work.',
-        fig: x.vs('Carer Payment', ['Like a pension', 'Low income and savings', 'Constant care'], 'Carer Allowance', ['About {{au-carer-allowance}} every two weeks', 'Family income under $250,000', 'Care every day']),
+        fig: x.vs('Carer Payment', ['Like a pension', 'Low income and savings', 'Constant care'], 'Carer Allowance', ['About {{au-carer-allowance}} every two weeks', 'Family income under {{au-carer-income}}', 'Care every day']),
         body: [
           ['More help', ['A Carer Supplement of ' + m(600) + ' once a year.', 'Carer Gateway: free support and time off. Call 1800 422 737.', 'You can ask your employer for flexible hours.']],
           ['What you need', 'A form filled in by you and one by a doctor. Write down a normal day, hour by hour, before you start.'],

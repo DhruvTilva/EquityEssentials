@@ -8,7 +8,7 @@ module.exports = (x) => {
         fig: x.flow([['Collect papers', 'Form 16 or 130, bank interest'], ['Check the statement', 'It must match your papers'], ['Fill in and pay', 'Most is already filled in'], ['Verify it', 'With an Aadhaar OTP']], 'Filing in four steps'),
         body: [
           ['Dates to remember', ['<b>31 July:</b> salaried people and most others without a business.', '<b>31 August:</b> small businesses and professionals without an audit.', '<b>31 December:</b> last date for a late return, with a fee.', '<b>31 March:</b> last date to correct a return you have already filed.', 'The government sometimes moves these dates, so check the website.']],
-          ['Which form?', 'ITR-1 is for simple cases: salary, up to two houses and interest, with total income up to ₹50 lakh. If you sold shares or funds with a bigger profit, you usually need ITR-2. With a business, freelance work or futures and options, it is ITR-3 or ITR-4. The website helps you choose.'],
+          ['Which form?', 'ITR-1 is for simple cases: salary, up to two houses and interest, with total income up to {{itr-one}}. If you sold shares or funds with a bigger profit, you usually need ITR-2. With a business, freelance work or futures and options, it is ITR-3 or ITR-4. The website helps you choose.'],
           ['Do I have to file?', 'If your income is above the basic limit, yes, even when the final tax is zero. It is also useful if tax was cut and you want it back, or if you want a loan or a visa.'],
           ['Where is my refund?', 'It comes only to a bank account that you have checked (“validated”) on the website. It often takes a few weeks after you verify.'],
         ],
@@ -70,7 +70,7 @@ module.exports = (x) => {
         short: 'Only salary, bank interest and up to two houses? Usually ITR-1. Sold shares, funds or property? Usually ITR-2. If you run a business or work for yourself, it is ITR-3 or ITR-4.',
         fig: x.flow([['ITR-1', 'Salary, interest, up to two houses'], ['ITR-2', 'You sold shares, funds, gold or a house'], ['ITR-4', 'A small business on the simple tax method'], ['ITR-3', 'Any other business, or futures and options']], 'Start at 1, and stop at the first one that fits everything you earned'),
         body: [
-          ['When you cannot use ITR-1', ['Your total income is above ₹50 lakh.', 'You sold crypto, gold, property or shares within a year.', 'Your long-term profit from shares and funds is above the tax-free limit.', 'You have losses to carry to next year.', 'You own shares or a bank account outside India.', 'You are a director of a company, or you live abroad.']],
+          ['When you cannot use ITR-1', ['Your total income is above {{itr-one}}.', 'You sold crypto, gold, property or shares within a year.', 'Your long-term profit from shares and funds is above the tax-free limit.', 'You have losses to carry to next year.', 'You own shares or a bank account outside India.', 'You are a director of a company, or you live abroad.']],
           ['Salary and some freelance work?', 'Freelance income counts as a business or profession, so ITR-1 is not enough. See [[/freelancer-tax|how freelancers pay tax]].'],
           ['What if you choose the wrong one?', 'The department can send a “defective return” notice and give you a short time to file again. Correct it before the date in the notice, or the return may not count.'],
           ['The easy way', 'The income tax website asks a few questions and suggests a form. Check its answer against this list. Forms can change each year, so use the one for your year.'],
@@ -94,10 +94,10 @@ module.exports = (x) => {
       {
         id: 'correct-tax-return', t: 'Made a mistake in your tax return, or missed the date?', d: 'How to correct it, file late, and what it costs.', find: 'revised return belated return updated return itr-u late filing penalty 31 december 31 march forgot to file',
         short: 'You can correct a return until the 31 March that comes after you file it. If you never filed, you can still file until 31 December with a fee. After that, there is a costlier way.',
-        fig: x.scale([['Until 31 December', 'File late', 'With a late fee'], ['Until 31 March', 'Correct it', 'If you already filed'], ['Later, up to 4 years', 'Updated return', 'With 25% to 70% extra tax']], 'What you can still do. For income up to March 2027, the first two dates fall in December 2027 and March 2028'),
+        fig: x.scale([['Until 31 December', 'File late', 'With a late fee'], ['Until 31 March', 'Correct it', 'If you already filed'], ['Later, up to 4 years', 'Updated return', 'With {{updated-low}} to {{updated-high}} extra tax']], 'What you can still do. For income up to March 2027, the first two dates fall in December 2027 and March 2028'),
         body: [
           ['How to correct a return', ['Log in and start a new return for the same year.', 'Choose “revised return” and give the number and date of the first one.', 'Correct the mistake, submit and verify again. The new return replaces the old one.', 'After 31 December, a correction can cost a fee of {{late-fee-low}} or {{late-fee}}.']],
-          ['What does filing late cost?', ['A fee of up to {{late-fee}}, or {{late-fee-low}} if your income is up to ₹5 lakh.', 'Interest of about 1% a month on tax that you still owe.', 'You usually cannot carry share losses to next year.', 'You may lose the choice of the old tax regime.']],
+          ['What does filing late cost?', ['A fee of up to {{late-fee}}, or {{late-fee-low}} if your income is up to ₹5 lakh.', 'Interest of about {{late-interest}} a month on tax that you still owe.', 'You usually cannot carry share losses to next year.', 'You may lose the choice of the old tax regime.']],
           ['Missed both dates?', 'An “updated return” lets you report missed income for up to 4 years. You pay extra tax on top, and it grows with time. You cannot use it to ask for a refund or to lower your tax.'],
         ],
         avoid: ['Waiting for a notice before you correct a mistake.', 'Forgetting to verify the new return too.', 'Skipping the return because you cannot pay everything today. Late filing adds a fee.'],
@@ -111,7 +111,7 @@ module.exports = (x) => {
           ['Who should check?', ['People who work for themselves.', 'Anyone who earns rent, or a lot of bank interest.', 'Anyone who sold shares, gold or a house at a profit.', 'People who changed jobs during the year.']],
           ['Who does not have to pay it?', 'People aged 60 or over without business income. They can pay any tax when they file. Small businesses and professionals on the simple tax method can pay it all at once by 15 March.'],
           ['How to pay', ['Estimate your tax for the year with our [[income-tax|income tax calculator]].', 'Subtract the TDS, and use the [[advance-tax|advance tax calculator]] for each date.', 'On incometax.gov.in, open “e-Pay Tax” and choose “Advance Tax”.', 'Save the receipt. You need it for your return.']],
-          ['Paid too little, or late?', 'You pay interest of about 1% a month on the shortfall. If a profit from shares came by surprise, pay the tax on it by the next date.'],
+          ['Paid too little, or late?', 'You pay interest of about {{late-interest}} a month on the shortfall. If a profit from shares came by surprise, pay the tax on it by the next date.'],
         ],
         avoid: ['Choosing the wrong year on the payment page.', 'Forgetting bank interest and dividends in your estimate.', 'Paying the full year’s tax in June when your income is not certain.'],
         tools: ['advance-tax', 'income-tax', 'tds'], next: ['freelancer-tax', 'tax-on-shares', 'what-is-tds'], src: [['Income Tax Department, paying tax', 'https://www.incometax.gov.in/iec/foportal/help/all-topics/e-filing-services/tax-payments']],

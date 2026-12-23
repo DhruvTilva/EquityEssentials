@@ -79,7 +79,7 @@ module.exports = (x) => {
         short: 'For most debts, only after winning in court. Federal law then limits it to 25% of your pay after required taxes, or less if you earn little. Taxes, child support and federal student loans have their own rules.',
         fig: x.bars([['Pay after required taxes', 700, '$700 a week'], ['The most they can take', 175, '$175'], ['You keep at least', 525, '$525']], 'An example for a normal debt'),
         body: [
-          ['When nothing can be taken', 'For most debts, if your pay after required taxes is $217.50 a week or less, nothing can be taken. Some states protect much more, and a few do not allow it at all for these debts.'],
+          ['When nothing can be taken', 'For most debts, if your pay after required taxes is {{us-pay-safe}} a week or less, nothing can be taken. Some states protect much more, and a few do not allow it at all for these debts.'],
           ['Money that is protected', 'Social Security, SSI, veterans’ benefits and most other federal benefits are normally safe from ordinary debts. Keep them in a separate account, so it is easy to prove.'],
           ['How to fight it', 'Ask the court for a hearing, and claim your exemptions quickly. The papers show the deadline.'],
         ],
@@ -92,7 +92,7 @@ module.exports = (x) => {
         fig: x.vs('Nonprofit counseling', ['Pays your debts in full, at lower rates', 'Small monthly fee', 'Usually 3 to 5 years'], 'Settlement company', ['Asks lenders to accept less', 'Large fee', 'You may be sued while you wait']),
         body: [
           ['Red flags', ['They ask for money before they settle anything. That is against the law for phone sales.', 'They promise to remove most of your debt.', 'They talk about a new “government card relief program”. There is none.', 'They tell you to stop talking to your lenders.']],
-          ['Forgiven debt can be taxed', 'If a lender cancels $600 or more, you may get Form 1099-C, and it can count as income. There are exceptions, for example if you owed more than you owned.'],
+          ['Forgiven debt can be taxed', 'If a lender cancels {{us-cancelled}} or more, you may get Form 1099-C, and it can count as income. There are exceptions, for example if you owed more than you owned.'],
         ],
         avoid: ['Signing up from a phone call, text or radio ad.', 'Paying a company to do what your card company offers free: a hardship plan.'],
         tools: ['card', 'budget'], next: ['pay-off-card-debt', 'bankruptcy', 'debt-collector'], src: [['FTC: Get out of debt', 'https://consumer.ftc.gov/articles/how-get-out-debt'], ['NFCC: Find a counselor', 'https://www.nfcc.org/']],
@@ -114,7 +114,7 @@ module.exports = (x) => {
         short: 'A typical loan costs $15 for each $100, for two weeks. That is about 390% a year. Most people cannot repay it all at once, so they pay the fee again and again.',
         fig: x.bars([['Payday loan', 390, 'about 390%'], ['Credit card', 22, 'about 22%'], ['Credit union small loan', 28, 'up to 28%']], 'Yearly cost of borrowing'),
         body: [
-          ['Try these first', ['Ask your employer for an advance.', 'Ask the company you owe for more time.', 'Ask a credit union about a “payday alternative loan”. Federal credit unions can charge at most 28%.', 'Call 211 for help with rent, food or power.']],
+          ['Try these first', ['Ask your employer for an advance.', 'Ask the company you owe for more time.', 'Ask a credit union about a “payday alternative loan”. Federal credit unions can charge at most {{us-union-rate}}.', 'Call 211 for help with rent, food or power.']],
           ['What about cash advance apps?', 'Fees for quick transfer and “tips” can add up to a very high rate too. Use one only for a real emergency, and turn off automatic borrowing.'],
           ['Already stuck?', 'Ask for an extended payment plan before the due date. Many states require lenders to offer one.'],
         ],

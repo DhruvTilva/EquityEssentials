@@ -6,7 +6,7 @@ module.exports = (x) => ({
       short: 'Call your bank now: dial 159, or use the number on your card. Say “I have been scammed”. If you sent the money by bank transfer inside the UK, your bank must usually pay you back, up to {{uk-scam-refund}}.',
       fig: x.flow([['Call 159', 'Your bank can try to stop it'], ['Change passwords', 'Email and bank first'], ['Save everything', 'Messages, numbers, receipts'], ['Report it', 'To Report Fraud']], 'In this order'),
       body: [
-        ['Will I get it back?', ['Bank transfer in the UK: usually yes, often within days. The bank can take off up to £100.', 'Card: ask for a [[/section-75-chargeback|chargeback or Section 75]].', 'Money sent abroad, in crypto or in cash: much harder. Report it anyway.']],
+        ['Will I get it back?', ['Bank transfer in the UK: usually yes, often within days. The bank can take off up to {{uk-scam-part}}.', 'Card: ask for a [[/section-75-chargeback|chargeback or Section 75]].', 'Money sent abroad, in crypto or in cash: much harder. Report it anyway.']],
         ['The bank says no?', 'Complain. Then go to the free Financial Ombudsman. Tell them if you were ill, afraid or under pressure at the time.'],
         ['It is not your fault', 'These people do it all day, every day. Talk to someone. Victim Support is free on 08 08 16 89 111.'],
       ],

@@ -27,7 +27,7 @@ module.exports = (x) => {
       },
       {
         id: 'five-percent-deposit', t: 'How does the 5% deposit scheme work?', d: 'The government stands behind part of your loan.', find: 'first home guarantee 5% deposit scheme price caps no income limit eligibility single parent 2% lmi housing australia',
-        short: 'First home buyers can buy with 5%, and single parents with 2%, and pay no LMI. There is no income limit and no limit on places. The home must cost less than the limit for your area.',
+        short: 'First home buyers can buy with {{au-scheme-one}}, and single parents with {{au-scheme-parent}}, and pay no LMI. There is no income limit and no limit on places. The home must cost less than the limit for your area.',
         fig: x.bars([['Sydney', x.fact('au-cap-sydney'), '{{au-cap-sydney}}'], ['Brisbane', x.fact('au-cap-brisbane'), '{{au-cap-brisbane}}'], ['Melbourne', x.fact('au-cap-melbourne'), '{{au-cap-melbourne}}']], 'Highest price in three cities'),
         body: [
           ['How to apply', 'You ask a bank or a broker that takes part, not the government. You must live in the home.'],
@@ -38,7 +38,7 @@ module.exports = (x) => {
       },
       {
         id: 'help-to-buy', t: 'What is Help to Buy?', d: 'The government owns a part of your home.', find: 'help to buy shared equity 40% new 30% existing income limit 2% deposit government own part',
-        short: 'The government pays up to 40% of a new home or up to 30% of an older one, and owns that part. You need a 2% deposit. Your income must be under {{au-htb-single}} alone, or {{au-htb-couple}} together.',
+        short: 'The government pays up to {{au-htb-new}} of a new home or up to {{au-htb-old}} of an older one, and owns that part. You need a {{au-htb-deposit}} deposit. Your income must be under {{au-htb-single}} alone, or {{au-htb-couple}} together.',
         fig: x.flow([['58%', 'Your loan'], ['40%', 'The government owns this part'], ['2%', 'Your deposit']], 'A new home with the most help'),
         body: [
           ['What it means later', 'When you sell, the government gets its share, and of the profit too. You can buy its part back step by step.'],

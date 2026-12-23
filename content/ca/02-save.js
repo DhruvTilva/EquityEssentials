@@ -12,12 +12,12 @@ module.exports = (x) => {
           ['Take money out and put it back', 'What you take out this year comes back as room on January 1. If you put it back earlier without room, you pay a penalty.'],
           ['It is not only for savings', 'You can hold GICs, funds and shares in it.'],
         ],
-        avoid: ['Putting in too much. It costs 1% a month.', 'Trusting the CRA number in January. It may not show last year’s deposits yet.', 'Day trading in a TFSA. The CRA can tax it as a business.'],
+        avoid: ['Putting in too much. It costs {{ca-over}} a month.', 'Trusting the CRA number in January. It may not show last year’s deposits yet.', 'Day trading in a TFSA. The CRA can tax it as a business.'],
         tools: ['tfsa', 'tfsa-or-rrsp'], next: ['tfsa-or-rrsp-first', 'tfsa-over-limit', 'high-interest-savings'], src: [['CRA: TFSA', T + 'tax-free-savings-account.html']],
       },
       {
         id: 'tfsa-over-limit', t: 'I put too much in my TFSA. What should I do?', d: 'Take it out now, then answer the CRA.', find: 'tfsa over contribution penalty 1% month excess rc243 letter cancel tax',
-        short: 'Take the extra money out today. The tax is 1% a month on the part that is too much, for each month it stays. If it was an honest mistake and you fixed it fast, you can ask the CRA to cancel it.',
+        short: 'Take the extra money out today. The tax is {{ca-over}} a month on the part that is too much, for each month it stays. If it was an honest mistake and you fixed it fast, you can ask the CRA to cancel it.',
         fig: x.bars([['1 month', 20, m(20)], ['6 months', 120, m(120)], ['12 months', 240, m(240)]], `Tax on ${m(2000)} too much`),
         body: [
           ['How it usually happens', ['Money taken out and put back in the same year.', 'Two banks, and nobody counted together.', 'Moving a TFSA by hand. Ask the new bank to do a direct transfer.']],

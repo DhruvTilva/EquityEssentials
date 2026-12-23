@@ -47,8 +47,8 @@
   }
   async function open() {
     try {
-      const [learn, checked, found, planned, history, used] = await Promise.all(['../content/checks.json', 'checked.json', 'found.json', 'planned.json', 'history.json', 'used.json'].map(file));
-      D = { learn, checked, found, planned, history, used }; list();
+      const [learn, checked, found, planned, history, used, words] = await Promise.all(['../content/checks.json', 'checked.json', 'found.json', 'planned.json', 'history.json', 'used.json', 'words.json'].map(file));
+      D = { learn, checked, found, planned, history, used, words }; list();
     } catch { D = null; }
     document.querySelectorAll('#door input[type=password]').forEach((i) => { i.value = ''; });
     $('#door').hidden = true; panel.hidden = false; $('#out').hidden = false; draw();
@@ -69,6 +69,9 @@
   const label = ({ g, v, y }) => `${C[g.c]}: ${g.n}, ${v.n}${y ? ' ' + y : ''}`;
   const plain = (x) => { const t = x.replace(/[,\s₹$£%]/g, ''); return /^\d*\.?\d+$/.test(t) ? +t : NaN; };
   const news = () => D.found.map((f) => ({ ...f, set: Object.fromEntries(Object.entries(f.set).filter(([p, x]) => JSON.stringify(V.get(P, p)) !== JSON.stringify(x))) })).filter((f) => Object.keys(f.set).length && G.some((g) => g.id === f.g));
+
+  // A press copies a message that the owner can send to Claude.
+  const copy = (t, name) => { const b = button('Copy a message for Claude', async () => { try { await navigator.clipboard.writeText(t); b.textContent = '✓ Copied. Paste it in your chat'; } catch { prompt('Copy this message:', t); } }, '', `Copy a message for Claude: ${name}`); return b; };
 
   // The calculators and Learn pages that use a group. Three are shown, and the rest open with one press.
   function usedIn(g) {
@@ -161,7 +164,7 @@
   const hits = (t) => t.toLowerCase().includes(find.toLowerCase());
   const pick = (items, now, set, name) => { const d = make('div', { className: 'pick' }, ...items.map(([id, t]) => { const b = make('button', { type: 'button', textContent: t, onclick: () => { set(id); draw(); $(`.pick[aria-label="${name}"] [aria-pressed=true]`).focus(); } }); b.setAttribute('aria-pressed', id === now); return b; })); d.setAttribute('role', 'group'); d.setAttribute('aria-label', name); return d; };
 
-  const TABS = [['home', 'Dashboard'], ['calc', 'Tools'], ['learn', 'Learn'], ['next', 'Coming up'], ['pages', 'Pages'], ['past', 'History'], ['jobs', 'GitHub Actions'], ['help', 'Help']];
+  const TABS = [['home', 'Dashboard'], ['calc', 'Tools'], ['learn', 'Learn'], ['numbers', 'All numbers'], ['next', 'Coming up'], ['pages', 'Pages'], ['past', 'History'], ['jobs', 'GitHub Actions'], ['help', 'Help']];
   const late = (g) => V.isDue(P, g) && !draft.ok.has(g.id), soon = (d, days = 30) => d - new Date() < days * 864e5;
   const go = (to, c = 'all', h = '') => { walk = null; tab = to; country = c; how = h; find = ''; draw(); scrollTo(0, 0); };
   const pending = () => draft.set.size + draft.ok.size + draft.changed.size;
@@ -170,7 +173,33 @@
     if (!D) { panel.replaceChildren(make('h1', { textContent: 'Admin panel' }), make('p', { className: 'bad', textContent: 'The list did not load. Reload this page to try again.' })); return; }
     const n = { calc: G.filter((g) => !g.learn && late(g)).length + news().length, learn: G.filter((g) => g.learn && late(g)).length }, view = make('div', { id: 'view' });
     $('#tabs').replaceChildren(pick(TABS.map(([id, t]) => [id, n[id] ? `${t} (${n[id]})` : t]), tab, (id) => { tab = id; one = walk = null; country = 'all'; how = ''; find = ''; scrollTo(0, 0); }, 'Section')); panel.replaceChildren(make('h1', { className: 'sr', textContent: TABS.find(([id]) => id === tab)[1] }), view);
-    if (walk) guide(view); else ({ home, calc: values, learn: values, next, pages, past, jobs: jobsTab, help })[tab](view); bar();
+    if (walk) guide(view); else ({ home, calc: values, learn: values, numbers, next, pages, past, jobs: jobsTab, help })[tab](view); bar();
+  }
+
+  /* ---------- all numbers: every value that can change, one line each, and the numbers typed in sentences ---------- */
+  let shown = 100;
+  function numbers(view) {
+    const WAY = { all: () => true, auto: (g) => g.how === 'auto', watch: (g) => g.how === 'watch', hand: (g) => g.how === 'hand' || g.how === 'code' }, now = how || 'all', lines = G.flatMap((g) => g.v.map((v) => ({ g, v })));
+    const said = Object.entries(D.words).flatMap(([c, o]) => Object.entries(o).map(([at, l]) => ({ c, at, l }))), sum = (l) => l.reduce((n, x) => n + x.l.length, 0);
+    const mine = lines.filter((x) => only(x.g)), words = said.filter(only), count = (c, h) => lines.filter((x) => (c === 'all' || x.g.c === c) && WAY[h](x.g)).length;
+    const nameOf = (x) => { const id = x.at.split('/').pop(), N = D.used.names; return N[x.at.startsWith('learn/') ? 'learn-' + x.c : x.c]?.[id] || id[0].toUpperCase() + id.slice(1).replace(/-/g, ' '); };
+    const press = (n, c, h) => button(String(n), () => { shown = 100; go('numbers', c, h); }, 'plain', `${FLAG[c]}: ${{ all: 'every number', auto: 'automatic', watch: 'you confirm', hand: 'by hand', words: 'in sentences' }[h]}, ${n}`);
+    const total = () => table(['Country', 'Numbers in the list', 'Automatic', 'You confirm', 'By hand', 'Sentences to read'], Object.keys(FLAG).map((c) => [make('strong', { textContent: FLAG[c] }), ...['all', 'auto', 'watch', 'hand'].map((h) => press(count(c, h), c, h)), press(sum(said.filter((x) => x.c === c)), c, 'words')]));
+    const value = ({ g, v }) => { const y = g.years ? V.yearsOf(P, g).at(-1) : ''; return [make('strong', { textContent: V.text(v, V.value(P, v.p, y)) }), ...(y ? [' ', make('span', { className: 'tag', textContent: y })] : [])]; };
+    const line = (x) => { const { g, v } = x, d = g.how !== 'auto' && V.nextCheck(g); return [FLAG[g.c], [g.n, ' ', make('span', { className: 'tag', textContent: g.learn ? 'Learn' : g.s })], v.n, value(x), make('span', { className: HOW[g.how][1], textContent: HOW[g.how][0] }), g.how === 'auto' ? 'By itself' : V.isDue(P, g) ? make('strong', { className: 'bad', textContent: 'Now' }) : d ? day(d) : '–', usedIn(g), [link(g.page, 'Official page'), ...(g.how === 'auto' ? [] : [' ', button('Change', () => { go(g.learn ? 'learn' : 'calc', g.c, 'all'); find = g.n; draw(); }, '', `Change: ${FLAG[g.c]}, ${g.n}, ${v.n}`)])]]; };
+    const show = () => {
+      if (now === 'words') {
+        const l = words.filter((x) => !find || hits(nameOf(x) + ' ' + x.l.join(' '))), few = l.slice(0, shown);
+        return [make('p', { textContent: 'These numbers are written in a sentence, so you cannot change them here. Most are examples or common tips and stay right. If an official one is old, copy the message and send it to Claude.' }), fine(`${plural(sum(l), 'sentence')} on ${plural(l.length, 'page')}`),
+          ...(l.length ? [table(['Country', 'Page', 'Sentences with a number', ''], few.map((x) => [FLAG[x.c], [link(`../${x.at}/`, nameOf(x)), ' ', make('span', { className: 'tag', textContent: x.at.startsWith('learn/') ? 'Learn' : 'Tool' })], x.l.map((t) => make('span', { className: 'change', textContent: t })), copy(`Friendly Penny, ${C[x.c]}: please check these sentences on the page “${nameOf(x)}” (${x.at}) against the official source, and correct what is old: ${x.l.join(' | ')}`, nameOf(x))])), ...rest(l.length)] : [fine('Nothing matches.')])];
+      }
+      const l = mine.filter((x) => WAY[now](x.g) && (!find || hits(`${x.g.n} ${x.g.s} ${x.v.n}`)));
+      return [...(country === 'all' && now === 'all' && !find ? [make('div', { className: 'home' }, total())] : []), fine(plural(l.length, 'number')), ...(l.length ? [table(['Country', 'Topic', 'Value', 'On the site', 'How it changes', 'Next check', 'Used in', ''], l.slice(0, shown).map(line)), ...rest(l.length)] : [fine('Nothing matches.')])];
+    };
+    const again = () => $('#rows').replaceChildren(...show()), rest = (n) => (n > shown ? [make('p', {}, button(`Show all ${n}`, () => { shown = Infinity; again(); }, 'main'))] : []);
+    const i = make('input', { type: 'search', value: find, placeholder: 'Find a number, for example deposit' }); i.setAttribute('aria-label', 'Find a number'); i.oninput = () => { find = i.value.trim(); shown = 100; again(); };
+    const s = pick([['all', `Every number (${count(country, 'all')})`], ['auto', `Automatic (${count(country, 'auto')})`], ['watch', `You confirm (${count(country, 'watch')})`], ['hand', `By hand (${count(country, 'hand')})`], ['words', `In sentences (${sum(words)})`]], now, (h) => { how = h; shown = 100; }, 'How it changes');
+    view.append(make('div', { className: 'tools' }, countries(Object.keys(FLAG)), s, i), make('div', { id: 'rows', className: 'numbers' }, ...show()));
   }
 
   /* ---------- the dashboard: what needs the owner today, then what comes next ---------- */
@@ -178,7 +207,7 @@
   function copyFor(g) {
     const u = D.used.used[g.id]?.l || [], names = u.map((id) => D.used.names['learn-' + g.c]?.[id] || id).join('; ');
     const t = g.how === 'code' ? `Friendly Penny, ${C[g.c]}: please check “${g.n}” and change the calculator if the rule changed. ${g.ask || ''} Official page: ${g.page}` : `Friendly Penny, ${C[g.c]}: a rule changed for “${g.n}”. Please check these Learn pages and rewrite what is no longer right: ${names}. Official page: ${g.page}`;
-    const b = button('Copy a message for Claude', async () => { try { await navigator.clipboard.writeText(t); b.textContent = '✓ Copied. Paste it in your chat'; } catch { prompt('Copy this message:', t); } }, '', `Copy a message for Claude: ${g.n}`); return b;
+    return copy(t, g.n);
   }
   const checks = () => G.filter((g) => (g.how === 'hand' || g.how === 'code') && V.nextCheck(g)), broken = () => (jobs || []).filter((j) => j.last?.conclusion === 'failure' || /disabled/.test(j.state));
   const byCountry = (l) => Object.keys(FLAG).flatMap((c) => l.filter((g) => g.c === c));
@@ -420,7 +449,7 @@
         ask_('Handle a rule that changed in words?', steps('Press “A rule changed”. Those Learn pages then show visitors a notice.', 'Save.', 'On the Dashboard, press “Copy a message for Claude” and paste it in your chat.', 'When the words are rewritten, open the check again and press “The words are right now”.'), open('Open the Learn checks', 'learn', 'all', 'all')),
         ask_('Correct a number that a visitor reported?', 'Open Pages, search for the page and press “See the numbers”. You can change them there.', open('Open Pages', 'pages')),
         ask_('Check that the whole site works?', 'Open Pages and press “Check every page”. It looks for pages that do not open, broken links and missing titles.', open('Open Pages', 'pages'))),
-      part('What each tab is for', table(['Tab', 'Use it to'], [['Dashboard', 'See what needs you today'], ['Tools', 'See and change every number in the calculators'], ['Learn', 'Check the Learn pages and change their numbers'], ['Coming up', 'See future dates and the changes you planned'], ['Pages', 'Find any page, and check the whole site'], ['History', 'See what changed, and undo it'], ['GitHub Actions', 'Run or pause the automatic jobs']])),
+      part('What each tab is for', table(['Tab', 'Use it to'], [['Dashboard', 'See what needs you today'], ['Tools', 'See and change every number in the calculators'], ['Learn', 'Check the Learn pages and change their numbers'], ['All numbers', 'See every number that can change, for each country, and who changes it'], ['Coming up', 'See future dates and the changes you planned'], ['Pages', 'Find any page, and check the whole site'], ['History', 'See what changed, and undo it'], ['GitHub Actions', 'Run or pause the automatic jobs']])),
       part('What the words mean', ...meanings()),
       part('If something goes wrong',
         ask_('The site still shows the old number', 'Wait a few minutes, then refresh the page. If it is still old, open GitHub Actions and see if “Save from this panel” worked.', open('Open GitHub Actions', 'jobs')),

@@ -19,7 +19,7 @@ module.exports = (x) => {
         short: 'A single person aged 25 or over gets {{uk-uc-single}} a month before extras. You can get more for children, rent, childcare, illness or caring. As you earn more, it goes down slowly.',
         fig: x.bars([['Single, under 25', f('uk-uc-young'), '{{uk-uc-young}}'], ['Single, 25 or over', f('uk-uc-single'), '{{uk-uc-single}}'], ['Couple, one 25 or over', f('uk-uc-couple'), '{{uk-uc-couple}}'], ['Extra for each child', f('uk-uc-child'), '{{uk-uc-child}}']], 'Basic amounts each month'),
         body: [
-          ['If you work', 'You lose 55p for each £1 of take-home pay. If you have a child or cannot work much because of your health, you can first earn £427 a month (or £710 with no help for rent) before it goes down.'],
+          ['If you work', 'You lose 55p for each £1 of take-home pay. If you have a child or cannot work much because of your health, you can first earn {{uk-work-low}} a month (or {{uk-work-high}} with no help for rent) before it goes down.'],
           ['An example', 'You have no children and take home £400 this month. 55% of £400 is £220, so your payment is £220 lower. You are still £180 better off than without the work.'],
           ['More children', 'Since April 2026, there is no two-child limit. You can get the child amount for each child.'],
           ['What can go wrong', 'Paid twice in one month, for example before Christmas? Your next payment may be very low. Ask your work coach what to do.'],
@@ -41,8 +41,8 @@ module.exports = (x) => {
       },
       {
         id: 'savings-and-benefits', t: 'Can I have savings and still get benefits?', d: '£6,000 and £16,000 are the numbers to know.', find: 'savings limit universal credit 16000 6000 capital rules inheritance lump sum redundancy',
-        short: 'For Universal Credit, savings under £6,000 change nothing. From £6,000 to £16,000 you get a little less. Above £16,000 you usually get nothing. A couple’s savings count together.',
-        fig: x.scale([['Up to £6,000', 'No change', 'Your payment is the same'], ['£6,000 to £16,000', 'A little less', '£4.35 for each £250'], ['Over £16,000', 'Usually nothing', 'Some benefits still pay']], 'Savings and Universal Credit'),
+        short: 'For Universal Credit, savings under {{uk-save-low}} change nothing. From {{uk-save-low}} to {{uk-save-high}} you get a little less. Above {{uk-save-high}} you usually get nothing. A couple’s savings count together.',
+        fig: x.scale([['Up to {{uk-save-low}}', 'No change', 'Your payment is the same'], ['{{uk-save-low}} to {{uk-save-high}}', 'A little less', '{{uk-save-step}} for each £250'], ['Over {{uk-save-high}}', 'Usually nothing', 'Some benefits still pay']], 'Savings and Universal Credit'),
         body: [
           ['An example', 'With £7,000, you are £1,000 over. That is four lots of £250, so you get £17.40 less a month.'],
           ['Does not count', 'The home you live in, your things, and a pension pot you have not touched before State Pension age.'],
@@ -125,10 +125,10 @@ module.exports = (x) => {
       },
       {
         id: 'winter-help', t: 'What help is there with heating in winter?', d: 'Three payments with similar names.', find: 'winter fuel payment warm home discount cold weather payment eligibility 35000 income pensioners 2026 2027',
-        short: 'Winter Fuel Payment is for people over State Pension age. The Warm Home Discount takes £150 off your electricity bill if your income is low. Cold Weather Payments come when it freezes for a week.',
+        short: 'Winter Fuel Payment is for people over State Pension age. The Warm Home Discount takes {{uk-warm-home}} off your electricity bill if your income is low. Cold Weather Payments come when it freezes for a week.',
         fig: x.bars([['Winter Fuel Payment, up to', 300, '£300'], ['Warm Home Discount', 150, '£150'], ['Cold Weather Payment, each cold week', 25, '£25']], 'What each one gives'),
         body: [
-          ['Winter Fuel Payment', 'For winter 2026 to 2027, it is for people born on or before 27 June 1960. It usually comes by itself. If your own income is over £35,000, HMRC takes it back through tax.'],
+          ['Winter Fuel Payment', 'For winter 2026 to 2027, it is for people born on or before 27 June 1960. It usually comes by itself. If your own income is over {{uk-winter-limit}}, HMRC takes it back through tax.'],
           ['Warm Home Discount', 'For people with Pension Credit or a low-income benefit. In England and Wales, it usually comes by itself.'],
           ['Scotland', 'You get Pension Age Winter Heating Payment and Winter Heating Payment instead.'],
         ],

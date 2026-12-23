@@ -19,7 +19,7 @@ module.exports = (x) => {
       },
       {
         id: 'what-is-pf', t: 'What is PF, and how do you check your balance?', d: 'How your provident fund grows and where to see it.', find: 'epf provident fund uan balance check missed call passbook umang interest employer share',
-        short: `PF, or EPF, is retirement money from your salary. You put in 12% of your basic pay and your employer puts in the same. It earns ${r}% a year, and most of it stays yours when you change jobs.`,
+        short: `PF, or EPF, is retirement money from your salary. You put in {{pf-share}} of your basic pay and your employer puts in the same. It earns ${r}% a year, and most of it stays yours when you change jobs.`,
         fig: x.bars([['You put in', epf.rows['You put in'], x.inr(epf.rows['You put in'])], ['Employer puts in', epf.rows['Employer puts in'], x.inr(epf.rows['Employer puts in'])], ['Interest', epf.rows.Interest, x.inr(epf.rows.Interest)]], `From age 25 to 58, starting with a basic pay of ${x.inr(25000)} that rises 5% a year`),
         body: [
           ['How to check your balance', ['Open the EPFO member website or the UMANG app and look at your passbook.', 'Or give a missed call to <b>9966044425</b> from the phone number linked to your UAN.', 'You need your UAN, a 12-digit number. It is on your payslip, or your HR team can tell you.']],
@@ -31,10 +31,10 @@ module.exports = (x) => {
       },
       {
         id: 'withdraw-pf', t: 'How to take money out of your PF', d: 'When you can withdraw, how much, and how to apply online.', find: 'pf withdrawal epf claim online form 31 19 10c 75% unemployment house medical marriage advance',
-        short: 'You can apply online on the EPFO member website, without your employer in most cases. After 12 months of service you can take a part, and 25% must normally stay in the account.',
+        short: 'You can apply online on the EPFO member website, without your employer in most cases. After 12 months of service you can take a part, and {{pf-keep}} must normally stay in the account.',
         fig: x.flow([['Check your details', 'Aadhaar, PAN and bank'], ['Log in', 'EPFO member website'], ['Choose the reason', 'Be honest and exact'], ['Track it', 'Claim status page']], 'The four steps'),
         body: [
-          ['The rules since July 2026', ['Up to 75% of the balance can be taken as a part withdrawal, after 12 months of service.', 'There are three kinds of reasons: essential needs such as illness, study or marriage; a home; and special circumstances, where you need not explain why.', 'If you lose your job, you can take 75%. The last part normally needs 12 months without work.', 'You can take everything when you retire after 55, and in a few other cases.']],
+          ['The rules since July 2026', ['Up to {{pf-part}} of the balance can be taken as a part withdrawal, after 12 months of service.', 'There are three kinds of reasons: essential needs such as illness, study or marriage; a home; and special circumstances, where you need not explain why.', 'If you lose your job, you can take {{pf-part}}. The last part normally needs 12 months without work.', 'You can take everything when you retire after 55, and in a few other cases.']],
           ['A change is coming', 'On 19 November 2026, the EPFO board agreed to let people take up to 90% and to shorten the wait after losing a job. It starts only when the government publishes the rule. Check the EPFO website before you apply.'],
           ['Will I pay tax?', 'Usually not after 5 years of continuous service. Years with an earlier employer count if you moved the old PF. Before that, it can be taxed and TDS may be cut.'],
           ['Think before you take it', `PF pays ${r}% without market risk. ${x.inr(100000)} left there for 20 years could become about ${x.inr(x.run('lumpsum', { p: 100000, r, n: 20 }).main)}. Use it for real needs, not for a phone or a holiday.`],

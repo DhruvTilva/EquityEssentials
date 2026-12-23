@@ -28,12 +28,12 @@ module.exports = (x) => {
       },
       {
         id: 'when-to-take-cpp', t: 'Should I take CPP at 60, 65 or 70?', d: 'Waiting pays more, for life.', find: 'when to start cpp 60 vs 65 vs 70 best age 0.6% 0.7% break even delay reduction 36% 42%',
-        short: 'At 60, you get 36% less, for life. At 70, you get 42% more. If you are healthy and have other money to live on, waiting usually pays. If you are ill or need the money, start earlier.',
+        short: 'At 60, you get {{ca-cpp-early}} less, for life. At 70, you get {{ca-cpp-late}} more. If you are healthy and have other money to live on, waiting usually pays. If you are ill or need the money, start earlier.',
         fig: x.bars([['At 60', cp(60), m(cp(60))], ['At 65', cp(65), m(cp(65))], ['At 70', cp(70), m(cp(70))]], `If you would get ${m(1000)} a month at 65`),
         body: [
           ['When does waiting win?', 'Usually if you live past your early 80s. Try your own numbers in our [[cpp|CPP calculator]].'],
           ['You already started?', 'You can cancel within 12 months if you pay back what you got.'],
-          ['OAS can wait too', 'It grows 0.6% for each month after 65, up to 36% at 70.'],
+          ['OAS can wait too', 'It grows {{ca-oas-month}} for each month after 65, up to {{ca-oas-late}} at 70.'],
         ],
         avoid: ['Taking it at 60 only because a friend did.', 'Waiting past 70. It does not grow any more.'],
         tools: ['cpp'], next: ['cpp-explained', 'oas-explained', 'gis-explained'], src: [['When to start your pension', S + 'cpp/cpp-benefit/when-start.html']],

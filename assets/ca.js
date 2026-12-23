@@ -16,7 +16,7 @@
       },
       about: `TFSA means Tax-Free Savings Account. You put in money you already paid tax on, and it grows without any more tax. For ${now} you get ${F.inr(tfsa)} of new room. You can take money out at any time.`,
       how: `You pay in once a year, at the start. The tax saved compares it with a normal account where ${R.inclusion}% of the profit is taxed.`,
-      watch: 'Putting in more than your room costs 1% a month. If you take money out, you get that room back only next year.',
+      watch: 'Putting in more than your room costs ' + R.rule.over + '% a month. If you take money out, you get that room back only next year.',
       rel: ['tfsa-or-rrsp', 'rrsp', 'fhsa'],
     },
     {

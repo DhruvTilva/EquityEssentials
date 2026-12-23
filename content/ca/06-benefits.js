@@ -90,7 +90,7 @@ module.exports = (x) => {
         short: 'It is a long-term savings plan for someone with the disability tax credit. With a low income, the government can add $1,000 a year even if you put in nothing, and up to $3,500 more if you save.',
         fig: x.bars([['You put in', 1500, '$1,500'], ['Grant could add', 3500, '$3,500'], ['Bond could add', 1000, '$1,000']], 'The best case in one year, with a low family income'),
         body: [
-          ['Lifetime limits', 'Up to $70,000 in grants and $20,000 in bonds, until the year the person turns 49.'],
+          ['Lifetime limits', 'Up to {{ca-rdsp-grants}} in grants and {{ca-rdsp-bonds}} in bonds, until the year the person turns 49.'],
           ['Leave it alone', 'If you take money out within ten years after a grant, you must pay some of it back.'],
           ['Does it lower other help?', 'In most provinces, an RDSP does not lower social assistance.'],
         ],

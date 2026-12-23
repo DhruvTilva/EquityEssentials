@@ -23,7 +23,7 @@ module.exports = (x) => {
     ],
     tfsa: [
       ['How much can I put in my TFSA this year?', `The new room for ${yr} is ${m(P.tfsa[yr])}, plus any room you did not use in earlier years. You can see yours in CRA My Account.`],
-      ['Do I get the room back when I take money out?', 'Yes, but only on 1 January of the next year. Putting it back sooner can cost you 1% a month.'],
+      ['Do I get the room back when I take money out?', 'Yes, but only on 1 January of the next year. Putting it back sooner can cost you ' + P.rule.over + '% a month.'],
       ['Can I hold shares in a TFSA?', 'Yes. It can hold cash, GICs, funds and shares. A foreign tax on dividends, such as from US shares, can still be taken.'],
     ],
     rrsp: [
@@ -58,7 +58,7 @@ module.exports = (x) => {
     ],
     'self-employed': [
       ['Do self-employed people pay double CPP?', 'Yes. You pay the part of the worker and the part of the employer. Half of it lowers your taxable income.'],
-      ['When do I need a GST/HST number?', 'When your sales are more than $30,000 in one quarter or in four quarters in a row. Then you add the tax to your bills and send it to the CRA.'],
+      ['When do I need a GST/HST number?', 'When your sales are more than ' + m(P.rule.gstFrom) + ' in one quarter or in four quarters in a row. Then you add the tax to your bills and send it to the CRA.'],
       ['When is my tax due?', 'You can file until 15 June, but the money is due on 30 April. After the first year, the CRA may ask you to pay in four parts.'],
     ],
     resp: [

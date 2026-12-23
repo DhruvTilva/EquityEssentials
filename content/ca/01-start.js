@@ -72,7 +72,7 @@ module.exports = (x) => {
       },
       {
         id: 'low-cost-bank-account', t: 'How do I stop paying bank fees?', d: 'Some accounts cost nothing.', find: 'free chequing account no fee bank monthly fee low cost account $4 student senior',
-        short: 'Online banks often have no monthly fee. Big banks must offer an account for $4 a month or less, but you usually have to ask. Many young people, students and older people with low income pay nothing.',
+        short: 'Online banks often have no monthly fee. Big banks must offer an account for {{ca-basic-account}} a month or less, but you usually have to ask. Many young people, students and older people with low income pay nothing.',
         fig: x.bars([['Usual account', 204, '$17 × 12 = $204'], ['Low-cost account', 48, '$4 × 12 = $48'], ['No-fee account', 0, '$0']], 'What a year can cost'),
         body: [
           ['Change without stress', ['Open the new account first.', 'Move your pay and automatic payments.', 'Keep the old one for two months with a little money in it.', 'Then close it, and ask for it in writing.']],

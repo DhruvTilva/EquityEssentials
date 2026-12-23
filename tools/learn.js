@@ -68,7 +68,7 @@ pic.line = (inr, short) => (names, rows, text) => {
 };
 
 // Numbers in the words of a topic, such as {{gst-goods}}, come from content/checks.json. The admin page changes them there.
-const { facts: FACTS, checks: CHECKS } = JSON.parse(fs.readFileSync(path.join(DIR, 'content/checks.json'), 'utf8'));
+const { facts: FACTS, checks: CHECKS } = require('../content/checks.json');
 const changed = (c) => new Set(CHECKS.filter((k) => k.changed && (k.c || 'in') === c).flatMap((k) => k.topics));
 
 const ICON = {

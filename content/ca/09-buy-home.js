@@ -20,7 +20,7 @@ module.exports = (x) => {
         short: `Banks test if you could still pay at a higher rate: your rate plus ${U.stress.add} points, or ${U.stress.floor}% if that is higher. That is the stress test. Many families can borrow about four times their income, or less.`,
         fig: x.bars([[m(80000), a(80000), m(a(80000))], [m(110000), a(110000), m(a(110000))], [m(150000), a(150000), m(a(150000))]], `Highest price by family income, with ${m(60000)} down and ${m(400)} of other debts`),
         body: [
-          ['What do they count?', 'Your home costs should be under about 39% of your income, and all debts together under 44%.'],
+          ['What do they count?', 'Your home costs should be under about {{ca-ratio-home}} of your income, and all debts together under {{ca-ratio-all}}.'],
           ['Test it yourself', 'For three months, live as if you already paid the mortgage. Save the difference. If it hurts, choose a cheaper home.'],
         ],
         avoid: ['Buying a car just before you apply.', 'Using the whole amount that they offer.'],
@@ -55,7 +55,7 @@ module.exports = (x) => {
         fig: x.scale([['Before', 'FHSA and RRSP plan', 'Save tax'], ['When you buy', 'Land transfer rebate', 'Some provinces'], ['New home', 'GST rebate', 'Up to {{ca-gst-home}}'], ['After', 'Home buyers’ tax credit', 'On your return']], 'When you get it'),
         body: [
           ['The GST rebate', 'It is for a newly built home, up to $1 million, and gets smaller up to $1.5 million. The agreement with the builder must be from March 20, 2025 or later. A used home normally has no GST.'],
-          ['The tax credit', 'You claim a $10,000 “home buyers’ amount” on your return, worth up to about $1,400.'],
+          ['The tax credit', 'You claim a {{ca-buyer-amount}} “home buyers’ amount” on your return, worth up to about $1,400.'],
           ['What counts as “first-time”?', 'Each program has its own rule. Often it means no home of your own in this year and the last four.'],
         ],
         avoid: ['Forgetting the credit. Many people miss it.', 'Old lists on the internet. Some programs have ended.'],
@@ -154,7 +154,7 @@ module.exports = (x) => {
         short: 'It is a line of credit against your home. The rate is much lower than a card, and you can pay only the interest. That is the danger: many people never pay it down, and the home is the guarantee.',
         fig: x.vs('Can be fine', ['Repairs with a plan', 'A bridge for a short time'], 'Risky', ['Holidays and daily costs', 'Buying investments', 'Paying only interest']),
         body: [
-          ['How much?', 'Up to 65% of the value of your home. Together with the mortgage, up to 80%.'],
+          ['How much?', 'Up to {{ca-heloc}} of the value of your home. Together with the mortgage, up to {{ca-heloc-all}}.'],
           ['The rate can move', 'It follows prime. If prime goes up, your payment goes up the next month.'],
         ],
         avoid: ['Using it because it is there.', 'Signing up for one with your mortgage without wanting it.'],

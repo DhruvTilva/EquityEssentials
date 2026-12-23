@@ -71,7 +71,7 @@ module.exports = (x) => {
       },
       {
         id: 'after-disaster', t: 'Flood, fire or storm: what help is there?', d: 'Call your insurer before you throw things away.', find: 'disaster recovery payment flood bushfire cyclone centrelink 1000 insurance claim emergency grant what to do',
-        short: 'Get safe first. Take photos before you clean. Call your insurer, and ask about emergency money. If the government names your area, Centrelink can pay ' + m(1000) + ' for each adult and ' + m(400) + ' for each child.',
+        short: 'Get safe first. Take photos before you clean. Call your insurer, and ask about emergency money. If the government names your area, Centrelink can pay {{au-disaster-adult}} for each adult and {{au-disaster-child}} for each child.',
         fig: x.flow([['Safe', 'Listen to the SES'], ['Photos', 'All rooms, all things'], ['Insurer', 'Ask for quick money'], ['Government', '180 22 66']], 'The first days'),
         body: [
           ['Other help', ['A state grant for food, clothes and repairs.', 'A pause on the home loan, power and phone.', 'Free legal help with your insurer: search “disaster legal help” and your state.']],

@@ -17,8 +17,8 @@ module.exports = (x) => {
       },
       {
         id: 'down-payment', t: 'Do I need 20% down to buy a home?', d: 'No. Many people start with 3% to 5%, and some with nothing.', find: 'down payment assistance first time buyer grant 3% 3.5% fha gift money how much',
-        short: 'No. Some normal loans start at 3% down, FHA loans at 3.5%, and VA and USDA loans can need nothing. With less than 20%, you usually pay for mortgage insurance as well.',
-        fig: x.bars([['VA or USDA', 0, '$0'], ['Conventional, 3%', 10500, m(10500)], ['FHA, 3.5%', 12250, m(12250)], ['20%', 70000, m(70000)]], `Lowest down payment on a ${m(350000)} home`),
+        short: 'No. Some normal loans start at 3% down, FHA loans at {{us-fha-down}}, and VA and USDA loans can need nothing. With less than 20%, you usually pay for mortgage insurance as well.',
+        fig: x.bars([['VA or USDA', 0, '$0'], ['Conventional, 3%', 10500, m(10500)], ['FHA, {{us-fha-down}}', 12250, m(12250)], ['20%', 70000, m(70000)]], `Lowest down payment on a ${m(350000)} home`),
         body: [
           ['Get help with it', ['Search “[your state] housing finance agency”. Most have grants or low-cost loans.', 'A gift from family is allowed, with a signed letter.', 'Ask your employer and your credit union.']],
           ['More or less down?', 'More down means a smaller payment and less interest. But an empty savings account is a bigger danger than mortgage insurance.'],
@@ -31,7 +31,7 @@ module.exports = (x) => {
         short: 'Served in the military? Start with VA. Rural area and modest income? Try USDA. Score under about 680? Compare FHA. Good credit? A conventional loan is often the cheapest.',
         fig: x.bars([['30 years', a.rows[ti], m(a.rows[ti])], ['15 years', short.rows[ti], m(short.rows[ti])]], `Total interest on ${m(a.rows['You borrow'])} at 6.5%`),
         body: [
-          ['Each loan in a line', ['<b>FHA:</b> 3.5% down with a score of 580 or more, or 10% down from 500. Mortgage insurance often stays for the whole loan.', '<b>VA:</b> no down payment and no monthly mortgage insurance, but there is usually a one-time fee.', '<b>USDA:</b> no down payment, in rural areas and under an income limit.', '<b>Conventional:</b> from 3% down. Mortgage insurance can be removed later.']],
+          ['Each loan in a line', ['<b>FHA:</b> {{us-fha-down}} down with a score of 580 or more, or 10% down from 500. Mortgage insurance often stays for the whole loan.', '<b>VA:</b> no down payment and no monthly mortgage insurance, but there is usually a one-time fee.', '<b>USDA:</b> no down payment, in rural areas and under an income limit.', '<b>Conventional:</b> from 3% down. Mortgage insurance can be removed later.']],
           ['15 or 30 years?', `For this loan, the payment is ${m(a.rows[li])} a month over 30 years, or ${m(short.rows[li])} over 15. You can take 30 years and pay extra when you are able.`],
           ['Fixed or adjustable?', 'A fixed rate never changes. An adjustable one starts lower and can rise later. Choose it only if you are sure to sell or refinance before that.'],
         ],
@@ -75,8 +75,8 @@ module.exports = (x) => {
       },
       {
         id: 'mortgage-insurance', t: 'How do I get rid of PMI?', d: 'Ask at 80%. Do not wait for it to stop by itself.', find: 'private mortgage insurance remove pmi 20% equity fha mip cancel request',
-        short: 'On a conventional loan, ask in writing when you owe 80% of the home’s original price. It should end by itself at 78%. If your home has gained value, a new appraisal may let you stop sooner.',
-        fig: x.scale([['Above 80%', 'You pay PMI', `About ${m((a.rows['You borrow'] * 0.006) / 12)} a month in our example`], ['At 80%', 'Ask to cancel', 'In writing, with on-time payments'], ['At 78%', 'It must end', 'If your payments are up to date']], 'How much of the original price you still owe'),
+        short: 'On a conventional loan, ask in writing when you owe {{us-pmi-ask}} of the home’s original price. It should end by itself at {{us-pmi-end}}. If your home has gained value, a new appraisal may let you stop sooner.',
+        fig: x.scale([['Above {{us-pmi-ask}}', 'You pay PMI', `About ${m((a.rows['You borrow'] * 0.006) / 12)} a month in our example`], ['At {{us-pmi-ask}}', 'Ask to cancel', 'In writing, with on-time payments'], ['At {{us-pmi-end}}', 'It must end', 'If your payments are up to date']], 'How much of the original price you still owe'),
         body: [
           ['Get there faster', 'Extra payments go straight to the loan. Even $100 a month can end PMI a year or more earlier.'],
           ['FHA loans are different', 'With less than 10% down, the insurance normally lasts for the whole loan. The way out is to refinance into a conventional loan, when the rate makes sense.'],
@@ -143,7 +143,7 @@ module.exports = (x) => {
       },
       {
         id: 'selling-a-home', t: 'Do I pay tax when I sell my home?', d: 'Most people pay nothing, thanks to one big exclusion.', find: 'capital gains home sale exclusion 250000 500000 two years five sell house tax inherited',
-        short: 'Usually not. If you owned and lived in it for two of the last five years, up to $250,000 of profit is tax-free, or $500,000 for a couple filing together.',
+        short: 'Usually not. If you owned and lived in it for two of the last five years, up to {{us-home-one}} of profit is tax-free, or {{us-home-two}} for a couple filing together.',
         fig: x.bars([['Bought for', 280000, '$280,000'], ['Improvements', 40000, '$40,000'], ['Sold for, after fees', 470000, '$470,000'], ['Profit', 150000, '$150,000, no tax']], 'An example for a single owner'),
         body: [
           ['Lower your profit on paper', 'Add the cost of real improvements, such as a new kitchen or roof. Repairs and painting do not count. Keep the receipts for as long as you own the home.'],

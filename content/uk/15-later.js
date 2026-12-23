@@ -22,7 +22,7 @@ module.exports = (x) => {
         body: [
           ['Why now?', 'If a parent already cannot understand it, you must ask a court. That takes many months and costs a lot more.'],
           ['A husband or wife cannot just step in', 'Banks can block a joint account when one person loses the ability to decide.'],
-          ['Less to pay', 'Half price with an income under £12,000, and free with some benefits.'],
+          ['Less to pay', 'Half price with an income under {{uk-lpa-half}}, and free with some benefits.'],
           ['Scotland and Northern Ireland', 'Both have their own papers with other names and offices.'],
         ],
         avoid: ['Choosing someone only because they are the oldest child.', 'Not registering it. A paper in a drawer does nothing.'],
@@ -33,7 +33,7 @@ module.exports = (x) => {
         short: `Usually not. The first ${m(U.estate.free)} is free, or ${m(U.estate.free + U.estate.home)} if your home goes to your children. A married couple can often pass on up to £1 million. Above that, the tax is ${U.estate.rate}%.`,
         fig: x.bars([['One person', e.main, m(e.main)], ['Second of a married couple', c.main, m(c.main)]], `Tax on an estate of ${m(600000)}, with the home left to children`),
         body: [
-          ['What is free', ['Everything you leave to your husband, wife or civil partner, or to charity. Special rules apply if they come from abroad.', 'Up to £3,000 of gifts a year, and small gifts of £250.', 'Larger gifts, if you live seven more years.', 'Regular gifts from income that you do not need.']],
+          ['What is free', ['Everything you leave to your husband, wife or civil partner, or to charity. Special rules apply if they come from abroad.', 'Up to {{uk-gifts}} of gifts a year, and small gifts of {{uk-gift-small}}.', 'Larger gifts, if you live seven more years.', 'Regular gifts from income that you do not need.']],
           ['It changes on 6 April 2027', 'Most money left in a pension will then count too. If you have a big pension, look at your plan again.'],
         ],
         avoid: ['Giving your home to the children and still living in it for free. It usually still counts.', 'Giving away money that you may need for care.'],
@@ -64,7 +64,7 @@ module.exports = (x) => {
       },
       {
         id: 'probate', t: 'What is probate, and can I do it myself?', d: 'Often yes, if the family agrees and the estate is simple.', find: 'probate cost do i need apply 526 fee how long executor small estate joint account confirmation scotland',
-        short: 'It is the legal right to deal with what someone left. You usually need it for a house or large accounts. In England and Wales it costs {{uk-probate}} if the estate is over £5,000, and many people do it without a lawyer.',
+        short: 'It is the legal right to deal with what someone left. You usually need it for a house or large accounts. In England and Wales it costs {{uk-probate}} if the estate is over {{uk-probate-from}}, and many people do it without a lawyer.',
         fig: x.flow([['Add it all up', 'Things, money, debts'], ['Check the tax', 'Often nothing to pay'], ['Apply', 'Online or on paper'], ['Pay debts first', 'Then share the rest']], 'What the executor does'),
         body: [
           ['You may not need it if', 'Everything was in joint names, or the accounts are small. Each bank has its own limit, so ask.'],
@@ -77,7 +77,7 @@ module.exports = (x) => {
       },
       {
         id: 'money-after-death', t: 'My partner died. What money can I claim?', d: 'Three months is the date that matters.', find: 'bereavement support payment widow 3500 100 month unmarried children workplace pension death in service council tax',
-        short: 'You may get Bereavement Support Payment: £3,500 at first and £350 a month for 18 months with children, or £2,500 and £100 without. Claim within three months to get it all.',
+        short: 'You may get Bereavement Support Payment: {{uk-loss-one}} at first and {{uk-loss-month}} a month for 18 months with children, or {{uk-loss-two}} and {{uk-loss-two-month}} without. Claim within three months to get it all.',
         fig: x.bars([['With children', 9800, '£9,800'], ['Without children', 4300, '£4,300']], 'The total over 18 months'),
         body: [
           ['Who can get it?', 'You were married or in a civil partnership, or you lived together and had children. You must be under State Pension age. It is tax-free and does not depend on your income.'],
@@ -88,8 +88,8 @@ module.exports = (x) => {
       },
       {
         id: 'care-home-costs', t: 'Who pays for care, and must we sell the house?', d: 'Not always, and often not at once.', find: 'care home fees sell house 23250 means test nhs continuing healthcare deferred payment deprivation of assets elderly parent',
-        short: 'In England, the council helps if you have less than £23,250. The home does not count while a husband, wife or partner still lives in it. If it counts, you can often delay the payment until it is sold.',
-        fig: x.scale([['Under £14,250', 'The council pays more', 'Your income still counts'], ['£14,250 to £23,250', 'You pay a part', '£1 a week for each £250'], ['Over £23,250', 'You pay it all', 'Ask again when it falls']], 'Savings and care in England (2026 to 2027)'),
+        short: 'In England, the council helps if you have less than {{uk-care-high}}. The home does not count while a husband, wife or partner still lives in it. If it counts, you can often delay the payment until it is sold.',
+        fig: x.scale([['Under {{uk-care-low}}', 'The council pays more', 'Your income still counts'], ['{{uk-care-low}} to {{uk-care-high}}', 'You pay a part', '£1 a week for each £250'], ['Over {{uk-care-high}}', 'You pay it all', 'Ask again when it falls']], 'Savings and care in England (2026 to 2027)'),
         body: [
           ['First ask two free questions', ['The council: “Please do a care needs assessment.”', 'The NHS: “Can we be checked for Continuing Healthcare?” If the main need is medical, the NHS pays for everything.']],
           ['Care at home', 'The value of your home does not count at all.'],

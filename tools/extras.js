@@ -15,7 +15,7 @@ const questions = (list, esc, near = '') => (list || near ? `<div class="faq">${
 // What is different in this country (content/local.js): page → HTML. Links are made for a page one folder deep.
 function local(EE, topics, at) {
   const { TOOLS, F, CO, V } = EE, c = CO.id, fact = (k) => { const v = require('../content/checks.json').facts[k]?.value; if (v === undefined) throw new Error('No fact ' + k); return v; };
-  const all = require('../content/local.js')({ c, m: F.inr, P: EE.WORLD?.[c], fact, yr: TOOLS.find((t) => t.id === 'take-home')?.f.find((f) => f.k === 'year')?.d });
+  const all = require('../content/local.js')({ c, m: F.inr, P: { in: EE.RATES, ...EE.WORLD }[c], fact, yr: TOOLS.find((t) => t.id === 'take-home')?.f.find((f) => f.k === 'year')?.d });
   return Object.fromEntries(Object.entries(all).map(([id, s]) => {
     if (!TOOLS.some((t) => t.id === id) && !V.INFO[id]) throw new Error(`A note for a page that ${c} does not have: ${id}`);
     const html = V.esc(s).replace(/\[\[([\w/-]+)\|([^\]]+)\]\]/g, (_, to, n) => { if (to[0] === '/' ? !topics.has(to.slice(1)) : !TOOLS.some((t) => t.id === to) && !V.INFO[to]) throw new Error(`${c}/${id}: no page ${to}`); return `<a href="../../${to[0] === '/' ? at + to : `${c}/${to}`}/">${n}</a>`; });

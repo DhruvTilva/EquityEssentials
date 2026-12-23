@@ -104,7 +104,7 @@ module.exports = (x) => {
         short: 'It is a savings account for education. The money is invested, and growth is free of federal tax when you spend it on school costs. Many states also give you a tax break for paying in.',
         fig: x.line(['Invested at 6%', 'What you put in'], [0, 6, 12, 18].map((n) => [n, n ? x.run('sip', { m: 150, r: 6, n, step: 0 }).main : 0, 1800 * n]), `${m(150)} a month from birth`),
         body: [
-          ['What if my child does not go to college?', ['Change it to a brother, sister or cousin.', 'Use it for trade school or an apprenticeship.', 'Move some to the child’s Roth IRA. The account must be at least 15 years old, and there are yearly and lifetime limits.', 'Take it out. You pay tax and a 10% penalty on the growth only.']],
+          ['What if my child does not go to college?', ['Change it to a brother, sister or cousin.', 'Use it for trade school or an apprenticeship.', 'Move some to the child’s Roth IRA. The account must be at least 15 years old, and there are yearly and lifetime limits.', 'Take it out. You pay tax and a {{us-early}} penalty on the growth only.']],
           ['Which plan?', 'Look at your own state first, for the tax break. If there is none, choose any state’s plan with low fees.'],
         ],
         avoid: ['Saving for college before you have an emergency fund and your 401(k) match.', 'Buying a high-fee plan through a salesperson.', 'Keeping it all in shares in the last few years before college.'],

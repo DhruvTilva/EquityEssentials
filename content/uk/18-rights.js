@@ -17,13 +17,13 @@ module.exports = (x) => {
       },
       {
         id: 'section-75-chargeback', t: 'Section 75 or chargeback: how does my card protect me?', d: 'Pay a bit by credit card, and the bank stands behind it.', find: 'section 75 claim credit card £100 30000 chargeback debit card refund company gone bust not delivered',
-        short: 'For something that costs over £100 and up to £30,000, your credit card company is as responsible as the shop. For smaller amounts or a debit card, ask your bank for a chargeback.',
-        fig: x.vs('Section 75', ['Credit card', 'Item over £100, up to £30,000', 'It is the law'], 'Chargeback', ['Debit or credit card', 'Any amount', 'A card rule, often 120 days']),
+        short: 'For something that costs over {{uk-card-from}} and up to {{uk-card-to}}, your credit card company is as responsible as the shop. For smaller amounts or a debit card, ask your bank for a chargeback.',
+        fig: x.vs('Section 75', ['Credit card', 'Item over {{uk-card-from}}, up to {{uk-card-to}}', 'It is the law'], 'Chargeback', ['Debit or credit card', 'Any amount', 'A card rule, often 120 days']),
         body: [
           ['The £1 trick', 'If you pay only the deposit by credit card, the whole price is protected.'],
           ['How to ask', ['Ask the shop first, and keep the answer.', 'Call the card company and say “Section 75 claim”.', 'Send the order, photos and messages.', 'Refused? Complain, and then the Ombudsman.']],
         ],
-        avoid: ['Thinking that £100 is for the whole basket. One item must cost more than £100.', 'Paying through a middleman, such as some marketplaces. It can break the protection.'],
+        avoid: ['Thinking that {{uk-card-from}} is for the whole basket. One item must cost more than {{uk-card-from}}.', 'Paying through a middleman, such as some marketplaces. It can break the protection.'],
         tools: [], next: ['faulty-goods', 'complain-ombudsman', 'purchase-scams'], src: [['Financial Ombudsman: Goods and services', 'https://www.financial-ombudsman.org.uk/consumers/complaints-can-help/credit-borrowing-money/goods-services-bought-credit']],
       },
       {
@@ -39,18 +39,18 @@ module.exports = (x) => {
       },
       {
         id: 'small-claims', t: 'Someone owes me money. How does small claims work?', d: 'You can do it online, without a lawyer.', find: 'small claims court online money claim cost fee letter before action how much unpaid invoice builder landlord scotland simple procedure',
-        short: 'In England and Wales, you can claim up to £10,000 online. First send a letter and give them time to pay. The fee starts at £35, and you get it back if you win and they pay.',
-        fig: x.bars([['Claim up to £300', 35, '£35'], ['£501 to £1,000', 70, '£70'], ['£1,501 to £3,000', 115, '£115'], ['£3,001 to £5,000', 205, '£205']], 'Fee to start a claim'),
+        short: 'In England and Wales, you can claim up to {{uk-claim-most}} online. First send a letter and give them time to pay. The fee starts at {{uk-claim-fee}}, and you get it back if you win and they pay.',
+        fig: x.bars([['Claim up to £300', 35, '£35'], ['£501 to £1,000', 70, '£70'], ['£1,501 to £3,000', 115, '£115'], ['£3,001 to {{uk-claim-scot}}', 205, '£205']], 'Fee to start a claim'),
         body: [
           ['Before you start', ['Send a “letter before claim” and give 14 days (30 if you are a business and they are a person).', 'Think: do they have money? Winning does not always mean that you get paid.', 'Offer mediation. For small claims, it is free and now part of the process.']],
-          ['Scotland and Northern Ireland', 'Scotland has “simple procedure” up to £5,000. Northern Ireland has its own small claims court.'],
+          ['Scotland and Northern Ireland', 'Scotland has “simple procedure” up to {{uk-claim-scot}}. Northern Ireland has its own small claims court.'],
         ],
         avoid: ['Waiting more than six years (five in Scotland).', 'Suing the person when a company owes you the money.'],
         tools: ['percentage'], next: ['faulty-goods', 'get-deposit-back', 'complain-ombudsman'], src: [['GOV.UK: Make a claim', 'https://www.gov.uk/make-court-claim-for-money']],
       },
       {
         id: 'flight-delay', t: 'My flight or train was late. Can I get money?', d: 'Often yes, and you can ask for it yourself.', find: 'flight delay compensation three hours 220 350 520 cancelled train delay repay how to claim airline refuses',
-        short: 'If you arrive three hours late or more and it was the airline’s fault, you can get £220 to £520. For trains, many companies pay back part of the ticket from 15 or 30 minutes.',
+        short: 'If you arrive three hours late or more and it was the airline’s fault, you can get {{uk-flight-least}} to {{uk-flight-most}}. For trains, many companies pay back part of the ticket from 15 or 30 minutes.',
         fig: x.bars([['Up to 1,500 km', 220, '£220'], ['Up to 3,500 km', 350, '£350'], ['Longer, 4 hours or more late', 520, '£520']], 'For each person on a late flight'),
         body: [
           ['Which flights?', 'Flights that leave the UK, and flights to the UK with a UK or EU airline. Bad weather and airport strikes usually do not count, but a broken plane does.'],
@@ -103,7 +103,7 @@ module.exports = (x) => {
           ['Who pays nothing in England?', ['Under 16, or 60 and over.', 'Under 19 and in full-time education.', 'Pregnant, or a baby in the last 12 months, with a card.', 'Some illnesses, such as diabetes treated with medicine, with a card.', 'Some benefits, and Universal Credit with low pay.']],
           ['Low income, no benefits?', 'Ask for the NHS Low Income Scheme with form HC1. It can also help with the dentist, glasses and travel to hospital.'],
         ],
-        avoid: ['Ticking “free” on the form when you are not sure. The fine can be up to £100. Use the NHS eligibility checker.', 'Paying a private dentist without asking for an NHS price.'],
+        avoid: ['Ticking “free” on the form when you are not sure. The fine can be up to {{uk-nhs-fine}}. Use the NHS eligibility checker.', 'Paying a private dentist without asking for an NHS price.'],
         tools: ['budget'], next: ['what-benefits-can-i-get', 'having-a-baby', 'no-money-before-payday'], src: [['NHSBSA: Check if you can get help', 'https://www.nhsbsa.nhs.uk/check-if-you-are-eligible-help'], ['NHSBSA: Prepayment certificates', 'https://www.nhsbsa.nhs.uk/help-nhs-prescription-costs/nhs-prescription-prepayment-certificate-ppc']],
       },
     ],

@@ -51,8 +51,8 @@ module.exports = (x) => {
       },
       {
         id: 'stamp-duty-explained', t: 'Do I pay stamp duty on my first home?', d: 'In England, often nothing up to £300,000.', find: 'stamp duty first time buyer threshold 300000 500000 lbtt scotland ltt wales second home surcharge how much',
-        short: 'In England and Northern Ireland, first-time buyers pay nothing up to £300,000, and 5% on the part from there to £500,000. If the home costs more than £500,000, you pay like everyone else.',
-        fig: x.bars([['First home, £300,000', sd(300000, 'first'), m(sd(300000, 'first'))], ['First home, £400,000', sd(400000, 'first'), m(sd(400000, 'first'))], ['Next home, £300,000', sd(300000, 'next'), m(sd(300000, 'next'))]], 'England and Northern Ireland'),
+        short: 'In England and Northern Ireland, first-time buyers pay nothing up to {{uk-first-free}}, and {{uk-first-rate}} on the part from there to {{uk-first-end}}. If the home costs more than {{uk-first-end}}, you pay like everyone else.',
+        fig: x.bars([['First home, {{uk-first-free}}', sd(300000, 'first'), m(sd(300000, 'first'))], ['First home, £400,000', sd(400000, 'first'), m(sd(400000, 'first'))], ['Next home, {{uk-first-free}}', sd(300000, 'next'), m(sd(300000, 'next'))]], 'England and Northern Ireland'),
         body: [
           ['Scotland and Wales', 'Scotland has LBTT, with a little help for first-time buyers. Wales has LTT, with no special help, but nothing to pay on cheaper homes. The calculator knows all of them.'],
           ['Both of you must be first-time buyers', 'If one of you has owned a home anywhere in the world, you do not get the lower tax.'],
@@ -90,7 +90,7 @@ module.exports = (x) => {
         short: 'It lets you start with a small deposit: you buy 10% to 75% and pay rent on the rest. But you pay a mortgage, rent and a service charge, and selling can be slower.',
         fig: x.bars([['Your 40% share', 80000, '£80,000'], ['Deposit of 10% on it', 8000, '£8,000'], ['Rent each year on the rest', 3300, '£3,300']], 'A £200,000 home in England'),
         body: [
-          ['Who can get it?', 'In England, homes with an income of up to £80,000, or £90,000 in London, who cannot afford a home on the open market.'],
+          ['Who can get it?', 'In England, homes with an income of up to {{uk-share-income}}, or {{uk-share-london}} in London, who cannot afford a home on the open market.'],
           ['Read this before you sign', ['The rent goes up every year, often by inflation plus a little.', 'You may pay for all repairs, even with a small share. Newer leases help for the first ten years.', 'Buying more later (“staircasing”) has costs each time.']],
           ['Another way', 'First Homes sell new homes to local first-time buyers for at least 30% less, but there are few of them.'],
         ],

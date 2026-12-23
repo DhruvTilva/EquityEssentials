@@ -37,11 +37,11 @@
         const s = C.sip(v.m, v.r, 60 - v.age, 0, v.saved), pen = (s.value * v.ann) / 100, cash = s.value - pen, taxed = Math.max(0, cash - s.value * 0.6);
         return {
           main: ['Pension every month', (pen * v.ar) / 1200, 'inr'], rows: [['Savings at age 60', s.value, 'inr'], ['You put in', s.invested, 'inr'], ['Cash you get at 60', cash, 'inr'], ...(taxed ? [['Cash that may be taxed', taxed, 'inr']] : []), ['Used to buy the pension', pen, 'inr']],
-          say: `You would get ${words(cash)} in cash at 60, and about ${F.inr((pen * v.ar) / 1200)} a month as pension.${s.value <= 800000 ? ' With ₹8 lakh or less, you can take all of it as cash.' : taxed ? ' You may take up to 80% as cash, but only 60% is clearly tax-free.' : ''}`, chart: growth(s.points),
+          say: `You would get ${words(cash)} in cash at 60, and about ${F.inr((pen * v.ar) / 1200)} a month as pension.${s.value <= R.rule.npsAll ? ' With ' + words(R.rule.npsAll) + ' or less, you can take all of it as cash.' : taxed ? ' You may take up to ' + 100 - R.rule.npsKeep + '% as cash, but only 60% is clearly tax-free.' : ''}`, chart: growth(s.points),
         };
       },
       about: 'NPS is a government pension scheme that invests your money in shares and bonds until you are 60. Then you take a part as cash, and the rest buys a pension that is paid every month.',
-      how: 'Your monthly payments grow at the return you enter. At 60, the pension part earns the yearly pension rate, paid monthly. Since December 2025, people outside government jobs must use at least 20% for the pension if they have more than ₹12 lakh.',
+      how: 'Your monthly payments grow at the return you enter. At 60, the pension part earns the yearly pension rate, paid monthly. Since December 2025, people outside government jobs must use at least ' + R.rule.npsKeep + '% for the pension if they have more than ' + words(R.rule.npsMid) + '.',
       watch: 'The return is not fixed, because NPS invests in the market. The pension is taxed as income. Government employees must use at least 40% for the pension.',
       rel: ['epf', 'retirement', 'apy'],
     },
@@ -140,7 +140,7 @@
         };
       },
       about: `India has two ways to work out income tax. The new regime has lower rates but few deductions. The old one lets you take off things like 80C and HRA. This shows which one costs you less.`,
-      how: `New regime: no tax on income up to ${words(T.free)} after the ${F.inr(T.std)} standard deduction for salary. Old regime: standard deduction ${F.inr(R.old.std)}. Both add ${R.cess}% cess, and a surcharge above ₹50 lakh. Rates as of ${R.asOf}.`,
+      how: `New regime: no tax on income up to ${words(T.free)} after the ${F.inr(T.std)} standard deduction for salary. Old regime: standard deduction ${F.inr(R.old.std)}. Both add ${R.cess}% cess, and a surcharge above ${words(R.surcharge[0][0])}. Rates as of ${R.asOf}.`,
       watch: `Do not include profit from shares, mutual funds or property, or lottery wins. They have their own rates. The tax-free limit up to ${words(T.free)} is for people living in India.`,
       rel: ['salary', 'hra', 'advance-tax'],
     },
@@ -173,7 +173,7 @@
       },
       about: 'HRA is the part of your salary meant for rent. If you live in a rented home and choose the old tax regime, some of it is tax-free.',
       how: 'The tax-free part is the smallest of three amounts: the HRA you get, your rent minus 10% of basic pay, and 50% of basic pay in the eight big cities or 40% elsewhere. Four of these cities were added from 1 April 2026.',
-      watch: 'This works only in the old tax regime. Keep rent receipts. You also need your landlord’s PAN if the rent is above ₹1 lakh a year.',
+      watch: 'This works only in the old tax regime. Keep rent receipts. You also need your landlord’s PAN if the rent is above ' + words(R.rule.rentPan) + ' a year.',
       rel: ['income-tax', 'salary', 'tds'],
     },
     {
@@ -190,7 +190,7 @@
       },
       about: 'Gratuity is a thank-you payment from your employer when you leave after 5 years or more. You get about half a month’s pay for each year you worked.',
       how: `Pay × 15 ÷ 26 × years, and more than 6 extra months counts as a year. If the employer is not covered, it is pay × 15 ÷ 30 × full years. Up to ${words(R.gratuity)} is tax-free over your lifetime.`,
-      watch: 'Since 21 November 2025, basic pay and DA must be at least half of your total pay for this. The legal maximum is ₹20 lakh, but a company may pay more.',
+      watch: 'Since 21 November 2025, basic pay and DA must be at least half of your total pay for this. The legal maximum is ' + words(R.gratuity) + ', but a company may pay more.',
       rel: ['leave', 'salary', 'epf'],
     },
     {
@@ -219,7 +219,7 @@
       },
       about: `If you owe ${F.inr(R.advanceMin)} or more in tax after TDS, you must pay it during the year, in four parts. This is common if you have share profits, rent or your own work.`,
       how: `${R.advance.map(([p, m]) => `${p}% by 15 ${m}`).join(', ').replace(/, (?=[^,]*$)/, ' and ')}.`,
-      watch: 'If you pay late, interest is usually 1% a month. If a share profit comes later in the year, pay the tax on it with the next part. People using the presumptive scheme pay everything by 15 March.',
+      watch: 'If you pay late, interest is usually ' + R.rule.late + '% a month. If a share profit comes later in the year, pay the tax on it with the next part. People using the presumptive scheme pay everything by 15 March.',
       rel: ['income-tax', 'capital-gains', 'tds'],
     },
     {
@@ -383,5 +383,5 @@
     ['Income tax, new regime', ['Yearly income after deductions', 'Rate'], [...T.tops.map((x, i) => [`Up to ${words(x)}`, T.rates[i] ? T.rates[i] + '%' : 'None']), [`Above ${words(T.tops[5])}`, T.rates[6] + '%']]],
   ];
   const G = window.EE_TEXT.glossary;
-  G.push(['EPF', 'A retirement account for salaried people. You and your employer both put in 12% of basic pay.', 'epf'], ['NPS', 'A government pension scheme that invests your money until you are 60.', 'nps'], ['TDS', 'Tax cut from a payment before the money reaches you.', 'tds'], ['HRA', 'The part of a salary meant for rent. Some of it can be tax-free in the old tax regime.', 'hra'], ['CTC', 'Everything a company spends on you in a year, not only what reaches your bank account.', 'salary'], ['MTF', 'Buying shares with a loan from your broker, with interest charged every day.', 'mtf']);
+  G.push(['EPF', 'A retirement account for salaried people. You and your employer both put in ' + R.epf.share + '% of basic pay.', 'epf'], ['NPS', 'A government pension scheme that invests your money until you are 60.', 'nps'], ['TDS', 'Tax cut from a payment before the money reaches you.', 'tds'], ['HRA', 'The part of a salary meant for rent. Some of it can be tax-free in the old tax regime.', 'hra'], ['CTC', 'Everything a company spends on you in a year, not only what reaches your bank account.', 'salary'], ['MTF', 'Buying shares with a loan from your broker, with interest charged every day.', 'mtf']);
 })();

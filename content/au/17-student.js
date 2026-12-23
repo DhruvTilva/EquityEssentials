@@ -73,7 +73,7 @@ module.exports = (x) => {
       },
       {
         id: 'leaving-australia', t: 'I am leaving Australia. Can I take my super?', d: 'Yes, if you had a temporary visa.', find: 'departing australia superannuation payment dasp temporary visa claim super backpacker tax 65% 38% leave tax return',
-        short: 'If you worked on a temporary visa and have left, you can claim your super online for free. A lot of tax is taken: 65% for working holiday makers and usually 35% for others. Citizens and permanent residents must wait like everyone else.',
+        short: 'If you worked on a temporary visa and have left, you can claim your super online for free. A lot of tax is taken: {{au-leave-holiday}} for working holiday makers and usually {{au-leave-other}} for others. Citizens and permanent residents must wait like everyone else.',
         fig: x.flow([['Leave', 'And your visa has ended'], ['Claim', 'DASP, on the ATO website'], ['Tax', 'Taken before you are paid'], ['Paid', 'Often within 28 days']], 'How to claim'),
         body: [
           ['Before you fly', ['Send your tax return early if you leave for good.', 'Get your bond back.', 'Close phone and power.', 'Keep one bank account open for refunds.', 'Tell the tax office if you have a study loan.']],

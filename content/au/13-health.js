@@ -41,7 +41,7 @@ module.exports = (x) => {
         short: 'You can use public hospitals without it. It gives you a choice of doctor and a shorter wait for planned operations. If you earn more than {{au-mls-single}} alone, basic cover may cost less than the extra tax.',
         fig: x.vs('It may be worth it', ['Your income is over the limit', 'You plan a baby or an operation', 'You want your own doctor'], 'Maybe not', ['Low income and healthy', 'You only want “extras”', 'You cannot pay the gap']),
         body: [
-          ['The age rule', 'If you join hospital cover after 30, the price goes up 2% for each year that you waited. It goes away after ten years of cover.'],
+          ['The age rule', 'If you join hospital cover after 30, the price goes up {{au-cover-load}} for each year that you waited. It goes away after ten years of cover.'],
           ['Extras: do the sum', 'Add up what you got back last year for teeth and glasses. If it is less than the price, put the money in savings.'],
           ['Compare for free', 'Use privatehealth.gov.au. It shows all funds. Many other sites do not. Prices usually change on 1 April.'],
         ],

@@ -36,7 +36,7 @@ module.exports = (x) => {
     'fd-or-fund': [
       ['Is a mutual fund better than an FD?', 'An equity fund can grow more over many years, but it can also fall. An FD is better for money you need soon or cannot risk.'],
       ['Which one is taxed less?', `FD interest is taxed every year at your normal rate. Profit from an equity fund held for more than a year is taxed at ${P.ltcg}%, after the first ${w(P.ltcgExempt)} each year.`],
-      ['Is my money safe in a bank FD?', 'Deposits are insured up to ₹5 lakh for each person in each bank, with interest included. A mutual fund has no such cover.'],
+      ['Is my money safe in a bank FD?', 'Deposits are insured up to ' + w(P.rule.insured) + ' for each person in each bank, with interest included. A mutual fund has no such cover.'],
     ],
     prepay: [
       ['Is it better to lower the EMI or the number of years?', 'Fewer years. If you keep the same EMI, the loan ends earlier and you save much more interest.'],
@@ -86,7 +86,7 @@ module.exports = (x) => {
     hra: [
       ['Can I claim HRA in the new tax regime?', 'No. HRA is tax-free only in the old regime.'],
       ['Can I pay rent to my parents and claim HRA?', 'Yes, if you really live in their house and really pay. Make an agreement and pay by bank. Your parents must show the rent in their return.'],
-      ['Do I need my landlord’s PAN?', 'Yes, if the rent is more than ₹1 lakh a year.'],
+      ['Do I need my landlord’s PAN?', 'Yes, if the rent is more than ' + w(P.rule.rentPan) + ' a year.'],
     ],
     actions: [
       ['What is an ex-date?', 'The first day when a new buyer does not get the dividend or bonus. To get it, buy the share at least one trading day before.'],
@@ -112,10 +112,10 @@ module.exports = (x) => {
     'self-employed': [
       ['What is presumptive tax for freelancers?', `It is a simple method for small incomes. ${P.presume.pro}% of what you receive counts as profit, and you do not have to keep full accounts. It was called Section 44ADA; the new Income-tax Act has it in Section 58.`],
       ['When does a freelancer pay tax?', 'With the simple method, pay the whole tax by 15 March. If you use your real profit, pay in four parts during the year. Any TDS that clients took counts as already paid.'],
-      ['Do freelancers need GST?', 'Usually once you receive more than ₹20 lakh in a year for services, or ₹10 lakh in some states. Work for clients in other countries has its own rules.'],
+      ['Do freelancers need GST?', 'Usually once you receive more than ' + w(P.rule.gstFrom) + ' in a year for services, or ' + w(P.rule.gstLow) + ' in some states. Work for clients in other countries has its own rules.'],
     ],
     'property-sale': [
-      ['How can I save tax when I sell a house?', 'If you owned it for more than 24 months and use the profit to buy or build one home in time, that part is not taxed. You can also put up to ₹50 lakh of the profit in special bonds within six months.'],
+      ['How can I save tax when I sell a house?', 'If you owned it for more than 24 months and use the profit to buy or build one home in time, that part is not taxed. You can also put up to ' + w(P.rule.bond) + ' of the profit in special bonds within six months.'],
       ['Can I still use indexation?', 'Yes, if you live in India and bought the property before 23 July 2024. You work out the tax both ways and pay the lower one.'],
       ['Who takes the 1% TDS?', 'The buyer, if the price is ₹50 lakh or more. It is not an extra tax. You get credit for it in your tax return. If the seller lives outside India, the TDS is much higher.'],
     ],

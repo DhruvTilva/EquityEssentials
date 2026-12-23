@@ -16,7 +16,7 @@ module.exports = (x) => {
       },
       {
         id: 'when-to-claim-social-security', t: 'When should I start Social Security?', d: 'At 62, 67 or 70: how much each choice pays.', find: 'claim social security 62 67 70 full retirement age early break even spouse benefit',
-        short: 'You can start from 62, but the check is about 30% smaller for life. Your full amount comes at 67 if you were born in 1960 or later. Each year you wait after that adds 8%, until 70.',
+        short: 'You can start from 62, but the check is about 30% smaller for life. Your full amount comes at 67 if you were born in 1960 or later. Each year you wait after that adds {{us-ss-wait}}, until 70.',
         fig: x.bars([['Start at 62', at(62), `${m(at(62))} a month`], ['Start at 67', at(67), `${m(at(67))} a month`], ['Start at 70', at(70), `${m(at(70))} a month`]], `If your full amount is ${m(2000)}`),
         body: [
           ['Starting early makes sense if', ['You are in poor health.', 'You need the money and have no other way.', 'You are the lower earner in a couple, and the other can wait.']],
@@ -44,7 +44,7 @@ module.exports = (x) => {
         fig: x.scale([['3 months before', 'Best time to join', 'Cover starts the month you turn 65'], ['Your birthday month', 'Still fine', 'Cover starts a little later'], ['3 months after', 'Last chance', 'Then a penalty may begin']], 'Your first sign-up window'),
         body: [
           ['Still working at 65?', 'If you or your spouse has cover from a current job with 20 or more workers, you can usually wait for Part B. You then have eight months after the job or cover ends. COBRA does not count.'],
-          ['The late penalty', 'Part B costs 10% more for each full year you were late, usually for as long as you have it.'],
+          ['The late penalty', 'Part B costs {{us-late-b}} more for each full year you were late, usually for as long as you have it.'],
           ['Is it automatic?', 'Only if you already get Social Security. If not, apply at ssa.gov.'],
         ],
         avoid: ['Relying on COBRA or a retiree plan to delay Part B.', 'Putting money into an HSA in the six months before you sign up late.', 'Sharing your Medicare number with a caller.'],
@@ -68,7 +68,7 @@ module.exports = (x) => {
         fig: x.flow([['Balance', 'On December 31 of last year'], ['Divide', 'By the number in the IRS table'], ['Take it out', 'By December 31'], ['Pay income tax', 'It counts as income']], 'How it works'),
         body: [
           ['What is not included', 'A Roth IRA, and Roth money in a 401(k), have no required withdrawals while you live. If you still work, you can often wait with that employer’s plan.'],
-          ['You missed it?', 'Take it now and ask for relief with Form 5329. The penalty is 25%, or 10% if you fix it quickly.'],
+          ['You missed it?', 'Take it now and ask for relief with Form 5329. The penalty is {{us-rmd-penalty}}, or {{us-rmd-low}} if you fix it quickly.'],
           ['You do not need the money?', 'From age 70½, you can send it straight from an IRA to a charity. It counts as your withdrawal, and you pay no tax on it.'],
         ],
         avoid: ['Taking the first two in the same year without checking the tax.', 'Forgetting an old account.'],

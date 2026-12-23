@@ -5,10 +5,10 @@ module.exports = (x) => {
     topics: [
       {
         id: 'having-a-baby', t: 'We are having a baby. What money can we get?', d: 'Leave, pay, grants and dates to remember.', find: 'maternity pay how much smp paternity leave maternity allowance sure start grant 500 baby costs pregnant',
-        short: 'Many mothers get 39 weeks of maternity pay: 90% of pay for six weeks, then up to {{uk-maternity}} a week. Fathers and partners can get two weeks. Claim Child Benefit as soon as the baby is registered.',
+        short: 'Many mothers get 39 weeks of maternity pay: {{uk-baby-share}} of pay for six weeks, then up to {{uk-maternity}} a week. Fathers and partners can get two weeks. Claim Child Benefit as soon as the baby is registered.',
         fig: x.flow([['25 weeks', 'Tell your employer'], ['Before the birth', 'Healthy Start, grant'], ['The birth', 'Register within 42 days'], ['Then', 'Child Benefit at once']], 'Dates to remember (in Scotland, register within 21 days)'),
         body: [
-          ['Also ask for', ['Maternity Allowance, if you are self-employed or new in your job.', 'Free NHS prescriptions and dental care in pregnancy and for a year after.', 'Healthy Start: money each week for milk and fruit on a low income. Scotland has Best Start Foods.', 'The £500 Sure Start Maternity Grant for a first child, with some benefits. Scotland pays its own grant.', 'Shared Parental Leave, to split the time.']],
+          ['Also ask for', ['Maternity Allowance, if you are self-employed or new in your job.', 'Free NHS prescriptions and dental care in pregnancy and for a year after.', 'Healthy Start: money each week for milk and fruit on a low income. Scotland has Best Start Foods.', 'The {{uk-sure-start}} Sure Start Maternity Grant for a first child, with some benefits. Scotland pays its own grant.', 'Shared Parental Leave, to split the time.']],
           ['Your contract may be better', 'Ask HR for the company’s maternity and paternity pay, and whether you must pay it back if you leave.'],
         ],
         avoid: ['Buying everything new. Babies use most things for weeks.', 'Waiting with Child Benefit. It goes back only three months.'],
@@ -16,15 +16,15 @@ module.exports = (x) => {
       },
       {
         id: 'childcare-help', t: 'What help can I get with childcare costs?', d: '30 free hours, a 20% top-up, or Universal Credit.', find: '30 hours free childcare tax free childcare nursery 9 months eligibility 100000 universal credit 85% code reconfirm',
-        short: 'In England, most working parents get 30 free hours a week in term time, from nine months until school. Tax-Free Childcare also adds £2 for every £8 you pay. On Universal Credit, you can get up to 85% back.',
-        fig: x.vs('Tax-Free Childcare', ['20% off, up to £2,000 a year per child', 'You can use it with the 30 hours', 'Not with Universal Credit'], 'Universal Credit childcare', ['Up to 85% back', 'You can use it with the 30 hours', 'Not with Tax-Free Childcare']),
+        short: 'In England, most working parents get 30 free hours a week in term time, from nine months until school. Tax-Free Childcare also adds £2 for every £8 you pay. On Universal Credit, you can get up to {{uk-care-credit}} back.',
+        fig: x.vs('Tax-Free Childcare', ['20% off, up to {{uk-care-year}} a year per child', 'You can use it with the 30 hours', 'Not with Universal Credit'], 'Universal Credit childcare', ['Up to {{uk-care-credit}} back', 'You can use it with the 30 hours', 'Not with Tax-Free Childcare']),
         body: [
-          ['Who is a “working parent”?', 'Each parent must earn at least about £203 a week if aged 21 or over, and no more than £100,000 a year.'],
+          ['Who is a “working parent”?', 'Each parent must earn at least about {{uk-care-week}} a week if aged 21 or over, and no more than {{uk-care-most}} a year.'],
           ['The date everyone misses', 'You must confirm your details every three months. Apply for the code before the term starts, not in the same week.'],
           ['Ask the nursery', 'What do you charge for meals, nappies and extra hours? “Free” often covers only 38 weeks.'],
           ['Scotland, Wales, Northern Ireland', 'They have their own free hours. Tax-Free Childcare is the same everywhere.'],
         ],
-        avoid: ['Applying for Tax-Free Childcare while on Universal Credit without checking. It can end your claim.', 'Going £1 over £100,000 without planning.'],
+        avoid: ['Applying for Tax-Free Childcare while on Universal Credit without checking. It can end your claim.', 'Going £1 over {{uk-care-most}} without planning.'],
         tools: ['take-home', 'budget'], next: ['hundred-thousand-trap', 'child-benefit-explained', 'universal-credit'], src: [['GOV.UK: Childcare choices', 'https://www.childcarechoices.gov.uk/'], ['GOV.UK: Tax-Free Childcare', 'https://www.gov.uk/tax-free-childcare']],
       },
       {

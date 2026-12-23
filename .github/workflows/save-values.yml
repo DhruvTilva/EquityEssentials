@@ -26,6 +26,7 @@ jobs:
           CHANGE: ${{ inputs.change }}
         run: node tools/save_values.js
       - run: node tools/used.js
+      - run: node tools/words.js
       - run: node --test tests/values.test.js tests/learn.test.js tests/world-live.test.js tests/more-live.test.js
       - name: Before and now
         run: node tools/summary.js | tee -a "$GITHUB_STEP_SUMMARY"

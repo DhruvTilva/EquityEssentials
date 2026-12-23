@@ -92,7 +92,7 @@ module.exports = (x) => {
       },
       {
         id: 'after-loan-closed', t: 'Loan finished? Papers you must collect', d: 'What to ask for after the last EMI.', find: 'noc no dues certificate home loan closed property papers return cibil hypothecation car loan rc',
-        short: `The last EMI is not the last step. Get a “no dues” letter and all your original papers. The lender must return property papers within 30 days, or pay you ${x.inr(5000)} for each day of its delay.`,
+        short: `The last EMI is not the last step. Get a “no dues” letter and all your original papers. The lender must return property papers within 30 days, or pay you {{papers-late}} for each day of its delay.`,
         fig: x.flow([['No dues letter', 'Loan number and date'], ['Original papers', 'Check against the list'], ['Remove the bank’s name', 'From the property or car'], ['Credit report', 'It must say “closed”']], 'Finish these four'),
         body: [
           ['Home loan', ['Take the list of papers you gave at the start, and check each one.', 'If the loan was registered on the property, ask the bank to remove that charge at the registrar’s office.', 'Get back unused cheques.', 'Stop the automatic payment.']],
@@ -122,7 +122,7 @@ module.exports = (x) => {
         body: [
           ['Ask these questions', ['What is the rate for a full <b>year</b>? “1.5% a month” is 18% a year.', 'Do I pay every month, or everything at the end?', 'What happens to the rate if I am late?', 'What weight and purity did you write? Stones are not counted.']],
           ['Paying everything at the end', `It feels easy, but the interest waits for you. On ${x.inr(100000)} at 18% for a year, you must bring ${x.inr(118000)} on the last day. If you can, pay the interest every month.`],
-          ['Getting your gold back', `Under RBI rules, the lender should return it on the day you pay, or within 7 working days at most. For its own delay, it owes you ${x.inr(5000)} a day. Check the weight before you leave.`],
+          ['Getting your gold back', `Under RBI rules, the lender should return it on the day you pay, or within 7 working days at most. For its own delay, it owes you {{papers-late}} a day. Check the weight before you leave.`],
         ],
         avoid: ['Borrowing the highest amount. If the gold price falls, you may be asked for more money.', 'Giving gold to a small lender without a proper receipt.', 'Using it for a holiday or a wedding party.'],
         tools: ['simple-interest', 'emi'], next: ['how-to-buy-gold', 'loan-apps', 'flat-or-reducing'], src: [['RBI, gold loan rules', 'https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12859']],

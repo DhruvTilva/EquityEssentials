@@ -55,8 +55,8 @@ module.exports = (x) => {
         short: 'They are as safe as money can be, and prizes are tax-free. But you may win nothing. With a small amount, a normal savings account usually gives you more.',
         fig: x.bars([['Win at least once in a year', pb.main, `${Math.round(pb.main)}%`], ['Win in any one month', pb.rows['Chance in any one month'], `${Math.round(pb.rows['Chance in any one month'])}%`]], `Your chance with ${m(5000)}`),
         body: [
-          ['Good for you if', ['You already use your ISA limit, or pay higher-rate tax.', 'You enjoy the chance and can accept no prize.', 'You want government-backed safety for a large sum, up to £50,000.']],
-          ['Not good if', 'You need the interest to live on, or you have only a few hundred pounds. Most prizes are £25.'],
+          ['Good for you if', ['You already use your ISA limit, or pay higher-rate tax.', 'You enjoy the chance and can accept no prize.', 'You want government-backed safety for a large sum, up to {{uk-bond-most}}.']],
+          ['Not good if', 'You need the interest to live on, or you have only a few hundred pounds. Most prizes are {{uk-bond-least}}.'],
           ['Old bonds in a drawer?', 'Prizes never expire. Check the free NS&I prize checker.'],
         ],
         avoid: ['Thinking that the prize rate is what everyone gets. Many people win less.', 'Believing that new bonds win more. Each one has the same chance.'],
@@ -68,7 +68,7 @@ module.exports = (x) => {
         fig: x.bars([['Interest in a year', 1350, m(1350)], ['Tax-free part', 1000, m(1000)], ['Tax to pay', tx.main, m(tx.main)]], `${m(30000)} at 4.5%, on a ${m(35000)} salary (2026 to 2027)`),
         body: [
           ['Low income?', `If you earn less than £17,570, you can have up to ${m(U.work.starter)} more interest tax-free.`],
-          ['How is it paid?', 'Usually by itself. Your bank tells HMRC, and HMRC changes your tax code. You need to tell them only in some cases, such as interest above £10,000.'],
+          ['How is it paid?', 'Usually by itself. Your bank tells HMRC, and HMRC changes your tax code. You need to tell them only in some cases, such as interest above {{uk-interest-tell}}.'],
           ['From April 2027', `The tax on savings interest goes up to ${U.work.savings.after.join('%, ')}%. The tax-free amounts stay the same.`],
         ],
         avoid: ['Forgetting a fixed account. All its interest can land in one tax year.', 'Not checking the guess in your tax code. It can be wrong.'],
@@ -76,18 +76,18 @@ module.exports = (x) => {
       },
       {
         id: 'help-to-save', t: 'What is Help to Save?', d: 'On Universal Credit and working? Get 50p for each £1.', find: 'help to save universal credit bonus 1200 government savings low income',
-        short: 'It is a savings account for people who get Universal Credit and have some pay from work. Save up to £50 a month, and the government adds 50% of the highest balance you reach.',
+        short: 'It is a savings account for people who get Universal Credit and have some pay from work. Save up to {{uk-help-save}} a month, and the government adds {{uk-help-bonus}} of the highest balance you reach.',
         fig: x.bars([['You save, over 4 years', 2400, '£2,400'], ['The government adds', 1200, '£1,200']], 'The most you can get'),
         body: [
-          ['How it works', ['Save between £1 and £50 in any month. You can skip a month.', 'The first bonus comes after two years, and the second after four.', 'You can take money out, but it can make the bonus smaller.']],
-          ['Will it cut my benefits?', 'Not if your savings stay at £6,000 or less.'],
+          ['How it works', ['Save between £1 and {{uk-help-save}} in any month. You can skip a month.', 'The first bonus comes after two years, and the second after four.', 'You can take money out, but it can make the bonus smaller.']],
+          ['Will it cut my benefits?', 'Not if your savings stay at {{uk-save-low}} or less.'],
         ],
         avoid: ['Thinking it is a scam because it is so good. Apply only on GOV.UK or in the HMRC app.', 'Taking everything out just before a bonus.'],
         tools: ['goal', 'budget'], next: ['universal-credit', 'emergency-savings', 'savings-and-benefits'], src: [['GOV.UK: Help to Save', 'https://www.gov.uk/get-help-savings-low-income']],
       },
       {
         id: 'child-savings', t: 'How do I save for my child, and find a lost trust fund?', d: 'Junior ISAs, and money that many teenagers do not know about.', find: 'child trust fund junior isa lost ctf 18 savings children born 2002 2011 find my',
-        short: 'A Junior ISA can take up to £9,000 a year, and it belongs to the child at 18. If your child was born between September 2002 and 2 January 2011, they may already have a Child Trust Fund. Finding it is free on GOV.UK.',
+        short: 'A Junior ISA can take up to {{uk-junior-isa}} a year, and it belongs to the child at 18. If your child was born between September 2002 and 2 January 2011, they may already have a Child Trust Fund. Finding it is free on GOV.UK.',
         fig: x.line(['It could become', 'What you put in'], [0, 6, 12, 18].map((n) => [n, n ? x.run('sip', { m: 50, r: 6, n, step: 0 }).main : 0, 600 * n]), `${m(50)} a month at 6% a year`),
         body: [
           ['Cash or shares?', 'For a baby, 18 years is long enough for shares to recover from bad years. For a 15-year-old, cash is safer.'],

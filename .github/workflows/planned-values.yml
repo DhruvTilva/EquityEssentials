@@ -27,6 +27,7 @@ jobs:
           git diff --quiet && exit 0
           node tools/summary.js | tee -a "$GITHUB_STEP_SUMMARY" > changed.md
           node tools/used.js
+          node tools/words.js
           node --test tests/values.test.js tests/learn.test.js tests/world-live.test.js tests/more-live.test.js
           bash tools/publish.sh 'Planned change is live'
           bash tools/open_issue.sh "Planned change is live: $(date +'%-d %B %Y')" changed.md

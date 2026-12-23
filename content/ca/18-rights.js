@@ -9,7 +9,7 @@ module.exports = (x) => {
         fig: x.flow([['SIN', 'Free, Service Canada'], ['Bank account', 'Ask for a newcomer offer'], ['Benefits', 'Forms RC151 or RC66'], ['Credit', 'One small card']], 'In the first month'),
         body: [
           ['Free help', 'Settlement agencies help with forms, language and jobs. They are paid by the government and cost you nothing.'],
-          ['Your first tax return', 'Tell the CRA your date of arrival. Property and accounts abroad worth over ' + m(100000) + ' must usually be reported from your second return.'],
+          ['Your first tax return', 'Tell the CRA your date of arrival. Property and accounts abroad worth over {{ca-abroad-report}} must usually be reported from your second return.'],
           ['Health card', 'Apply at once. In some provinces, you may wait up to three months, so buy cover for that time.'],
         ],
         avoid: ['Consultants who are not licensed.', 'Showing your SIN to a landlord or a shop.'],
@@ -39,7 +39,7 @@ module.exports = (x) => {
       },
       {
         id: 'flight-delay', t: 'My flight was late or cancelled. What can I get?', d: 'Sometimes up to $1,000.', find: 'flight delay compensation canada appr air canada westjet 3 hours 6 hours 9 hours claim one year cta refund baggage',
-        short: 'If it was the airline’s fault and not about safety, a large airline must pay $400 to $1,000, depending on how late you arrive. You have one year to ask. For any long delay, they must give you food and drink.',
+        short: 'If it was the airline’s fault and not about safety, a large airline must pay {{ca-flight-least}} to {{ca-flight-most}}, depending on how late you arrive. You have one year to ask. For any long delay, they must give you food and drink.',
         fig: x.bars([['3 to 6 hours', 400, '$400'], ['6 to 9 hours', 700, '$700'], ['9 hours or more', 1000, '$1,000']], 'Large airline, its own fault. Small airlines pay less'),
         body: [
           ['How to ask', 'Use the form on the airline’s site, with your ticket and times. They have 30 days to answer.'],
@@ -78,7 +78,7 @@ module.exports = (x) => {
         short: 'First send a letter that says what they owe and gives a date. If they do not pay, you can file a claim yourself. The limit is about {{ca-claims-on}} in Ontario, {{ca-claims-bc}} in BC and {{ca-claims-qc}} in Quebec.',
         fig: x.flow([['Letter', 'Sum and date'], ['File', 'Online or at the court'], ['Talk', 'Many settle here'], ['Judge', 'Bring your proof']], 'How it goes'),
         body: [
-          ['BC has an online way', 'For up to $5,000, use the Civil Resolution Tribunal. It is online and has no courtroom.'],
+          ['BC has an online way', 'For up to {{ca-claims-small-bc}}, use the Civil Resolution Tribunal. It is online and has no courtroom.'],
           ['If you win', 'The court does not collect the money for you. Ask first if they have a job, a bank account or a house.'],
           ['No money for the fee?', 'Ask for a fee waiver.'],
         ],

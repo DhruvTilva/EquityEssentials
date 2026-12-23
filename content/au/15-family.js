@@ -38,12 +38,12 @@ module.exports = (x) => {
       },
       {
         id: 'childcare-cost', t: 'How much childcare will the government pay?', d: 'Up to 90%, straight to the centre.', find: 'child care subsidy ccs percentage income 3 day guarantee second child 95% how much gap fee calculator family day care',
-        short: 'With a family income up to {{au-ccs-full}}, it pays 90% of the fee up to a set hourly limit. It goes down slowly as you earn more and ends at {{au-ccs-end}}. Every family that can get it has three days a week.',
+        short: 'With a family income up to {{au-ccs-full}}, it pays {{au-ccs-most}} of the fee up to a set hourly limit. It goes down slowly as you earn more and ends at {{au-ccs-end}}. Every family that can get it has three days a week.',
         fig: x.bars([88520, 150000, 200000, 300000].map((v) => { const r = Math.max(0, 90 - Math.ceil(Math.max(0, v - x.fact('au-ccs-full')) / 5000)); return [m(v), r, 'about ' + r + '%']; }), 'What is paid, by family income'),
         body: [
           ['An example', `The fee is ${m(140)} a day and you get 75%. You pay ${m(35)}, plus anything above the hourly limit.`],
-          ['Two small children?', 'The younger ones can get up to 30% more, up to 95%.'],
-          ['Do this', 'Claim before the first day. Update your income when it changes. They keep back 5% until the end of the year, so you may get money back.'],
+          ['Two small children?', 'The younger ones can get up to 30% more, up to {{au-ccs-second}}.'],
+          ['Do this', 'Claim before the first day. Update your income when it changes. They keep back {{au-ccs-keep}} until the end of the year, so you may get money back.'],
         ],
         avoid: ['Paying for days you do not use. Ask if you can swap.', 'Choosing a centre only by the daily fee. Food and nappies may be extra.'],
         tools: ['budget', 'take-home'], next: ['family-tax-benefit', 'having-a-baby', 'single-parent'], src: [['Services Australia: Child Care Subsidy', S + 'child-care-subsidy']],
@@ -53,7 +53,7 @@ module.exports = (x) => {
         short: 'Parenting Payment Single can support you until your youngest child is 14. You may also get Family Tax Benefit A and B, Rent Assistance, a concession card and child support. You can work a little and keep a part.',
         fig: x.flow([['Parenting Payment', 'Until the youngest is 14'], ['Family Tax Benefit', 'A and B'], ['Rent Assistance', 'If you pay rent'], ['Child support', 'From the other parent']], 'What can add up'),
         body: [
-          ['Also ask about', ['Buying a home with a 2% deposit: the [[/five-percent-deposit|deposit scheme]].', 'School costs help from your state.', 'Free legal help on parenting and property.']],
+          ['Also ask about', ['Buying a home with a {{au-scheme-parent}} deposit: the [[/five-percent-deposit|deposit scheme]].', 'School costs help from your state.', 'Free legal help on parenting and property.']],
           ['A new partner', 'Tell Centrelink within 14 days. Their income counts from then.'],
         ],
         avoid: ['Not asking for child support because it is hard. It can change your family payment too.', 'Doing it all alone. Call Parentline in your state.'],
@@ -110,7 +110,7 @@ module.exports = (x) => {
         fig: x.flow([['Ask', 'Can I lose it?'], ['Write', 'One page, both sign'], ['Transfer', 'By bank, not cash'], ['Check', 'Talk once a month']], 'If you say yes'),
         body: [
           ['How to say no', '“I love you, but I do not lend money. I can help you look at the bills on Sunday.”'],
-          ['Are you older and on a pension?', 'Large gifts count for the pension for five years: more than ' + m(10000) + ' in one year, or ' + m(30000) + ' in five.'],
+          ['Are you older and on a pension?', 'Large gifts count for the pension for five years: more than {{au-gift-year}} in one year, or {{au-gift-five}} in five.'],
         ],
         avoid: ['Taking a loan in your name for someone else.', 'Going guarantor because “it is only a signature”.'],
         tools: ['loan'], next: ['guarantor-loan', 'couple-money', 'small-claims'], src: [['Moneysmart: Loans involving family and friends', M + 'loans/loans-involving-family-and-friends']],

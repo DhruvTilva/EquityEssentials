@@ -66,7 +66,7 @@ module.exports = (x) => {
         short: 'If you did not make the payment and kept your PIN safe, you should usually get it back. If the bank says no, use its complaint office. After 56 days, or after its final letter, go to OBSI. It is free.',
         fig: x.flow([['Bank', 'Ask for your refund in writing'], ['Complaint office', 'Ask for the final letter'], ['56 days', 'Or the letter, if earlier'], ['OBSI', 'Within 180 days of the letter']], 'The way up'),
         body: [
-          ['Credit cards', 'You normally pay $50 at most if someone else used your card without permission.'],
+          ['Credit cards', 'You normally pay {{ca-card-loss}} at most if someone else used your card without permission.'],
           ['You sent it yourself, but were tricked?', 'It is much harder, because the bank says that you agreed. Still complain, especially if the payments were strange for you and the bank did not stop them.'],
         ],
         avoid: ['Saying that you “may have shared” the PIN if you did not. Be exact.', 'Missing the 180 days.'],

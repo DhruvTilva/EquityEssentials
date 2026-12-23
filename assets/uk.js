@@ -129,7 +129,7 @@
         return { main: ['You really keep', t.net, 'inr2'], tone: t.net, rows: [['Profit before costs', (v.sell - v.price) * v.qty, 'inr2'], ['Stamp duty', t.stamp, 'inr2'], ['Dealing fees, both ways', t.fees, 'inr2'], ['Price where you break even', t.breakeven, 'inr2']], say: `The costs take ${F.inr2(t.total)}. The price has to reach ${F.inr2(t.breakeven)} before you make any money.` };
       },
       about: `When you buy shares in a UK company, you pay ${R.stamp}% stamp duty. Your broker may also charge a fee each time you buy or sell. This shows what is left after both.`,
-      how: `Stamp duty is ${R.stamp}% of what you buy, and nothing when you sell. A small extra levy on trades above £10,000 is not included.`,
+      how: `Stamp duty is ${R.stamp}% of what you buy, and nothing when you sell. A small extra levy on trades above ${F.inr(R.rule.levyFrom)} is not included.`,
       watch: 'Prices are often shown in pence. Type 5 here for a share that costs 500p. Foreign shares usually have a currency fee, which is not included.',
       rel: ['capital-gains', 'average', 'position-size'],
     },
@@ -148,7 +148,7 @@
       rel: ['isa', 'retirement', 'swp'],
     },
     {
-      id: 'lisa', cat: 'invest', name: 'Lifetime ISA', d: 'See the 25% bonus on savings for a first home.',
+      id: 'lisa', cat: 'invest', name: 'Lifetime ISA', d: 'See the ' + R.lisa.bonus + '% bonus on savings for a first home.',
       icon: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M12 11v6M9 14h6"/>',
       q: 'How much bonus will I get towards my first home?',
       f: [money('a', 'Every year', 4000, { max: R.lisa.max }), years('n', 'For how long', 5, { max: 32 }), perc('r', 'Interest or growth, per year', 3, { zero: true, max: 50 })],

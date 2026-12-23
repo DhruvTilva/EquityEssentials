@@ -39,8 +39,8 @@ module.exports = (x) => {
       },
       {
         id: 'marriage-allowance', t: 'What is Marriage Allowance?', d: 'A few minutes, and up to £252 a year back.', find: 'marriage allowance transfer 1260 252 backdate four years married couple tax low earner',
-        short: `If one of you earns less than ${m(U.allowance)} and the other pays basic-rate tax, you can move part of the tax-free amount and save up to £252 a year. You can go back four years.`,
-        fig: x.flow([['Lower earner applies', 'On GOV.UK'], ['£1,260 moves', 'To the other partner'], ['Their tax falls', 'By up to £252'], ['It continues', 'Until you stop it']], 'How it works'),
+        short: `If one of you earns less than ${m(U.allowance)} and the other pays basic-rate tax, you can move part of the tax-free amount and save up to {{uk-marriage-saves}} a year. You can go back four years.`,
+        fig: x.flow([['Lower earner applies', 'On GOV.UK'], ['{{uk-marriage-moves}} moves', 'To the other partner'], ['Their tax falls', 'By up to {{uk-marriage-saves}}'], ['It continues', 'Until you stop it']], 'How it works'),
         body: [
           ['Who can use it?', 'You are married or in a civil partnership. Living together is not enough. The higher earner must not pay 40% tax. In Scotland the limit is lower.'],
           ['Past years', 'If you could have had it for four years, that can be about £1,000 in one payment.'],
@@ -54,7 +54,7 @@ module.exports = (x) => {
         fig: x.flow([['5 April', 'The tax year ends'], ['5 October', 'Register, if you are new'], ['31 October', 'Paper returns'], ['31 January', 'Online returns, and pay']], 'Dates each year'),
         body: [
           ['How to do it', ['Register on GOV.UK. Your tax number (UTR) comes by post, so start early.', 'Collect your P60, bank interest, income and costs.', 'Fill it in online. You can save it and come back.', 'Check the bill before you send it.']],
-          ['Self-employed or a landlord?', 'If you took more than £50,000, you must now use Making Tax Digital, with software and four updates a year. It goes down to £30,000 in April 2027 and £20,000 in April 2028.'],
+          ['Self-employed or a landlord?', 'If you took more than {{uk-mtd}}, you must now use Making Tax Digital, with software and four updates a year. It goes down to {{uk-mtd-next}} in April 2027 and {{uk-mtd-later}} in April 2028.'],
           ['Not sure?', 'GOV.UK has a short “check if you need to send a tax return” form.'],
         ],
         avoid: ['Waiting until January to get your UTR.', 'Ignoring a letter that tells you to send one, even if you owe nothing. Tell HMRC instead.'],
@@ -62,10 +62,10 @@ module.exports = (x) => {
       },
       {
         id: 'late-tax-return', t: 'I missed the tax return deadline. What will it cost?', d: 'Send it today. Each delay costs more.', find: 'late self assessment penalty 100 fine appeal reasonable excuse 31 january missed',
-        short: 'You get a £100 penalty, even if you owe no tax. After three months, it grows by £10 a day. Send the return as soon as you can, even if you cannot pay yet.',
+        short: 'You get a {{uk-late-first}} penalty, even if you owe no tax. After three months, it grows by {{uk-late-day}} a day. Send the return as soon as you can, even if you cannot pay yet.',
         fig: x.bars([['1 day late', 100, '£100'], ['After 3 months, up to', 1000, '£1,000'], ['After 6 months, at least', 1300, '£1,300'], ['After 12 months, at least', 1600, '£1,600']], 'Penalties for sending it late'),
         body: [
-          ['Paying late is separate', 'You pay interest from 1 February, and an extra 5% of the tax after 30 days, and again after 6 and 12 months. People in Making Tax Digital have a different points system.'],
+          ['Paying late is separate', 'You pay interest from 1 February, and an extra {{uk-late-share}} of the tax after 30 days, and again after 6 and 12 months. People in Making Tax Digital have a different points system.'],
           ['Good reason?', 'Serious illness, a death in the family, a fire, or HMRC’s own system failing can count. Appeal within 30 days.'],
         ],
         avoid: ['Waiting because you cannot pay. The two are different. Send first.', 'Guessing numbers without saying so. You can mark an estimate and correct it within 12 months.'],
@@ -84,19 +84,19 @@ module.exports = (x) => {
       },
       {
         id: 'side-income-tax', t: 'Do I pay tax on Vinted, eBay or a side job?', d: 'Old clothes, no. A small business, perhaps.', find: 'side hustle tax vinted ebay airbnb etsy trading allowance 1000 hmrc told second job babysitting',
-        short: 'Selling your own old things for less than you paid is not taxed. If you buy or make things to sell, or do paid work, the first £1,000 a year is tax-free. Above that, you must tell HMRC.',
-        fig: x.vs('Usually no tax', ['Clothes your child outgrew', 'An old sofa', 'Up to £1,000 from a side job'], 'Tell HMRC', ['You buy things to sell for more', 'You make and sell cakes or cards', 'Over £1,000 before costs']),
+        short: 'Selling your own old things for less than you paid is not taxed. If you buy or make things to sell, or do paid work, the first {{uk-trade}} a year is tax-free. Above that, you must tell HMRC.',
+        fig: x.vs('Usually no tax', ['Clothes your child outgrew', 'An old sofa', 'Up to {{uk-trade}} from a side job'], 'Tell HMRC', ['You buy things to sell for more', 'You make and sell cakes or cards', 'Over {{uk-trade}} before costs']),
         body: [
-          ['The site told HMRC about me!', 'Sites must report people with 30 or more sales, or about £1,700, in a year. It is only information. It does not mean that you owe tax.'],
+          ['The site told HMRC about me!', 'Sites must report people with 30 or more sales, or about {{uk-site-report}}, in a year. It is only information. It does not mean that you owe tax.'],
           ['A second job with an employer?', 'It is taxed through PAYE, often with code BR.'],
-          ['Renting out a room', 'You can get up to £7,500 a year tax-free from a lodger in your own home.'],
+          ['Renting out a room', 'You can get up to {{uk-lodger}} a year tax-free from a lodger in your own home.'],
         ],
-        avoid: ['Counting only profit for the £1,000. It is the total you took in.', 'Losing receipts. Costs lower your tax when you are above the limit.'],
+        avoid: ['Counting only profit for the {{uk-trade}}. It is the total you took in.', 'Losing receipts. Costs lower your tax when you are above the limit.'],
         tools: ['take-home'], next: ['do-i-need-a-tax-return', 'going-self-employed', 'tax-code'], src: [['GOV.UK: Check if you need to tell HMRC', 'https://www.gov.uk/check-additional-income-tax'], ['GOV.UK: Trading allowance', 'https://www.gov.uk/guidance/tax-free-allowances-on-property-and-trading-income']],
       },
       {
         id: 'going-self-employed', t: 'I am going self-employed. What do I do first?', d: 'Register, keep records and save for tax.', find: 'sole trader register self employed how much to put aside tax expenses national insurance invoice freelancer',
-        short: 'Register with HMRC as a sole trader once you take more than £1,000 in a tax year. Open a separate bank account, and put 25% to 30% of each payment away for tax.',
+        short: 'Register with HMRC as a sole trader once you take more than {{uk-trade}} in a tax year. Open a separate bank account, and put 25% to 30% of each payment away for tax.',
         fig: x.split([['Yours to use', 72], ['Put away for tax', 28]], 'Each payment that comes in (a safe start)'),
         body: [
           ['The first week', ['Register on GOV.UK.', 'Write down every sale and cost. Take a photo of each receipt.', 'Send clear invoices with a date to pay.', 'Ask whether you need insurance.']],
@@ -122,7 +122,7 @@ module.exports = (x) => {
         short: 'Do not panic, and do not use a link or a number in a message. Sign in to your tax account on GOV.UK. If the letter is real, you will usually find the same thing there.',
         fig: x.scale([['P800', 'Tax was too much or too little', 'Check it, then claim or pay'], ['Simple Assessment', 'A bill without a tax return', 'Pay by the date, or object in 60 days'], ['A “check”', 'HMRC has questions', 'Answer by the date']], 'Common letters'),
         body: [
-          ['You owe less than £3,000 through PAYE?', 'HMRC usually takes it from next year’s pay in 12 parts. If that is too much, ask for longer.'],
+          ['You owe less than {{uk-paye-debt}} through PAYE?', 'HMRC usually takes it from next year’s pay in 12 parts. If that is too much, ask for longer.'],
           ['You think it is wrong', 'Check each number against your P60. Write or call within the time on the letter, and keep a note of the date and name.'],
           ['Need help and have a low income?', 'TaxAid and Tax Help for Older People are free charities.'],
         ],

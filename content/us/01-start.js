@@ -93,7 +93,7 @@ module.exports = (x) => {
         body: [
           ['Which one for which money?', ['<b>High-yield savings:</b> emergency money. You can take it out at any time.', '<b>CD:</b> money you will need on a known date. The rate is fixed, but leaving early costs a penalty.', '<b>Treasury bills:</b> loans to the US government for up to a year. The interest is free of state and local income tax.']],
           ['Before you open one', 'Check whether the rate is only for a few months, whether there is a lowest balance, and how long a transfer to your checking takes.'],
-          ['Tax', 'Interest counts as income. The bank sends Form 1099-INT, usually when you earn $10 or more.'],
+          ['Tax', 'Interest counts as income. The bank sends Form 1099-INT, usually when you earn {{us-interest-form}} or more.'],
         ],
         avoid: ['Chasing every tiny rate change. The gap that matters is between almost zero and a fair rate.', 'Believing an app is a bank. Check its bank’s name on the FDIC website.'],
         tools: ['lumpsum', 'inflation'], next: ['emergency-fund', 'cds-and-treasuries', 'open-bank-account'], src: [['FDIC: Check a bank', 'https://banks.data.fdic.gov/bankfind-suite/bankfind']],

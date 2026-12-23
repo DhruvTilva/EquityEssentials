@@ -17,7 +17,7 @@ module.exports = (x) => {
       },
       {
         id: 'repay-student-loan', t: 'How much student loan do I pay back?', d: 'It works more like a tax than a debt.', find: 'student loan repayment threshold plan 2 plan 5 plan 1 plan 4 how much per month salary written off interest',
-        short: `You pay 9% of what you earn above a limit, and nothing below it. On Plan 5 the limit is ${m(L['5'] || L[5])} a year. If your pay falls, the payment falls or stops.`,
+        short: `You pay {{uk-loan-part}} of what you earn above a limit, and nothing below it. On Plan 5 the limit is ${m(L['5'] || L[5])} a year. If your pay falls, the payment falls or stops.`,
         fig: x.bars([[m(27000) + ' salary', rep(27000, L[5]), m(rep(27000, L[5]))], [m(32000) + ' salary', rep(32000, L[5]), m(rep(32000, L[5]))], [m(40000) + ' salary', rep(40000, L[5]), m(rep(40000, L[5]))]], 'Each month on Plan 5'),
         body: [
           ['Which plan am I on?', ['Plan 5: started in England from August 2023.', 'Plan 2: England 2012 to 2023, and Wales since 2012.', 'Plan 4: Scotland.', 'Plan 1: Northern Ireland, and England or Wales before 2012.']],

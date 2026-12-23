@@ -40,7 +40,7 @@ module.exports = (x) => {
       },
       {
         id: 'sick-pay', t: 'What do I get if I am too ill to work?', d: 'Pay from day one, and no lower limit on earnings.', find: 'statutory sick pay ssp how much first day fit note seven days zero hours long term illness',
-        short: 'Your employer must pay at least Statutory Sick Pay: {{uk-sick}} a week or 80% of your normal pay, whichever is lower, for up to 28 weeks. Since April 2026, it starts on the first day you are ill.',
+        short: 'Your employer must pay at least Statutory Sick Pay: {{uk-sick}} a week or {{uk-sick-share}} of your normal pay, whichever is lower, for up to 28 weeks. Since April 2026, it starts on the first day you are ill.',
         fig: x.flow([['Tell your boss', 'On the first day if you can'], ['Days 1 to 7', 'You can say it yourself'], ['After 7 days', 'Get a fit note'], ['After 28 weeks', 'Look at benefits']], 'If you fall ill'),
         body: [
           ['Your contract may give more', 'Many employers pay full pay for some time. Look for “sick pay” in your contract.'],
@@ -55,7 +55,7 @@ module.exports = (x) => {
         short: 'Almost every worker gets 5.6 weeks a year with pay. That is 28 days if you work five days a week. Bank holidays can be part of the 28.',
         fig: x.bars([['5 days a week', 28, '28 days'], ['3 days a week', 16.8, '16.8 days'], ['2 days a week', 11.2, '11.2 days']], 'The legal minimum each year'),
         body: [
-          ['Different hours each week?', 'You usually earn holiday at 12.07% of the hours you work. 100 hours give you about 12 hours of paid holiday.'],
+          ['Different hours each week?', 'You usually earn holiday at {{uk-holiday}} of the hours you work. 100 hours give you about 12 hours of paid holiday.'],
           ['Leaving your job?', 'Your boss must pay you for holiday you have earned and not used. Check the last payslip.'],
         ],
         avoid: ['Losing it. Usually you cannot take it all next year.', 'Accepting money instead of holiday while you still work there. It is not allowed for the legal minimum.'],
@@ -66,7 +66,7 @@ module.exports = (x) => {
         short: `After two years in the job, you get redundancy pay by law. It depends on your age, your years and your weekly pay, up to ${m(U.leave.week)} a week. You also get notice pay and pay for unused holiday.`,
         fig: x.bars([['Redundancy pay', rd.main, m(rd.main)], ['6 weeks of notice', 3600, m(3600)]], `Age 40, 6 years, ${m(600)} a week`),
         body: [
-          ['Tax', 'Up to £30,000 of redundancy pay is tax-free. Notice and holiday pay are taxed as usual.'],
+          ['Tax', 'Up to {{uk-redundant-free}} of redundancy pay is tax-free. Notice and holiday pay are taxed as usual.'],
           ['The company has no money?', 'You can claim from the government on GOV.UK. Ask the person who runs the closing for a case number.'],
           ['The first week', ['Claim “new style” Jobseeker’s Allowance and check Universal Credit.', 'Call your mortgage lender or landlord before you miss anything.', 'Ask if the process was fair. Acas helps for free.']],
         ],

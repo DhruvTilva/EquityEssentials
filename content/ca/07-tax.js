@@ -97,7 +97,7 @@ module.exports = (x) => {
       },
       {
         id: 'medical-expenses-tax', t: 'Can I claim medical expenses?', d: 'More things count than you think.', find: 'claim medical expenses 3% net income dental glasses prescriptions travel insurance premium line 33099 spouse',
-        short: 'Yes, for the part above 3% of your net income (or a fixed limit, if that is lower). Add up the dentist, glasses, prescriptions, therapy and health insurance you paid yourself, for the whole family.',
+        short: 'Yes, for the part above {{ca-medical-floor}} of your net income (or a fixed limit, if that is lower). Add up the dentist, glasses, prescriptions, therapy and health insurance you paid yourself, for the whole family.',
         fig: x.bars([['You paid', 3000, m(3000)], ['3% of ' + m(40000), 1200, '– ' + m(1200)], ['You can claim', 1800, m(1800)]], 'An example. You get back a part of the last number'),
         body: [
           ['Tricks that are allowed', ['Claim on the return of the partner with the lower income.', 'Choose any 12 months that end in the tax year.', 'Add travel if you go 40 km or more for care that is not near you.']],
@@ -111,7 +111,7 @@ module.exports = (x) => {
         short: 'Yes. Report what you earn, take off your costs, and pay tax on the rest. You also pay both parts of CPP. Put aside about 25% to 30% of the profit, so April is not a shock.',
         fig: x.split([['Yours', 72], ['Put aside for tax and CPP', 28]], 'From each dollar of profit, as a rough rule'),
         body: [
-          ['GST/HST number', `You need one when you sell more than ${m(30000)} in four quarters in a row. Drivers for Uber or Lyft need one from the first ride.`],
+          ['GST/HST number', `You need one when you sell more than {{ca-gst-from}} in four quarters in a row. Drivers for Uber or Lyft need one from the first ride.`],
           ['What can I take off?', 'The work part of your car, phone, supplies, fees of the app and advertising. Keep a kilometre log.'],
           ['Selling old things', 'Old clothes and furniture sold for less than you paid are not income.'],
         ],

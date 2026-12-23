@@ -19,8 +19,12 @@ test('no calculator holds a number that is missing from the list', () => {
 });
 test('the "used in" map is current and finds the tools', () => {
   const now = used(); assert.deepEqual(plain(now), JSON.parse(read('big-boss/used.json')), 'run python3 tools/stamp.py');
-  assert.ok(now.used['in-ppf'].t.includes('ppf') && now.used['in-ppf'].l.includes('what-is-ppf')); assert.ok(now.used['uk-ni'].t.includes('take-home')); assert.deepEqual(now.used['ca-sales'].t, ['gst-hst']);
+  assert.ok(now.used['in-ppf'].t.includes('ppf') && now.used['in-ppf'].l.includes('what-is-ppf')); assert.ok(now.used['uk-ni'].t.includes('take-home')); assert.ok(now.used['ca-sales'].t.includes('gst-hst') && !now.used['ca-sales'].t.includes('mortgage'));
   for (const g of G) if (g.how !== 'code' && g.v.length) assert.ok(now.used[g.id]?.t.length + now.used[g.id]?.l.length > 0, g.id + ' is used nowhere');
+});
+test('the list of numbers typed in sentences is current, and no listed number is in it', () => {
+  const { words } = require('../tools/words.js'), now = words(); assert.deepEqual(plain(now), JSON.parse(read('big-boss/words.json')), 'run python3 tools/stamp.py');
+  assert.ok(Object.keys(now).length === 5 && !JSON.stringify(now).match(/undefined|NaN|\{\{/)); assert.ok(!now.in['learn/india/what-is-epf']?.some((t) => /8\.25%/.test(t)));
 });
 test('every yearly event names real groups and has a date', () => {
   const E = require('../big-boss/events.js'), ids = new Set(G.map((g) => g.id));

@@ -54,7 +54,7 @@
         };
       },
       about: 'College prices rise while your child grows up. This works out the price on the day your child starts, and what to save each month to pay the part you choose.', how: 'Today’s price grows every year until your child is 18, and then for the four years of college. Your savings grow at the return you enter, also during college.',
-      watch: 'Money in a 529 plan grows free of federal tax if you use it for education, and many states give a tax break too. If you use it for something else, you pay tax and a 10% penalty on the growth. Try the net price calculator on the college’s own website, because most families pay less than the listed price.', rel: ['goal', 'sip', 'ira'],
+      watch: 'Money in a 529 plan grows free of federal tax if you use it for education, and many states give a tax break too. If you use it for something else, you pay tax and a ' + R.rule.early + '% penalty on the growth. Try the net price calculator on the college’s own website, because most families pay less than the listed price.', rel: ['goal', 'sip', 'ira'],
     }], { college: ['up', 'r', 'part'] }],
     uk: () => {
       const B = R.baby, S = R.statePension;
@@ -65,7 +65,7 @@
           run(v) {
             const r = M.babyPay(v), smp = v.how === 'smp', paid = Math.min(v.off, 39), got = smp ? Math.min(paid, 6) * r.first + Math.max(0, paid - 6) * r.flat : paid * r.flat, usual = r.week * v.off;
             if (smp && r.week < B.least) return { err: `For Statutory Maternity Pay you must earn at least ${F.inr(B.least)} a week on average. Choose “Self-employed, or new in your job” to see Maternity Allowance.` };
-            if (!smp && r.week < 30) return { err: 'For Maternity Allowance you normally need to earn at least £30 a week in 13 weeks.' };
+            if (!smp && r.week < R.baby.allowance) return { err: 'For Maternity Allowance you normally need to earn at least ' + F.inr(R.baby.allowance) + ' a week in 13 weeks.' };
             return {
               main: [`Total for ${plural(v.off, 'week')} off`, got, 'inr'], rows: [...(smp ? [['First 6 weeks, per week', r.first, 'inr2']] : []), [smp ? 'Next 33 weeks, per week' : 'Up to 39 weeks, per week', r.flat, 'inr2'], ...(v.off > 39 ? [['Weeks without pay', v.off - 39, 'num']] : []), ['Your usual pay for that time', usual, 'inr'], ['Less than usual by', usual - got, 'inr']],
               say: usual > got ? `Save about ${F.inr((usual - got) / 9)} a month for nine months before the baby comes, and you will not notice the difference. The real gap is smaller, because you also pay less tax.` : 'Your pay stays the same for this time.',
@@ -126,7 +126,7 @@
             const r = M.rrif(v), at = r.rows.find((x) => x.age === Math.max(90, v.age));
             return { main: ['You must take out this year', r.out, 'inr'], rows: [['Part of your RRIF', r.share, 'pct'], ['About, per month', r.out / 12, 'inr'], [`Left at age ${at.age}, if you take only this`, at.start, 'inr']], table: { head: ['Age', 'Must take', 'Amount', 'Start of year'], rows: r.rows.slice(0, 10).map((x) => [String(x.age), F.pct(x.share), F.inr(x.out), F.inr(x.start)]) }, say: `Every dollar you take out is taxed as income. ${v.age >= 65 ? 'If your partner is younger, you can use their age when you open the RRIF, and take out less.' : 'You do not have to open a RRIF before the end of the year in which you turn 71.'}` };
           },
-          about: 'By the end of the year you turn 71, an RRSP must become a RRIF or an annuity. From the next year you must take out a minimum each year. The part grows with your age.', how: 'Minimum = value on 1 January × the rate for your age. Under 71, the rate is 1 ÷ (90 − your age). From 71, the government sets it, from 5.28% up to 20% at 95.',
+          about: 'By the end of the year you turn 71, an RRSP must become a RRIF or an annuity. From the next year you must take out a minimum each year. The part grows with your age.', how: 'Minimum = value on 1 January × the rate for your age. Under 71, the rate is 1 ÷ (90 − your age). From 71, the government sets it, from ' + R.rrif[0] + '% up to ' + R.rrif.at(-1) + '% at 95.',
           watch: 'Your bank takes tax only from money above the minimum, so keep some aside for April. A big withdrawal can lower your OAS and GIS. In the year you open the RRIF there is no minimum.', rel: ['rrsp', 'cpp', 'swp'],
         },
       ], { resp: ['saved', 'rate'], ei: ['year', 'weeks'] }];

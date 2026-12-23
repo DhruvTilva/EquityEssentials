@@ -3,7 +3,7 @@
    sees which starting values, words and topics change. So a new tool is found by itself.
    python3 tools/stamp.py runs it. */
 const fs = require('node:fs'), path = require('node:path');
-const V = require('../big-boss/values.js'), { site, read, ROOT, LEARN } = require('./site.js'), { load } = require('./pages.js'), learn = require('./learn.js');
+const V = require('../big-boss/values.js'), { site, read, ROOT, LEARN } = require('./site.js'), { load } = require('./pages.js'), learn = require('./learn.js'), X = require('./extras.js');
 
 const near = (x) => (Array.isArray(x) ? x.map(near) : typeof x === 'number' && Number.isFinite(x) ? (x || 1) * 1.07 : x);
 const many = (t) => {
@@ -18,15 +18,18 @@ const many = (t) => {
 function listen(o, pre, on) {
   for (const k of Object.keys(o)) { const v = o[k]; if (v && typeof v === 'object') listen(v, pre + k + '.', on); else Object.defineProperty(o, k, { get: () => (on(pre + k), v), enumerable: true, configurable: true }); }
 }
-const words = (t) => JSON.stringify([t.f, t.about, t.how, t.watch, t.d]);
+// All texts of every calculator, with its questions and its note.
+// Guides such as “Buy your first share” have a note too, so they count as pages.
+const pagesOf = (E) => [...E.TOOLS, ...E.V.PAGES.filter(([id]) => !E.TOOLS.some((t) => t.id === id)).map(([id, name]) => ({ id, name }))];
+const wordsOf = (E, topics) => { const faq = X.faq(E), note = X.local(E, topics, ''); return pagesOf(E).map((t) => JSON.stringify([t.f, t.about, t.how, t.watch, t.d, faq[t.id], note[t.id]])); };
 
 function used() {
   const { P: S, G, learn: L } = site(), out = {}, names = {}, topicCount = {}, add = (p, k, ids) => { const o = (out[p] ??= {}); if (ids.size) o[k] = [...new Set([...(o[k] || []), ...ids])]; };
   for (const c of Object.keys(V.COUNTRY)) {
     const html = read(c + '/index.html'), open = (change) => { let box; const E = load(c, html, (f, b) => { box = b; change?.(f, b); }); return { E, P: { in: box.Calc.RATES, ...box.World?.WORLD } }; };
-    const { E, P } = open(), tools = E.TOOLS.filter((t) => t.run), topics = (E) => (learn.LAND[c] ? learn.groups(E).flatMap((g) => g.topics.map((x) => [x.id, x.t, JSON.stringify(x)])) : []), base = topics(E), text = E.TOOLS.map(words), read1 = {};
+    const { E, P } = open(), tools = E.TOOLS.filter((t) => t.run), topics = (E) => (learn.LAND[c] ? learn.groups(E).flatMap((g) => g.topics.map((x) => [x.id, x.t, JSON.stringify(x)])) : []), base = topics(E), ids = new Set(base.map(([id]) => id)), text = wordsOf(E, ids), read1 = {};
     topicCount[c] = base.length;
-    names[c] = Object.fromEntries(E.TOOLS.map((t) => [t.id, t.name])); if (base.length) names['learn-' + c] = Object.fromEntries(base.map(([id, t]) => [id, t]));
+    names[c] = Object.fromEntries(pagesOf(E).map((t) => [t.id, t.name])); if (base.length) names['learn-' + c] = Object.fromEntries(base.map(([id, t]) => [id, t]));
     let now; listen(P[c], c + '.', (p) => (read1[p] ??= new Set()).add(now));
     for (const t of tools) { now = t.id; for (const v of many(t)) try { t.run(v); } catch { /* a wrong mix of answers */ } }
     const reads = Object.entries(read1);
@@ -34,7 +37,7 @@ function used() {
       for (const v of g.v) { const r = new RegExp('^' + v.p.replace(/\./g, '\\.').replace('{y}', '\\d{4}') + '(\\.|$)'); add(v.p, 't', new Set(reads.filter(([p]) => r.test(p)).flatMap(([, s]) => [...s]).filter(Boolean))); }
       const last = c === 'in' ? 'in-calc.js' : 'more-calc.js';
       const { E: N } = open((f, b) => { if (f !== last) return; const Q = { in: b.Calc.RATES, ...b.World?.WORLD }; for (const v of g.v) for (const y of g.years ? V.yearsOf(S, g).slice(-2) : ['']) { const w = V.at(v.p, y).split('.'), k = w.pop(), o = V.get(Q, w.join('.')); if (o?.[k] !== undefined) o[k] = v.k === 'pay' ? o[k].map(([n, r, m]) => [n, r * 1.07, m]) : near(o[k]); } });
-      const t = new Set(N.TOOLS.filter((x, i) => words(x) !== text[i]).map((x) => x.id)), l = new Set(topics(N).filter((x, i) => x[2] !== base[i][2]).map((x) => x[0]));
+      const after = wordsOf(N, ids), t = new Set(pagesOf(N).filter((x, i) => after[i] !== text[i]).map((x) => x.id)), l = new Set(topics(N).filter((x, i) => x[2] !== base[i][2]).map((x) => x[0]));
       for (const v of g.v) { if (!out[v.p].t) add(v.p, 't', t); }
       out[g.id] = { t: [...new Set([...g.v.flatMap((v) => out[v.p].t || []), ...t])], l: [...l] };
       for (const v of g.v) delete out[v.p];

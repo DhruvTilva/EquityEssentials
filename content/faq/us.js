@@ -20,7 +20,7 @@ module.exports = (x) => {
     '401k': [
       ['How much should I put in my 401(k)?', 'At least enough to get the full match from your employer. It is part of your pay. After that, clear costly debt, then add more.'],
       ['What happens to my 401(k) if I leave my job?', 'Your own money stays yours. You can leave it, move it to your new plan or roll it into an IRA. Do not cash it out, because of the tax and penalty.'],
-      ['When can I take money out without a penalty?', 'Normally from age 59½. If you leave your job in or after the year you turn 55, you can often use that employer’s plan without the 10% penalty.'],
+      ['When can I take money out without a penalty?', 'Normally from age 59½. If you leave your job in or after the year you turn 55, you can often use that employer’s plan without the ' + P.rule.early + '% penalty.'],
     ],
     ira: [
       ['Can I have a 401(k) and an IRA?', 'Yes. The limits are separate. If you have a plan at work, the tax saving on a traditional IRA can shrink as your income rises.'],
@@ -30,7 +30,7 @@ module.exports = (x) => {
     'social-security': [
       ['What is my full retirement age?', '67 if you were born in 1960 or later. It is a little earlier for people born before that.'],
       ['How much do I lose if I start at 62?', 'About 30% each month for life, if your full retirement age is 67. If you wait until 70, you get about 24% more.'],
-      ['Is Social Security taxed?', 'It can be. Depending on your other income, up to 85% of it can count as taxable income. Most states do not tax it.'],
+      ['Is Social Security taxed?', 'It can be. Depending on your other income, up to ' + P.rule.ssTax + '% of it can count as taxable income. Most states do not tax it.'],
     ],
     'capital-gains': [
       ['How long must I hold a stock to pay less tax?', 'More than one year. Then the lower long-term rates apply. Up to one year, the profit is taxed like your pay.'],
@@ -44,13 +44,13 @@ module.exports = (x) => {
     ],
     'self-employed': [
       ['How much should I set aside for 1099 taxes?', 'Many people keep 25% to 30% of each payment. The real part depends on your costs, your state and other income, so use the tool for a better number.'],
-      ['What is the self-employment tax?', 'It is Social Security and Medicare for people without an employer: 15.3% on 92.35% of your profit. You pay it even if you owe no income tax.'],
+      ['What is the self-employment tax?', 'It is Social Security and Medicare for people without an employer: ' + 2 * (P.fica.ss * 10 + P.fica.medicare * 10) / 10 + '% on ' + P.rule.seBase + '% of your profit. You pay it even if you owe no income tax.'],
       ['When are quarterly taxes due?', 'Usually on 15 April, 15 June, 15 September and 15 January. If you pay too little during the year, the IRS can add a penalty.'],
     ],
     college: [
       ['How much should I save for college each month?', 'Many families plan to pay about a third from savings, a third from income at that time and a third from aid and loans. Choose the part you want to pay, and the tool gives the monthly amount.'],
       ['What if my child does not go to college?', 'You can name another family member for the 529 plan. After 15 years, some of the money can also move to a Roth IRA for your child, within limits.'],
-      ['Does a 529 plan hurt financial aid?', 'A little. A parent’s 529 plan counts for at most about 5.64% of its value each year, which is much less than money in the child’s own name.'],
+      ['Does a 529 plan hurt financial aid?', 'A little. A parent’s 529 plan counts for at most about ' + P.rule.aid529 + '% of its value each year, which is much less than money in the child’s own name.'],
     ],
   };
 };

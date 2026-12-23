@@ -38,7 +38,7 @@ module.exports = (x) => {
     ],
     'pay-rate': [
       ['How do I turn hourly pay into yearly pay?', `Multiply the hourly pay by the hours a week and by 52. ${m(35)} an hour for 38 hours is about ${m(35 * 38 * 52)} a year before tax.`],
-      ['Why is casual pay higher?', 'Casual workers normally get 25% more, because they have no paid holidays or sick days.'],
+      ['Why is casual pay higher?', 'Casual workers normally get ' + P.rule.casual + '% more, because they have no paid holidays or sick days.'],
       ['How many hours is full time?', 'Usually 38 hours a week.'],
     ],
     franking: [
@@ -49,12 +49,12 @@ module.exports = (x) => {
     gst: [
       ['How do I find the GST inside a price?', `Divide the price by 11. For example, ${m(110)} with GST has ${m(10)} of GST in it.`],
       ['What has no GST?', 'Most basic food, rent on a home, and many health and education services.'],
-      ['When must a business register for GST?', 'When it earns $75,000 or more a year. Taxi and ride-share drivers must register from the first dollar.'],
+      ['When must a business register for GST?', 'When it earns ' + m(P.rule.gstFrom) + ' or more a year. Taxi and ride-share drivers must register from the first dollar.'],
     ],
     'self-employed': [
       ['How much tax does a sole trader pay?', 'The same rates as an employee, on the profit and not on what you are paid. The small business offset then takes off a little.'],
       ['Do I have to pay myself super?', 'No, but nobody else does it for you. What you pay in can lower your tax if you send your fund a notice and it confirms it.'],
-      ['Do I need an ABN and GST?', 'You need an ABN to run a business. You must register for GST once you turn over $75,000 a year. Taxi and ride-share drivers need it from the first dollar.'],
+      ['Do I need an ABN and GST?', 'You need an ABN to run a business. You must register for GST once you turn over ' + m(P.rule.gstFrom) + ' a year. Taxi and ride-share drivers need it from the first dollar.'],
     ],
     rental: [
       ['What is negative gearing?', 'It means that the rent does not cover the interest and the costs. The loss lowers your taxable income, so you get a part of it back as tax.'],

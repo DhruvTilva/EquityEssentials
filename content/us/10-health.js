@@ -55,7 +55,7 @@ module.exports = (x) => {
         fig: x.flow([['Wait for the insurer', 'The first bill may be too early'], ['Ask for each item', 'Look for doubles and mistakes'], ['Ask for financial help', 'Before any discount'], ['Agree on a plan', 'Small, with no interest']], 'Four calls that can save a lot'),
         body: [
           ['What to say', '“I want to pay this, but I cannot pay this amount. Do you have financial assistance? What is the price if I pay today?” Write down the name and date.'],
-          ['No insurance?', 'You have the right to a good faith estimate before planned care. If the bill is at least $400 more than that estimate, you can dispute it within 120 days.'],
+          ['No insurance?', 'You have the right to a good faith estimate before planned care. If the bill is at least {{us-bill-dispute}} more than that estimate, you can dispute it within 120 days.'],
           ['Too many bills to understand?', 'Nonprofits such as Dollar For and the Patient Advocate Foundation help free of charge.'],
         ],
         avoid: ['Putting it on a credit card. It turns a flexible bill into costly debt.', 'Signing up for a medical credit card at the front desk without reading what happens after the 0% period.', 'Ignoring it.'],
@@ -98,8 +98,8 @@ module.exports = (x) => {
       },
       {
         id: 'medical-debt', t: 'Does medical debt hurt my credit score?', d: 'Less than it used to, but it can.', find: 'medical collections credit report 500 one year paid removed state law',
-        short: 'It can, but the three credit bureaus leave out medical debts under $500, debts less than a year old, and debts you have paid. Some states ban it from credit reports altogether.',
-        fig: x.vs('Should not show', ['Under $500', 'Less than a year old', 'Already paid'], 'Can still show', ['$500 or more and over a year old', 'Medical costs you put on a credit card']),
+        short: 'It can, but the three credit bureaus leave out medical debts under {{us-debt-left-out}}, debts less than a year old, and debts you have paid. Some states ban it from credit reports altogether.',
+        fig: x.vs('Should not show', ['Under {{us-debt-left-out}}', 'Less than a year old', 'Already paid'], 'Can still show', ['{{us-debt-left-out}} or more and over a year old', 'Medical costs you put on a credit card']),
         body: [
           ['Use the year', 'It gives you time to check the bill, appeal, and apply for [[/hospital-financial-help|financial help]].'],
           ['A national ban was planned', 'A federal rule to remove all medical debt was cancelled by a court in 2025. The limits above are the bureaus’ own policy, so they could change.'],
@@ -125,7 +125,7 @@ module.exports = (x) => {
         short: 'Ask for the generic, ask the cash price, and compare pharmacies with a free discount tool. The cash price is sometimes lower than your insurance copay.',
         fig: x.flow([['Ask for a generic', 'Same active ingredient'], ['Compare prices', 'They vary from store to store'], ['Ask for 90 days', 'Often cheaper'], ['Ask the maker', 'Many have help programs']], 'Four ways to pay less'),
         body: [
-          ['Insulin', 'People with Medicare pay no more than $35 a month for each covered insulin. Several makers offer a similar price to others.'],
+          ['Insulin', 'People with Medicare pay no more than {{us-insulin}} a month for each covered insulin. Several makers offer a similar price to others.'],
           ['On Medicare?', 'The most you pay for covered medicines in a year is {{partd-cap}}. With a low income, ask about “Extra Help”.'],
           ['Your plan will not cover it?', 'Ask your doctor for another medicine on the list, or to ask the plan for an exception.'],
         ],

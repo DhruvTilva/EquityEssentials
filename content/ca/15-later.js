@@ -16,8 +16,8 @@ module.exports = (x) => {
       },
       {
         id: 'survivor-benefits', t: 'What does CPP pay when someone dies?', d: 'You must ask for it.', find: 'cpp survivor pension amount death benefit 2500 5000 apply widow children benefit common law',
-        short: 'There is a one-time death benefit of $2,500, with a possible extra $2,500 in some cases. A husband, wife or common-law partner can get a monthly pension, and children under 18, or up to 25 in full-time study, can get money too.',
-        fig: x.scale([['Death benefit', 'Once', '$2,500, sometimes $5,000'], ['Survivor’s pension', 'Every month', 'Depends on age and CPP paid'], ['Children', 'Every month', 'Until 18, or 25 in school']], 'Three kinds of money'),
+        short: 'There is a one-time death benefit of {{ca-death}}, with a possible extra {{ca-death}} in some cases. A husband, wife or common-law partner can get a monthly pension, and children under 18, or up to 25 in full-time study, can get money too.',
+        fig: x.scale([['Death benefit', 'Once', '{{ca-death}}, sometimes $5,000'], ['Survivor’s pension', 'Every month', 'Depends on age and CPP paid'], ['Children', 'Every month', 'Until 18, or 25 in school']], 'Three kinds of money'),
         body: [
           ['When to apply', 'The person who handles the estate should ask for the death benefit within 60 days. Ask for the pension soon too, because back pay is limited to 12 months.'],
           ['You have your own CPP?', 'The two are joined, and there is a limit. You may not get both in full.'],

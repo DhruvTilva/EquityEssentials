@@ -8,7 +8,7 @@ module.exports = (x) => {
         short: 'For income tax, it depends on how many days you were in India from April to March. With 182 days or more, you are a resident. With fewer, you are often an NRI, but some people have a lower limit.',
         fig: x.scale([['Under 120 days', 'Usually an NRI', 'If you live abroad and visit'], ['120 to 181 days', 'It depends', 'On your income in India'], ['182 days or more', 'Resident', 'For that tax year']], 'Days in India in one tax year, for an Indian citizen who lives abroad and visits'),
         body: [
-          ['The part in the middle', 'If your income from India is above ₹15 lakh, 120 days can make you a resident of a special kind, if you also spent 365 days here in the last four years. Your foreign income is usually still not taxed.'],
+          ['The part in the middle', 'If your income from India is above {{nri-income}}, 120 days can make you a resident of a special kind, if you also spent 365 days here in the last four years. Your foreign income is usually still not taxed.'],
           ['The year you leave for a job', 'If you leave India to work abroad, the 182-day limit applies for that year. So the month you leave can change your tax.'],
           ['Banks use another rule', 'For bank accounts and investments, the question is why you left. If you go abroad for a job, a business or a long stay, you are usually an NRI for the bank from that day. You can be an NRI for the bank and a resident for tax in the same year.'],
           ['What to keep', ['Copies of passport stamps and tickets.', 'Your visa and job letter.', 'A simple list of days in India for each year.']],
@@ -35,7 +35,7 @@ module.exports = (x) => {
         fig: x.bars([['Service A: no fee, 88.0 a dollar', 88000, x.inr(88000)], ['Service B: $4 fee, 89.5 a dollar', 89142, x.inr(89142)]], 'What arrives from US$1,000. These rates are only an example'),
         body: [
           ['How to compare in one minute', ['Look up the middle rate for today on a search engine.', 'Ask each service: “How many rupees will arrive?”', 'Check how long it takes, and the limit.', 'For a large amount, send a small test first.']],
-          ['Does your family pay tax?', 'Not on a gift to parents, a husband or wife, children, brothers or sisters. But if they invest it, they may pay tax on what it earns. A friend can pay tax if the gift is more than ₹50,000 in a year.'],
+          ['Does your family pay tax?', 'Not on a gift to parents, a husband or wife, children, brothers or sisters. But if they invest it, they may pay tax on what it earns. A friend can pay tax if the gift is more than {{gift-free}} in a year.'],
           ['Sending from the US', 'Since January 2026, there is a 1% US tax if you pay with cash, a money order or a similar paper cheque. Transfers from a bank account or a US card are not taxed.'],
           ['For your own savings', 'Send it to your own NRE account. The interest is tax-free, and you can take the money back later.'],
         ],
@@ -73,7 +73,7 @@ module.exports = (x) => {
         fig: x.vs('Taxed in India', ['Rent from a house in India', 'Interest in an NRO account', 'Profit from Indian shares, funds or property', 'Salary for work done in India'], 'Not taxed in India', ['Salary earned abroad', 'Interest in an NRE account', 'Interest on an FCNR deposit', 'Gifts from close family']),
         body: [
           ['When should you file?', ['Your income in India is above the basic tax-free limit.', 'Too much TDS was cut and you want it back.', 'You sold property or shares.', 'You have a loss to use in later years.', 'NRIs usually use ITR-2, or ITR-3 for a business.']],
-          ['One big difference', 'The special rebate that makes income up to ₹12 lakh tax-free is only for residents. An NRI pays tax above the basic limit.'],
+          ['One big difference', 'The special rebate that makes income up to {{rebate-limit}} tax-free is only for residents. An NRI pays tax above the basic limit.'],
           ['Not taxed twice', 'India has agreements with many countries. With a “tax residency certificate” from the country where you live, less tax may be cut here, or you may get credit there. Give it to your Indian bank each year.'],
           ['Tenants must cut tax', 'A person who pays rent to an NRI must cut tax at a high rate from the first rupee. Tell your tenant that you live abroad.'],
         ],
@@ -83,7 +83,7 @@ module.exports = (x) => {
       {
         id: 'nri-selling-property', t: 'An NRI is selling a house in India: what about tax?', d: 'Why the buyer keeps back so much, and how to reduce it.', find: 'nri property sale tds 12.5% buyer tan lower deduction certificate repatriation 15ca 15cb inherited house power of attorney',
         short: 'The buyer must cut tax before paying you, usually on the full price and not only on the profit. You can ask the tax office for a certificate first, so that less is cut.',
-        fig: x.bars([['Sale price', 80 * L, x.inr(80 * L)], ['Profit', 20 * L, x.inr(20 * L)], ['Tax on the full price', 10 * L, x.inr(10 * L)], ['Tax really due', 2.5 * L, x.inr(2.5 * L)]], 'At 12.5%, for a house kept over two years, before surcharge and cess. The certificate avoids the gap'),
+        fig: x.bars([['Sale price', 80 * L, x.inr(80 * L)], ['Profit', 20 * L, x.inr(20 * L)], ['Tax on the full price', 10 * L, x.inr(10 * L)], ['Tax really due', 2.5 * L, x.inr(2.5 * L)]], 'At {{land-flat}}, for a house kept over two years, before surcharge and cess. The certificate avoids the gap'),
         body: [
           ['Do this in order', ['Collect the old purchase papers and work out your profit.', 'Apply online for a lower tax certificate, before you take the final payment. It can take some weeks.', 'Give the certificate to the buyer, who then cuts only that amount.', 'File your return and claim back anything extra.']],
           ['What the buyer must do', 'Since October 2026, a person living in India who buys from an NRI can pay this tax with PAN and does not need a special number called TAN. The rule for small sales up to ₹50 lakh does not apply to NRI sellers.'],

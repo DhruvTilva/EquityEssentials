@@ -71,7 +71,7 @@ module.exports = (x) => ({
       body: [
         ['Why a separate policy?', 'In a shared family policy, the price follows the oldest person. One big bill for a parent can also use up the cover for your children.'],
         ['Check these before you buy', ['<b>Waiting period:</b> old illnesses may be covered only after up to 3 years.', `<b>Co-pay:</b> with 20%, you pay ${x.inr(100000)} of a ${x.inr(500000)} bill.`, '<b>Room limit:</b> choose a policy without one if you can.', '<b>Hospitals near their home,</b> not near yours.']],
-        ['Rules that protect them', ['Insurers cannot refuse to sell only because of a fixed age limit, but they can say no for health reasons.', 'For people over 60, the yearly price rise is limited to 10% unless the regulator allows more.', 'There is no GST on personal health policies.']],
+        ['Rules that protect them', ['Insurers cannot refuse to sell only because of a fixed age limit, but they can say no for health reasons.', 'For people over 60, the yearly price rise is limited to {{senior-rise}} unless the regulator allows more.', 'There is no GST on personal health policies.']],
         ['If nobody will insure them', ['Get the [[/ayushman-card|Ayushman card]] at 70 or older.', 'Ask whether your office policy can add parents.', 'Build a medical fund. Even a small amount each month helps.']],
       ],
       avoid: ['Hiding diabetes or an old operation to get a lower price.', 'Buying only on price.', 'Letting the policy end. The waiting can start again.'],
@@ -124,7 +124,7 @@ module.exports = (x) => ({
       body: [
         ['First, check the reason', ['<b>Missing papers:</b> send them and ask again.', '<b>“You hid an illness”:</b> ask what proof they have. A doctor’s letter can show that you did not know.', '<b>“Not covered”:</b> read the exact clause they name.', '<b>Late information:</b> explain why. A late but honest claim should not be refused only for this.']],
         ['What to write', ['Policy number, claim number and dates.', 'What happened, in a few sentences.', 'Why their reason is wrong.', 'The amount you want, with copies of the bills.']],
-        ['About the Ombudsman', `You can go there if the insurer said no, or did not answer in 30 days. Do it within one year. It handles claims up to ${x.inr(5000000)}. If you accept its decision, the insurer must follow it.`],
+        ['About the Ombudsman', `You can go there if the insurer said no, or did not answer in 30 days. Do it within one year. It handles claims up to {{ombudsman}}. If you accept its decision, the insurer must follow it.`],
         ['Still not solved?', 'You can go to the consumer court. For large claims, talk to a lawyer first. You cannot use the court and the Ombudsman for the same case at the same time.'],
       ],
       avoid: ['Accepting a refusal by phone.', 'Sending your only original papers without keeping copies.', 'Paying someone who promises to “settle” the claim for a part of the money.'],

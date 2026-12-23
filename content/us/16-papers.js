@@ -8,7 +8,7 @@ module.exports = (x) => {
         short: 'Lock your cards in each app, then call to report them lost. Freeze your credit if your Social Security card or license was inside. Order a new license from your state, and file a police report if it was stolen.',
         fig: x.flow([['Lock the cards', 'In the app, right now'], ['Report them', 'Debit card first'], ['Freeze your credit', 'If ID was inside'], ['Order a new ID', 'On your state’s DMV website']], 'In the next hour'),
         body: [
-          ['Why the debit card first?', 'With a credit card, the law limits your loss to $50, and most banks take nothing. With a debit card, the money leaves your own account, and your limit depends on how fast you report it.'],
+          ['Why the debit card first?', 'With a credit card, the law limits your loss to {{us-card-loss}}, and most banks take nothing. With a debit card, the money leaves your own account, and your limit depends on how fast you report it.'],
           ['Do not forget', ['Your health insurance card.', 'Transit, work and gym cards.', 'Automatic bills that used the old card.', 'House keys, if your address was with them.']],
         ],
         avoid: ['Waiting a day “in case it turns up”. You can unlock a card again.', 'Carrying your Social Security card.'],
@@ -77,7 +77,7 @@ module.exports = (x) => {
         fig: x.scale([['Month 1', 'Bank account', 'And a secured or newcomer card'], ['Month 6', 'First score', 'If you paid on time'], ['Year 1 to 2', 'Better cards and loans', 'Keep the first card open']], 'What to expect'),
         body: [
           ['Until then', ['Renting: offer a larger deposit, a job letter or a guarantor.', 'Phone: choose a prepaid plan, with no credit check.', 'Car: save more for the down payment, and ask a credit union.']],
-          ['Taxes', 'Your first year can have special rules. In general, a resident for tax pays on income from the whole world, and may have to report accounts at home if they total over $10,000. Ask a tax expert in the first year.'],
+          ['Taxes', 'Your first year can have special rules. In general, a resident for tax pays on income from the whole world, and may have to report accounts at home if they total over {{us-abroad-report}}. Ask a tax expert in the first year.'],
         ],
         avoid: ['Companies that sell a new “credit number”. That is a crime.', 'Taking a very costly loan “to build credit”.'],
         tools: ['card', 'budget'], next: ['build-credit', 'bank-without-ssn', 'send-money-abroad'], src: [['CFPB: Newcomers', 'https://www.consumerfinance.gov/consumer-tools/']],
@@ -88,7 +88,7 @@ module.exports = (x) => {
         fig: x.vs('Service A', ['“$0 fee”', 'Rate is 3% worse', '$1,000 costs you $30'], 'Service B', ['$6 fee', 'Rate is 0.5% worse', '$1,000 costs you $11']),
         body: [
           ['Your rights', 'The company must show the fee, the rate and the amount that arrives before you pay. You can normally cancel free within 30 minutes, if the money has not been picked up.'],
-          ['The 1% tax', 'Since 2026, there is a 1% federal tax on money sent abroad when you pay with cash, a money order or a cashier’s check. Paying from a US bank account or with a US card avoids it.'],
+          ['The {{us-remit}} tax', 'Since 2026, there is a {{us-remit}} federal tax on money sent abroad when you pay with cash, a money order or a cashier’s check. Paying from a US bank account or with a US card avoids it.'],
         ],
         avoid: ['Paying with a credit card, which can count as a cash advance.', 'Sending money to someone you have only met online.'],
         tools: ['transfer'], next: ['bank-without-ssn', 'zelle-scams', 'credit-for-newcomers'], src: [['CFPB: Sending money abroad', 'https://www.consumerfinance.gov/consumer-tools/money-transfers/']],

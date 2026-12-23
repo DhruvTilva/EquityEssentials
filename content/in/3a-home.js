@@ -22,7 +22,7 @@ module.exports = (x) => {
         short: 'Plan for about 25% to 30% of the price from your own pocket. A bank lends only a part, and stamp duty and most other charges are normally not included in the loan.',
         fig: x.bars([['Loan', 48, `${x.inr(48 * L)}`], ['Your payment', 12, `${x.inr(12 * L)}`], ['Other costs', 5, `${x.inr(5 * L)}`]], `A ${x.inr(60 * L)} home (example): you need about ${x.inr(17 * L)} of your own`),
         body: [
-          ['The most a bank can lend', [`Loans up to ${x.inr(30 * L)}: up to 90% of the home’s value.`, `Above ${x.inr(30 * L)} and up to ${x.inr(75 * L)}: up to 80%.`, `Above ${x.inr(75 * L)}: up to 75%.`, 'The bank uses its own value for the home, which can be lower than the price you agreed.']],
+          ['The most a bank can lend', [`Loans up to {{loan-small}}: up to {{ltv-low}} of the home’s value.`, `Above {{loan-small}} and up to {{loan-middle}}: up to {{ltv-mid}}.`, `Above {{loan-middle}}: up to {{ltv-high}}.`, 'The bank uses its own value for the home, which can be lower than the price you agreed.']],
           ['How to build the money', 'If you will buy in one to four years, keep it in safe places such as an FD or RD. Shares can fall just when you need to pay.'],
           ['Can I use my PF?', 'Yes, PF allows money to be taken out for a home, with some rules. Check [[/withdraw-pf|how to take money out of PF]] first, because it also reduces your retirement money.'],
         ],
@@ -34,8 +34,8 @@ module.exports = (x) => {
         short: 'Add about 7% to 12% to the price. The biggest extras are stamp duty and registration, and GST if the home is not finished. The rates depend on your state.',
         fig: x.bars([['Stamp duty and registration', 7, x.inr(420000)], ['GST, if unfinished', 5, x.inr(300000)], ['Lawyer, loan fees, moving', 1.5, x.inr(90000)]], `Example extras on a ${x.inr(60 * L)} flat: 7%, 5% and 1.5%`),
         body: [
-          ['The main charges', ['<b>Stamp duty and registration:</b> often about 5% to 8% together. Your state sets the rate, and some states charge less when a woman is the owner.', `<b>GST:</b> usually 5% on a flat that is still being built, or 1% if it counts as affordable housing. There is no GST on a finished flat that already has its completion certificate.`, '<b>Broker:</b> often 1% to 2%, if you use one.', '<b>Builder’s extras:</b> parking, club, maintenance deposit and more. Ask for every item in writing.']],
-          [`Is the price ${x.inr(50 * L)} or more?`, 'Then you, the buyer, must cut 1% tax from the payment and send it to the government with Form 141. This is part of the price, not an extra. Give the seller the certificate. If the seller lives abroad, the rules are different and the tax is higher, so ask a tax adviser.'],
+          ['The main charges', ['<b>Stamp duty and registration:</b> often about 5% to 8% together. Your state sets the rate, and some states charge less when a woman is the owner.', `<b>GST:</b> usually {{gst-flat}} on a flat that is still being built, or {{gst-flat-low}} if it counts as affordable housing. There is no GST on a finished flat that already has its completion certificate.`, '<b>Broker:</b> often 1% to 2%, if you use one.', '<b>Builder’s extras:</b> parking, club, maintenance deposit and more. Ask for every item in writing.']],
+          [`Is the price ${x.inr(50 * L)} or more?`, 'Then you, the buyer, must cut {{buyer-tds}} tax from the payment and send it to the government with Form 141. This is part of the price, not an extra. Give the seller the certificate. If the seller lives abroad, the rules are different and the tax is higher, so ask a tax adviser.'],
           ['Where to check your state’s rate', 'Look at your state’s registration department website, often called IGR. Rates change with state budgets, so check again just before you register.'],
         ],
         avoid: ['Comparing two homes only by the price in the advertisement.', 'Showing a lower price in the papers to save stamp duty. It is illegal and makes trouble when you sell.', 'Forgetting furniture and repairs in the first year.'],
@@ -56,7 +56,7 @@ module.exports = (x) => {
       {
         id: 'ready-or-under-construction', t: 'Ready flat or one still being built?', d: 'Price, tax, delay and risk compared.', find: 'under construction vs ready to move flat builder new project pre launch offer resale',
         short: 'A ready flat costs more, but you see what you get and can move in now. A flat still being built is often cheaper, but it can be late, and you may pay rent and EMI together.',
-        fig: x.vs('Ready to live in', ['You see the real home', 'No GST with a completion certificate', 'No rent plus EMI', 'Usually a higher price'], 'Still being built', ['Often a lower price', 'GST of 1% or 5%', 'Can be late or change', 'Payment in stages']),
+        fig: x.vs('Ready to live in', ['You see the real home', 'No GST with a completion certificate', 'No rent plus EMI', 'Usually a higher price'], 'Still being built', ['Often a lower price', 'GST of {{gst-flat-low}} or {{gst-flat}}', 'Can be late or change', 'Payment in stages']),
         body: [
           ['If you choose one being built', ['Check the project on your state’s RERA website, with its finish date and complaints.', 'Visit an older project by the same builder and talk to the people there.', 'The builder cannot take more than 10% before signing a registered agreement.', 'Pay in stages as the building grows, not mostly at the start.']],
           ['Compare the right size', 'Ask for the “carpet area”. This is the floor that you can really use. “Super built-up” also counts stairs and lobbies, so it sounds bigger.'],
@@ -96,7 +96,7 @@ module.exports = (x) => {
         fig: x.vs('Good', ['Bigger loan amount', 'Some lenders charge women less', 'Both may claim tax in the old regime'], 'Be careful', ['Each owes the whole loan', 'A late EMI hurts both credit scores', 'Hard to leave if you separate']),
         body: [
           ['Owner or only borrower?', 'These are different. A co-borrower must repay. A co-owner has a share in the home. To claim tax savings, a person must be both, and must really pay part of the EMI.'],
-          ['The tax part', `In the old regime, each co-owner can claim up to ${x.inr(2 * L)} of interest a year on a home they live in, and up to ${x.inr(1.5 * L)} of the repaid loan within the Section 80C limit. The new regime does not give these. See [[/old-or-new-tax-regime|which regime suits you]].`],
+          ['The tax part', `In the old regime, each co-owner can claim up to {{joint-interest}} of interest a year on a home they live in, and up to {{elss-limit}} of the repaid loan within the Section 80C limit. The new regime does not give these. See [[/old-or-new-tax-regime|which regime suits you]].`],
           ['Protect both people', 'Each person who earns should have term insurance that covers their part of the loan. Then one death does not cost the family its home.'],
         ],
         avoid: ['Adding a person to the loan but not to the sale deed without talking about it.', 'Paying from one account and claiming tax for both.', 'Becoming a co-borrower as a favour. It lowers the loan you can get later.'],
@@ -145,7 +145,7 @@ module.exports = (x) => {
         fig: x.bars([['Petrol', 7, '₹7'], ['Electric, fast charger', 2.8, '₹2.80'], ['Electric, home', 1.4, '₹1.40']], 'Energy cost for one kilometre (examples; depends on the car and your rates)'),
         body: [
           ['When does it pay back?', `Suppose the electric car costs ${x.inr(3 * L)} more and saves ₹5.60 a kilometre. You need about 54,000 km to get the extra money back. At 1,000 km a month, that is about four and a half years. At 400 km a month, it is more than eleven years.`],
-          ['Also compare', ['Tax: GST is 5% on electric cars, and 18% or 40% on petrol cars, depending on size. It is already inside the price.', 'State road tax: many states charge less for electric cars.', 'Insurance: often a little higher, because the car costs more.', 'Battery: read the warranty years and what it covers.']],
+          ['Also compare', ['Tax: GST is {{gst-ev}} on electric cars, and {{gst-small-car}} or {{gst-big-car}} on petrol cars, depending on size. It is already inside the price.', 'State road tax: many states charge less for electric cars.', 'Insurance: often a little higher, because the car costs more.', 'Battery: read the warranty years and what it covers.']],
           ['Three questions before you buy', ['Can I charge at home or at work?', 'How far do I drive on a normal day, and on my longest trip?', 'Is there a service centre near me?']],
         ],
         avoid: ['Trusting the range in the advertisement. Real range is often lower.', 'Buying one when you depend only on public chargers.', 'Forgetting that older electric cars can be harder to sell.'],

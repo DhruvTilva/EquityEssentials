@@ -17,7 +17,7 @@ module.exports = (x) => {
       },
       {
         id: 'pension-test', t: 'How much can I own and still get the pension?', d: 'Your home does not count.', find: 'age pension assets test income test limits homeowner single couple deeming rate full part pension super counts',
-        short: 'A single homeowner can have up to {{au-assets-single}} in other things and still get the full pension. For a couple it is {{au-assets-couple}}. Above that, the pension goes down by $3 every two weeks for each $1,000.',
+        short: 'A single homeowner can have up to {{au-assets-single}} in other things and still get the full pension. For a couple it is {{au-assets-couple}}. Above that, the pension goes down by {{au-assets-taper}} every two weeks for each $1,000.',
         fig: x.bars([['Single', x.fact('au-assets-single'), '{{au-assets-single}}'], ['Couple', x.fact('au-assets-couple'), '{{au-assets-couple}}']], 'Full pension for homeowners, up to about'),
         body: [
           ['What counts?', 'Super (from pension age), savings, shares, a car and things in the home at their second-hand value. The home you live in does not.'],
@@ -29,7 +29,7 @@ module.exports = (x) => {
       },
       {
         id: 'downsizing', t: 'Should I sell the big home and move smaller?', d: 'Count the costs and the pension.', find: 'downsize house retirement downsizer super contribution pension affected home equity access scheme reverse mortgage alternative',
-        short: 'It can free money and work. But selling, buying and moving can take 5% or more of the price, and the money left over can lower your pension. Up to ' + m(300000) + ' each can go into super from age 55.',
+        short: 'It can free money and work. But selling, buying and moving can take 5% or more of the price, and the money left over can lower your pension. Up to {{au-downsize}} each can go into super from age 55.',
         fig: x.flow([['Sell', m(1000000)], ['Costs', '– ' + m(60000)], ['Buy smaller', '– ' + m(700000)], ['Left', m(240000)]], 'An example'),
         body: [
           ['Want to stay?', 'The government’s Home Equity Access Scheme lends pensioners money against the home, with interest. It is paid back when the home is sold.'],
@@ -54,7 +54,7 @@ module.exports = (x) => {
         short: 'Everyone pays a daily fee of about {{au-care-day}}. Then there is the room: one large deposit, a daily payment, or a mix. If you have little money, the government pays for most of it. The home need not always be sold.',
         fig: x.flow([['Daily fee', 'About {{au-care-day}}'], ['Room', 'Deposit or daily payment'], ['Care part', 'Only with more money'], ['Extras', 'Only if you choose them']], 'What you may pay'),
         body: [
-          ['The deposit', 'Most of it comes back when the person leaves. Homes can keep 2% a year, for up to five years. Ask for the numbers in dollars.'],
+          ['The deposit', 'Most of it comes back when the person leaves. Homes can keep {{au-care-keep}} a year, for up to five years. Ask for the numbers in dollars.'],
           ['Take your time', 'You have 28 days after moving in to decide how to pay for the room.'],
           ['The family home', 'If a partner still lives there, it does not count. Get advice before you sell, because it can change the pension.'],
         ],

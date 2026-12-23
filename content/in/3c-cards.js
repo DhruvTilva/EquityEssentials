@@ -18,7 +18,7 @@ module.exports = (x) => {
       },
       {
         id: 'close-credit-card', t: 'How to close a credit card', d: 'Close it cleanly, so no fee or bad mark comes later.', find: 'cancel credit card closure annual fee rbi 7 days 500 per day cibil unused card',
-        short: `Pay everything, use your points, then ask the bank in writing to close it. RBI says the bank must do it within 7 working days. If it is late, it owes you ${x.inr(500)} for each day.`,
+        short: `Pay everything, use your points, then ask the bank in writing to close it. RBI says the bank must do it within 7 working days. If it is late, it owes you {{card-close-late}} for each day.`,
         fig: x.flow([['Pay it to zero', 'With EMIs and small dues'], ['Use the points', 'They may be lost'], ['Ask in writing', 'App, email or phone'], ['Get proof', 'A closing message or letter']], 'A clean closing'),
         body: [
           ['Before you ask', ['Stop subscriptions and bills that this card pays.', 'Wait for the last statement. A small amount can still come.', 'If the yearly fee is the only problem, ask the bank to remove it or give you a free card.']],

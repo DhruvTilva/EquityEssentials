@@ -34,7 +34,7 @@ module.exports = (x) => ({
       body: [
         ['How much do you need?', ['<b>3 months:</b> steady job, and someone else at home also earns.', '<b>6 months:</b> you are the only earner, or you have loans.', '<b>9 to 12 months:</b> your income goes up and down, as in business or freelance work.']],
         ['Where to keep it', 'You should be able to get it within a day, and its value should not fall. A savings account and a fixed deposit that you can break early both work. Shares and equity funds do not, because they can be down exactly when you need the money.'],
-        ['Is money in a bank safe?', `Bank deposits are insured up to ${x.inr(500000)} for each person in each bank, including interest. If you have more than that, you can spread it across banks.`],
+        ['Is money in a bank safe?', `Bank deposits are insured up to {{in-insured}} for each person in each bank, including interest. If you have more than that, you can spread it across banks.`],
       ],
       avoid: ['Investing your emergency money to earn a little more.', 'Using a credit card or loan app as your emergency plan.', 'Waiting for the full amount before you start. One month is already a big help.'],
       tools: ['emergency', 'fd', 'rd'], next: ['monthly-budget', 'health-insurance', 'where-to-keep-money'], src: [['DICGC, deposit insurance', 'https://www.dicgc.org.in/']],

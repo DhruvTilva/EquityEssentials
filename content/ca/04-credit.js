@@ -71,13 +71,13 @@ module.exports = (x) => {
       },
       {
         id: 'personal-loan', t: 'How do I get a cheap personal loan?', d: 'The rate matters more than the payment.', find: 'personal loan best rate bank credit union line of credit apr 35% pre approved bad credit lender',
-        short: 'Ask your bank and a credit union first, and compare the APR, not the monthly payment. A longer loan has smaller payments, but costs more. By law, most loans may not cost more than 35% a year.',
+        short: 'Ask your bank and a credit union first, and compare the APR, not the monthly payment. A longer loan has smaller payments, but costs more. By law, most loans may not cost more than {{ca-apr}} a year.',
         fig: x.bars([['8%', l(8), m(l(8))], ['15%', l(15), m(l(15))], ['30%', l(30), m(l(30))]], `Interest on ${m(10000)} over 4 years`),
         body: [
           ['Loan or line of credit?', 'A loan ends on a date. A line of credit is flexible, but many people never finish it.'],
           ['Is the lender real?', 'Look for a licence in your province, and never pay a fee before you get the money. See [[/loan-fee-scam|loan scams]].'],
         ],
-        avoid: ['Insurance on the loan that you did not ask for.', 'Lenders that say “no credit check” and charge 35%.'],
+        avoid: ['Insurance on the loan that you did not ask for.', 'Lenders that say “no credit check” and charge {{ca-apr}}.'],
         tools: ['loan', 'budget'], next: ['debt-consolidation', 'loan-fee-scam', 'payday-loans'], src: [['FCAC: Loans', F + 'loans.html']],
       },
       {

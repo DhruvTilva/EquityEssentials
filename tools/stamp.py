@@ -38,3 +38,4 @@ if __name__ == "__main__":
             print("updated", p)
     subprocess.run(["node", "tools/pages.js"], check=True)
     subprocess.run(["node", "tools/used.js"], check=True)
+    subprocess.run(["node", "tools/words.js"], check=True)

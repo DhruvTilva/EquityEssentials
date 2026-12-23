@@ -30,7 +30,7 @@ module.exports = (x) => {
         short: 'It is a legal deal: you pay a part of what you owe over up to five years, with no interest, and you keep your home and car. A trustee files it. Collection calls and most wage deductions stop.',
         fig: x.bars([['You owe', 40000, m(40000)], ['You might pay', 14000, m(14000)]], 'An example. Every case is different'),
         body: [
-          ['Who can use it?', 'You owe up to ' + m(250000) + ', without the mortgage on your home, and have some income.'],
+          ['Who can use it?', 'You owe up to {{ca-proposal}}, without the mortgage on your home, and have some income.'],
           ['What does it do to my credit?', 'It shows for three years after you finish, or six years after you sign, whichever comes first.'],
           ['What does it not cover?', 'Secured loans such as your mortgage and car, child support, court fines, and student loans if you left school less than seven years ago.'],
         ],

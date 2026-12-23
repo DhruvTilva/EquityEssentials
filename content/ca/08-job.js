@@ -9,7 +9,7 @@ module.exports = (x) => {
         fig: x.bars([['You keep', t['Take-home pay each year'], m(t['Take-home pay each year'])], ['Federal tax', t['Federal tax'], m(t['Federal tax'])], ['Ontario tax', t['Ontario tax'], m(t['Ontario tax'])], ['CPP', t['Canada Pension Plan (CPP)'], m(t['Canada Pension Plan (CPP)'])], ['EI', t['Employment Insurance (EI)'], m(t['Employment Insurance (EI)'])]], `${m(65000)} a year in Ontario, ${y}`),
         body: [
           ['Why is my pay higher in autumn?', 'When you have paid the most CPP and EI for the year, they stop. In January, they start again.'],
-          ['Check these once', ['Your hours and rate.', 'Vacation pay, at least 4% in most provinces.', 'Your SIN and address, so that the T4 is right.']],
+          ['Check these once', ['Your hours and rate.', 'Vacation pay, at least {{ca-vacation}} in most provinces.', 'Your SIN and address, so that the T4 is right.']],
         ],
         avoid: ['Never looking at it. Mistakes are common.', 'Working for cash without a record. You lose EI and pension.'],
         tools: ['take-home', 'pay-rate'], next: ['how-tax-works', 'minimum-wage', 'workplace-pension'], src: [['CRA: Payroll', 'https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll.html']],
@@ -27,7 +27,7 @@ module.exports = (x) => {
       },
       {
         id: 'ei-regular', t: 'I lost my job. How do I get EI?', d: 'Apply within four weeks. Do not wait for papers.', find: 'ei employment insurance apply how much 55% weekly maximum hours needed 420 700 roe waiting period quit fired laid off',
-        short: `Apply online now, even without your record of employment. EI pays 55% of your usual pay, up to ${both}. You need 420 to 700 hours of work in the last year, depending on where you live.`,
+        short: `Apply online now, even without your record of employment. EI pays {{ca-ei-share}} of your usual pay, up to ${both}. You need 420 to 700 hours of work in the last year, depending on where you live.`,
         fig: x.flow([['Apply', 'Within 4 weeks'], ['One week', 'Usually no pay'], ['Report', 'Every 2 weeks'], ['Money', 'About 28 days after you apply']], 'What happens'),
         body: [
           ['How long does it last?', 'From 14 to 45 weeks. It depends on your hours and on how many people have no job in your area.'],
@@ -52,7 +52,7 @@ module.exports = (x) => {
       },
       {
         id: 'ei-sickness', t: 'What do I get if I am too sick to work?', d: 'Work first, then EI, then disability.', find: 'sick leave pay ei sickness 26 weeks short term disability doctor note paid sick days canada mental health',
-        short: `First ask about sick days and short-term insurance at work. If there is nothing, EI sickness pays 55% of your pay for up to 26 weeks, up to ${both}.`,
+        short: `First ask about sick days and short-term insurance at work. If there is nothing, EI sickness pays {{ca-ei-share}} of your pay for up to 26 weeks, up to ${both}.`,
         fig: x.flow([['Sick days', 'From your employer'], ['Short-term plan', 'If you have one'], ['EI sickness', 'Up to 26 weeks'], ['Long-term', 'Insurance or CPP disability']], 'In this order'),
         body: [
           ['What do I need?', 'A medical certificate and 600 hours of work in the last year.'],

@@ -75,8 +75,12 @@
   const provinces = (i) => Object.fromEntries(Object.entries(PROV).map(([k, p]) => [k, { free: p[1 + i], bands: B(p[2 + i] || p[2]) }]));
 
   const MORE = {
-    us: { states, insure: INSURE, wageBase: { 2026: 184500, 2027: 192300 }, fica: { ss: 6.2, medicare: 1.45, extra: 0.9 }, qbi: 20 },
+    us: {
+      rule: { seBase: 92.35, estimated: 1000, early: 10, homeOne: 250000, homeTwo: 500000, sipc: 500000, remit: 1, aid529: 5.64, ssTax: 85 },
+      states, insure: INSURE, wageBase: { 2026: 184500, 2027: 192300 }, fica: { ss: 6.2, medicare: 1.45, extra: 0.9 }, qbi: 20 },
     ca: {
+      rule: { gstFrom: 30000, over: 1, apr: 35, report: 10000, vacation: 4 },
+      rrif: [5.28, 5.4, 5.53, 5.67, 5.82, 5.98, 6.17, 6.36, 6.58, 6.82, 7.08, 7.38, 7.71, 8.08, 8.51, 8.99, 9.55, 10.21, 10.99, 11.92, 13.06, 14.49, 16.34, 18.79, 20], // from age 71 to 95
       child: { under: 8157, over: 6883, from: 38237, to: 82847 },
       names: Object.fromEntries(Object.entries(PROV).map(([k, p]) => [k, p[0]])),
       pay: {
@@ -90,11 +94,13 @@
       first: { on: 4000, toronto: 4475, bc: 8000, bcFrom: 835000, bcTo: 860000, newFrom: 1100000, newTo: 1150000 }, premium: [[80, 0], [85, 2.8], [90, 3.1], [95, 4]],
     },
     uk: {
+      rule: { trade: 1000, onAccount: 1000, levyFrom: 10000, bondLeast: 25, bondMost: 50000 },
       home: { england: B('125000:0 250000:2 925000:5 1500000:10 :12'), first: B('300000:0 500000:5'), more: 5, scotland: B('145000:0 250000:2 325000:5 750000:10 :12'), scotFirst: 175000, scotMore: 8, wales: B('225000:0 400000:6 750000:7.5 1500000:10 :12'), walesMore: B('180000:5 250000:8.5 400000:10 750000:12.5 1500000:15 :17') },
       child: { first: 27.05, next: 17.9, from: 60000, to: 80000 }, estate: { free: 325000, home: 175000, rate: 40, taper: 2000000 },
-      leave: { week: 751, years: 20 }, self: [6, 2], baby: { week: 194.32, least: 129, share: 90 }, statePension: { week: 241.3, years: 35, least: 10, buy: 18.4 }, vat: { main: 20, low: 5 },
+      leave: { week: 751, years: 20 }, self: [6, 2], baby: { week: 194.32, least: 129, share: 90, allowance: 30 }, statePension: { week: 241.3, years: 35, least: 10, buy: 18.4 }, vat: { main: 20, low: 5 },
     },
     au: {
+      rule: { gstFrom: 75000, casual: 25, firstBuy: 500, listed: 150, superHigh: 250000, superIn: 15, drawYoung: 4, draw65: 5 },
       small: { share: 16, max: 1000 }, helpGrow: 2.8, help: { from: 69528, mid: 129717, top: 186050 }, offset: { max: 700, from: 37500, mid: 45000 }, helpRate: [15, 17, 10], gst: 10, buffer: 3, first: { nsw: [800000, 1000000], vic: [600000, 750000], qld: [700000, 800000], qldOff: 17350, wa: [600000, 800000], waRate: 16.15 }, leave: { base: 13598, year: 6801 },
       duty: {
         nsw: B('18000:1.25 38000:1.5 103000:1.75 387000:3.5 1290000:4.5 3870000:5.5 :7'), vic: B('25000:1.4 130000:2.4 960000:6 :6.5'), vicHome: B('25000:1.4 130000:2.4 440000:5 :6'),
@@ -279,7 +285,7 @@
 
   /* ---------- working for yourself ---------- */
   function usSelf({ year, status, profit, state }) {
-    const U = WORLD.us, Y = U.years[year], base = profit * 0.9235, wage = U.wageBase[year] || Math.max(...Object.values(U.wageBase)), on = base >= 400 ? 1 : 0;
+    const U = WORLD.us, Y = U.years[year], base = profit * pct(U.rule.seBase), wage = U.wageBase[year] || Math.max(...Object.values(U.wageBase)), on = base >= 400 ? 1 : 0;
     const ss = on * Math.min(base, wage) * pct(U.fica.ss * 2), care = on * base * pct(U.fica.medicare * 2), half = (ss + care) / 2, extra = Math.max(0, base - U.niit[status]) * pct(U.fica.extra);
     // The 20% business deduction shrinks above the limit where the 32% band starts.
     const income = profit - half, left = Math.max(0, income - Y.deduction[status]), top = Y.income[status][3], qbi = pct(U.qbi) * Math.min(income, left) * (1 - Math.min(1, Math.max(0, (left - top) / (status === 'joint' ? 150000 : 75000))));
@@ -322,8 +328,7 @@
     }
     return { value: bal, put, got, coming: got - start, points };
   }
-  const RRIF = [5.28, 5.4, 5.53, 5.67, 5.82, 5.98, 6.17, 6.36, 6.58, 6.82, 7.08, 7.38, 7.71, 8.08, 8.51, 8.99, 9.55, 10.21, 10.99, 11.92, 13.06, 14.49, 16.34, 18.79, 20];
-  const rrifShare = (age) => (age < 71 ? 100 / (90 - age) : RRIF[Math.min(age, 95) - 71]);
+  const rrifShare = (age) => (age < 71 ? 100 / (90 - age) : WORLD.ca.rrif[Math.min(age, 95) - 71]);
   function rrif({ balance, age, rate }) {
     const rows = []; let bal = balance;
     for (let a = age; a <= Math.max(age + 9, 95); a++) { const out = bal * pct(rrifShare(a)); rows.push({ age: a, share: rrifShare(a), start: bal, out }); bal = (bal - out) * (1 + pct(rate)); }

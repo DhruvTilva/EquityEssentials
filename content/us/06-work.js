@@ -10,7 +10,7 @@ module.exports = (x) => {
         short: `Federal tax, Social Security, Medicare and usually state tax come out before you are paid. On ${m(60000)} in Illinois, a single person takes home about ${m(p.rows['Take-home pay each year'])} a year, before any insurance or 401(k).`,
         fig: x.bars(rows.map(([k, v]) => [k, v, m(v)]), `What comes out of ${m(60000)} in a year (single, Illinois)`),
         body: [
-          ['Read your pay stub', ['<b>Gross pay:</b> before anything is taken.', '<b>FICA:</b> Social Security at 6.2% and Medicare at 1.45%. Your employer pays the same again.', '<b>Pre-tax:</b> health insurance and 401(k). These lower your income tax.', '<b>Net pay:</b> what reaches your bank.']],
+          ['Read your pay stub', ['<b>Gross pay:</b> before anything is taken.', '<b>FICA:</b> Social Security at {{us-ss-share}} and Medicare at {{us-medicare-share}}. Your employer pays the same again.', '<b>Pre-tax:</b> health insurance and 401(k). These lower your income tax.', '<b>Net pay:</b> what reaches your bank.']],
           ['It suddenly changed?', 'Look for a new insurance price, a new Form W-4, or a missing shift. Ask payroll soon, because small mistakes are easy to correct early.'],
         ],
         avoid: ['Planning rent or a car from your gross pay.', 'Never opening the stub. Mistakes can run for months.'],
@@ -30,14 +30,14 @@ module.exports = (x) => {
       },
       {
         id: 'old-401k', t: 'What should I do with a 401(k) from an old job?', d: 'Move it or leave it, but do not cash it out.', find: 'rollover 401k ira leave job transfer cash out penalty forgotten lost account',
-        short: 'You can leave it, move it to your new employer’s plan, or move it to an IRA. Ask for a direct rollover, so no tax is taken. Cashing out costs income tax, usually plus a 10% penalty before age 59½.',
+        short: 'You can leave it, move it to your new employer’s plan, or move it to an IRA. Ask for a direct rollover, so no tax is taken. Cashing out costs income tax, usually plus a {{us-early}} penalty before age 59½.',
         fig: x.bars([['Moved to an IRA', 10000, 'all $10,000 stays'], ['Cashed out at 30', 6800, 'about $6,800 left']], 'An old account with $10,000 (22% tax bracket)'),
         body: [
           ['Which is best?', ['<b>New 401(k):</b> simple, everything in one place.', '<b>IRA:</b> more choice, and you control it.', '<b>Leave it:</b> fine if the fees are low and the balance is above $7,000. Smaller accounts can be moved out for you.']],
           ['Do it safely', 'Open the new account first, and ask the old plan to send the money straight there. If a check comes in your own name, you have 60 days to put it all in.'],
           ['Lost track of one?', 'Search the government’s Retirement Savings Lost and Found.'],
         ],
-        avoid: ['Taking a check made out to you. 20% is held back for tax.', 'Leaving it in cash after the move. You must choose an investment.'],
+        avoid: ['Taking a check made out to you. {{us-held-back}} is held back for tax.', 'Leaving it in cash after the move. You must choose an investment.'],
         tools: ['401k', 'ira', 'lumpsum'], next: ['401k-match', 'roth-or-traditional', 'lost-your-job'], src: [['IRS: Rollovers', 'https://www.irs.gov/retirement-plans/plan-participant-employee/rollovers-of-retirement-plan-and-ira-distributions'], ['Retirement Savings Lost and Found', 'https://lostandfound.dol.gov/']],
       },
       {

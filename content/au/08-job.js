@@ -5,7 +5,7 @@ module.exports = (x) => {
     topics: [
       {
         id: 'minimum-wage', t: 'What is the minimum wage?', d: 'Your award may say more.', find: 'minimum wage australia per hour 2026 casual loading award rate junior weekend penalty rates pay calculator',
-        short: 'Since July 2026, it is {{au-wage}} an hour for adults, or {{au-wage-week}} for a week of 38 hours. Casuals get 25% more, at least {{au-wage-casual}}. Most jobs have an award with higher pay, and extra for weekends.',
+        short: 'Since July 2026, it is {{au-wage}} an hour for adults, or {{au-wage-week}} for a week of 38 hours. Casuals get {{au-casual}} more, at least {{au-wage-casual}}. Most jobs have an award with higher pay, and extra for weekends.',
         fig: x.bars([['Permanent', w, '{{au-wage}}'], ['Casual', x.fact('au-wage-casual'), '{{au-wage-casual}}']], 'The lowest legal pay for an adult, each hour'),
         body: [
           ['Find your real rate', 'Use the free “Pay and Conditions Tool” from the Fair Work Ombudsman. You need your job, your age and your level.'],
@@ -18,7 +18,7 @@ module.exports = (x) => {
       {
         id: 'read-my-payslip', t: 'How do I read my payslip?', d: 'Check four lines.', find: 'payslip explained gross net tax super ytd leave balance employer must give within one day',
         short: 'Look at your hours, your rate, the tax and the super. Your employer must give you a payslip within one working day of payday. Super must also show, and it must really reach your fund.',
-        fig: x.scale([['Gross', 'Before tax', 'Hours × rate'], ['Tax', 'Goes to the ATO', 'You see it in July'], ['Net', 'In your bank', 'What you can spend'], ['Super', 'On top of your pay', '12% of normal pay']], 'The four lines'),
+        fig: x.scale([['Gross', 'Before tax', 'Hours × rate'], ['Tax', 'Goes to the ATO', 'You see it in July'], ['Net', 'In your bank', 'What you can spend'], ['Super', 'On top of your pay', '{{au-super-share}} of normal pay']], 'The four lines'),
         body: [
           ['Is the tax right?', 'Try your salary in the [[take-home|take-home pay calculator]]. A big difference often means the wrong tax form.'],
           ['No payslip?', 'It is against the law. Write down your hours each day, and ask for it in writing.'],
@@ -95,8 +95,8 @@ module.exports = (x) => {
       },
       {
         id: 'casual-rights', t: 'I am a casual. What are my rights?', d: 'You can ask to become permanent.', find: 'casual employee conversion permanent employee choice 6 months sick leave loading 25% shift cancelled',
-        short: 'You get 25% more pay, but no paid holiday or sick leave. After six months, or 12 months in a small business, you can tell your boss in writing that you want to be permanent if your work is regular.',
-        fig: x.vs('Casual', ['25% more an hour', 'No paid holiday or sick days', 'Hours can change'], 'Permanent', ['4 weeks of paid holiday', '10 sick days a year', 'Notice and redundancy']),
+        short: 'You get {{au-casual}} more pay, but no paid holiday or sick leave. After six months, or 12 months in a small business, you can tell your boss in writing that you want to be permanent if your work is regular.',
+        fig: x.vs('Casual', ['{{au-casual}} more an hour', 'No paid holiday or sick days', 'Hours can change'], 'Permanent', ['4 weeks of paid holiday', '10 sick days a year', 'Notice and redundancy']),
         body: [
           ['You still have', ['Super on your pay.', 'Ten days of paid family violence leave.', 'Extra pay on weekends in most awards.']],
           ['A home loan as a casual', 'Many lenders say yes after six to twelve months in the same job.'],

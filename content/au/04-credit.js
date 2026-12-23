@@ -30,7 +30,7 @@ module.exports = (x) => {
         short: 'Write to the credit company or the lender, say what is wrong, and add proof. They must answer within 30 days. If they say no, the free ombudsman, AFCA, can look at it.',
         fig: x.flow([['Get the report', 'From all three'], ['Write', 'What is wrong, with proof'], ['30 days', 'They must answer'], ['AFCA', 'If they say no']], 'How to fix it'),
         body: [
-          ['A default you did not know about', 'They must have written to you first, and the debt must be at least $150 and 60 days late. If they did not, ask them to remove it.'],
+          ['A default you did not know about', 'They must have written to you first, and the debt must be at least {{au-listed}} and 60 days late. If they did not, ask them to remove it.'],
           ['Not your loan?', 'Someone may have used your name. Ask for a free [[/identity-theft|credit ban]] today.'],
         ],
         avoid: ['Paying a company to remove a listing that is correct. They cannot.', 'Fixing it at only one of the three.'],
@@ -71,7 +71,7 @@ module.exports = (x) => {
       },
       {
         id: 'payday-loans', t: 'What does a payday loan really cost?', d: 'Much more than it looks.', find: 'payday loan small loan cash converters nimble wallet wizard fees 20% 4% month pay advance app',
-        short: 'A small loan up to ' + m(2000) + ' can cost 20% at the start and 4% more each month. Borrow ' + m(500) + ' for six months, and you pay back about ' + m(720) + '.',
+        short: 'A small loan up to {{au-small-loan}} can cost {{au-small-fee}} at the start and {{au-small-month}} more each month. Borrow ' + m(500) + ' for six months, and you pay back about ' + m(720) + '.',
         fig: x.bars([['You get', 500, m(500)], ['You pay back', 720, m(720)]], 'Six months, at the highest legal fees'),
         body: [
           ['Try these first', ['A [[/no-interest-loans|No Interest Loan]].', 'A Centrelink advance.', 'More time from the company that you owe.']],

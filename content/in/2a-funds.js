@@ -80,9 +80,9 @@ module.exports = (x) => ({
     {
       id: 'elss-funds', t: 'What is an ELSS (tax-saving) fund?', d: 'Who really saves tax with it, and what the 3-year lock means.', find: 'elss 80c section 123 tax saver mutual fund lock in three years new regime old regime',
       short: 'It is a share fund that can lower your tax, but only if you use the old tax regime. Your money is locked for 3 years. In the new regime it saves no tax, so a normal fund is more flexible.',
-      fig: x.flow([['Old tax regime?', 'If no, it saves no tax'], ['Limit not full?', `${x.inr(150000)} a year in total`], ['Can wait?', 'Locked for 3 years'], ['Then ELSS fits', 'Best for 5 years or more']], 'Check in this order'),
+      fig: x.flow([['Old tax regime?', 'If no, it saves no tax'], ['Limit not full?', `{{elss-limit}} a year in total`], ['Can wait?', 'Locked for 3 years'], ['Then ELSS fits', 'Best for 5 years or more']], 'Check in this order'),
       body: [
-        ['How much can it save?', `The limit is ${x.inr(150000)} a year. PF, PPF, life insurance and children’s school fees share the same limit. Many salaried people fill most of it with PF alone. This used to be called section 80C. It is now section 123.`],
+        ['How much can it save?', `The limit is {{elss-limit}} a year. PF, PPF, life insurance and children’s school fees share the same limit. Many salaried people fill most of it with PF alone. This used to be called section 80C. It is now section 123.`],
         ['How the lock works', 'Each payment has its own 3 years. If you invest by SIP, the payment from this January is free in January three years later, and February’s one month after that.'],
         ['Must you take it out after 3 years?', 'No. You can leave it for as long as you like, and that is often better for a share fund.'],
         ['Is it safe?', 'It is a share fund, so it can be worth less after 3 years than you put in. If you cannot accept that, [[/what-is-ppf|PPF]] is safer, but the money is locked for longer.'],

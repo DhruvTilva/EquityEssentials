@@ -11,7 +11,7 @@ module.exports = (x) => {
         fig: x.bars([['Single', one, m(one)], ['Head of household', T.deduction.head, m(T.deduction.head)], ['Married, filing together', two, m(two)]], `Income that is free of federal income tax in ${y} (under 65)`),
         body: [
           ['When is it due?', 'Normally April 15. You can get six more months to send the form, but not to pay. Anything you owe is still due in April.'],
-          ['You must file with less income if', ['You earned $400 or more from working for yourself.', 'You got help paying for a Marketplace health plan.', 'You owe a special tax, such as on early retirement withdrawals.']],
+          ['You must file with less income if', ['You earned {{us-self-from}} or more from working for yourself.', 'You got help paying for a Marketplace health plan.', 'You owe a special tax, such as on early retirement withdrawals.']],
           ['Missed a year?', 'If a refund is due, you normally have three years to claim it.'],
         ],
         avoid: ['Not filing because you cannot pay. The penalty for not filing is much bigger than the one for not paying.', 'Forgetting your state return.'],
@@ -59,7 +59,7 @@ module.exports = (x) => {
         fig: x.bars([['On the first part', tops[0], `10% on ${m(tops[0])}`], ['On the rest', left - tops[0], `12% on ${m(left - tops[0])}`]], `${m(pay)} salary, single, after the ${m(one)} standard deduction (${y})`),
         body: [
           ['The sum', `${m(pay)} minus ${m(one)} leaves ${m(left)} that is taxed. The federal income tax is about ${m(tax(left))}, which is ${x.num(Math.round((tax(left) / pay) * 1000) / 10)}% of the salary, even though the top rate is 12%.`],
-          ['What about bonuses?', 'Your employer may take a flat 22% out of a bonus. If that is too much, you get it back when you file.'],
+          ['What about bonuses?', 'Your employer may take a flat {{us-bonus}} out of a bonus. If that is too much, you get it back when you file.'],
           ['When earning more can cost you', 'Brackets do not do this, but some benefits do. SNAP, Medicaid and help with health insurance can stop at an income line.'],
         ],
         avoid: ['Refusing overtime because of “the next bracket”.', 'Mixing up federal and state tax. Most states have their own.'],
@@ -70,8 +70,8 @@ module.exports = (x) => {
         short: `The standard deduction for {{return-year}} is ${m(one)} if you are single and ${m(two)} for a married couple filing together. Itemize only if your own list adds up to more.`,
         fig: x.bars([['Your list', 13500, '$13,500'], ['Standard deduction, single', one, m(one)]], 'In this example, the standard deduction wins'),
         body: [
-          ['What goes on the list', ['Mortgage interest.', 'State and local taxes, up to a limit.', 'Gifts to charity.', 'Medical costs above 7.5% of your income.']],
-          ['Extra deductions without itemizing', ['Cash gifts to charity: up to {{charity-one}}, or {{charity-two}} for a couple.', 'Age 65 or over: up to {{senior-extra}} each, if your income is not high.', 'Interest on a loan for a new car built in the US: up to {{car-interest}}.', 'Part of your [[/tips-and-overtime|tips and overtime]].', 'Student loan interest: up to $2,500.']],
+          ['What goes on the list', ['Mortgage interest.', 'State and local taxes, up to a limit.', 'Gifts to charity.', 'Medical costs above {{us-medical-floor}} of your income.']],
+          ['Extra deductions without itemizing', ['Cash gifts to charity: up to {{charity-one}}, or {{charity-two}} for a couple.', 'Age 65 or over: up to {{senior-extra}} each, if your income is not high.', 'Interest on a loan for a new car built in the US: up to {{car-interest}}.', 'Part of your [[/tips-and-overtime|tips and overtime]].', 'Student loan interest: up to {{us-loan-interest}}.']],
         ],
         avoid: ['Buying something only “for the deduction”. You still spend most of the money.', 'Giving cash without a receipt.'],
         tools: ['take-home', 'mortgage'], next: ['tax-brackets', 'tips-and-overtime', 'file-taxes-free'], src: [['IRS: Credits and deductions', 'https://www.irs.gov/credits-and-deductions-for-individuals']],
@@ -82,7 +82,7 @@ module.exports = (x) => {
         fig: x.bars([['Full credit for one child', x.fact('child-credit'), m(x.fact('child-credit'))], ['Part you can get as a refund', x.fact('child-refund'), m(x.fact('child-refund'))]], `For one child, ${y}`),
         body: [
           ['Your child must', ['Be under 17 at the end of the year.', 'Have a Social Security number that allows work.', 'Have lived with you for more than half the year.', 'Be on your return as a dependent.']],
-          ['Older children and parents', 'A child of 17 or more, or a parent you support, may give you a smaller $500 credit.'],
+          ['Older children and parents', 'A child of 17 or more, or a parent you support, may give you a smaller {{us-other-credit}} credit.'],
           ['Separated parents', 'Only one can claim the child in a year. It is normally the one the child lives with for more nights.'],
           ['Paying for child care too?', 'See the [[/child-care-costs|child care credit]]. You can claim both.'],
         ],
@@ -106,7 +106,7 @@ module.exports = (x) => {
         fig: x.vs('Tips', ['Up to {{tips-limit}} a year', 'Jobs on the IRS list', 'Must be reported'], 'Overtime', ['Up to {{overtime-limit}}, double for a couple', 'Only the extra “half” of time and a half', 'Overtime that federal law requires']),
         body: [
           ['An example', `You earn $20 an hour and $30 for overtime. The extra $10 an hour counts, not the full $30. For 200 hours, that is ${m(2000)} to deduct. In the 12% bracket, you save about ${m(240)}.`],
-          ['Who gets less', 'The deduction shrinks when income is above $150,000, or $300,000 for a couple. Married people must file together.'],
+          ['Who gets less', 'The deduction shrinks when income is above {{us-tips-from}}, or {{us-tips-couple}} for a couple. Married people must file together.'],
           ['Until when?', 'The law covers 2025 to 2028.'],
         ],
         avoid: ['Thinking your paycheck will be tax-free. Most of the saving comes when you file.', 'Not reporting cash tips. Unreported tips cannot be deducted.'],

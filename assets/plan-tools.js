@@ -53,18 +53,18 @@
         return { main: ['Save for taxes each month', r.tax / 12, 'inr'], rows: [['Tax for the year', r.tax, 'inr'], ['Social Security and Medicare', r.self, 'inr'], ['Federal income tax', r.fed, 'inr'], [`${R.states[v.state].n} income tax`, r.state, 'inr'], ['Every three months to the IRS', (r.self + r.fed) / 4, 'inr'], ['You keep', r.net, 'inr']], say: `Move ${F.pct(r.tax / v.earn * 100)} of every payment you get into a separate account. Then the money is there when the tax is due.` };
       },
       about: 'When you work for yourself, nobody takes tax out of your pay. You also pay both halves of Social Security and Medicare. This shows how much to set aside from every payment.',
-      how: 'Self-employment tax is 15.3% of 92.35% of your profit, up to the yearly limit for Social Security. Half of it lowers your income tax. So does the 20% business income deduction, which shrinks at high incomes.',
-      watch: 'Counts only this income and the standard deduction. A second job, a spouse’s pay, credits and city taxes change the result. If you will owe $1,000 or more, the IRS expects a payment four times a year.', rel: ['take-home', 'ira', 'budget'],
+      how: 'Self-employment tax is ' + 2 * (R.fica.ss * 10 + R.fica.medicare * 10) / 10 + '% of ' + R.rule.seBase + '% of your profit, up to the yearly limit for Social Security. Half of it lowers your income tax. So does the ' + R.qbi + '% business income deduction, which shrinks at high incomes.',
+      watch: 'Counts only this income and the standard deduction. A second job, a spouse’s pay, credits and city taxes change the result. If you will owe ' + F.inr(R.rule.estimated) + ' or more, the IRS expects a payment four times a year.', rel: ['take-home', 'ira', 'budget'],
     }),
     uk: () => ({
       name: 'Self-employed tax', q: 'I am self-employed. How much tax should I put aside?', f: [money('earn', 'You get paid in a year', 42000), money('costs', 'Your work costs in a year', 5000, { zero: true }), pick('scot', 'Where you live', { no: 'England, Wales or Northern Ireland', yes: 'Scotland' }), pick('loan', 'Student loan', { 0: 'None', 1: 'Plan 1', 2: 'Plan 2', 4: 'Plan 4 (Scotland)', 5: 'Plan 5' })], more: ['scot', 'loan'],
       run(v) {
-        const profit = v.earn - Math.max(v.costs, Math.min(1000, v.earn)); if (profit <= 0) return { err: 'After your costs or the £1,000 trading allowance there is no profit to tax.' };
+        const profit = v.earn - Math.max(v.costs, Math.min(R.rule.trade, v.earn)); if (profit <= 0) return { err: 'After your costs or the ' + F.inr(R.rule.trade) + ' trading allowance there is no profit to tax.' };
         const r = M.ukSelf({ profit, loan: +v.loan, pg: false, scot: v.scot === 'yes' });
         return { main: ['Put aside each month', r.all / 12, 'inr'], rows: [['Income Tax', r.tax, 'inr'], ['National Insurance (Class 4)', r.ni, 'inr'], ...(r.loan ? [['Student loan', r.loan, 'inr']] : []), ['Total for the year', r.all, 'inr'], ...(r.tax + r.ni > 1000 ? [['First January bill, with the part paid ahead', r.all + (r.tax + r.ni) / 2, 'inr']] : []), ['You keep, after costs and tax', v.earn - v.costs - r.all, 'inr']], say: r.tax + r.ni > 1000 ? `Your first bill can be a shock. HMRC also asks for half of the next year in advance, so have ${F.inr(r.all + (r.tax + r.ni) / 2)} ready.` : `Move ${F.pct(r.all / v.earn * 100)} of every payment into a separate account.` };
       },
       about: 'When you are self-employed, you pay your own Income Tax and National Insurance through Self Assessment. This shows what to put aside each month, and how big the first bill can be.',
-      how: `Profit is what you get paid minus your costs, or minus the £1,000 trading allowance if that is more. Income Tax is the same as for a salary. Class 4 National Insurance is ${R.self[0]}% of profit from ${F.inr(R.work.ni[0])} to ${F.inr(R.work.ni[1])}, and ${R.self[1]}% above that.`,
+      how: `Profit is what you get paid minus your costs, or minus the ${F.inr(R.rule.trade)} trading allowance if that is more. Income Tax is the same as for a salary. Class 4 National Insurance is ${R.self[0]}% of profit from ${F.inr(R.work.ni[0])} to ${F.inr(R.work.ni[1])}, and ${R.self[1]}% above that.`,
       watch: 'Counts only this income. If you also have a job, more of the profit can be taxed at a higher rate. Sign up for Self Assessment by 5 October after the tax year in which you start. You normally pay by 31 January.', rel: ['take-home', 'pension', 'vat'],
     }),
     ca: () => ({
@@ -76,7 +76,7 @@
       },
       about: 'When you work for yourself, you pay your own income tax and both halves of CPP. Nobody takes it out for you. This shows how much to set aside from every payment.',
       how: 'Profit is what you get paid minus your costs. You pay twice the CPP of an employee, but half of it lowers your taxable income. EI is not counted, because it is optional when you work for yourself.',
-      watch: 'Counts only this income. You must register for GST/HST once you bill more than $30,000 in four quarters in a row. You can file until 15 June, but any tax is due on 30 April.', rel: ['take-home', 'gst-hst', 'rrsp'],
+      watch: 'Counts only this income. You must register for GST/HST once you bill more than ' + F.inr(R.rule.gstFrom) + ' in four quarters in a row. You can file until 15 June, but any tax is due on 30 April.', rel: ['take-home', 'gst-hst', 'rrsp'],
     }),
     au: () => ({
       name: 'Sole trader tax', q: 'I am a sole trader. How much tax should I put aside?', f: [money('earn', 'You get paid in a year, without GST', 95000), money('costs', 'Your work costs in a year', 12000, { zero: true }), pick('debt', 'Study loan (HELP)', { no: 'No', yes: 'Yes' }), perc('sup', 'You want to put in super', 12, { zero: true, max: 50, help: 'You do not have to pay super for yourself, but nobody else will.' })], more: ['debt', 'sup'],
@@ -87,7 +87,7 @@
       },
       about: 'As a sole trader you pay your own tax and super. Nobody takes it out for you. This shows how much to put aside from every payment.',
       how: `Profit is what you get paid minus your costs. Super you claim lowers it more. Tax uses the normal rates and the Medicare levy. The small business offset then takes off ${R.small.share}% of the tax on the profit, up to ${F.inr(R.small.max)}.`,
-      watch: 'Counts only this income. You must register for GST once you turn over $75,000 a year. The ATO may ask you to pay tax every quarter (PAYG instalments). Tell your super fund if you want to claim your own payments.', rel: ['take-home', 'gst', 'salary-sacrifice'],
+      watch: 'Counts only this income. You must register for GST once you turn over ' + F.inr(R.rule.gstFrom) + ' a year. The ATO may ask you to pay tax every quarter (PAYG instalments). Tell your super fund if you want to claim your own payments.', rel: ['take-home', 'gst', 'salary-sacrifice'],
     }),
   };
   const { more: SELFMORE, ...self } = SELF[c]();

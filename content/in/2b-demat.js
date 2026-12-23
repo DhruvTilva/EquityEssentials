@@ -32,7 +32,7 @@ module.exports = (x) => ({
       short: 'Two charges surprise most people. AMC is a yearly fee for keeping the account. The DP charge is taken each time you sell shares from it, even if you sell only one.',
       fig: x.bars([['Basic, up to ₹4 lakh', 0.01, 'Free'], ['Basic, ₹4 to ₹10 lakh', 100, `${x.inr(100)} a year`], ['Normal account', 300, `Often ${x.inr(300)} or more`]], 'Yearly fee: a basic account (BSDA) by the value of your shares, and a normal account'),
       body: [
-        ['Ask for a basic account', `If this is your only demat account and it holds up to ${x.inr(1000000)}, you can have a Basic Services Demat Account (BSDA). It costs nothing up to ${x.inr(400000)}, and ${x.inr(100)} a year above that. GST is extra. Ask your broker whether yours is already one.`],
+        ['Ask for a basic account', `If this is your only demat account and it holds up to {{bsda-limit}}, you can have a Basic Services Demat Account (BSDA). It costs nothing up to {{bsda-free}}, and ${x.inr(100)} a year above that. GST is extra. Ask your broker whether yours is already one.`],
         ['Other cuts you may see', ['<b>DP charge:</b> a fixed amount for each company you sell in a day.', '<b>Government taxes:</b> STT, stamp duty and GST. Every broker takes the same.', '<b>Call and trade:</b> extra, if you order by phone.', '<b>Late payment interest:</b> when your balance goes below zero.']],
         ['How to pay less', ['Do not sell in many tiny parts. The DP charge is the same for 1 share or 1,000.', 'Close accounts that you do not use.', 'See the full cost first in our [[brokerage|brokerage and charges calculator]].']],
       ],
@@ -44,7 +44,7 @@ module.exports = (x) => ({
       short: 'You can send shares from your demat account to theirs online, with the reason “gift”. Close relatives pay no tax when they receive it. Tax comes later, when they sell.',
       fig: x.flow([['They need a demat', 'In their own name'], ['Add their account', 'As a beneficiary'], ['Send the shares', 'Choose “gift” as the reason'], ['Keep a gift letter', 'Date, names and shares']], 'Sending a gift'),
       body: [
-        ['Who counts as a relative?', 'Husband or wife, parents, children, grandparents, brothers and sisters, and most in-laws. A cousin or friend does not count. They may pay tax if all the gifts they get in a year are worth more than ₹50,000.'],
+        ['Who counts as a relative?', 'Husband or wife, parents, children, grandparents, brothers and sisters, and most in-laws. A cousin or friend does not count. They may pay tax if all the gifts they get in a year are worth more than {{gift-free}}.'],
         ['What happens when they sell?', 'They pay tax on the profit. For this, your buying price and date are used, not the price on the day of the gift.'],
         ['Gifts to your spouse or a small child', 'You can give them, but the income may still be counted as yours. So this usually does not save tax. A gift to an adult child or a parent works differently: the income is normally theirs.'],
       ],

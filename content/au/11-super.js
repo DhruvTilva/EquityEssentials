@@ -53,17 +53,17 @@ module.exports = (x) => {
         fig: x.vs('From your pay, before tax', ['Taxed at ' + P.superTax + '%', 'Limit ' + m(P.cap) + ' a year', 'Good if you pay 30% tax or more'], 'From your bank, after tax', ['No tax going in', 'Limit ' + m(P.afterTaxCap) + ' a year', 'May bring help from the government']),
         body: [
           ['An example', `Put ${m(5000)} of pay into super, and with a salary of ${m(85000)} you are ${m(x.run('salary-sacrifice', { salary: 85000, a: 5000 }).main)} better off this year.`],
-          ['Unused room', 'If you have less than ' + m(500000) + ' in super, you can use the unused limit of the last five years.'],
+          ['Unused room', 'If you have less than {{au-carry}} in super, you can use the unused limit of the last five years.'],
         ],
         avoid: ['Going over the limit.', 'Putting in money that you need before 60.'],
         tools: ['salary-sacrifice', 'super'], next: ['low-income-super', 'choose-super-fund', 'first-home-super-saver'], src: [['ATO: Contributions caps', 'https://www.ato.gov.au/tax-rates-and-codes/key-superannuation-rates-and-thresholds/contributions-caps']],
       },
       {
         id: 'low-income-super', t: 'Does the government add money to my super?', d: 'Yes, if you earn less.', find: 'government co contribution 500 low income super tax offset spouse contribution part time stay at home super',
-        short: `If you earn a low or middle income and put in ${m(1000)} of your own money, the government can add up to ${m(500)}. If you earn under ${m(37000)}, it also pays back up to ${m(500)} of the tax on your super.`,
+        short: `If you earn a low or middle income and put in ${m(1000)} of your own money, the government can add up to {{au-co-pay}}. If you earn under {{au-low-super}}, it also pays back up to {{au-co-pay}} of the tax on your super.`,
         fig: x.flow([['You add', m(1000) + ' after tax'], ['Tax return', 'Send it as normal'], ['Government adds', 'Up to ' + m(500)]], 'The co-contribution'),
         body: [
-          ['Time off for children or caring?', 'Your partner can put money into your super and may get up to ' + m(540) + ' off their tax. You can also move a part of their yearly super into yours.'],
+          ['Time off for children or caring?', 'Your partner can put money into your super and may get up to {{au-partner-super}} off their tax. You can also move a part of their yearly super into yours.'],
           ['It is automatic', 'You do not apply. The fund needs your TFN.'],
         ],
         avoid: ['Paying in after 30 June. Give it a week before.', 'Doing this before costly debts are gone.'],
@@ -74,7 +74,7 @@ module.exports = (x) => {
         short: 'Many funds include life cover and cover for when you can never work again (TPD). Some also pay a part of your income if you are ill. The price comes from your super. Look at it in your fund’s app.',
         fig: x.scale([['Life', 'If you die', 'Goes to your family'], ['TPD', 'You can never work again', 'One payment'], ['Income protection', 'Ill for some months', 'A part of your pay']], 'Three kinds of cover'),
         body: [
-          ['It can stop', 'If no money goes in for 16 months, cover usually ends. Under 25, or with less than ' + m(6000) + ', you often have to ask for it.'],
+          ['It can stop', 'If no money goes in for 16 months, cover usually ends. Under 25, or with less than {{au-cover-from}}, you often have to ask for it.'],
           ['Ill or hurt?', 'You may claim even for something that happened years ago. You do not need a lawyer to start, and a lawyer can take a large part.'],
         ],
         avoid: ['Paying for the same cover in two funds.', 'Cancelling while you have a loan or children and no other cover.'],
@@ -93,7 +93,7 @@ module.exports = (x) => {
       },
       {
         id: 'early-super', t: 'Can I take my super out early?', d: 'Only in a few hard cases.', find: 'early release of super hardship compassionate grounds medical 26 weeks centrelink 10000 mortgage dental terminal illness',
-        short: 'Only for a few reasons, such as real hardship while on Centrelink, some medical costs, stopping the sale of your home, or a terminal illness. For hardship, you can usually take up to ' + m(10000) + ' before tax once a year.',
+        short: 'Only for a few reasons, such as real hardship while on Centrelink, some medical costs, stopping the sale of your home, or a terminal illness. For hardship, you can usually take up to {{au-hardship}} before tax once a year.',
         fig: x.scale([['Hardship', 'Ask your fund', '26 weeks on Centrelink'], ['Special reasons', 'Ask the ATO', 'Medical, home, funeral'], ['Terminal illness', 'Ask your fund', 'All of it, free of tax']], 'Who to ask'),
         body: [
           ['The real price', m(10000) + ' taken out at 35 can mean about ' + m(x.run('lumpsum', { p: 10000, r: 6, n: 32 }).main) + ' less at 67, before prices rise. You also pay tax on it.'],
@@ -121,7 +121,7 @@ module.exports = (x) => {
           ['Pension account, annuity, or cash?', ['Pension account: you choose how much, but it can run out.', 'Annuity: a set income, perhaps for life, but less freedom.', 'Cash: easy, but the earnings are taxed outside super.']],
           ['Keep a cushion', 'Many people keep one or two years of spending in cash, so they do not have to sell shares in a bad year.'],
         ],
-        avoid: ['Leaving a large balance in the normal super account after you retire. It still pays 15% tax.', 'Signing up at a “free seminar”.'],
+        avoid: ['Leaving a large balance in the normal super account after you retire. It still pays {{au-super-tax}} tax.', 'Signing up at a “free seminar”.'],
         tools: ['swp'], next: ['age-pension', 'when-can-i-retire', 'super-investment-options'], src: [['Moneysmart: Account-based pensions', M + 'retirement-income/account-based-pensions']],
       },
       {
@@ -129,7 +129,7 @@ module.exports = (x) => {
         short: 'Bring your accounts together, check the fees, and use the years when the children cost less. The Age Pension is there too, and more than half of older Australians get some of it.',
         fig: x.bars([['Nothing extra', sup({ salary: 85000, age: 50, retire: 67, balance: 80000, extra: 0, rate: 6, raise: 2.5 }), m(sup({ salary: 85000, age: 50, retire: 67, balance: 80000, extra: 0, rate: 6, raise: 2.5 }))], [m(500) + ' a month', sup({ salary: 85000, age: 50, retire: 67, balance: 80000, extra: 6000, rate: 6, raise: 2.5 }), m(sup({ salary: 85000, age: 50, retire: 67, balance: 80000, extra: 6000, rate: 6, raise: 2.5 }))]], `Super at 67, from ${m(80000)} at 50 with a salary of ${m(85000)}`),
         body: [
-          ['Selling a large home?', 'From 55, each of you can put up to ' + m(300000) + ' of the money into super, outside the normal limits.'],
+          ['Selling a large home?', 'From 55, each of you can put up to {{au-downsize}} of the money into super, outside the normal limits.'],
           ['One or two years more', 'Working a little longer helps twice: more goes in, and it must last for less time.'],
         ],
         avoid: ['Taking big risks to catch up.', 'Lending money to children that you need yourself.'],

@@ -18,7 +18,7 @@ module.exports = (x) => ({
       short: 'Open your UPI app and look for “Autopay” or “Mandates”. There you can pause or cancel it. For cards, look in your bank’s app. You have the right to stop these at any time.',
       fig: x.flow([['UPI', 'Autopay, in your UPI app'], ['Card', 'E-mandates, in the bank’s app'], ['Bank account', 'NACH mandates, in net banking'], ['The service', 'Cancel the plan there too']], 'Look in all four places'),
       body: [
-        ['Your rights', ['You must get a message at least 24 hours before most automatic payments, with the name and amount.', `Payments above ${x.inr(15000)} need your approval each time. For insurance, mutual funds and card bills, the limit is ${x.inr(100000)}.`, 'You can change or withdraw your permission later.']],
+        ['Your rights', ['You must get a message at least 24 hours before most automatic payments, with the name and amount.', `Payments above {{auto-pay}} need your approval each time. For insurance, mutual funds and card bills, the limit is {{auto-pay-high}}.`, 'You can change or withdraw your permission later.']],
         ['Do not only cancel the payment', 'You may still owe the money if the plan is running. Cancel the service first, save the message, then remove the payment.'],
         ['Be careful with loans', 'Do not stop the automatic payment of an EMI to save money in a bad month. You will get charges, and your credit score will fall. Talk to the lender instead.'],
       ],
@@ -56,7 +56,7 @@ module.exports = (x) => ({
       fig: x.flow([['Do not pay again', 'Check the status first'], ['Wait one day', 'It usually comes back'], ['Complain in the app', 'Open that payment'], ['Tell your bank', 'With the reference number']], 'What to do, in order'),
       body: [
         ['What the status means', ['<b>Failed:</b> the money should come back.', '<b>Pending:</b> nobody knows yet. Do not send it again until the status changes.', '<b>Successful:</b> it reached the other bank. Ask the person or shop to check their account.']],
-        ['Your rights', `RBI rules say that a failed transfer to a person must be reversed by the day after the payment. If the bank is late, it owes you ${x.inr(100)} for each day of delay. Payments to shops can take a few days longer.`],
+        ['Your rights', `RBI rules say that a failed transfer to a person must be reversed by the day after the payment. If the bank is late, it owes you {{late-refund}} for each day of delay. Payments to shops can take a few days longer.`],
         ['Still no money?', 'Write to your bank and keep the complaint number. If there is no good answer within 30 days, complain free to the RBI Ombudsman.'],
       ],
       avoid: ['Paying twice because the first one is “pending”.', 'Searching the web for a customer care number.', 'Deleting the app before the complaint is closed.'],
@@ -77,8 +77,8 @@ module.exports = (x) => ({
     },
     {
       id: 'atm-cash-not-received', t: 'ATM gave no cash but money was cut?', d: 'How long the bank has, and what it owes you if it is late.', find: 'atm transaction failed debited cash not dispensed refund 5 days 100 per day compensation machine stuck card',
-      short: `The bank must put the money back within 5 days. If it is late, it owes you ${x.inr(100)} for each extra day. Complain to your own bank, even if you used another bank’s ATM.`,
-      fig: x.flow([['Same day', 'Keep the slip and message'], ['Complain', 'To your own bank'], ['By day 5', 'Money should be back'], ['After day 5', `${x.inr(100)} a day for you`]], 'What should happen'),
+      short: `The bank must put the money back within 5 days. If it is late, it owes you {{late-refund}} for each extra day. Complain to your own bank, even if you used another bank’s ATM.`,
+      fig: x.flow([['Same day', 'Keep the slip and message'], ['Complain', 'To your own bank'], ['By day 5', 'Money should be back'], ['After day 5', `{{late-refund}} a day for you`]], 'What should happen'),
       body: [
         ['What to do now', ['Wait at the machine for a minute. Sometimes the cash comes late.', 'Note the ATM’s place, the time and the amount. Take a photo of the screen or slip.', 'Complain in your bank’s app or by phone, and write down the complaint number.']],
         ['Check first', 'Look at your account, not only the message. Many failed withdrawals come back by themselves in minutes.'],
@@ -103,13 +103,13 @@ module.exports = (x) => ({
     },
     {
       id: 'cash-limits', t: 'How much cash can you deposit, take out or accept?', d: 'The limits that matter, and what the tax office sees.', find: 'cash deposit limit savings account 10 lakh income tax notice 2 lakh cash rule 20000 loan pan withdrawal tds cash at home',
-      short: `You may deposit your own honest money. But banks report cash deposits of ${x.inr(1000000)} or more in a year. And you must not accept ${x.inr(200000)} or more in cash from one person in a day or for one deal.`,
-      fig: x.bars([['Cash loan or its repayment', 20000, `Under ${x.inr(20000)}`], ['Accepting cash', 200000, `Under ${x.inr(200000)}`], ['Deposits in a year', 1000000, `Reported from ${x.inr(1000000)}`]], 'The numbers to remember'),
+      short: `You may deposit your own honest money. But banks report cash deposits of {{cash-report}} or more in a year. And you must not accept {{cash-ban}} or more in cash from one person in a day or for one deal.`,
+      fig: x.bars([['Cash loan or its repayment', 20000, `Under {{cash-loan}}`], ['Accepting cash', 200000, `Under {{cash-ban}}`], ['Deposits in a year', 1000000, `Reported from {{cash-report}}`]], 'The numbers to remember'),
       body: [
-        ['Putting cash in the bank', `If your cash deposits in savings accounts reach ${x.inr(1000000)} in a financial year, the bank tells the tax office. This is not a tax. But you must be able to show where the money came from.`],
+        ['Putting cash in the bank', `If your cash deposits in savings accounts reach {{cash-report}} in a financial year, the bank tells the tax office. This is not a tax. But you must be able to show where the money came from.`],
         ['Splitting it does not help', 'Many small deposits, or using several branches, are also noticed. If the source is honest, one clear deposit with proof is better.'],
-        ['Taking cash out', `The bank may cut tax when you take out more than ${x.inr(10000000)} in a year. The limit is lower if you have not filed tax returns. You can count this tax in your return.`],
-        ['Accepting cash or lending it', [`Do not accept ${x.inr(200000)} or more in cash, even for a wedding, a car or a house. The penalty can be as large as the amount.`, `Give and return loans of ${x.inr(20000)} or more through the bank, even between friends.`]],
+        ['Taking cash out', `The bank may cut tax when you take out more than {{cash-out}} in a year. The limit is lower if you have not filed tax returns. You can count this tax in your return.`],
+        ['Accepting cash or lending it', [`Do not accept {{cash-ban}} or more in cash, even for a wedding, a car or a house. The penalty can be as large as the amount.`, `Give and return loans of {{cash-loan}} or more through the bank, even between friends.`]],
         ['Cash at home', 'There is no fixed limit. But if the tax office asks, you must explain it. Keep bills, withdrawal slips and sale papers.'],
       ],
       avoid: ['Depositing someone else’s cash in your account.', 'Taking part of a house price in cash.', 'Ignoring a tax message about a big deposit.'],

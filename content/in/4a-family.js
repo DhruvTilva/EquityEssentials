@@ -10,7 +10,7 @@ module.exports = (x) => {
         fig: x.flow([['Now', 'Check leave and insurance'], ['Before birth', 'Save and plan the hospital'], ['First month', 'Birth certificate'], ['Soon after', 'Add the baby to insurance']], 'What to do and when'),
         body: [
           ['Paid leave from your job', ['Up to 26 weeks for the first two children, and 12 weeks after that.', 'You must have worked at least 80 days in the 12 months before the due date.', 'Mothers who adopt can get 12 weeks.', 'Leave for fathers depends on the employer.']],
-          ['Money from the government', `Under PM Matru Vandana Yojana, a mother can get ${x.inr(5000)} for the first child, and ${x.inr(6000)} for the second child if it is a girl. It is not for women who already get similar paid benefits from a job. Ask at the Anganwadi or a health centre, and apply early because there is a time limit.`],
+          ['Money from the government', `Under PM Matru Vandana Yojana, a mother can get {{mother-first}} for the first child, and {{mother-second}} for the second child if it is a girl. It is not for women who already get similar paid benefits from a job. Ask at the Anganwadi or a health centre, and apply early because there is a time limit.`],
           ['Health insurance', 'Read the waiting time for maternity in your policy. A company policy often covers it from the first day. After birth, tell the insurer quickly to add the baby.'],
           ['Your new monthly budget', 'Add diapers, doctor visits, help at home and maybe one smaller income. Try living on that budget for two months before the birth, and save the difference.'],
         ],
@@ -47,7 +47,7 @@ module.exports = (x) => {
         short: 'You start repaying after the course, usually with up to one more year to find a job. But interest is counted from the first day. If the family can pay even that interest during the course, the loan stays much smaller.',
         fig: x.bars([['Borrowed', 8 * L, x.inr(8 * L)], ['Owed when EMIs start', 8 * L + study, x.inr(8 * L + study)]], `${x.inr(8 * L)} at 9.5%, if nothing is paid for 5 years (example, all taken on the first day)`),
         body: [
-          ['Where to begin', ['Apply on the government’s PM-Vidyalaxmi website. One form can go to several banks.', 'Students who get into listed good institutions by merit can get a loan without security or a guarantor.', `For families earning up to ${x.inr(8 * L)} a year, the government may pay part of the interest during the course.`, 'Compare the rate, the processing fee and the insurance they ask you to buy.']],
+          ['Where to begin', ['Apply on the government’s PM-Vidyalaxmi website. One form can go to several banks.', 'Students who get into listed good institutions by merit can get a loan without security or a guarantor.', `For families earning up to {{study-income}} a year, the government may pay part of the interest during the course.`, 'Compare the rate, the processing fee and the insurance they ask you to buy.']],
           ['What it can cover', 'Fees, hostel, books, a laptop and travel. For large loans or study abroad, the bank may ask for property or a deposit as security.'],
           ['Tax help', 'In the old tax regime, the full interest you pay can be deducted for up to eight years. The new regime does not normally allow this.'],
           ['How much is safe to borrow?', 'Look at the usual first salary after this course, not the highest one in the brochure. The EMI should stay under about a quarter of the take-home pay.'],
@@ -86,7 +86,7 @@ module.exports = (x) => {
         short: 'Begin with three things: health cover, a steady monthly income and protection from scams. And if they plan to give you their home, make sure they stay protected.',
         fig: x.flow([['Health', 'Cover and a hospital list'], ['Income', 'Pension, SCSS, deposits'], ['Safety', 'Limits and scam rules'], ['Papers', 'Nominee and will']], 'Four things to sort out together'),
         body: [
-          ['Health cover', [`Anyone aged 70 or more can get the [[/ayushman-card|Ayushman card]] with ${x.inr(5 * L)} of cover a year, whatever their income.`, 'Compare senior health policies for waiting time and the share you must pay.', 'If cover is too costly, build a separate medical fund.']],
+          ['Health cover', [`Anyone aged 70 or more can get the [[/ayushman-card|Ayushman card]] with {{ayushman}} of cover a year, whatever their income.`, 'Compare senior health policies for waiting time and the share you must pay.', 'If cover is too costly, build a separate medical fund.']],
           ['Steady income', 'The [[/senior-citizen-savings|Senior Citizens Savings Scheme]] pays every three months. Add bank deposits and any pension. Keep six months of costs easy to reach.'],
           ['If parents give their home to a child', 'Do not hurry. A will gives the home later and can be changed. A gift gives it now and is hard to take back. If they still want to gift it, a lawyer should write in the deed that the child must care for them. Courts look at this if there is a dispute.'],
           ['Stop scams early', 'Agree on one rule: no payment and no OTP during any phone call. They call you first. Explain [[/digital-arrest|the fake police call]].'],

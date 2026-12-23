@@ -42,7 +42,7 @@ module.exports = (x) => {
         short: 'With the easy way, you claim {{au-wfh}} for each hour that you worked at home. It covers power, internet, phone and paper. You need a record of the hours and one bill for each type of cost.',
         fig: x.bars([['1 day a week', 8 * 46 * x.fact('au-wfh') , m(8 * 46 * x.fact('au-wfh'))], ['2 days', 16 * 46 * x.fact('au-wfh'), m(16 * 46 * x.fact('au-wfh'))], ['3 days', 24 * 46 * x.fact('au-wfh'), m(24 * 46 * x.fact('au-wfh'))]], 'Your claim for a year of 46 weeks'),
         body: [
-          ['What you can add', 'A desk, chair or computer that you paid for. If it cost more than ' + m(300) + ', you claim a part each year.'],
+          ['What you can add', 'A desk, chair or computer that you paid for. If it cost more than {{au-tool-limit}}, you claim a part each year.'],
           ['What counts as proof', 'A calendar, a timesheet or a roster. A guess at the end of the year is not enough.'],
           ['Check the rate first', 'This is the rate for 2025-26. The tax office can change it for 2026-27, so look before you send your return.'],
           ['The simple ' + m(1000) + ' may be better', 'From 2026-27, compare it with your real costs, and choose one.'],
@@ -88,7 +88,7 @@ module.exports = (x) => {
         short: 'Money from a side job is income, even if it is small. Websites such as Uber and Airbnb send your numbers to the tax office. Put aside about a third of it, and you will have no bad surprise.',
         fig: x.split([['For tax', 30], ['Your own super', 5], ['Yours', 65]], 'A safe way to divide side income'),
         body: [
-          ['ABN and GST', 'If you work for yourself, get an ABN. It is free. You must register for GST when you sell for ' + m(75000) + ' or more in a year. Drivers who carry passengers must do it from the first dollar.'],
+          ['ABN and GST', 'If you work for yourself, get an ABN. It is free. You must register for GST when you sell for {{au-gst-from}} or more in a year. Drivers who carry passengers must do it from the first dollar.'],
           ['Only a hobby?', 'Selling your old things or a few things that you made is usually not taxed.'],
         ],
         avoid: ['Paying a website to get an ABN.', 'Working on an ABN when you are really an employee. You lose super and leave.'],
@@ -99,7 +99,7 @@ module.exports = (x) => {
         short: `You pay nothing until you earn ${m(H.from)} a year. Above that, you pay ${x.P.helpRate[0]} cents of each extra dollar, up to ${m(H.mid)}, and then more. Your employer takes it from your pay if you told them about the loan.`,
         fig: x.bars([70000, 80000, 90000, 110000].map((s) => { const v = pay(s).main * 26 - pay(s, { debt: 'yes' }).main * 26; return [m(s), v, m(v)]; }), 'What you pay back in a year, by salary'),
         body: [
-          ['There is no interest', 'But on 1 June each year, the debt goes up with prices or wages, the lower of the two. In June 2026 it was 2.8%.'],
+          ['There is no interest', 'But on 1 June each year, the debt goes up with prices or wages, the lower of the two. In June 2026 it was {{au-loan-grow}}.'],
           ['Should I pay extra?', 'Usually pay cards and car loans first. If you do pay, do it well before 1 June. A lender may look at the loan when you want a home, so ask first.'],
         ],
         avoid: ['Forgetting to tell a new employer. You get a big bill at tax time.', 'Moving overseas without telling the tax office. You still pay.'],
@@ -110,7 +110,7 @@ module.exports = (x) => {
         short: 'If you are single and earn more than {{au-mls-single}}, or a couple with more than {{au-mls-family}}, and have no private hospital cover, you pay 1% to 1.5% extra. Basic cover can cost less than that.',
         fig: x.bars([[m(110000), 1100, m(1100)], [m(130000), 1625, m(1625)], [m(170000), 2550, m(2550)]], 'The extra tax in a year for a single person without cover'),
         body: [
-          ['What counts', 'Only hospital cover, not extras for teeth or glasses. The excess must be ' + m(750) + ' or less for one person.'],
+          ['What counts', 'Only hospital cover, not extras for teeth or glasses. The excess must be {{au-excess}} or less for one person.'],
           ['You must have it all year', 'If you join in January, you pay the extra tax for the days before that.'],
         ],
         avoid: ['Mixing it up with the normal 2% Medicare levy.', 'Buying very cheap cover and thinking that it pays for much in a hospital.'],
@@ -121,7 +121,7 @@ module.exports = (x) => {
         short: 'You pay tax on the profit, at your normal rate. If you owned it for more than 12 months, only half of the profit counts. Your own home is usually free of tax. New rules start on 1 July 2027.',
         fig: x.flow([['Profit', m(10000)], ['Owned over 12 months', 'Half counts: ' + m(5000)], ['Your rate', '30% plus Medicare'], ['Tax', m(1600)]], 'If you earn ' + m(85000)),
         body: [
-          ['What changes in July 2027', 'For gains after that date, the 50% discount ends for most things. Your cost goes up with prices instead, and the tax is at least 30%. Gains before that date keep the old rule.'],
+          ['What changes in July 2027', 'For gains after that date, the {{au-cgt-half}} discount ends for most things. Your cost goes up with prices instead, and the tax is at least {{au-cgt-least}}. Gains before that date keep the old rule.'],
           ['A loss is worth something', 'Take it off your profits this year, or keep it for later years. It cannot lower the tax on your pay.'],
           ['Crypto', 'It counts too, also when you swap one coin for another.'],
         ],

@@ -5,8 +5,8 @@ module.exports = (x) => {
     topics: [
       {
         id: 'having-a-baby', t: 'We are having a baby. What money can we get?', d: 'Leave, monthly money and savings.', find: 'maternity parental leave ei how much weeks standard extended sharing father quebec qpip baby cost apply',
-        short: 'EI pays 15 weeks to the mother. Then parents can share up to 40 weeks at 55% of pay, or up to 69 weeks at 33%. After the birth, apply for the child benefit. In Quebec, QPIP pays more.',
-        fig: x.vs('Standard', ['Up to 35 weeks for one, 40 shared', '55% of your pay'], 'Extended', ['Up to 61 weeks for one, 69 shared', '33% of your pay']),
+        short: 'EI pays 15 weeks to the mother. Then parents can share up to 40 weeks at {{ca-ei-share}} of pay, or up to 69 weeks at {{ca-ei-long}}. After the birth, apply for the child benefit. In Quebec, QPIP pays more.',
+        fig: x.vs('Standard', ['Up to 35 weeks for one, 40 shared', '{{ca-ei-share}} of your pay'], 'Extended', ['Up to 61 weeks for one, 69 shared', '{{ca-ei-long}} of your pay']),
         body: [
           ['Good to know', ['If both parents take some, you get five or eight extra weeks.', 'You cannot change from standard to extended after the first payment.', 'Ask at work for a “top-up”.']],
           ['Do these after the birth', ['Register the birth, and tick the box for the child benefit.', 'Get a SIN for the baby, and open an [[/education-savings|RESP]].', 'Add the baby to your health plan at work.']],
@@ -19,7 +19,7 @@ module.exports = (x) => {
         short: 'Only licensed places in the federal and provincial program have the lower fee, and there are not enough. Put your name on several lists as early as pregnancy, and ask your city for a subsidy too.',
         fig: x.flow([['Search', 'Your province’s list'], ['Ask', '“Are you in the program?”'], ['Join lists', 'Five or more'], ['Apply', 'For a subsidy']], 'What to do'),
         body: [
-          ['Tax help', 'You can take childcare costs off income: usually up to ' + m(8000) + ' for a child under 7, and ' + m(5000) + ' from 7 to 16. The partner with the lower income normally claims it.'],
+          ['Tax help', 'You can take childcare costs off income: usually up to {{ca-care-young}} for a child under 7, and {{ca-care-older}} from 7 to 16. The partner with the lower income normally claims it.'],
           ['Quebec', 'It has its own low-fee places and a tax credit.'],
         ],
         avoid: ['Paying a large fee only to join a list. Ask if it is allowed.', 'A carer who gives no receipts. You lose the tax claim.'],
@@ -27,7 +27,7 @@ module.exports = (x) => {
       },
       {
         id: 'education-savings', t: 'What is an RESP, and what free money does it get?', d: 'The government adds 20%.', find: 'resp cesg 20% grant 500 per year 7200 learning bond low income clb open account child university max',
-        short: `For each dollar you save for a child’s studies, the government adds 20 cents, on up to ${m(2500)} a year. That is up to $500 a year, and $7,200 in total. With a low income, a child can get up to $2,000 even if you put in nothing.`,
+        short: `For each dollar you save for a child’s studies, the government adds 20 cents, on up to {{ca-resp-saved}} a year. That is up to {{ca-resp-year}} a year, and {{ca-resp-life}} in total. With a low income, a child can get up to $2,000 even if you put in nothing.`,
         fig: x.bars([['You put in', 2500, m(2500)], ['Grant', 500, m(500)]], 'In one year'),
         body: [
           ['The Canada Learning Bond', 'It is for children born in 2004 or later in families with a low income. You only have to open the account. They can also ask for it themselves from 18 until the day before 21.'],
