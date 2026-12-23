@@ -1,15 +1,16 @@
-{"updated":"2026-12-22T19:41+00:00","rows":[
+{"updated":"2026-12-23T09:15+00:00","rows":[
 {"s":"MONARCH","c":"Monarch Networth Capital Ltd","t":"Split","p":"Stock Split From Rs.10/- to Rs.2/-","d":"2027-01-11"},
 {"s":"STYLAMIND","c":"Stylam Industries Ltd","t":"Split","p":"Stock Split From Rs.5/- to Rs.1/-","d":"2027-01-08"},
 {"s":"IRCTC","c":"Indian Railway Catering and Tourism Corporation Ltd","t":"Dividend","p":"Interim Dividend","d":"2027-01-01"},
 {"s":"HYPERSOFT","c":"Hypersoft Technologies Ltd","t":"Split","p":"Stock Split From Rs.10/- to Rs.2/-","d":"2026-12-30"},
 {"s":"VAML","c":"Vedanta Aluminium Metal Ltd","t":"Buyback","p":"Buy Back of Shares","d":"2026-12-29"},
+{"s":"CANFINHOME","c":"Can Fin Homes Ltd","t":"Dividend","p":"Interim Dividend - Rs 8.5","d":"2026-12-29","v":8.5},
 {"s":"VOLKAI","c":"Kairosoft AI Solutions Ltd","t":"Rights","p":"Right Issue of Equity Shares","d":"2026-12-24"},
 {"s":"SBCL","c":"Shivalik Bimetal Controls Ltd","t":"Bonus","p":"Bonus issue 2:1","d":"2026-12-24"},
 {"s":"ISCITRUST","c":"Intelligent Supply Chain Infrastructure Trust","t":"Dividend","p":"Income Distribution (InvIT)","d":"2026-12-23"},
 {"s":"DIGIFIBRE","c":"Digital Fibre Infrastructure Trust","t":"Dividend","p":"Income Distribution (InvIT)","d":"2026-12-23"},
-{"s":"BOSCHLTD","c":"Bosch Ltd","t":"Bonus","p":"Bonus issue 3:1","d":"2026-12-23"},
 {"s":"BOSCHLTD","c":"Bosch Ltd","t":"Split","p":"Stock Split From Rs.10/- to Rs.2/-","d":"2026-12-23"},
+{"s":"BOSCHLTD","c":"Bosch Ltd","t":"Bonus","p":"Bonus issue 3:1","d":"2026-12-23"},
 {"s":"BAMBINO","c":"Bambino Agro Industries Ltd","t":"Dividend","p":"Final Dividend - Rs 1.6","d":"2026-12-23","v":1.6},
 {"s":"GAIL","c":"Gail (India) Ltd","t":"Dividend","p":"Interim Dividend - Rs 5","d":"2026-12-22","v":5.0},
 {"s":"SOBME","c":"Sobhagya Mercantile Ltd","t":"Bonus","p":"Bonus issue 10:1","d":"2026-12-18"},
@@ -273,18 +274,5 @@
 {"s":"TALWALKARS","c":"Talwalkars Better Value Fitness Ltd","t":"Other","p":"Resolution Plan -Suspension","d":"2026-10-26"},
 {"s":"MIDAAS","c":"Midaas Fashions Limited","t":"Split","p":"Stock Split From Rs.10/- to Rs.5/-","d":"2026-10-26"},
 {"s":"HEXT","c":"Hexaware Technologies Ltd","t":"Dividend","p":"Interim Dividend - Rs 9.5","d":"2026-10-26","v":9.5},
-{"s":"AIFL","c":"Ashapura Intimates Fashion Ltd","t":"Other","p":"Resolution Plan -Suspension","d":"2026-10-26"},
-{"s":"TITANBIO","c":"Titan Biotech Ltd","t":"Bonus","p":"Bonus issue 1:4","d":"2026-10-23"},
-{"s":"TECHM","c":"Tech Mahindra Ltd","t":"Dividend","p":"Interim Dividend - Rs 15","d":"2026-10-23","v":15.0},
-{"s":"OBEROIRLTY","c":"Oberoi Realty Ltd","t":"Dividend","p":"Interim Dividend - Rs 2","d":"2026-10-23","v":2.0},
-{"s":"MODISONLTD","c":"Modison Ltd-$","t":"Dividend","p":"Interim Dividend - Rs 4","d":"2026-10-23","v":4.0},
-{"s":"LTM","c":"LTM Ltd","t":"Dividend","p":"Interim Dividend - Rs 25","d":"2026-10-23","v":25.0},
-{"s":"IRFC","c":"Indian Railway Finance Corporation Ltd","t":"Dividend","p":"Interim Dividend - Rs 1.15","d":"2026-10-23","v":1.15},
-{"s":"ICICIGI","c":"ICICI Lombard General Insurance Company Ltd","t":"Dividend","p":"Interim Dividend - Rs 7","d":"2026-10-23","v":7.0},
-{"s":"HDBFS","c":"HDB Financial Services Ltd","t":"Dividend","p":"Interim Dividend - Rs 2","d":"2026-10-23","v":2.0},
-{"s":"GARUDA","c":"Garuda Construction and Engineering Ltd","t":"Dividend","p":"Interim Dividend - Rs 0.03","d":"2026-10-23","v":0.03},
-{"s":"BEPL","c":"Bhansali Engineering Polymers Ltd-$","t":"Dividend","p":"Interim Dividend - Rs 1","d":"2026-10-23","v":1.0},
-{"s":"AZADIND","c":"Azad India Mobility Ltd","t":"Split","p":"Stock Split From Rs.10/- to Rs.2/-","d":"2026-10-23"},
-{"s":"AEPL","c":"Artemis Electricals and Projects Ltd","t":"Dividend","p":"Interim Dividend - Rs 0.006","d":"2026-10-23","v":0.006},
-{"s":"360ONE","c":"360 ONE WAM LTD","t":"Dividend","p":"Interim Dividend - Rs 7.5","d":"2026-10-23","v":7.5}
+{"s":"AIFL","c":"Ashapura Intimates Fashion Ltd","t":"Other","p":"Resolution Plan -Suspension","d":"2026-10-26"}
 ]}
