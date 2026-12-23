@@ -58,14 +58,14 @@ function build(today = new Date().toISOString().slice(0, 10)) {
   const learn = require('./learn.js'), out = {}, C = Object.keys(LANG), src = {}, EE = {}, ids = {}, urls = [];
   for (const c of C) { src[c] = read(c + '/index.html').replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n/, '').replace(/<link [^\n]*Site guide for AI[^\n]*\n/, ''); EE[c] = load(c, src[c]); ids[c] = [...EE[c].TOOLS.map((t) => t.id), ...Object.keys(EE[c].V.INFO), ...Object.keys(EE[c].V.states || {})]; }
   for (const c of C) {
-    const ASK = X.faq(EE[c]), asked = new Set();
+    const ASK = X.faq(EE[c]), asked = new Set(), NEAR = X.local(EE[c], new Set(learn.groups(EE[c]).flatMap((g) => g.topics.map((t) => t.id))), learn.LAND[c].at);
     const { V, TOOLS } = EE[c], homeInfo = src[c].match(/<meta name="description" content="([^"]*)">/)[1];
     for (const id of ['home', ...ids[c]]) {
       const t = TOOLS.find((x) => x.id === id) || V.states?.[id], home = id === 'home', dir = home ? c : `${c}/${id}`;
       V.base = home ? './' : '../'.repeat(id.split('/').length);
       let main = home ? `<section class="band home">${V.homeTop}<div id="list">${V.groups()}</div></section>${V.trust}` : t ? V.tool(t).replace('</form>', '<noscript>Please turn on JavaScript to use this calculator.</noscript></form>') : V.TEXT[id] ? V.TEXT[id]()
         : `<section class="band wait">${V.back('home')}<h1>${V.LISTS?.[id]?.h || V.esc(V.INFO[id][0])}</h1><p style="margin-top:12px${V.LISTS?.[id] ? ';max-width:760px' : ''}">${V.LISTS?.[id]?.p || V.esc(V.INFO[id][1])}</p>${id === 'holidays' ? X.holidays(EE[c], LANG[c]) : '<noscript>Please turn on JavaScript to use this page.</noscript>'}</section>`;
-      const more = X.questions(ASK[id], V.esc); if (more) asked.add(id);
+      const more = X.questions(ASK[id], V.esc, NEAR[id]); if (more) asked.add(id);
       if (t) main = main.replace('<div class="out"></div>', () => `<div class="out">${X.example(EE[c], t)}</div>`).replace('<div data-at="faq"></div>', () => more);
       else if (more) main += `<section class="band end">${more}</section>`;
       // The dictionary is part of the Learn page, so Google is pointed there.

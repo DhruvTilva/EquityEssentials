@@ -10,7 +10,19 @@ function faq(EE) {
   const x = { c, run, m: F.inr, w: words, P: { in: EE.RATES, ...EE.WORLD }[c], clock: CO.clock, yr: TOOLS.find((t) => t.id === 'take-home')?.f.find((f) => f.k === 'year')?.d };
   return { ...require('../content/faq/all.js')(x), ...require(`../content/faq/${c}.js`)(x) };
 }
-const questions = (list, esc) => (list ? `<div class="faq"><h2>Common questions</h2>${list.map(([q, a]) => `<details><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}</p></details>`).join('')}</div>` : '');
+const questions = (list, esc, near = '') => (list || near ? `<div class="faq">${near}${list ? `<h2>Common questions</h2>${list.map(([q, a]) => `<details><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}</p></details>`).join('')}` : ''}</div>` : '');
+
+// What is different in this country (content/local.js): page → HTML. Links are made for a page one folder deep.
+function local(EE, topics, at) {
+  const { TOOLS, F, CO, V } = EE, c = CO.id, fact = (k) => { const v = require('../content/checks.json').facts[k]?.value; if (v === undefined) throw new Error('No fact ' + k); return v; };
+  const all = require('../content/local.js')({ c, m: F.inr, P: EE.WORLD?.[c], fact, yr: TOOLS.find((t) => t.id === 'take-home')?.f.find((f) => f.k === 'year')?.d });
+  return Object.fromEntries(Object.entries(all).map(([id, s]) => {
+    if (!TOOLS.some((t) => t.id === id) && !V.INFO[id]) throw new Error(`A note for a page that ${c} does not have: ${id}`);
+    const html = V.esc(s).replace(/\[\[([\w/-]+)\|([^\]]+)\]\]/g, (_, to, n) => { if (to[0] === '/' ? !topics.has(to.slice(1)) : !TOOLS.some((t) => t.id === to) && !V.INFO[to]) throw new Error(`${c}/${id}: no page ${to}`); return `<a href="../../${to[0] === '/' ? at + to : `${c}/${to}`}/">${n}</a>`; });
+    if (/undefined|NaN|\[\[/.test(html)) throw new Error(`${c}/${id}: ${html}`);
+    return [id, `<h2>Good to know in ${CO.the}</h2><p>${html}</p>`];
+  }));
+}
 
 // What a calculator starts with, as numbers.
 const start = (t) => Object.fromEntries(t.f.map((f) => [f.k, f.cols ? f.d.map((r) => Object.fromEntries(f.cols.map(([k], i) => [k, k === 'date' ? r[i] : +r[i]]))) : f.opts || f.type === 'date' ? f.d : +f.d || 0]));
@@ -24,4 +36,4 @@ function holidays(EE, lang) {
   const { CO, V: { esc }, TEXT } = EE, K = CO.clock, at = (n) => `${Math.floor(n / 60) % 12 || 12}:${String(n % 60).padStart(2, '0')} ${n < 720 ? 'am' : 'pm'}`;
   return `<p style="margin-top:12px;max-width:760px">Shares trade from Monday to Friday, ${at(K.open)} to ${at(K.close)} ${K.name}.</p><table class="stack" style="margin-top:28px"><thead><tr><th>Holiday</th><th>Date</th><th>Day</th></tr></thead><tbody>${(CO.holidays || TEXT.holidays).map(([d, n, x]) => `<tr><td>${esc(n)}${x ? `<br><span class="soft">${esc(x === 'early' ? `Closes early, at ${at(K.early)}` : x)}</span>` : ''}</td><td data-l="Date">${day(d, lang)}</td><td data-l="Day">${new Date(d + 'T00:00Z').toLocaleDateString(lang, { weekday: 'long', timeZone: 'UTC' })}</td></tr>`).join('')}</tbody></table>`;
 }
-module.exports = { by, faq, questions, example, holidays };
+module.exports = { by, faq, local, questions, example, holidays };
