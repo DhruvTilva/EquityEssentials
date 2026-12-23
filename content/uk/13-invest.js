@@ -9,7 +9,7 @@ module.exports = (x) => {
         fig: x.flow([['Debt and savings', 'First'], ['Open an ISA', 'With a firm on the FCA register'], ['One world fund', 'Low cost, many companies'], ['Every month', 'By direct debit'], ['Leave it', 'Five years or more']], 'A simple start'),
         body: [
           ['Is my pension enough?', 'If you have a workplace pension, you already invest. Take all of your employer’s money there first.'],
-          ['Which app or platform?', 'Compare the yearly fee for your amount, the price of each trade, and whether it holds ISAs. For small amounts, a fee in percent is usually better than a fixed one.'],
+          ['Which app or platform?', 'Compare the yearly fee for your amount, the price of each trade, and whether it holds ISAs. For small amounts, a fee in percent is usually better than a fixed one. You can buy UK shares only when the London market is open, so check [[holidays|its holidays]].'],
         ],
         avoid: ['Buying because of TikTok or a friend’s tip.', 'Looking at it every day.', 'Investing the money for next year’s rent.'],
         tools: ['sip', 'isa'], next: ['index-funds', 'cash-or-shares-isa', 'investment-fees'], src: [['MoneyHelper: Investing', 'https://www.moneyhelper.org.uk/en/savings/investing'], ['FCA register', 'https://register.fca.org.uk/']],
@@ -44,7 +44,7 @@ module.exports = (x) => {
         fig: x.line(['You stay', 'You sell at the bottom'], [[0, 100, 100], [1, 70, 70], [2, 85, 71], [4, 105, 74], [6, 130, 77]], 'An example, not a promise. Start = 100'),
         body: [
           ['What helps', ['Delete the app from your phone for a month.', 'Remember that your monthly payment now buys more.', 'If you cannot sleep, move a part to something calmer, and not everything.']],
-          ['A single share is different', 'A world fund has recovered from every fall so far, though it can take years. One company can go to zero.'],
+          ['A single share is different', 'A world fund has recovered from every fall so far, though it can take years. One company can go to zero. That is one of the [[principles|ten principles of investing]].'],
         ],
         avoid: ['Selling today and waiting for “the right time” to return.', 'Borrowing to buy the fall.'],
         tools: ['recovery', 'sip'], next: ['cash-or-shares-isa', 'index-funds', 'how-long-savings-last'],

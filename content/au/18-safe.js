@@ -8,9 +8,10 @@ module.exports = (x) => {
         short: 'Call your bank now, on the number on your card, and ask them to stop or recall the payment. Change your passwords. Then call IDCARE on 1800 595 160. It is free, and they make a plan with you.',
         fig: x.flow([['Bank', 'Now, not tomorrow'], ['Passwords', 'Email first'], ['IDCARE', '1800 595 160'], ['Report', 'ReportCyber and Scamwatch']], 'Do it in this order'),
         body: [
-          ['Keep everything', 'Messages, numbers, names, receipts and account details. Do not delete the chat.'],
-          ['They may come back', 'Soon someone may offer to get your money back for a fee. That is [[/recovery-scam|the second scam]].'],
-          ['It is not your fault', 'They do this all day. Tell someone you trust. Lifeline is there day and night: 13 11 14.'],
+          ['What to say to the bank', 'Say “I have been scammed, please try to stop this payment”. Give the amount, the time, and the BSB and account number it went to. Ask for a reference number. If you paid by card, ask for [[/chargeback|a chargeback]].'],
+          ['Someone was in your computer or phone', 'Turn off the internet on it. Use another device to change your email and bank passwords. Have it checked before you bank on it again.'],
+          ['You sent a photo of your licence or passport', 'IDCARE tells you which papers to replace, and how to put a free ban on your credit file, so nobody can borrow in your name.'],
+          ['Keep the proof, and look after yourself', 'Do not delete the chat. Anyone who now offers to get your money back for a fee is [[/recovery-scam|a scammer too]]. If it feels too heavy, call Lifeline day or night on 13 11 14.'],
         ],
         avoid: ['Waiting because you feel ashamed.', 'Sending more money to “unlock” the first.'],
         tools: [], next: ['bank-refused-refund', 'identity-theft', 'recovery-scam'], src: C,

@@ -42,6 +42,37 @@
     const text = `On ${F.inr(MID)} a year, a single person keeps ${F.inr(mine)} in ${name(k)}. That is ${tie ? 'joint ' : ''}number ${at} of 51 when all states and Washington, D.C. are put in order, with the highest pay first.`;
     return `<div class="quick"><h2>${name(k)} and other states</h2><p>${esc(text)}</p><div class="scroll"><table><thead><tr><th>State</th><th>You keep</th><th>Compared with ${esc(name(k))}</th></tr></thead><tbody>${near.map(([x, n]) => `<tr><td><a href="${V.url(slug(x))}">${esc(name(x))}</a></td><td>${F.inr(n)}</td><td>${n === mine ? 'The same' : `${F.inr(Math.abs(n - mine))} ${n > mine ? 'more' : 'less'}`}</td></tr>`).join('')}</tbody></table></div><p class="hint">The cost of living and other taxes, such as sales and property tax, are different too.</p></div>`;
   }
+  // Pay needed for a round take-home amount, and what is left of a raise.
+  function goals(k) {
+    const n = name(k), need = (month) => { let a = 0, b = 400000; while (b - a > 1) { const m = (a + b) / 2; if (pay(k, m).net < month * 12) a = m; else b = m; } return Math.ceil(b / 100) * 100; };
+    const more = Math.round(pay(k, MID + 1000).net - pay(k).net);
+    return `<div class="quick"><h2>What salary do you need in ${n}?</h2>${V.table(['To take home each month', 'You need about', 'Per hour, full time'], [3000, 4000, 5000, 6000, 8000].map((x) => { const y = need(x); return [F.inr(x), `${F.inr(y)} a year`, F.inr2(y / 2080)]; }))}<p class="hint">For a single person in ${year}, before health insurance or a 401(k). At ${F.inr(MID)}, a raise of ${F.inr(1000)} adds about ${F.inr(more)} to your take-home pay in ${n}.</p></div>`;
+  }
+  // The 30 agreements between states: you pay tax on wages only where you live.
+  const PAIRS = 'IL-IA IL-KY IL-MI IL-WI IN-KY IN-MI IN-OH IN-PA IN-WI KY-MI KY-OH KY-VA KY-WV KY-WI MD-DC MD-PA MD-VA MD-WV MI-MN MI-OH MI-WI MN-ND MT-ND NJ-PA OH-PA OH-WV PA-VA PA-WV VA-DC VA-WV'.split(' ').map((p) => p.split('-'));
+  const NOTE = {
+    AK: 'Alaska has no state sales tax either, but many towns charge their own. Most people who live there for a full year can ask for the Permanent Fund dividend. That money is taxed by the IRS.',
+    FL: 'Florida’s constitution does not allow a tax on personal income, so wages, pensions and Social Security are all free of state tax. The state gets its money from a 6% sales tax instead, and counties can add to it.',
+    NV: 'Nevada gets most of its money from sales tax and casinos. If you live in Nevada but go to work in California, California still taxes that pay.',
+    NH: 'New Hampshire has no state sales tax either, and its old tax on interest and dividends ended in 2025. Property tax is high, so look at it before you buy a home there.',
+    SD: 'South Dakota lives mainly on sales tax, and groceries are taxed too. The state rate is 4.2%, and it goes back to 4.5% on 1 July 2027. Cities can add more.',
+    TN: 'Tennessee ended its last tax on interest and dividends in 2021. Its sales tax is one of the highest in the country: 7% for the state, plus the local rate.',
+    TX: 'The Texas constitution does not allow a tax on personal income. Property tax is higher than in most states, so a home can cost you more each month than the same price elsewhere.',
+    WA: 'Washington does not tax wages, but it taxes very large gains from selling shares and similar assets. If you live in Washington and work in Oregon, Oregon still taxes that pay.',
+    WY: 'Wyoming gets much of its money from mining, oil and gas, so other taxes are low too. The state sales tax is 4%, and counties can add to it.',
+    AZ: 'If you live in California, Indiana, Oregon or Virginia and work in Arizona, you can ask your employer not to take Arizona tax. You pay tax to your home state.',
+    NY: 'If you work from home in another state for a New York employer, New York can still tax that pay, unless your job must be done there. Your home state may give you a credit for it.',
+    CA: 'California counts you by where you do the work. If you live in another state and come to California for some days, it can tax the pay for those days.',
+    DC: 'If you live in another state and work in Washington, D.C., you pay income tax only to the state where you live.',
+    HI: 'Hawaii has no neighbor to commute to. What matters more is the cost of living, one of the highest in the country, so compare rent and food before you say yes to a job there.',
+  };
+  function across(k) {
+    const n = name(k), with_ = PAIRS.filter((p) => p.includes(k)).map((p) => name(p[0] === k ? p[1] : p[0])).sort(), near = S[k][1].split(' ').filter((x) => !free(x)).map(name), out = [];
+    if (NOTE[k]) out.push(NOTE[k]);
+    if (with_.length) out.push(`${n} has an agreement with ${list(with_)}. If you live in one and work in the other, you pay state tax on your wages only where you live. Give your employer the exemption form, or the wrong state’s tax is taken.`);
+    else if (!NOTE[k]) out.push(`${n} has no tax agreement with other states. If you live there and work in ${list(near.slice(0, 2)).replace(' and ', ' or ')}, you may need two state tax returns. ${n} normally gives you a credit for tax that you paid to the other state on the same pay.`);
+    return `<div class="quick"><h2>${free(k) ? `No income tax in ${n}: what to know` : k === 'HI' ? 'Moving to Hawaii for work' : `Living in ${n} and working in another state`}</h2>${out.map((s) => `<p>${esc(s)}</p>`).join('')}</div>`;
+  }
   const states = {};
   for (const k of codes) {
     const n = name(k), id = slug(k), tax = `${R.states[k].n} income tax`;
@@ -53,7 +84,7 @@
     E.SRC[id] = [[`${n} tax office`, 'https://' + S[k][0]], ...E.SRC['take-home']];
   }
   V.states = states;
-  V.after = (t) => (t.code ? bands(t.code) + compare(t.code) : t.id === 'take-home' ? `<div class="quick wide"><h2>Pick your state</h2><p>Each page has the state’s own tax rates and take-home pay for common salaries.</p><ul class="states">${codes.map((k) => `<li><a href="${V.url(slug(k))}">${esc(name(k))}</a></li>`).join('')}</ul></div>` : '');
+  V.after = (t) => (t.code ? (bands(t.code) + goals(t.code) + compare(t.code) + across(t.code)).replace(/D\.C\.\./g, 'D.C.') : t.id === 'take-home' ? `<div class="quick wide"><h2>Pick your state</h2><p>Each page has the state’s own tax rates and take-home pay for common salaries.</p><ul class="states">${codes.map((k) => `<li><a href="${V.url(slug(k))}">${esc(name(k))}</a></li>`).join('')}</ul></div>` : '');
   const title = V.title, sum = V.sum;
   V.title = (id) => (states[id] ? `${states[id].state} paycheck calculator: pay after tax${states[id].state.length < 9 ? ' | Friendly Penny' : ''}` : title(id));
   V.sum = (t) => { if (!t.code) return sum(t); const p = pay(t.code); return `Free ${t.name} calculator for ${year}. On ${F.inr(MID)} a year, a single person takes home about ${F.inr(p.net)}, or ${F.inr(p.net / 26)} every 2 weeks. See yours in seconds.`; };

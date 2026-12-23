@@ -53,7 +53,7 @@ module.exports = (x) => {
         fig: x.flow([['Stop', 'Do nothing today'], ['Ask', 'When do I need this money?'], ['Far away', 'Go on as before'], ['Soon', 'Make a calm plan']], 'Before you press sell'),
         body: [
           ['Think back to your plan', 'If you invest each month, the same money now buys more.'],
-          ['A single company is different', 'A whole market has come back before. One company may never do it.'],
+          ['A single company is different', 'A whole market has come back before. One company may never do it. See the [[principles|ten principles of investing]].'],
         ],
         avoid: ['Looking at the app ten times a day.', 'Selling everything and waiting for “the right time” to return.'],
         tools: ['recovery', 'sip'], next: ['start-investing', 'super-investment-options', 'capital-gains-tax'], src: [['Moneysmart: Shares', M + 'shares']],

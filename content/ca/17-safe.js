@@ -5,12 +5,13 @@ module.exports = (x) => {
     topics: [
       {
         id: 'scammed-now', t: 'I was scammed. What do I do right now?', d: 'The first hour matters most.', find: 'scammed what to do canada report fraud bank get money back e-transfer police anti-fraud centre 1-888-495-8501',
-        short: 'Call your bank now, on the number on your card, and ask them to stop or recall the payment. Change your passwords. Then report it to the police and the Canadian Anti-Fraud Centre: 1-888-495-8501.',
+        short: 'Phone your bank straight away with the number on the back of your card. An e-Transfer that nobody has accepted yet can still be cancelled in your app. Next, change your passwords, then tell the police and the Canadian Anti-Fraud Centre: 1-888-495-8501.',
         fig: x.flow([['Bank', 'Now, not tomorrow'], ['Passwords', 'Email first'], ['Credit alert', 'Equifax and TransUnion'], ['Report', 'Police and Anti-Fraud Centre']], 'Do it in this order'),
         body: [
-          ['Keep everything', 'Messages, numbers, names, receipts and account details. Do not delete the chat.'],
-          ['They may come back', 'Soon someone may offer to get your money back for a fee. That is [[/recovery-scam|the second scam]].'],
-          ['It is not your fault', 'They do this all day. Tell someone you trust.'],
+          ['How did you pay?', ['E-Transfer: cancel it in your app if it still says “pending”. If not, call the bank.', 'Credit card: ask for [[/credit-card-chargeback|a chargeback]].', 'Gift card: call the store or the company named on the card, and keep the receipt.', 'Crypto: tell the trading app and the police. It is very hard to get back.']],
+          ['You gave them your SIN or ID', 'Ask Equifax and TransUnion for a fraud alert, so nobody can easily borrow in your name. The steps are in [[/identity-theft|someone is using my identity]].'],
+          ['Write it down today', 'Save the messages, phone numbers and receipts, and note the time of each call. Ask the police for a file number, because your bank may want it.'],
+          ['Watch for the second call', 'Someone may soon offer to get your money back for a fee. That is [[/recovery-scam|another scam]].'],
         ],
         avoid: ['Waiting because you feel ashamed.', 'Sending more money to “unlock” the first.'],
         tools: [], next: ['bank-refused-refund', 'identity-theft', 'recovery-scam'], src: C,
@@ -20,8 +21,9 @@ module.exports = (x) => {
         short: 'They contact you first, they hurry you, they want secrecy, and they want an unusual payment. If you see two of these, stop. Then call the real company on a number that you find yourself.',
         fig: x.flow([['They contact you', 'Call, text, chat'], ['Hurry', '“Today, or else”'], ['Secret', '“Do not tell the bank”'], ['Strange payment', 'Gift cards, crypto']], 'The pattern'),
         body: [
-          ['Never real', ['Payment with gift cards or bitcoin machines.', 'A bank that asks for your code or card.', 'Moving money to a “safe account”.']],
-          ['Forward it', 'Send spam texts to 7726. It is free.'],
+          ['What the real ones never do in Canada', ['The CRA never sends a refund by e-Transfer or text, and never asks for gift cards.', 'Canada Post does not text you a link to pay a fee for a parcel that you did not expect.', 'Your bank never asks for your one-time code, and never sends someone to pick up your card.', 'The police never ask you to pay bail money to a courier.']],
+          ['A quick test', 'Say that you will call back. A real company is happy with that. A scammer gets angry, or finds a reason why you cannot hang up.'],
+          ['Send it on', 'Forward spam texts to 7726. It is free. You can also [[/scammed-now|report it]], even if you lost nothing.'],
         ],
         avoid: ['Trusting the number on the screen. It can be faked.', 'Pressing a link to “see if it is real”.'],
         tools: [], next: ['bank-call-scam', 'text-scams', 'scammed-now'], src: C,
@@ -60,9 +62,9 @@ module.exports = (x) => {
         tools: [], next: ['bank-refused-refund', 'marketplace-scams', 'scammed-now'], src: [['Interac: Fraud prevention', 'https://www.interac.ca/']],
       },
       {
-        id: 'bank-refused-refund', t: 'The bank will not give my stolen money back', d: 'You can take it further for free.', find: 'bank denied fraud claim unauthorized transaction liability $50 debit card obsi complaint canada refund stolen',
+        id: 'bank-refused-refund', t: 'The bank refused my refund for stolen money', d: 'You can take it further for free.', find: 'bank denied fraud claim unauthorized transaction liability $50 debit card obsi complaint canada refund stolen',
         short: 'If you did not make the payment and kept your PIN safe, you should usually get it back. If the bank says no, use its complaint office. After 56 days, or after its final letter, go to OBSI. It is free.',
-        fig: x.flow([['Bank', 'In writing'], ['Complaint office', 'Ask for the final letter'], ['56 days', 'Or the letter, if earlier'], ['OBSI', 'Within 180 days of the letter']], 'The way up'),
+        fig: x.flow([['Bank', 'Ask for your refund in writing'], ['Complaint office', 'Ask for the final letter'], ['56 days', 'Or the letter, if earlier'], ['OBSI', 'Within 180 days of the letter']], 'The way up'),
         body: [
           ['Credit cards', 'You normally pay $50 at most if someone else used your card without permission.'],
           ['You sent it yourself, but were tricked?', 'It is much harder, because the bank says that you agreed. Still complain, especially if the payments were strange for you and the bank did not stop them.'],

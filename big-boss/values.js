@@ -113,10 +113,17 @@
     code('in', 'Tax', 'gst-list', 'GST rates to choose from', 'https://www.cbic.gov.in/', [4, 10], 'The GST calculator offers 5%, 18%, 40% and 3% for gold.');
     code('uk', 'Family and work', 'formulas', 'Redundancy weeks', G + 'redundancy-your-rights/statutory-redundancy-pay', [4], 'Half a week, one week or one and a half weeks of pay for each year, by age.');
     code('us', 'States', 'state-rules', 'Special rules in some states', 'https://taxfoundation.org/data/all/state/state-income-tax-rates/', [1], 'Alabama, Arkansas, Connecticut, Missouri, Ohio, Oregon, Rhode Island, South Carolina, Utah and Wisconsin change deductions or credits with income.');
+    code('us', 'States', 'state-notes', 'Facts on the state paycheck pages', 'https://taxfoundation.org/data/all/state/sales-tax-rates/', [1, 7], 'Tax agreements between states, the sales tax in South Dakota (4.2%, then 4.5% from 1 July 2027), Florida (6%), Tennessee (7%) and Wyoming (4%), and which states have no income tax.');
     code('us', 'Pay and retirement', 'ages', 'Social Security ages and yearly withdrawals', 'https://www.ssa.gov/', [1], 'What each starting age pays, and the IRS life table for people over 72.');
     code('ca', 'Pay', 'formulas', 'Ontario, Quebec and British Columbia extras', T4127, [1], 'Ontario health premium, Quebec federal tax cut, British Columbia tax reduction, and CPP by starting age.');
     code('au', 'Home', 'formulas', 'Duty in the Northern Territory and small rules', 'https://treasury.nt.gov.au/', [7], 'The Northern Territory uses its own formula. The ACT and Tasmania have small extra rules.');
     code('au', 'Tax', 'reform', 'New tax on profit from 1 July 2027', ATO, [6, 7], 'The rule for profit on shares changes on 1 July 2027. That calculator needs new maths.');
+
+    // The "Good to know" notes under shared calculators, in content/local.js.
+    code('us', 'Investing', 'notes', 'Notes under shared calculators', 'https://www.irs.gov/', [1], 'Wash sale rule (30 days), tax-free profit on a home ($250,000 or $500,000) and SIPC cover ($500,000).');
+    code('uk', 'Investing', 'notes', 'Notes under shared calculators', G + 'capital-gains-tax', [4], 'The 30-day rule when you buy the same share again.');
+    code('ca', 'Investing', 'notes', 'Notes under shared calculators', 'https://www.canada.ca/en/financial-consumer-agency/services/loans.html', [1], 'Superficial loss rule (30 days) and the 35% limit on loan interest.');
+    code('au', 'Investing', 'notes', 'Notes under shared calculators', 'https://www.asx.com.au/', [7], 'First purchase of a company on the ASX: at least $500.');
 
     /* ---------- the Learn pages ---------- */
     for (const k of learn ? learn.checks : []) out.push({ c: k.c || 'in', s: k.name, id: 'learn-' + k.id, learn: k.id, n: k.name, page: k.page, due: k.months, how: 'hand', ask: k.ask, topics: k.topics, changed: k.changed, last: k.last, v: k.facts.filter((f) => !learn.facts[f].from).map((f) => { const x = learn.facts[f]; return { p: `facts.${f}.value`, n: x.name, k: ['inr', 'usd', 'gbp', 'cad', 'aud'].includes(x.kind) ? 'money' : x.kind, sign: x.kind === 'gbp' ? '£' : ['cad', 'aud'].includes(x.kind) ? '$' : x.kind !== 'usd' ? '₹' : k.c === 'us' ? '$' : 'US$', min: x.min, max: x.max }; }) });

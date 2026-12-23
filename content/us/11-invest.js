@@ -67,7 +67,7 @@ module.exports = (x) => {
         fig: x.bars([['Falls 20%', 25, 'needs +25% to recover'], ['Falls 30%', 43, 'needs +43%'], ['Falls 50%', 100, 'needs +100%']], 'The rise needed to get back to even'),
         body: [
           ['Do this instead', ['Keep your monthly amount going. You now buy at lower prices.', 'Do not look every day.', 'Check that the money for the next few years is not in shares.']],
-          ['When selling is right', 'You need the money soon, you own one risky company, or you cannot sleep. In that case, hold less in shares, and keep it that way when prices rise again.'],
+          ['When selling is right', 'You need the money soon, you own one risky company, or you cannot sleep. In that case, hold less in shares, and keep it that way when prices rise again. These [[principles|ten principles of investing]] help on a bad day.'],
         ],
         avoid: ['Waiting for “the right time” to go back in.', 'Borrowing to buy the fall.', 'Moving your whole 401(k) to cash.'],
         tools: ['recovery', 'sip'], next: ['start-investing', 'target-date-funds', 'cds-and-treasuries'],

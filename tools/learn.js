@@ -87,6 +87,16 @@ const ICON = {
 };
 
 // Every group with its topics. `EE` is a country's own scripts, loaded by tools/pages.js.
+const SOURCES = require('../content/sources.js');
+// Gives each topic the official websites listed for it in content/sources.js.
+function sourced(c, G) {
+  const all = Object.fromEntries(G.flatMap((g) => g.topics.map((t) => [t.id, t]))), own = new Set(Object.values(all).filter((t) => t.src).map((t) => t.id));
+  for (const [n, u, ids] of SOURCES[c] || []) for (const id of ids.split(' ')) {
+    if (!all[id] || own.has(id)) throw new Error(`content/sources.js: ${c} ${id} ${all[id] ? 'already names its source' : 'does not exist'}`);
+    (all[id].src ||= []).push([n, u]);
+  }
+  return G;
+}
 function groups(EE) {
   const { TOOLS, F, words } = EE, c = EE.CO.id, P = { in: EE.RATES, ...EE.WORLD };
   const run = (id, v) => { const t = TOOLS.find((x) => x.id === id), r = t.run({ ...Object.fromEntries(t.f.map((f) => [f.k, f.d])), ...v }); return { main: r.main[1], rows: Object.fromEntries(r.rows.map(([k, x]) => [k, x])) }; };
@@ -98,7 +108,7 @@ function groups(EE) {
   const topic = (t) => { if (/\{\{/.test(t.t + t.d + t.find)) throw new Error('No numbers from the list in the title of ' + t.id); const uses = new Set(); return { ...fill(t, uses), uses: [...uses] }; };
   const x = { ...pic, fact, now, words, inr: F.inr, num: F.num, run, P: P[c], line: pic.line(F.inr, (v) => words(v)) };
   const dir = path.join(DIR, 'content', c);
-  return fs.readdirSync(dir).filter((f) => f.endsWith('.js')).sort().map((f) => require(path.join(dir, f))(x)).map((g) => ({ ...g, topics: g.topics.map(topic) }));
+  return sourced(c, fs.readdirSync(dir).filter((f) => f.endsWith('.js')).sort().map((f) => require(path.join(dir, f))(x)).map((g) => ({ ...g, topics: g.topics.map(topic) })));
 }
 
 function pages(ALL) {

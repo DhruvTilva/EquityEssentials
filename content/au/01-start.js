@@ -9,6 +9,8 @@ module.exports = (x) => {
         fig: x.flow([['Safe', 'Rent, food, power'], ['Small cushion', 'The first ' + m(1000)], ['Costly debt', 'Cards first'], ['Super', 'One account, right pay'], ['Later', 'Home and investing']], 'In this order'),
         body: [
           ['Do this today', ['Look at last month in your bank app.', 'Stop one payment that you do not need.', 'Set up a small transfer for the day after payday.']],
+          ['Do this in the next month', ['Open myGov and link the ATO. You can then see all your super accounts in one place.', 'Check that your employer pays your super.', 'Ask your bank and your power company if you are on their best plan.', 'See if you can get [[/concession-cards|a concession card]].']],
+          ['How do I know it is working?', 'You are on the right way when your card balance is lower than three months ago, and a broken fridge no longer means a new loan.'],
           ['Too much to face alone?', 'A free financial counsellor can look at everything with you. Call the [[/free-debt-help|National Debt Helpline]] on 1800 007 007.'],
         ],
         avoid: ['Waiting until you earn more.', 'Investing while you pay 20% on a card.'],

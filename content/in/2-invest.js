@@ -9,7 +9,7 @@ module.exports = (x) => ({
       body: [
         ['An example', `A company has 1,00,000 shares and you own 100. You own 0.1% of it. If you bought at ${x.inr(200)} and the price goes to ${x.inr(260)}, your ${x.inr(20000)} is now worth ${x.inr(26000)}. If the price falls to ${x.inr(140)}, it is worth ${x.inr(14000)}.`],
         ['Why do prices move?', 'Every day, some people want to buy and others want to sell. If more people think the company will earn more, the price goes up. In the short term, news and mood matter. Over many years, profits matter most.'],
-        ['Can I lose everything?', 'With one share, yes. Companies do fail. You cannot lose more than you paid when you buy shares with your own money. That changes if you borrow or trade futures and options.'],
+        ['Can I lose everything?', 'With one share, yes. Companies do fail. You cannot lose more than you paid when you buy shares with your own money. That changes if you borrow or trade futures and options. To learn more, start with one of these [[books|easy books on investing]].'],
       ],
       avoid: ['Buying because of a tip in a WhatsApp or Telegram group.', 'Putting all your money in one company, even your employer.', 'Starting with intraday trading or futures and options.'],
       tools: ['average', 'dividend-yield', 'brokerage'], next: ['demat-account', 'spread-your-money', 'investment-scams'],
@@ -46,7 +46,7 @@ module.exports = (x) => ({
       body: [
         ['Ask three questions first', ['Do I need this money in the next three years? If yes, it should not have been in shares. Move it slowly to a safer place.', 'Has something gone wrong with this one company, or is everything down?', 'Would I buy this again today? If yes, there is no reason to sell.']],
         ['Why a SIP helps now', `If a unit falls from ${x.inr(50)} to ${x.inr(40)}, your ${x.inr(5000)} buys 125 units, not 100. When prices recover, you own more. Stopping the SIP in a fall means missing the cheap months.`],
-        ['One share is different from the market', 'The whole market has recovered from its past falls, though it sometimes took years. A single company may never recover. Do not keep buying a falling share only to bring down your average.'],
+        ['One share is different from the market', 'The whole market has recovered from its past falls, though it sometimes took years. A single company may never recover. Do not keep buying a falling share only to bring down your average. The [[principles|ten principles of investing]] help you stay calm.'],
       ],
       avoid: ['Selling everything on a bad day.', 'Checking the app ten times a day.', 'Borrowing money to “buy the dip”.'],
       tools: ['recovery', 'sip', 'average'], next: ['what-is-sip', 'spread-your-money', 'futures-and-options'],

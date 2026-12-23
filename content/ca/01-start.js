@@ -16,10 +16,12 @@ module.exports = (x) => {
       },
       {
         id: 'make-a-budget', t: 'How do I make a budget that works?', d: 'Three groups are enough.', find: 'budget planner 50 30 20 monthly spending track money couples',
-        short: 'Write down what comes in, what you must pay, and what is left. Many people aim for about half on needs, a third on wants, and the rest for debt and savings. Any plan that you keep is a good plan.',
+        short: 'Start with your take-home pay for one month. Take off rent, food, heat and transport first, then debt and savings. What is left is yours to spend. A common starting point is 50% needs, 30% wants and 20% savings and debt.',
         fig: x.split([['Needs', 50], ['Wants', 30], ['Savings and debt', 20]], 'A starting point, not a rule'),
         body: [
-          ['Make it easy', ['Use one account for bills and another for spending.', 'Divide yearly costs by 12, such as car insurance and winter tires.', 'Look at it for ten minutes each payday.']],
+          ['Paid every two weeks?', 'You get 26 pays a year, not 24. Plan each month with two pays. The two extra pays can clear a debt or fill your savings.'],
+          ['Costs that surprise people in Canada', ['Winter tires, boots and higher heating bills from November to March.', 'Car and home insurance, often paid once a year.', 'Tax at the till: the price on the shelf usually leaves out GST, HST or PST.', 'A tax bill in April if you have a second job or work for yourself.']],
+          ['Make it easy', ['Use one account for bills and another for spending.', 'Divide each yearly cost by 12 and move that much every month.', 'Look at the plan for ten minutes each payday.']],
           ['Rent takes more than half?', 'That is common in Toronto and Vancouver. Cut the other groups, and check [[/missing-benefits|what help you can get]].'],
         ],
         avoid: ['Forgetting costs that come once a year.', 'Making it so strict that you stop after a week.'],

@@ -42,7 +42,7 @@ module.exports = (x) => {
         fig: x.bars([['Falls 20%', 25, 'needs +25% to come back'], ['Falls 30%', 42.9, 'needs +43%'], ['Falls 50%', 100, 'needs +100%']], 'Why big losses are hard'),
         body: [
           ['Do this', ['Look at your goal and its date.', 'Keep your monthly payment going. You buy at lower prices.', 'Stop looking every day.']],
-          ['You cannot sleep?', 'Then you hold too much in shares. Change it when things are calm, and not today.'],
+          ['You cannot sleep?', 'Then you hold too much in shares. Change it when things are calm, and not today. Until then, read the [[principles|ten principles of investing]].'],
         ],
         avoid: ['Selling at the bottom and waiting for a sign.', 'Borrowing to “buy the dip”.'],
         tools: ['recovery', 'sip'], next: ['start-investing', 'choose-funds', 'gic-explained'],
