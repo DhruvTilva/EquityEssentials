@@ -27,6 +27,7 @@ pic.line = (inr, short) => (names, rows, text) => {
 
 const ICON = {
   start: ['invest', '<path d="M5 21V4M5 5h13l-3 4 3 4H5"/>'], invest: ['stocks', '<path d="M4 20h16M5 15l5-5 4 3 6-8"/>'],
+  save: ['save', '<path d="M5 10h14v10H5z"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/>'], salary: ['tax', '<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M12 9.5a2.5 2.5 0 1 0 .01 0M6.5 9.5v5M17.5 9.5v5"/>'],
   loans: ['daily', '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'], protect: ['home', '<path d="M12 3l8 3v6c0 5-3.5 7.500-8 9-4.500-1.500-8-4-8-9V6z"/><path d="M9 12l2.200 2.200L15.200 10"/>'],
   safe: ['options', '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'], look: ['value', '<path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/>'],
 };
@@ -35,7 +36,8 @@ const ICON = {
 function groups(EE) {
   const { TOOLS, F, words } = EE;
   const run = (id, v) => { const t = TOOLS.find((x) => x.id === id), r = t.run({ ...Object.fromEntries(t.f.map((f) => [f.k, f.d])), ...v }); return { main: r.main[1], rows: Object.fromEntries(r.rows.map(([k, x]) => [k, x])) }; };
-  const x = { ...pic, inr: F.inr, num: F.num, run, line: pic.line(F.inr, (v) => words(v)) };
+  const now = (id, k) => TOOLS.find((t) => t.id === id).f.find((f) => f.k === k).d; // today's rate, as the calculator has it
+  const x = { ...pic, now, words, inr: F.inr, num: F.num, run, line: pic.line(F.inr, (v) => words(v)) };
   const dir = path.join(DIR, 'content/in');
   return fs.readdirSync(dir).filter((f) => f.endsWith('.js')).sort().map((f) => require(path.join(dir, f))(x));
 }
@@ -66,10 +68,10 @@ function pages(EE) {
 
   /* One page for every topic */
   for (const t of all) {
-    const link = (s) => s.replace(/\[\[([\w-]+)\|([^\]]+)\]\]/g, (_, id, n) => { if (!tool(id)) throw new Error('No tool ' + id); return `<a href="../../../in/${id}/">${esc(n)}</a>`; });
+    const link = (s) => s.replace(/\[\[([\w/-]+)\|([^\]]+)\]\]/g, (_, id, n) => { if (id[0] === '/') return `<a href="../${topic(id.slice(1)).id}/">${esc(n)}</a>`; if (!tool(id)) throw new Error('No tool ' + id); return `<a href="../../../in/${id}/">${esc(n)}</a>`; });
     const part = ([h, b]) => `<h2>${esc(h)}</h2>${Array.isArray(b) ? `<ul>${b.map((s) => `<li>${link(s)}</li>`).join('')}</ul>` : `<p>${link(b)}</p>`}`;
     out.push({ dir: `${HOME}/${t.id}`, name: t.t, topic: true, title: `${t.t}${/[?!]$/.test(t.t) ? '' : ':'} Simple guide, India | Penny Basics`.replace(': Simple', ': simple'), info: t.d.length < 60 ? `${t.d} ${plain(t.short).match(/^.+?[.?!](?=\s|$)/)[0]}` : t.d, crumbs: [['Learn', 'learn/'], ['India', HOME + '/'], [t.t, `${HOME}/${t.id}/`]],
-      main: `<article class="band read"><p class="crumb"><a href="../#${t.g.id}">${arrow}${esc(t.g.name)}</a></p><h1>${esc(t.t)}</h1><p class="short">${esc(t.short)}</p>${t.fig}${t.body.map(part).join('')}<div class="avoid"><h2>Mistakes to avoid</h2><ul>${t.avoid.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>${t.src ? `<div class="src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg><p><b>Official website${t.src.length > 1 ? 's' : ''}</b>${t.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</p></div>` : ''}</article>
+      main: `<article class="band read"><p class="crumb"><a href="../#${t.g.id}">${arrow}${esc(t.g.name)}</a></p><h1>${esc(t.t)}</h1><p class="short">${esc(t.short)}</p>${t.fig}${t.body.map(part).join('')}<div class="avoid"><h2>Mistakes to avoid</h2><ul>${t.avoid.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>${t.more ? `<p class="soft" style="margin-top:24px">${esc(t.more)}</p>` : ''}${t.src ? `<div class="src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg><p><b>Official website${t.src.length > 1 ? 's' : ''}</b>${t.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</p></div>` : ''}</article>
       <section class="band after">${t.tools.length ? `<h2>Work it out with your numbers</h2><ul class="cards three-up">${t.tools.map((id) => { const o = tool(id); if (!o) throw new Error(`No tool ${id} in ${t.id}`); return `<li><a href="../../../in/${id}/">${V.icon(o.icon, o.cat)}<b>${esc(o.name)}</b><span>${esc(o.d)}</span></a></li>`; }).join('')}</ul>` : ''}<h2>Read next</h2><ul class="qs three-up">${t.next.map(topic).map((o) => item(`../${o.id}/`, o.t, o.d)).join('')}</ul></section>` });
   }
   return out;

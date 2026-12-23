@@ -79,6 +79,30 @@ module.exports = (x) => {
         avoid: ['Borrowing from a second app to repay the first.', 'Installing a loan app from a link in a message.', 'Sending a photo of your Aadhaar or PAN to a number you do not know.'],
         tools: ['flat-rate', 'emi', 'emergency'], next: ['lost-money-to-fraud', 'credit-score', 'emergency-fund'], src: [['RBI, Digital Lending Directions', 'https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12848'], ['Cyber crime portal', 'https://cybercrime.gov.in/']],
       },
+      {
+        id: 'loan-rejected', t: 'Why was my loan rejected?', d: 'The usual reasons, and what to do before you apply again.', find: 'personal loan home loan rejected reason low cibil income eligibility apply again',
+        short: 'Banks usually say no for one of five reasons: a low credit score, too many EMIs, an income that is too low or unsteady, wrong papers, or many recent applications. Find yours before you apply again.',
+        fig: x.bars([['EMIs under 30%', 30, 'Comfortable'], ['EMIs of 40%', 40, 'Many banks’ limit is near here'], ['EMIs of 60%', 60, 'Likely to be refused']], 'How a bank may see your EMIs, as a part of your monthly income'),
+        body: [
+          ['What to do now', ['Ask the bank for the reason.', 'Get your free credit report and look for mistakes or old unpaid bills.', 'Add up your EMIs. Close a small loan if you can.', 'Wait a few months before you apply again. Many applications in a short time lower your score.']],
+          ['Ways to improve your chances', ['Ask for a smaller amount or a longer time.', 'Apply together with a family member who earns.', 'Try the bank where your salary comes in. It already knows you.', 'Pay every bill on time for six months.']],
+          ['No credit history at all?', 'A person who has never borrowed can be refused too, because the bank knows nothing about them. A credit card against a small fixed deposit, paid in full every month, is an easy way to start.'],
+        ],
+        avoid: ['Applying to five banks on the same day.', 'Paying an agent who promises approval.', 'Going to an unknown loan app because the bank said no.'],
+        tools: ['loan-limit', 'emi', 'prepay'], next: ['credit-score', 'loan-apps', 'what-is-emi'],
+      },
+      {
+        id: 'loan-guarantor', t: 'Should you be a guarantor for a loan?', d: 'What you promise when you sign for a friend or relative.', find: 'guarantor loan friend relative co-applicant liability default cibil co-borrower',
+        short: 'Say yes only if you could pay the whole loan yourself. If the borrower stops paying, the bank can ask you for the money, and your credit score can fall too.',
+        fig: x.vs('What people think', ['“It is only a signature”', '“The bank asks them first”', '“I can leave any time”'], 'What you really agree to', ['You may have to repay everything', 'The bank can come to you directly', 'You need the bank’s consent to leave']),
+        body: [
+          ['Before you sign', ['Read how much you guarantee: the full loan, or only a part.', 'Ask to see the borrower’s income and other loans. It is not rude, it is your money.', 'Remember that the bank may count this loan when you ask for your own.', 'Keep a copy of every paper.']],
+          ['Already signed?', 'Ask the borrower to show you the loan statement every few months. If payments stop, talk to the bank early. A new plan is easier to agree on before the loan becomes a bad loan.'],
+          ['How to say no kindly', '“I have a rule not to sign for loans, even for family.” If you want to help, giving a small amount that you can afford to lose is often safer than signing for a big one.'],
+        ],
+        avoid: ['Signing blank papers.', 'Signing at a family function or in a hurry.', 'Giving your house papers as security for another person’s business.'],
+        tools: ['emi', 'loan-limit'], next: ['credit-score', 'loan-rejected', 'what-is-emi'],
+      },
     ],
   };
 };

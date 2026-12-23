@@ -1,5 +1,5 @@
 module.exports = (x) => ({
-  id: 'safe', name: 'Stay safe from scams', text: 'Know the tricks before someone tries them on you.',
+  id: 'safe', name: 'Scams and problems', text: 'Know the tricks, and how to put things right.',
   guides: ['scam-check'],
   topics: [
     {
@@ -15,12 +15,12 @@ module.exports = (x) => ({
       tools: ['cagr', 'lumpsum', 'brokerage'], next: ['lost-money-to-fraud', 'upi-safety', 'digital-arrest'], src: [['SEBI Check', 'https://www.sebi.gov.in/sebi_check.html'], ['Cyber crime portal', 'https://cybercrime.gov.in/']],
     },
     {
-      id: 'upi-safety', t: 'How to use UPI safely', d: 'One rule that stops most UPI fraud, and what to do if a payment fails.', find: 'upi pin qr code collect request failed payment refund wrong transfer gpay phonepe paytm',
+      id: 'upi-safety', t: 'How to use UPI safely', d: 'One rule that stops most UPI fraud, and the tricks to know.', find: 'upi pin qr code collect request refund wrong transfer gpay phonepe paytm',
       short: 'You enter your UPI PIN only to send money, never to receive it. If someone says “enter your PIN to get the money”, it is a trick.',
       fig: x.vs('To receive money', ['Share your UPI ID or QR code', 'No PIN', 'No scanning', 'Nothing to approve'], 'To send money', ['Scan or type the UPI ID', 'Check the name on the screen', 'Then enter your PIN']),
       body: [
         ['Common tricks', ['A “buyer” sends a request that says “receive”, but approving it pays them.', 'A QR code sent to you “for a refund”. Scanning is only for paying.', 'Someone asks you to install a screen-sharing app to “help” you.', 'A caller says they sent you money by mistake. Check your bank balance, not the message they show you.']],
-        ['Money gone, but the payment failed?', 'Wait first. A failed payment normally comes back by itself. If it does not, open the payment in your app and press “raise a complaint”, then contact your bank. Keep the reference number.'],
+        ['Money gone, but the payment failed?', 'Wait until the end of the next working day. It normally comes back by itself. If it does not, see [[/upi-payment-failed|what to do when a UPI payment fails]].'],
         ['Sent it to the wrong person?', 'Tell your bank and use the complaint option in the app at once. The bank can ask the other person, but it may not be able to take the money back without their agreement. That is why it is worth reading the name before you enter the PIN.'],
       ],
       avoid: ['Telling anyone your PIN or OTP, even someone “from the bank”.', 'Searching the web for a customer care number. Fake numbers are common. Use the one in the app or on your card.', 'Keeping all your money in the account that is linked to UPI.'],
@@ -50,6 +50,31 @@ module.exports = (x) => ({
       ],
       avoid: ['Waiting until tomorrow because you feel embarrassed.', 'Deleting the chat. It is your proof.', 'Paying anyone who promises to get the money back.'],
       tools: [], next: ['upi-safety', 'investment-scams', 'digital-arrest'], src: [['Cyber crime portal', 'https://cybercrime.gov.in/'], ['RBI, complaints', 'https://cms.rbi.org.in/']],
+    },
+    {
+      id: 'upi-payment-failed', t: 'UPI payment failed but money was cut?', d: 'How long to wait, and what to do if it does not come back.', find: 'upi failed debited not received refund pending gpay phonepe paytm bhim complaint',
+      short: 'Wait until the end of the next working day. Most failed payments come back by themselves. If it does not, raise a complaint in your UPI app and then with your bank.',
+      fig: x.flow([['Do not pay again', 'Check the status first'], ['Wait one day', 'It usually comes back'], ['Complain in the app', 'Open that payment'], ['Tell your bank', 'With the reference number']], 'What to do, in order'),
+      body: [
+        ['What the status means', ['<b>Failed:</b> the money should come back.', '<b>Pending:</b> nobody knows yet. Do not send it again until the status changes.', '<b>Successful:</b> it reached the other bank. Ask the person or shop to check their account.']],
+        ['Your rights', `RBI rules say that a failed transfer to a person must be reversed by the day after the payment. If the bank is late, it owes you ${x.inr(100)} for each day of delay. Payments to shops can take a few days longer.`],
+        ['Still no money?', 'Write to your bank and keep the complaint number. If there is no good answer within 30 days, complain free to the RBI Ombudsman.'],
+      ],
+      avoid: ['Paying twice because the first one is “pending”.', 'Searching the web for a customer care number.', 'Deleting the app before the complaint is closed.'],
+      tools: [], next: ['upi-safety', 'complain-about-bank', 'lost-money-to-fraud'], src: [['RBI, rules for failed payments', 'https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=11693'], ['NPCI', 'https://www.npci.org.in/']],
+    },
+    {
+      id: 'complain-about-bank', t: 'How to complain about your bank', d: 'The right order, so that your complaint is not closed.', find: 'rbi ombudsman bank complaint wrong charges nbfc loan card grievance cms',
+      short: 'Complain to the bank first, in writing. If it does not solve the problem within 30 days, you can go to the RBI Ombudsman. It is free, and you do not need a lawyer.',
+      fig: x.flow([['Write to the bank', 'Get a complaint number'], ['Wait', 'Up to 30 days'], ['RBI Ombudsman', 'cms.rbi.org.in'], ['Decision', 'The bank must follow it']], 'The order that works'),
+      body: [
+        ['What to write', ['What happened, in five or six short sentences.', 'Dates, amounts and the last four digits of the account or card.', 'What you want: money back, a charge removed or a mistake corrected.', 'Copies of messages and statements.']],
+        ['Going to the Ombudsman', 'Use cms.rbi.org.in. For help with it, call <b>14448</b>. Do it soon after the bank’s answer, or after the 30 days are over. The time to complain is limited, usually to 90 days. It covers banks, many loan companies, card companies and wallet apps.'],
+        ['Why complaints get closed', ['You did not write to the bank first.', 'The same case is already in a court.', 'The complaint is about a business decision, such as refusing a loan.', 'Important papers are missing.']],
+        ['Problems with something else?', '<b>Shares, brokers and funds:</b> SEBI’s SCORES website. <b>Insurance:</b> Bima Bharosa. <b>PF:</b> EPFiGMS.'],
+      ],
+      avoid: ['Complaining only on the phone, without a number.', 'Posting your account details on social media.', 'Sending your complaint to a “helpline” found in a web search.'],
+      tools: [], next: ['upi-payment-failed', 'lost-money-to-fraud', 'credit-score'], src: [['RBI, complaints', 'https://cms.rbi.org.in/'], ['SEBI SCORES', 'https://scores.sebi.gov.in/']],
     },
   ],
 });

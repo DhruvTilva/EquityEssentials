@@ -88,5 +88,41 @@ module.exports = (x) => ({
       avoid: ['Owning eight funds that all hold the same big companies.', 'Counting your own house as your only investment.', 'Adding more and more funds. Three or four are enough for most people.'],
       tools: ['recovery', 'percentage', 'position-size'], next: ['index-fund', 'where-to-keep-money', 'mutual-fund'],
     },
+    {
+      id: 'market-falls', t: 'What to do when the market falls', d: 'Why falling prices are normal, and how not to lose from fear.', find: 'market crash sensex nifty down sip loss red portfolio should i sell panic',
+      short: 'If you do not need the money for years, usually do nothing and keep your SIP running. Falls are normal. Most people lose because they sell in fear and buy back later at a higher price.',
+      fig: x.bars([10, 20, 30, 50].map((n) => { const v = (100 / (100 - n) - 1) * 100; return [`After a fall of ${n}%`, v, `${x.num(Math.round(v))}% rise needed`]; }), 'How much a price must rise to get back to where it was'),
+      body: [
+        ['Ask three questions first', ['Do I need this money in the next three years? If yes, it should not have been in shares. Move it slowly to a safer place.', 'Has something gone wrong with this one company, or is everything down?', 'Would I buy this again today? If yes, there is no reason to sell.']],
+        ['Why a SIP helps now', `If a unit falls from ${x.inr(50)} to ${x.inr(40)}, your ${x.inr(5000)} buys 125 units, not 100. When prices recover, you own more. Stopping the SIP in a fall means missing the cheap months.`],
+        ['One share is different from the market', 'The whole market has recovered from its past falls, though it sometimes took years. A single company may never recover. Do not keep buying a falling share only to bring down your average.'],
+      ],
+      avoid: ['Selling everything on a bad day.', 'Checking the app ten times a day.', 'Borrowing money to “buy the dip”.'],
+      tools: ['recovery', 'sip', 'average'], next: ['what-is-sip', 'spread-your-money', 'futures-and-options'],
+    },
+    {
+      id: 'how-ipo-works', t: 'How does an IPO work?', d: 'How to apply, why you may not get shares, and what to check.', find: 'ipo apply allotment upi asba gmp grey market premium listing gain sme refund',
+      short: 'In an IPO, a company sells its shares to the public for the first time. You apply through your broker or bank, and the money stays blocked in your account. If too many people apply, a draw decides who gets shares.',
+      fig: x.flow([['Apply', 'Money is only blocked'], ['Allotment', 'A draw if demand is high'], ['Shares or money', 'Unblocked if you get none'], ['Listing', 'Trading starts']], 'It takes about 3 working days after the offer closes'),
+      body: [
+        ['Before you apply', ['Read what the company does and whether it makes a profit.', 'See where the money goes. New shares bring money to the company. An “offer for sale” gives it to the old owners.', 'Compare the price with similar listed companies.', 'Ask yourself if you would keep it when the price falls on the first day.']],
+        ['Why did I not get any?', 'When small investors ask for more shares than there are, a computer draw picks who gets one lot. Applying for more lots usually does not help then. Applying from family members’ own accounts does, if each person has a PAN and a demat account.'],
+        ['What is GMP?', 'Grey market premium is a price from unofficial deals. Nobody checks it, and it can be faked to create excitement. Do not decide because of it.'],
+      ],
+      avoid: ['Applying to every IPO for a quick profit. Many fall below the offer price.', 'Borrowing to apply.', 'Buying small-company (SME) IPOs without knowing how hard they can be to sell.'],
+      tools: ['ratios', 'brokerage', 'position-size'], next: ['what-is-a-share', 'demat-account', 'investment-scams'], src: [['SEBI investor website', 'https://investor.sebi.gov.in/']],
+    },
+    {
+      id: 'futures-and-options', t: 'Should you trade futures and options?', d: 'What SEBI found when it checked who really makes money.', find: 'f&o trading option buying intraday loss course tips leverage expiry',
+      short: 'For most people, no. SEBI studied individual traders and found that about 9 out of 10 lost money. You can lose your whole amount in minutes, and sometimes much more.',
+      fig: x.bars([['Lost money', 88, '88 of 100 people'], ['Made money', 12, '12 of 100 people']], 'Individual traders in equity futures and options, year to March 2026 (SEBI)'),
+      body: [
+        ['Why so many lose', ['An option loses value every day, even if the price does not move.', 'You trade with much more than you have, so a small move hurts a lot.', 'Charges and tax are paid on every trade, win or lose.', 'You trade against large firms with fast computers.']],
+        ['Can I lose more than I put in?', 'If you <b>buy</b> an option, the most you lose is the premium you paid. If you <b>sell</b> options or trade futures, the loss can be far bigger than your deposit, and the broker will ask you for more money.'],
+        ['If you still want to learn', 'Try it on paper for a few months and write down every trade with its charges. Use only money you can lose completely. Never use your emergency fund or a loan.'],
+      ],
+      avoid: ['Paying for a course or “sure-shot” tips.', 'Trying to win back a loss on the same day.', 'Letting anyone trade from your account for a share of the profit.'],
+      tools: ['option-payoff', 'position-size', 'recovery'], next: ['investment-scams', 'what-is-sip', 'market-falls'], src: [['SEBI', 'https://www.sebi.gov.in/']],
+    },
   ],
 });
