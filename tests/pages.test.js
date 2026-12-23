@@ -17,7 +17,7 @@ test('every link and file on every page exists', () => {
 });
 test('titles, addresses and texts are each page’s own', () => {
   const own = pages.filter(([f]) => !['index.html', 'in/learn/index.html', 'us/learn/index.html', 'uk/learn/index.html', 'ca/learn/index.html', 'au/learn/index.html'].includes(f));
-  for (const find of [/<title>([^<]*)/, /rel="canonical" href="([^"]*)/]) { const all = own.map(([, h]) => h.match(find)[1]); assert.deepEqual(all.filter((x, i) => all.indexOf(x) !== i), []); }
+  for (const find of [/<title>([^<]*)/, /rel="canonical" href="([^"]*)/]) { const all = own.filter(([f]) => !String(find).includes('title') || !f.endsWith('/about/index.html')).map(([, h]) => h.match(find)[1]); assert.deepEqual(all.filter((x, i) => all.indexOf(x) !== i), []); }
   for (const [f, h] of own) {
     assert.ok(/<h1>[^<]+<\/h1>/.test(h), f); const d = h.match(/name="description" content="([^"]*)/)[1]; assert.ok(d.length > 25, f + d);
     assert.ok(!/undefined|NaN|\[object/.test(h.replace(/<script[\s\S]*?<\/script>/g, '')), f);

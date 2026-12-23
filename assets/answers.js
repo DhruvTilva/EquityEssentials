@@ -83,7 +83,8 @@
   const own = V.title;
   // Google shows about 60 characters, and the site's name on its own line, so a long title goes without the name.
   const fit = (s) => (s.length > 60 ? s.replace(' | Friendly Penny', '') : s);
-  V.title = (id) => fit(full(id));
+  // The About page is the same in every country.
+  V.title = (id) => (id === 'about' ? 'About Friendly Penny: free money tools and guides' : fit(full(id)));
   const full = (id) => {
     const mine = T[CO.id][id], all = EVERY[id], tool = E.TOOLS.find((t) => t.id === id); if (!mine && !all) return tool && /calculator|planner/i.test(tool.name) ? `${tool.name} ${V.PLACE} | Friendly Penny` : own(id);
     return `${mine || (all.includes(V.PLACE) ? all : `${all} ${V.PLACE}`)} | Friendly Penny`;
@@ -99,7 +100,7 @@
     'first-share': `Eight simple steps to buy your first share in ${CO.the}: open an account, choose a company, place the order and check it afterwards.`,
     principles: `Ten simple habits that protect beginners in ${CO.the} from the most expensive investing mistakes, each explained in a few plain words.`,
     glossary: `Money words in simple language for ${CO.the}. Search any word and read a one-line meaning, with a calculator where it helps.`,
-    about: `Who builds the free Friendly Penny calculators and guides for ${CO.the}, how the numbers are kept right, and how to report a mistake.`,
+    about: `Friendly Penny has free money calculators and simple guides for five countries. See who it is for, where the numbers come from and how to reach us.`,
     actions: 'Upcoming dividends, bonus shares and stock splits of Indian companies, with the ex-date and what each one means. Updated twice a day from BSE.',
     results: 'Which Indian companies announce their quarterly results next, with the date and the days left. Search any company. Updated from BSE.',
     insider: 'See when promoters, officers and employees of India’s 100 biggest companies bought or sold their own shares in the last 60 days.',
