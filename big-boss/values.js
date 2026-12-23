@@ -119,7 +119,7 @@
     code('au', 'Tax', 'reform', 'New tax on profit from 1 July 2027', ATO, [6, 7], 'The rule for profit on shares changes on 1 July 2027. That calculator needs new maths.');
 
     /* ---------- the Learn pages ---------- */
-    for (const k of learn ? learn.checks : []) out.push({ c: k.c || 'in', s: k.name, id: 'learn-' + k.id, learn: k.id, n: k.name, page: k.page, due: k.months, how: 'hand', ask: k.ask, topics: k.topics, changed: k.changed, last: k.last, v: k.facts.filter((f) => !learn.facts[f].from).map((f) => { const x = learn.facts[f]; return { p: `facts.${f}.value`, n: x.name, k: ['inr', 'usd', 'gbp', 'cad'].includes(x.kind) ? 'money' : x.kind, sign: x.kind === 'gbp' ? '£' : x.kind === 'cad' ? '$' : x.kind !== 'usd' ? '₹' : k.c === 'us' ? '$' : 'US$', min: x.min, max: x.max }; }) });
+    for (const k of learn ? learn.checks : []) out.push({ c: k.c || 'in', s: k.name, id: 'learn-' + k.id, learn: k.id, n: k.name, page: k.page, due: k.months, how: 'hand', ask: k.ask, topics: k.topics, changed: k.changed, last: k.last, v: k.facts.filter((f) => !learn.facts[f].from).map((f) => { const x = learn.facts[f]; return { p: `facts.${f}.value`, n: x.name, k: ['inr', 'usd', 'gbp', 'cad', 'aud'].includes(x.kind) ? 'money' : x.kind, sign: x.kind === 'gbp' ? '£' : ['cad', 'aud'].includes(x.kind) ? '$' : x.kind !== 'usd' ? '₹' : k.c === 'us' ? '$' : 'US$', min: x.min, max: x.max }; }) });
     return out;
   }
 

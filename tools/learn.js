@@ -1,4 +1,4 @@
-/* The Learn section: learn/ (pick a country), learn/india/, learn/us/, learn/uk/ and learn/ca/ (search and all topics) and one page for every topic.
+/* The Learn section: learn/ (pick a country), learn/india/, learn/us/, learn/uk/, learn/ca/ and learn/au/ (search and all topics) and one page for every topic.
 
      node tools/learn.js     writes assets/learn-in.js, learn-us.js, learn-uk.js and learn-ca.js, the short lists that each country's tools and search use
 
@@ -13,6 +13,7 @@ const LAND = {
   us: { at: 'learn/us', name: 'US', where: 'the US', lead: 'Money in the United States, explained in plain words.', hint: 'Search: credit score, tax refund, 401(k)…', info: 'Plain answers to common money questions in the US: credit scores, taxes, debt, student loans, homes, health costs and scams.', look: ['rates'], lookText: 'This year’s limits, and money words in plain language.', jump: 'Tax rates and dictionary' },
   uk: { at: 'learn/uk', name: 'UK', where: 'the UK', lead: 'Money in the UK, explained in plain words.', hint: 'Search: tax code, ISA, Universal Credit…', info: 'Plain answers to common money questions in the UK: bills, benefits, debt, tax, renting, mortgages, pensions and scams.', look: ['rates'], lookText: 'This year’s rates, and money words in plain language.', jump: 'Tax rates and dictionary' },
   ca: { at: 'learn/ca', name: 'Canada', where: 'Canada', lead: 'Money in Canada, explained in plain words.', hint: 'Search: TFSA, EI, tax refund…', info: 'Plain answers to common money questions in Canada: benefits, tax, debt, EI, renting, mortgages, pensions and scams.', look: ['rates'], lookText: 'This year’s rates, and money words in plain language.', jump: 'Tax rates and dictionary' },
+  au: { at: 'learn/au', name: 'Australia', where: 'Australia', lead: 'Money in Australia, explained in plain words.', hint: 'Search: super, tax return, Centrelink…', info: 'Plain answers to common money questions in Australia: super, tax, Centrelink, debt, renting, home loans, bills and scams.', look: ['rates'], lookText: 'This year’s rates, and money words in plain language.', jump: 'Tax rates and dictionary' },
 };
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 const plain = (s) => s.replace(/<[^>]+>/g, '');
@@ -64,7 +65,7 @@ function groups(EE) {
   const now = (id, k) => TOOLS.find((t) => t.id === id).f.find((f) => f.k === k).d; // today's rate, as the calculator has it
   // A number that a calculator also uses is kept only there. `from` is its path in big-boss/values.js.
   const fact = (id) => { const f = FACTS[id]; if (!f) throw new Error('No number ' + id); return f.from ? f.from.split('.').reduce((o, k) => o[k], P) : f.value; };
-  const shown = (id) => { const v = fact(id), k = FACTS[id].kind; return k === 'pct' ? v + '%' : k === 'usd' ? (c === 'us' ? '$' : 'US$') + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'cad' ? '$' + v.toLocaleString('en-CA', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'gbp' ? '£' + v.toLocaleString('en-GB', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'num' ? String(v) : v >= 1e5 ? words(v) : F.inr(v); };
+  const shown = (id) => { const v = fact(id), k = FACTS[id].kind; return k === 'pct' ? v + '%' : k === 'usd' ? (c === 'us' ? '$' : 'US$') + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'cad' ? '$' + v.toLocaleString('en-CA', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'gbp' ? '£' + v.toLocaleString('en-GB', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'aud' ? '$' + v.toLocaleString('en-AU', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'num' ? String(v) : v >= 1e5 ? words(v) : F.inr(v); };
   const fill = (o, uses) => (typeof o === 'string' ? o.replace(/\{\{([a-z-]+)\}\}/g, (_, id) => { uses.add(id); return shown(id); }) : Array.isArray(o) ? o.map((v) => fill(v, uses)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fill(v, uses)])) : o);
   const topic = (t) => { if (/\{\{/.test(t.t + t.d + t.find)) throw new Error('No numbers from the list in the title of ' + t.id); const uses = new Set(); return { ...fill(t, uses), uses: [...uses] }; };
   const x = { ...pic, fact, now, words, inr: F.inr, num: F.num, run, P: P[c], line: pic.line(F.inr, (v) => words(v)) };
@@ -76,11 +77,11 @@ function pages(ALL) {
   const out = [];
   for (const c of Object.keys(LAND)) { out.push(...land(ALL[c], c)); }
 
-  /* Pick a country. A few things that people there look for, not a count, which made the section look small. */
+  /* Pick a country. The number of topics is in the corner. The line below the name says what people find there. */
   const FINDS = { in: 'SIP, PF, income tax, loans, insurance and more', us: 'Credit score, 401(k), taxes, debt, health costs and more', uk: 'Benefits, tax codes, ISAs, renting, pensions and more', ca: 'TFSA, EI, tax refunds, mortgages, benefits and more', au: 'Super, tax returns, Centrelink, first home, bills and more' };
-  const list = Object.keys(ALL).map((c) => [c, ALL[c].CO.name, LAND[c] ? `../${LAND[c].at}/` : `../${c}/learn/`, FINDS[c]]);
+  const list = Object.keys(ALL).map((c) => [c, ALL[c].CO.name, LAND[c] ? `../${LAND[c].at}/` : `../${c}/learn/`, FINDS[c], LAND[c] ? groups(ALL[c]).reduce((n, g) => n + g.topics.length, 0) : 0]);
   out.unshift({ dir: 'learn', name: 'Learn', title: 'Learn about money in plain words | Friendly Penny', info: 'Simple guides to saving, investing, loans and staying safe from scams. Pick your country to begin.', crumbs: [['Learn', 'learn/']],
-    main: `<section class="band home"><h1>Learn about money</h1><p>Money rules are different in every country. Pick yours to begin.</p><ul class="lands">${list.map(([c, n, u, d]) => `<li><a href="${u}"><img src="../assets/flags/${c}.svg" width="160" height="120" alt=""><b>${esc(n)}</b><span>${esc(d)}</span></a></li>`).join('')}</ul></section>` });
+    main: `<section class="band home"><h1>Learn about money</h1><p>Money rules are different in every country. Pick yours to begin.</p><ul class="lands">${list.map(([c, n, u, d, k]) => `<li><a href="${u}">${k ? `<i>${k}<em> topics</em></i>` : ''}<img src="../assets/flags/${c}.svg" width="160" height="120" alt=""><b>${esc(n)}</b><span>${esc(d)}</span></a></li>`).join('')}</ul></section>` });
 
   return out;
 }

@@ -33,7 +33,10 @@
     ['au', 'Super limits for next year', ['02-25'], ['au-super'], true],
     ['au', 'Federal Budget', ['05-11'], ['au-income', 'au-gains', 'au-reform'], true],
     ['au', 'Study loans grow with prices', ['06-01'], ['au-help']],
-    ['au', 'New financial year starts', ['07-01'], ['au-income', 'au-gains', 'au-super', 'au-help', 'au-leave', 'au-duty', 'au-buffer', 'au-formulas', 'au-reform']],
+    ['au', 'New pension, JobSeeker and rent help amounts', ['03-20', '09-20'], ['learn-au-pension', 'learn-au-jobseeker', 'learn-au-cards', 'learn-au-care', 'learn-au-bankrupt']],
+    ['au', 'New medicine, student and carer amounts', ['01-01'], ['learn-au-medicine', 'learn-au-students', 'learn-au-carer', 'learn-au-dental']],
+    ['au', 'Last day to do your own tax return', ['10-31'], ['learn-au-tax']],
+    ['au', 'New financial year starts', ['07-01'], ['au-income', 'au-gains', 'au-super', 'au-help', 'au-leave', 'au-duty', 'au-buffer', 'au-formulas', 'au-reform', 'learn-au-wage', 'learn-au-family', 'learn-au-leave', 'learn-au-tax', 'learn-au-surcharge', 'learn-au-home', 'learn-au-super', 'learn-au-violence', 'learn-au-fairwork', 'learn-au-energy']],
   ].map(([c, n, when, g, near = false]) => ({ c, n, when, g, near }));
   // The next day that an event comes. A date that is only expected is kept for a week, because it can be late.
   function nextDay(e, now = new Date()) {
