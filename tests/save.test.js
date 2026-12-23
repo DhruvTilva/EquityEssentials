@@ -8,7 +8,7 @@ const after = (out) => site((f) => out[f] || read(f)), at = (d) => ({ now: new D
 test('saves a value, its date label, the check and the history', () => {
   const out = save({ set: { 'in.ppf.rate': 7.3 } }, at('2027-01-05')), { P: Q, checked } = after(out);
   assert.equal(Q.in.ppf.rate, 7.3); assert.equal(Q.in.ppf.quarter, 'January to March 2027'); assert.equal(checked['in-ppf'], '2027-01-05'); assert.equal(Q.in.ppf.max, P.in.ppf.max);
-  assert.deepEqual(JSON.parse(out[PAST])[0], { d: '2027-01-05', c: 'in', n: 'PPF: PPF interest rate', was: P.in.ppf.rate + '%', now: '7.3%', how: 'you' });
+  assert.deepEqual(JSON.parse(out[PAST])[0], { d: '2027-01-05', c: 'in', n: 'PPF: PPF interest rate', was: P.in.ppf.rate + '%', now: '7.3%', how: 'you', p: 'in.ppf.rate', old: P.in.ppf.rate });
   assert.equal(differ(S, after(out)).length, 1);
 });
 test('one number of a list changes, and the rest stay', () => {
