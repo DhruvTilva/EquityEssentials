@@ -1,5 +1,5 @@
 module.exports = (x) => ({
-  id: 'demat', name: 'Demat account jobs', text: 'Move, gift, close or fix, step by step.',
+  id: 'demat', name: 'Demat account help', text: 'Move, gift, close or fix, step by step.',
   topics: [
     {
       id: 'transfer-shares', t: 'How to transfer shares to another demat account', d: 'Move your shares to a new broker without selling them.', find: 'move shares broker change zerodha groww upstox angel cdsl easiest nsdl speed-e dis slip cmr off market',

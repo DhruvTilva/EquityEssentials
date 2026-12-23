@@ -1,0 +1,181 @@
+module.exports = (x) => {
+  const L = 100000, home = x.run('emi', { p: 48 * L, r: 8.5, n: 20 }), car = (n) => x.run('emi', { p: 8 * L, r: 9.5, n });
+  const interest = (n) => car(n).rows['Total interest'];
+  return {
+    id: 'home', name: 'Home, rent and car', text: 'Big decisions, and the papers to check before you pay.',
+    topics: [
+      {
+        id: 'rent-or-buy', t: 'Should you rent or buy a home?', d: 'A quick test that compares rent with the real cost of owning.', find: 'rent vs buy house flat ghar kiraya own home or rent emi investment',
+        short: 'Compare one year’s rent with the price of the same home. If the rent is much less than 3% of the price, renting is usually cheaper for now. Buy if you will stay for many years and the EMI feels easy.',
+        fig: x.bars([['EMI', home.main, x.inr(home.main)], ['Rent', 18000, x.inr(18000)]], `One month in the same ${x.inr(60 * L)} home (example: ${x.inr(12 * L)} paid first, 20-year loan at 8.5%)`),
+        body: [
+          ['Do the quick test', `Multiply the monthly rent by 12 and divide by the price. In our example, ${x.inr(18000)} × 12 is ${x.inr(216000)}, which is 3.6% of ${x.inr(60 * L)}. The loan costs 8.5%. So the owner pays far more each month at first, and hopes that the price and the rent will rise.`],
+          ['Buying makes sense when', ['You expect to live there for at least 7 to 10 years.', 'All your EMIs together stay under about a third of your take-home pay.', 'You still have an [[/emergency-fund|emergency fund]] after paying the first amount.', 'You want the safety of your own home, even if it costs a bit more.']],
+          ['Renting makes sense when', ['Your job may move you to another city.', 'You are still learning which area suits you.', 'You will really save the difference. If you spend it, you lose the benefit.']],
+          ['Costs that people forget', 'Owners also pay stamp duty, repairs, society charges, property tax and furniture. Renters pay a deposit and moving costs, and the rent goes up.'],
+        ],
+        avoid: ['Thinking that rent is wasted money. Loan interest does not come back either.', 'Using all your savings for the first payment.', 'Buying only because someone says prices always go up.'],
+        tools: ['emi', 'loan-limit', 'sip'], next: ['home-down-payment', 'cost-of-buying-home', 'rent-agreement'],
+      },
+      {
+        id: 'home-down-payment', t: 'How much money do you need before buying a home?', d: 'The down payment, and the extra costs a loan does not cover.', find: 'down payment margin money home loan ltv 90% 80% 75% 20% own contribution',
+        short: 'Plan for about 25% to 30% of the price from your own pocket. A bank lends only a part, and stamp duty and most other charges are normally not included in the loan.',
+        fig: x.bars([['Loan', 48, `${x.inr(48 * L)}`], ['Your payment', 12, `${x.inr(12 * L)}`], ['Other costs', 5, `${x.inr(5 * L)}`]], `A ${x.inr(60 * L)} home (example): you need about ${x.inr(17 * L)} of your own`),
+        body: [
+          ['The most a bank can lend', [`Loans up to ${x.inr(30 * L)}: up to 90% of the home’s value.`, `Above ${x.inr(30 * L)} and up to ${x.inr(75 * L)}: up to 80%.`, `Above ${x.inr(75 * L)}: up to 75%.`, 'The bank uses its own value for the home, which can be lower than the price you agreed.']],
+          ['How to build the money', 'If you will buy in one to four years, keep it in safe places such as an FD or RD. Shares can fall just when you need to pay.'],
+          ['Can I use my PF?', 'Yes, PF allows money to be taken out for a home, with some rules. Check [[/withdraw-pf|how to take money out of PF]] first, because it also reduces your retirement money.'],
+        ],
+        avoid: ['Taking a personal loan for the down payment. The second EMI can break your budget.', 'Paying part of the price in cash. It is risky, and there can be a tax penalty.', 'Paying a booking amount before you know how much the bank will lend.'],
+        tools: ['loan-limit', 'goal', 'rd'], next: ['cost-of-buying-home', 'home-loan-subsidy', 'loan-rejected'],
+      },
+      {
+        id: 'cost-of-buying-home', t: 'What does buying a home really cost?', d: 'Stamp duty, registration, GST and the other extra charges.', find: 'stamp duty registration charges gst flat parking brokerage hidden cost property tds 26qb 141',
+        short: 'Add about 7% to 12% to the price. The biggest extras are stamp duty and registration, and GST if the home is not finished. The rates depend on your state.',
+        fig: x.bars([['Stamp duty and registration', 7, x.inr(420000)], ['GST, if unfinished', 5, x.inr(300000)], ['Lawyer, loan fees, moving', 1.5, x.inr(90000)]], `Example extras on a ${x.inr(60 * L)} flat: 7%, 5% and 1.5%`),
+        body: [
+          ['The main charges', ['<b>Stamp duty and registration:</b> often about 5% to 8% together. Your state sets the rate, and some states charge less when a woman is the owner.', `<b>GST:</b> usually 5% on a flat that is still being built, or 1% if it counts as affordable housing. There is no GST on a finished flat that already has its completion certificate.`, '<b>Broker:</b> often 1% to 2%, if you use one.', '<b>Builder’s extras:</b> parking, club, maintenance deposit and more. Ask for every item in writing.']],
+          [`Is the price ${x.inr(50 * L)} or more?`, 'Then you, the buyer, must cut 1% tax from the payment and send it to the government with Form 141. This is part of the price, not an extra. Give the seller the certificate. If the seller lives abroad, the rules are different and the tax is higher, so ask a tax adviser.'],
+          ['Where to check your state’s rate', 'Look at your state’s registration department website, often called IGR. Rates change with state budgets, so check again just before you register.'],
+        ],
+        avoid: ['Comparing two homes only by the price in the advertisement.', 'Showing a lower price in the papers to save stamp duty. It is illegal and makes trouble when you sell.', 'Forgetting furniture and repairs in the first year.'],
+        tools: ['percentage', 'gst', 'loan-limit'], next: ['home-down-payment', 'property-papers', 'after-buying-home'], src: [['Income Tax Department', 'https://www.incometax.gov.in/']],
+      },
+      {
+        id: 'property-papers', t: 'Which papers should you check before buying a home?', d: 'A simple list to take to a property lawyer.', find: 'title deed encumbrance certificate occupancy certificate khata rera sale deed legal check documents flat plot',
+        short: 'Check who owns it, whether there is a loan or court case on it, and whether it was built with permission. Pay a property lawyer to read the papers before you give any large amount.',
+        fig: x.flow([['Owner', 'Sale deed and older deeds'], ['Loans or claims', 'Encumbrance certificate'], ['Permission', 'Plan, RERA, occupancy'], ['Dues', 'Tax, society, electricity']], 'The four things to prove'),
+        body: [
+          ['What each paper tells you', ['<b>Sale deed and older deeds:</b> how the home passed from one owner to the next.', '<b>Encumbrance certificate:</b> registered sales and loans on the property. Ask for many years, often 13 to 30.', '<b>Approved plan:</b> the building matches what the local body allowed.', '<b>RERA number:</b> a new project is registered. Look it up on your state’s RERA website.', '<b>Occupancy certificate:</b> the finished building is allowed to be lived in.', '<b>Latest receipts:</b> property tax, society and electricity are paid.']],
+          ['If the seller has a home loan', 'Ask for a letter from the bank with the amount left. The money should go to the bank first, and the bank then gives back the original papers.'],
+          ['Is a bank’s approval enough?', 'No. The bank checks to protect its own money. It helps, but your own lawyer works for you.'],
+        ],
+        avoid: ['Accepting only photocopies.', 'Buying on a power of attorney alone. You need a registered sale deed.', 'Believing that “everyone here lives without an occupancy certificate” is safe.'],
+        tools: ['loan-limit'], next: ['ready-or-under-construction', 'cost-of-buying-home', 'after-buying-home'], more: 'Paper names and rules differ between states. A local property lawyer knows what applies to you.',
+      },
+      {
+        id: 'ready-or-under-construction', t: 'Ready flat or one still being built?', d: 'Price, tax, delay and risk compared.', find: 'under construction vs ready to move flat builder new project pre launch offer resale',
+        short: 'A ready flat costs more, but you see what you get and can move in now. A flat still being built is often cheaper, but it can be late, and you may pay rent and EMI together.',
+        fig: x.vs('Ready to live in', ['You see the real home', 'No GST with a completion certificate', 'No rent plus EMI', 'Usually a higher price'], 'Still being built', ['Often a lower price', 'GST of 1% or 5%', 'Can be late or change', 'Payment in stages']),
+        body: [
+          ['If you choose one being built', ['Check the project on your state’s RERA website, with its finish date and complaints.', 'Visit an older project by the same builder and talk to the people there.', 'The builder cannot take more than 10% before signing a registered agreement.', 'Pay in stages as the building grows, not mostly at the start.']],
+          ['Compare the right size', 'Ask for the “carpet area”. This is the floor that you can really use. “Super built-up” also counts stairs and lobbies, so it sounds bigger.'],
+          ['Which one for you?', 'If your budget is tight or you already pay rent, a ready or resale flat is safer. If you have time and spare money, a well-known builder’s project can work.'],
+        ],
+        avoid: ['Paying for a “pre-launch” project that has no RERA number.', 'Trusting a brochure. Only the signed agreement counts.', 'Plans where the builder pays your EMI. If the builder stops, the bank asks you.'],
+        tools: ['emi', 'gst'], next: ['builder-delay', 'property-papers', 'cost-of-buying-home'],
+      },
+      {
+        id: 'builder-delay', t: 'Builder is late with your flat? What you can do', d: 'Your choices under RERA: interest, refund and complaint.', find: 'rera complaint delay possession refund interest builder not giving flat stuck project',
+        short: 'If the date in your agreement has passed, you can choose. Take your money back with interest, or keep the flat and ask for interest for each month of delay. Complain on your state’s RERA website.',
+        fig: x.flow([['Read the agreement', 'Find the promised date'], ['Write to the builder', 'Ask for a date and interest'], ['File on RERA', 'Online, in your state'], ['Follow the hearing', 'Many are online']], 'Your steps'),
+        body: [
+          ['Papers to keep ready', ['The agreement for sale.', 'All payment receipts and the loan statement.', 'Emails or letters from the builder about the date.', 'The project’s RERA number and its page.']],
+          ['Refund or wait?', 'If the building is nearly finished, interest for the delay is often the better choice. If work has stopped, think about a refund. Talk to other buyers, because a group is stronger and can share a lawyer.'],
+          ['What about my EMI?', 'Keep paying it. The bank’s loan is separate from the builder’s delay, and missed EMIs hurt your [[/credit-score|credit score]].'],
+          ['Problems after you move in', 'If you find a building fault within five years, write to the builder. RERA says it must be repaired without charge within 30 days.'],
+        ],
+        avoid: ['Signing a new paper that gives up your right to interest.', 'Waiting for years. Time limits can apply to complaints.', 'Stopping the EMI in anger.'],
+        tools: ['simple-interest', 'emi'], next: ['ready-or-under-construction', 'property-papers', 'complain-about-bank'], more: 'This is general information. For a large amount, ask a lawyer who handles RERA cases in your state.',
+      },
+      {
+        id: 'after-buying-home', t: 'Bought a home? Do these jobs next', d: 'Put your name in the records, bills and insurance.', find: 'mutation khata name change property tax electricity bill society share certificate after registration dakhil kharij',
+        short: 'Registering the sale deed is not the last step. In many places you must also ask the local office to put your name in its records. This is called mutation, or khata change.',
+        fig: x.flow([['Mutation', 'Your name in the local record'], ['Bills', 'Electricity, water, gas'], ['Society', 'Membership and share'], ['Insurance', 'For the building']], 'Do these in the first three months'),
+        body: [
+          ['How to get the mutation', ['Look at your city body’s or state land website. Some places now do it by themselves after registration.', 'Give the registered sale deed, the last tax receipt and your ID.', 'Pay the fee and keep the application number.', 'Check the new record for spelling mistakes.']],
+          ['Why it matters', 'Without it, the tax bill stays in the old owner’s name. Selling the home or getting a loan on it later can become difficult.'],
+          ['Keep these papers for ever', 'Keep the original sale deed, older deeds, payment proofs and the possession letter. If the bank holds the originals, keep its written list. Save bills for big improvements too, because they can reduce [[/tax-on-selling-house|tax when you sell]].'],
+        ],
+        avoid: ['Thinking that mutation proves ownership. The registered deed does that.', 'Leaving the property tax unpaid because the bill did not come.', 'Keeping the only copy of the papers at home.'],
+        tools: [], next: ['joint-home-loan', 'nominee', 'after-loan-closed'],
+      },
+      {
+        id: 'joint-home-loan', t: 'Is a joint home loan a good idea?', d: 'A bigger loan and more tax saving, but both are responsible.', find: 'co applicant co borrower wife husband parents joint loan tax benefit women lower interest',
+        short: 'Two incomes can get a bigger loan, and in the old tax regime both owners may save tax. But each person owes the full loan, not only half.',
+        fig: x.vs('Good', ['Bigger loan amount', 'Some lenders charge women less', 'Both may claim tax in the old regime'], 'Be careful', ['Each owes the whole loan', 'A late EMI hurts both credit scores', 'Hard to leave if you separate']),
+        body: [
+          ['Owner or only borrower?', 'These are different. A co-borrower must repay. A co-owner has a share in the home. To claim tax savings, a person must be both, and must really pay part of the EMI.'],
+          ['The tax part', `In the old regime, each co-owner can claim up to ${x.inr(2 * L)} of interest a year on a home they live in, and up to ${x.inr(1.5 * L)} of the repaid loan within the Section 80C limit. The new regime does not give these. See [[/old-or-new-tax-regime|which regime suits you]].`],
+          ['Protect both people', 'Each person who earns should have term insurance that covers their part of the loan. Then one death does not cost the family its home.'],
+        ],
+        avoid: ['Adding a person to the loan but not to the sale deed without talking about it.', 'Paying from one account and claiming tax for both.', 'Becoming a co-borrower as a favour. It lowers the loan you can get later.'],
+        tools: ['loan-limit', 'emi', 'income-tax'], next: ['term-insurance', 'loan-guarantor', 'lower-home-loan-rate'],
+      },
+      {
+        id: 'rent-agreement', t: 'What to check in a rent agreement', d: 'Eight things to read before you sign, for tenants and owners.', find: 'rent agreement 11 months deposit lock in notice period registration tenant landlord kiraya',
+        short: 'Read the rent, the deposit, the yearly increase, the notice period and who pays for repairs. Get everything in writing, even if the owner is friendly.',
+        fig: x.flow([['Read', 'All pages, before paying'], ['Take photos', 'Of every room and meter'], ['Sign', 'Both people, with witnesses'], ['Pay by bank', 'Rent and deposit']], 'A safe start'),
+        body: [
+          ['The eight points', ['Rent, and the day it is due.', 'Deposit, and when it comes back.', 'How much the rent goes up each year.', 'Notice period for both sides.', 'Lock-in period, and the cost of leaving early.', 'Who pays for repairs, painting and society charges.', 'What is in the home, with its condition.', 'Rules about guests, pets and food.']],
+          ['Why 11 months?', 'An agreement of 12 months or more normally has to be registered, which costs time and money. So many people use 11 months. Some states want every agreement registered, so check yours.'],
+          ['How much deposit is normal?', 'It depends on the city, from one month to ten months of rent. A model law suggests at most two months for a home, but it works only in states that have accepted it.'],
+          ['Do you claim HRA?', 'Keep rent receipts and pay by bank. You will also need the owner’s PAN if the yearly rent is above the limit. Try the [[hra|HRA calculator]].'],
+        ],
+        avoid: ['Paying “token money” for a home that you have only seen online.', 'Accepting “we will write that later”.', 'Skipping the police check of tenants where it is required.'],
+        tools: ['hra', 'percentage'], next: ['rent-deposit-not-returned', 'rent-or-buy', 'upi-safety'],
+      },
+      {
+        id: 'rent-deposit-not-returned', t: 'Owner is not returning your deposit? What to do', d: 'Get your rent deposit back, step by step.', find: 'security deposit landlord not refund deduct painting money back tenant legal notice',
+        short: 'Ask in writing for a list of what was cut, with bills. Give a clear date to pay. If nothing happens, send a legal notice. Do not stop at phone calls, because you need proof.',
+        fig: x.flow([['Write', 'Message or email with a date'], ['Ask for bills', 'For each amount cut'], ['Legal notice', 'Through a lawyer'], ['Go further', 'Rent authority or court']], 'From easy to serious'),
+        body: [
+          ['Before you leave the home', ['Give notice in writing, for the time in the agreement.', 'Clear all bills and take receipts.', 'Walk through the home together and take photos or a video.', 'Write down the meter readings, and get a message that the keys were returned.']],
+          ['What can the owner cut?', 'Unpaid rent and bills, and real damage. Normal ageing, such as faded paint, is usually the owner’s cost, unless your agreement says that you pay for painting.'],
+          ['Is it worth a court case?', 'For a small amount, a polite but firm written notice often works best. Some states have a rent authority that is quicker than a normal court. Free legal help is available to some people through the District Legal Services Authority.'],
+        ],
+        avoid: ['Returning the keys without any proof.', 'Stopping the last months’ rent without agreement. It can break the contract.', 'Threats. They weaken your case.'],
+        tools: [], next: ['rent-agreement', 'monthly-budget', 'cheque-bounce'], src: [['NALSA, free legal help', 'https://nalsa.gov.in/']],
+      },
+      {
+        id: 'new-or-used-car', t: 'New or used car: which costs less?', d: 'How value falls, and what to check in a second-hand car.', find: 'second hand car buy used old gaadi depreciation inspection resale vs new car',
+        short: 'A used car that is three to five years old is usually cheaper overall, because the first owner has already paid for the biggest fall in value. A new car gives you a warranty and fewer surprises.',
+        fig: x.bars([['New', 100, x.inr(10 * L)], ['After 1 year', 82, x.inr(8.2 * L)], ['After 3 years', 62, x.inr(6.2 * L)], ['After 5 years', 45, x.inr(4.5 * L)]], 'How the value of a car may fall (example; brands differ)'),
+        body: [
+          ['Check a used car', ['Ask an independent mechanic to look at it. It costs little compared with a repair.', 'See the service history and compare it with the kilometres.', 'Check for unpaid fines and a running loan on the government’s Parivahan website.', 'Match the chassis and engine numbers with the RC.', 'Drive it when the engine is cold.']],
+          ['Count the full yearly cost', 'Add fuel, insurance, service, parking and the fall in value. A cheap car that drinks fuel can cost more than a better one.'],
+          ['Do you need one at all?', 'If you drive only a few times a month, taxis and rentals can cost less than owning.'],
+        ],
+        avoid: ['Paying before the loan on the car is cleared and the bank’s letter is in your hand.', 'Driving for months with the RC and insurance in the old owner’s name.', 'Choosing by the EMI and not by the full price.'],
+        tools: ['emi', 'percentage'], next: ['car-loan-years', 'electric-or-petrol', 'sell-a-car'], src: [['Parivahan', 'https://parivahan.gov.in/']],
+      },
+      {
+        id: 'electric-or-petrol', t: 'Electric or petrol car: which is cheaper?', d: 'Find how many kilometres make an electric car worth it.', find: 'ev vs petrol running cost per km charging battery electric scooter electric vehicle',
+        short: 'An electric car costs more to buy but much less to run, if you charge at home. The more you drive, the faster it pays back. If you drive little, petrol can be cheaper.',
+        fig: x.bars([['Petrol', 7, '₹7'], ['Electric, fast charger', 2.8, '₹2.80'], ['Electric, home', 1.4, '₹1.40']], 'Energy cost for one kilometre (examples; depends on the car and your rates)'),
+        body: [
+          ['When does it pay back?', `Suppose the electric car costs ${x.inr(3 * L)} more and saves ₹5.60 a kilometre. You need about 54,000 km to get the extra money back. At 1,000 km a month, that is about four and a half years. At 400 km a month, it is more than eleven years.`],
+          ['Also compare', ['Tax: GST is 5% on electric cars, and 18% or 40% on petrol cars, depending on size. It is already inside the price.', 'State road tax: many states charge less for electric cars.', 'Insurance: often a little higher, because the car costs more.', 'Battery: read the warranty years and what it covers.']],
+          ['Three questions before you buy', ['Can I charge at home or at work?', 'How far do I drive on a normal day, and on my longest trip?', 'Is there a service centre near me?']],
+        ],
+        avoid: ['Trusting the range in the advertisement. Real range is often lower.', 'Buying one when you depend only on public chargers.', 'Forgetting that older electric cars can be harder to sell.'],
+        tools: ['emi', 'percentage'], next: ['car-loan-years', 'new-or-used-car', 'monthly-budget'],
+      },
+      {
+        id: 'car-loan-years', t: 'How long should a car loan be?', d: 'Why a small EMI can make the car much more expensive.', find: 'car loan tenure 3 5 7 years interest emi 20/4/10 rule gaadi loan',
+        short: 'Keep it to three to five years. A seven-year loan has a smaller EMI, but you pay much more interest, and you may still be paying when the car is old.',
+        fig: x.bars([3, 5, 7].map((n) => [`${n} years`, interest(n), x.inr(interest(n))]), `Total interest on ${x.inr(8 * L)} at 9.5%`),
+        body: [
+          ['The EMI looks better, the cost does not', `For the same loan, the EMI is ${x.inr(car(3).main)} for 3 years, ${x.inr(car(5).main)} for 5 years and ${x.inr(car(7).main)} for 7 years. The seven-year loan costs ${x.inr(interest(7) - interest(3))} more in interest than the three-year one.`],
+          ['A simple rule', ['Pay at least 20% of the price yourself.', 'Finish the loan in about four years.', 'Keep all car costs near 10% of your income.']],
+          ['Before you sign', 'Ask the dealer for the interest rate, the processing fee and the cost of closing early. Then ask your own bank for the same. The dealer’s loan is not always the cheapest.'],
+        ],
+        avoid: ['Asking only “what is the EMI?”', 'Letting the dealer add insurance and extras to the loan without telling you.', 'Comparing a flat rate with a bank’s normal rate as if they were the same.'],
+        tools: ['emi', 'flat-rate', 'prepay'], next: ['flat-or-reducing', 'new-or-used-car', 'what-is-emi'],
+      },
+      {
+        id: 'sell-a-car', t: 'Selling your car or bike? Protect yourself', d: 'Move the RC and insurance, so later fines are not yours.', find: 'sell car bike rc transfer form 29 30 fastag insurance no claim bonus old vehicle owner liable',
+        short: 'Do not stop when you get the money. Until the RC is in the buyer’s name, the law can still treat you as the owner, for fines and even accidents. Follow the transfer to the end.',
+        fig: x.flow([['Sign the forms', 'Forms 29 and 30'], ['Tell the RTO', 'Within 14 days'], ['Tell the insurer', 'Keep your bonus'], ['Check online', 'Until the name changes']], 'After you agree the price'),
+        body: [
+          ['Papers for the buyer', ['The RC, insurance and pollution certificate.', 'Forms 29 and 30, signed.', 'If you had a loan, the bank’s no-dues letter and Form 35.', 'For a buyer in another state, an NOC from your RTO.']],
+          ['Keep these for yourself', ['A sale letter with the date, time, price and both signatures.', 'A copy of the buyer’s ID and address.', 'Photos of the signed forms.', 'Proof that you gave the car, with the kilometre reading.']],
+          ['Do not lose your insurance bonus', 'The no-claim bonus belongs to you, not to the car. Ask your insurer for a certificate and use it on your next car.'],
+          ['Remove your FASTag', 'Take it off and close it. If not, the buyer’s tolls can come from your account.'],
+        ],
+        avoid: ['Giving the car on a promise that “we will transfer it later”.', 'Accepting a cheque and giving the keys the same day.', 'Selling to a dealer without a signed delivery note.'],
+        tools: ['percentage'], next: ['new-or-used-car', 'cheque-bounce', 'upi-safety'], src: [['Parivahan', 'https://parivahan.gov.in/']],
+      },
+    ],
+  };
+};

@@ -1,5 +1,5 @@
 module.exports = (x) => ({
-  id: 'bank', name: 'Bank, UPI and ID jobs', text: 'Fix everyday problems without a long wait.',
+  id: 'bank', name: 'Bank, UPI and ID help', text: 'Fix everyday problems without a long wait.',
   topics: [
     {
       id: 'wrong-upi-transfer', t: 'Sent money to the wrong person? What to do', d: 'The steps to try, in the right order, and your real chances.', find: 'wrong upi id wrong account number neft imps mistake recover money transferred by mistake',

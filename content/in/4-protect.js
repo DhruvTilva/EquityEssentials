@@ -1,5 +1,5 @@
 module.exports = (x) => ({
-  id: 'protect', name: 'Insurance and family', text: 'Protect the people and the money you already have.',
+  id: 'protect', name: 'Insurance', text: 'Protect the people who depend on you, without paying too much.',
   topics: [
     {
       id: 'term-insurance', t: 'What is term insurance, and how much do you need?', d: 'Simple life cover for people who depend on your income.', find: 'life insurance cover amount 1 crore term plan family who needs',
@@ -38,57 +38,6 @@ module.exports = (x) => ({
       ],
       avoid: ['Buying in March only to save tax.', 'Trusting a number that is not written in the policy.', 'Stopping an old plan before the new term cover has started.'],
       tools: ['xirr', 'sip', 'fd'], next: ['term-insurance', 'what-is-sip', 'compounding'], src: [['IRDAI, policyholder site', 'https://policyholder.gov.in/']],
-    },
-    {
-      id: 'nominee', t: 'What is a nominee, and why do you need one?', d: 'Help your family reach your money without months of running around.', find: 'nomination legal heir will death claim bank demat pf unclaimed money',
-      short: 'A nominee is the person who can receive your money if you die. Without one, your family may need court papers. It takes a few minutes and is free.',
-      fig: x.vs('With a nominee', ['Death certificate and identity proof', 'A claim form', 'Usually a simple process'], 'Without a nominee', ['Proof of who the heirs are', 'Often court or legal papers', 'Can take months']),
-      body: [
-        ['Is the nominee the owner?', 'Not always. For bank deposits, shares and funds, the nominee usually receives the money on behalf of the legal heirs. Who finally owns it depends on your will or on inheritance law. So a simple will is useful too.'],
-        ['Check these today', ['Bank accounts and deposits: up to four nominees.', 'Demat account and mutual funds: up to three nominees.', 'PF and pension: add your family on the EPFO member site.', 'Life insurance: check that the nominee is still the right person.']],
-        ['Update it when life changes', 'After a marriage, a birth, a divorce or a death in the family, check every nominee again. Many people still have a parent who has passed away as the nominee.'],
-        ['Make one list', 'Write down your banks, policies, demat account and loans on one page, without passwords. Tell one person you trust where it is. For old bank accounts that a family has forgotten, the RBI’s UDGAM website can search many banks at once.'],
-      ],
-      avoid: ['Thinking a joint account solves everything.', 'Naming a small child without naming a guardian.', 'Writing passwords or PINs on the list.'],
-      tools: ['epf', 'fd', 'nps'], next: ['term-insurance', 'demat-account', 'emergency-fund'], src: [['RBI, UDGAM search', 'https://udgam.rbi.org.in/'], ['EPFO member site', 'https://unifiedportal-mem.epfindia.gov.in/memberinterface/']],
-    },
-    {
-      id: 'money-after-death', t: 'A family member has died: how to claim their money', d: 'What to look for, whom to tell and which papers you need.', find: 'death claim bank account nominee legal heir insurance pf succession certificate deceased father',
-      short: 'There is no need to rush. First get several copies of the death certificate. Then make a list of banks, insurance, PF and investments, and write to each one.',
-      fig: x.flow([['Papers', 'Death certificate, several copies'], ['A list', 'Banks, policies, PF, shares'], ['Claim forms', 'One for each place'], ['Follow up', 'Keep dates and receipts']], 'One step at a time'),
-      body: [
-        ['Where to look', ['Bank statements and SMS messages, for accounts, EMIs and insurance payments.', 'The employer: last salary, PF, gratuity and office life insurance.', 'Email, for mutual fund and demat statements.', 'Papers at home and in the bank locker.']],
-        ['With a nominee', 'You usually need a claim form, the death certificate and your identity proof. RBI tells banks to settle a claim within 15 days after they have all the papers.'],
-        ['Without a nominee', `For smaller amounts, up to ${x.inr(1500000)} in most banks, there is a simpler process for legal heirs. Above that, the bank can ask for a legal paper such as a succession certificate.`],
-        ['Loans and cards', 'Tell the lender. Some loans have insurance that pays them off, so ask about it. The debt is normally paid from what the person left. Family members do not have to pay from their own money unless they signed for the loan.'],
-      ],
-      avoid: ['Using the person’s ATM card or UPI after their death. It can cause legal trouble with other heirs.', 'Paying someone who calls and offers to “release” a policy.', 'Forgetting to stop automatic payments.'],
-      tools: ['epf', 'gratuity'], next: ['nominee', 'find-old-accounts', 'term-insurance'], src: [['RBI, rules for these claims', 'https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12901'], ['EPFO', 'https://www.epfo.gov.in/']],
-    },
-    {
-      id: 'find-old-accounts', t: 'How to find old and forgotten money', d: 'Free official websites for lost bank accounts, shares, funds and policies.', find: 'unclaimed deposit udgam iepf mitra old bank account lost shares dividend inactive',
-      short: 'Money that nobody claims is not lost. You can search for old bank accounts, funds, shares and insurance on official websites, free. Then you claim it from the bank or company itself.',
-      fig: x.flow([['Search', 'With name and PAN or birth date'], ['Write down', 'The reference number'], ['Go to the bank', 'Or fund, or company'], ['Prove it is yours', 'Identity and old papers']], 'How it works'),
-      body: [
-        ['Where to search', ['<b>Bank accounts:</b> UDGAM, from the RBI. It covers many banks, but not all of them.', '<b>Mutual funds:</b> MITRA, on the websites of MF Central, CAMS and KFintech.', '<b>Shares and dividends:</b> the IEPF website of the government.', '<b>Insurance:</b> the “unclaimed amount” page on each insurer’s website.', '<b>PF:</b> your old UAN, or the EPFO help desk.']],
-        ['Is there a time limit?', 'After 10 years without use, a bank moves the money to a fund kept by the RBI. You or your heirs can still ask your bank for it later.'],
-        ['Papers that help', ['Old passbooks, cheque books, share certificates or policy papers.', 'PAN, Aadhaar and proof of the old address.', 'For a parent’s account, the death certificate and proof that you are the nominee or heir.']],
-      ],
-      avoid: ['Paying a “consultant” before you have tried the free websites.', 'Answering a call that says you have won or found unclaimed money.', 'Giving up because the account is small. Interest may have been added.'],
-      tools: ['epf', 'simple-interest'], next: ['nominee', 'money-after-death', 'pf-claim-rejected'], src: [['RBI, UDGAM', 'https://udgam.rbi.org.in/'], ['IEPF', 'https://www.iepf.gov.in/'], ['MF Central', 'https://www.mfcentral.com/']],
-    },
-    {
-      id: 'make-a-will', t: 'How to make a simple will', d: 'You do not need to be rich, and you can write it on plain paper.', find: 'will vasiyat property inheritance register witness executor succession',
-      short: 'A will says who gets what after you die. It can be on plain paper, without a stamp. You sign it in front of two witnesses, and they sign too.',
-      fig: x.flow([['List', 'What you own and owe'], ['Decide', 'Who gets each thing'], ['Sign', 'With two witnesses'], ['Tell', 'One person where it is']], 'A will in four steps'),
-      body: [
-        ['What to write', ['Your full name, address, birth date and today’s date.', 'A line that says this is your last will and cancels older ones.', 'Each thing you own and the full name of the person who gets it.', 'The name of an executor, a person you trust to carry it out.', 'Your signature on every page.']],
-        ['Who can be a witness?', 'Two adults who see you sign. Choose people who get nothing from the will, because a gift to a witness can be lost. If possible, choose people younger than you.'],
-        ['Do I have to register it?', 'No, but it can help if you expect a fight in the family. You can do it at a sub-registrar’s office. You can change your will at any time by making a new one.'],
-        ['Is a nominee not enough?', 'A nominee helps your family get the money quickly. A will says who finally owns it. It is best to have both, and to use the same names where you can.'],
-      ],
-      avoid: ['Naming a person by nickname only.', 'Leaving out a child without saying why. It invites a court case.', 'Hiding the will so well that nobody finds it.'],
-      tools: [], next: ['nominee', 'money-after-death', 'term-insurance'], more: 'Rules can depend on your religion, and family property has its own rules. For property, a business or a family dispute, ask a lawyer.',
     },
     {
       id: 'stop-life-policy', t: 'Should you stop an LIC or other life policy?', d: 'Surrender, make it paid-up or continue: how to decide.', find: 'surrender lic policy value paid up money back endowment close policy loss stop premium',

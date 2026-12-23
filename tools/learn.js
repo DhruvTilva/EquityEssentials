@@ -30,6 +30,8 @@ const ICON = {
   save: ['save', '<path d="M5 10h14v10H5z"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/>'], salary: ['tax', '<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M12 9.5a2.5 2.5 0 1 0 .01 0M6.5 9.5v5M17.5 9.5v5"/>'],
   demat: ['learn', '<path d="M4 8h13l-4-4M20 16H7l4 4"/>'], bank: ['home', '<path d="M4 10l8-5 8 5zM6 10v7M10 10v7M14 10v7M18 10v7M4 19h16"/>'],
   loans: ['daily', '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'], protect: ['home', '<path d="M12 3l8 3v6c0 5-3.5 7.500-8 9-4.500-1.500-8-4-8-9V6z"/><path d="M9 12l2.200 2.200L15.200 10"/>'],
+  home: ['home', '<path d="M4 11l8-7 8 7M6 10v10h12V10M10 20v-6h4v6"/>'], family: ['invest', '<path d="M9 5a3 3 0 1 0 .01 0M17 8a2.3 2.3 0 1 0 .01 0M3 20v-3a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v3M17 15a4 4 0 0 1 4 4v1"/>'],
+  help: ['save', '<path d="M4 9l8-5 8 5zM4 20h16M6 9v8M18 9v8M12 12v5M9.5 14.5h5"/>'],
   safe: ['options', '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'], look: ['value', '<path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/>'],
 };
 
@@ -64,7 +66,7 @@ function pages(EE) {
   out.push({ dir: HOME, name: 'Learn India', title: 'Learn about money in India: simple answers | Friendly Penny', info: 'Plain answers to common money questions in India: SIP, shares, loans, credit score, insurance and scams.', crumbs: [['Learn', 'learn/'], ['India', HOME + '/']],
     main: `<section class="band home"><p class="crumb"><a href="../">${arrow}All countries</a></p><h1>What do you want to know?</h1><p>Money in India, explained in plain words.</p>
       <div class="find"><input id="lq" type="search" autocomplete="off" aria-label="Search topics, words and calculators" placeholder="Search: SIP, credit score, UPI…"><div class="hits" id="lh" role="region" aria-label="Search results" aria-live="polite"></div></div>
-      <nav class="jump" aria-label="Topics">${[...G, look].map((g) => `<a href="#${g.id}">${esc(g.name)}</a>`).join('')}</nav></section>
+      <nav aria-label="Topics"><ul class="areas">${G.map((g) => `<li><a href="#${g.id}">${icon(g.id)}<b>${esc(g.name)}</b><span>${g.topics.length + (g.guides || []).length} topics</span></a></li>`).join('')}</ul><p class="jump"><a href="#look">Rates, dictionary and books</a></p></nav></section>
       <div id="topics">${[...G, look].map((g) => `<section class="band topic" id="${g.id}"><div class="side">${icon(g.id)}<h2>${esc(g.name)}</h2><p>${esc(g.text)}</p></div><ul class="qs">${g.topics.map((t) => item(t.id + '/', t.t, t.d, t.find)).join('')}${(g.guides || []).map(guide).join('')}${g === look ? item('../../in/glossary/', 'Dictionary', `${EE.in.WORDS.length} market words in plain language.`) : ''}</ul></section>`).join('')}</div><script type="application/json" id="more">${more}</script>` });
 
   /* One page for every topic */
