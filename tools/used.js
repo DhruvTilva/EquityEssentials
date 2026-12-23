@@ -21,10 +21,11 @@ function listen(o, pre, on) {
 const words = (t) => JSON.stringify([t.f, t.about, t.how, t.watch, t.d]);
 
 function used() {
-  const { P: S, G, learn: L } = site(), out = {}, names = {}, add = (p, k, ids) => { const o = (out[p] ??= {}); if (ids.size) o[k] = [...new Set([...(o[k] || []), ...ids])]; };
+  const { P: S, G, learn: L } = site(), out = {}, names = {}, topicCount = {}, add = (p, k, ids) => { const o = (out[p] ??= {}); if (ids.size) o[k] = [...new Set([...(o[k] || []), ...ids])]; };
   for (const c of Object.keys(V.COUNTRY)) {
     const html = read(c + '/index.html'), open = (change) => { let box; const E = load(c, html, (f, b) => { box = b; change?.(f, b); }); return { E, P: { in: box.Calc.RATES, ...box.World?.WORLD } }; };
     const { E, P } = open(), tools = E.TOOLS.filter((t) => t.run), topics = (E) => (learn.LAND[c] ? learn.groups(E).flatMap((g) => g.topics.map((x) => [x.id, x.t, JSON.stringify(x)])) : []), base = topics(E), text = E.TOOLS.map(words), read1 = {};
+    topicCount[c] = base.length;
     names[c] = Object.fromEntries(E.TOOLS.map((t) => [t.id, t.name])); if (base.length) names['learn-' + c] = Object.fromEntries(base.map(([id, t]) => [id, t]));
     let now; listen(P[c], c + '.', (p) => (read1[p] ??= new Set()).add(now));
     for (const t of tools) { now = t.id; for (const v of many(t)) try { t.run(v); } catch { /* a wrong mix of answers */ } }
@@ -42,7 +43,7 @@ function used() {
   for (const g of G) if (g.learn) out[g.id] = { t: [], l: g.topics };
   out['in-holidays'] = { t: ['holidays'], l: [] };
   for (const c of Object.keys(learn.LAND)) { const seen = new Set(G.filter((g) => g.c === c).flatMap((g) => out[g.id]?.l || [])), k = 'learn-' + c; names[k] = Object.fromEntries(Object.entries(names[k]).filter(([id]) => seen.has(id))); }
-  return { names, used: out };
+  return { names, count: topicCount, used: out };
 }
 module.exports = { used };
-if (require.main === module) { const r = used(), f = path.join(ROOT, 'big-boss/used.json'), text = `{"names":${JSON.stringify(r.names)},\n"used":{\n${Object.entries(r.used).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(',\n')}}}\n`; if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== text) { fs.writeFileSync(f, text); console.log('updated big-boss/used.json'); } }
+if (require.main === module) { const r = used(), f = path.join(ROOT, 'big-boss/used.json'), text = `{"names":${JSON.stringify(r.names)},\n"count":${JSON.stringify(r.count)},\n"used":{\n${Object.entries(r.used).map(([k, v]) => `${JSON.stringify(k)}:${JSON.stringify(v)}`).join(',\n')}}}\n`; if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== text) { fs.writeFileSync(f, text); console.log('updated big-boss/used.json'); } }

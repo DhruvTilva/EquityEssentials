@@ -46,3 +46,12 @@ dialog .go{display:flex;gap:10px;margin-top:20px}#state{margin-top:14px;min-heig
 #door .say{color:var(--down);min-height:1.5em;margin-top:10px}#door label{margin-top:16px}#door .plain{font:inherit;padding:8px 0;border:0;background:none;color:var(--link);text-decoration:underline;cursor:pointer}
 dialog details{margin-top:12px}dialog li{margin-block:6px}dialog .go{flex-wrap:wrap}dialog>form>.hint{margin-top:14px}
 .line{display:flex;gap:8px;margin-top:8px}.line>*{flex:1}.line .b{flex:0 0 auto}.line input,dialog input[type=date]{font:inherit;min-height:40px;padding:6px 10px;border:1px solid light-dark(#8b8f96,#6d727a);border-radius:4px;background:var(--bg);color:var(--ink)}.line.head{font-size:14px;color:var(--soft);padding-right:96px}.lines+.b{margin-top:10px}dialog textarea{min-height:220px}dialog p{margin-top:12px}
+/* The dashboard: a few large counts, then one line for each country. */
+.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 18px}
+.count{font:inherit;text-align:left;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.count:hover{border-color:var(--link)}
+.count strong{display:block;font-size:30px;line-height:1.1;color:var(--ink)}.count span{font-size:14px;color:var(--soft)}.count.bad{border-color:var(--down)}.count.bad strong,#panel button.plain.bad{color:var(--down)}
+.change{display:block}#job{min-height:1.5em;margin-top:12px}#panel button:disabled{opacity:.5;cursor:default}.grid.plain td{vertical-align:top;padding-block:6px}
+#tabs .pick button{flex:none}.grid.plain td:first-child,.grid.plain summary{white-space:nowrap}#view .fine{margin-top:12px}
+#panel .home button.plain{min-height:0;padding:0;font-size:15px}.home td{font-size:15px}.home thead th{white-space:normal!important;vertical-align:bottom}
+@media(max-width:999px){.home tr{flex-flow:row wrap!important}.home td{flex:0 0 50%;padding-right:8px!important}.home td:first-child{flex-basis:100%;font-size:17px}.home td:first-child::before{content:none!important}}
+@media(max-width:480px){.count{padding:10px 12px}.count strong{font-size:24px}}
