@@ -2,7 +2,7 @@
   "short_name": "Penny Basics",
   "name": "Penny Basics",
   "description": "All your money tools in one place, with answers in plain words.",
-  "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }],
+  "icons": [{ "src": "assets/icon.svg?v=2", "sizes": "any", "type": "image/svg+xml" }],
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
