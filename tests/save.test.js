@@ -48,7 +48,7 @@ test('a found value leaves the list once it is live', () => {
   assert.deepEqual(JSON.parse(save({ set: { 'uk.work.bonds.rate': 4.1 } }, { get })[FOUND])[0].set, { 'uk.work.bonds.odds': 23000 });
 });
 test('dates of the next check, and a missing tax year', () => {
-  const d = (g) => V.nextCheck(g).toISOString().slice(0, 10); assert.equal(d({ last: '2026-12-23', due: [1, 4] }), '2027-01-02'); assert.equal(d({ last: '2027-01-02', due: [1, 4] }), '2027-04-02'); assert.equal(d({ last: '2027-10-05', due: [4, 10] }), '2028-04-02');
+  const d = (g) => V.nextCheck(g).toISOString().slice(0, 10); assert.equal(d({ last: '2026-12-23', due: [1, 4] }), '2027-01-02'); assert.equal(d({ last: '2027-01-02', due: [1, 4] }), '2027-04-02'); assert.equal(d({ c: 'au', last: '2027-01-02', due: [1, 4] }), '2027-01-06'); assert.equal(d({ last: '2027-10-05', due: [4, 10] }), '2028-04-02');
   const g = { id: 'x', years: 'us.years', due: [11, 12, 1], how: 'hand', v: [] }, Q = { us: { years: { 2026: {}, 2027: {} } } }; assert.equal(V.newYear(Q, g, new Date('2027-10-30')), null); assert.equal(V.newYear(Q, g, new Date('2027-11-02')), '2028'); assert.equal(V.newYear(Q, g, new Date('2026-12-02')), null);
   assert.equal(V.LABEL.auyear(new Date('2027-07-02')), '2027-28'); assert.equal(V.LABEL.pfyear(new Date('2027-01-05')), '2025-26');
 });

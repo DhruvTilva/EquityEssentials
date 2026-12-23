@@ -182,11 +182,12 @@
 
   /* ---------- dates ---------- */
   const today = (c) => new Date().toLocaleDateString('en-CA', { timeZone: ZONE[c] || 'Asia/Kolkata' });
-  // When a group must be checked again: the 2nd of its next month after the last check. The reminder comes on the same day.
+  // When a group must be checked again: early in its next month after the last check. Each country has its own day, so the work is spread. The reminder comes on the same day.
+  const DAY = { in: 2, us: 3, uk: 4, ca: 5, au: 6 };
   function nextCheck(g) {
     if (!g.due.length) return null;
     const last = g.last || '2026-12-23', [y, m] = last.split('-').map(Number);
-    for (let i = 0; ; i++) { const d = new Date(Date.UTC(y, m - 1 + i, 2)); if (g.due.includes(d.getUTCMonth() + 1) && d > new Date(last)) return d; }
+    for (let i = 0; ; i++) { const d = new Date(Date.UTC(y, m - 1 + i, DAY[g.c] || 2)); if (g.due.includes(d.getUTCMonth() + 1) && d > new Date(last)) return d; }
   }
   // A watched page is read every day, so the owner is asked only if a tax year has begun and nothing was found.
   const isDue = (P, g, now = new Date()) => { const y = newYear(P, g, now); return g.how === 'watch' ? !!y && +y <= now.getUTCFullYear() : g.how !== 'auto' && (!!g.changed || !!y || (!!g.due.length && nextCheck(g) <= now)); };
@@ -196,6 +197,6 @@
     auyear: (d) => { const y = d.getUTCFullYear() - (d.getUTCMonth() < 6 ? 1 : 0); return `${y}-${String((y + 1) % 100).padStart(2, '0')}`; },
   };
 
-  const api = { COUNTRY, FILES, LABEL, numbers, groups, get, at, value, yearsOf, newYear, text, wrong, nextCheck, isDue, today };
+  const api = { COUNTRY, FILES, LABEL, numbers, groups, get, at, value, yearsOf, newYear, text, wrong, DAY, nextCheck, isDue, today };
   if (typeof module !== 'undefined') module.exports = api; else root.Values = api;
 })(this);

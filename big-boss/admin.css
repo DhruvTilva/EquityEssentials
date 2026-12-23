@@ -46,12 +46,16 @@ dialog .go{display:flex;gap:10px;margin-top:20px}#state{margin-top:14px;min-heig
 #door .say{color:var(--down);min-height:1.5em;margin-top:10px}#door label{margin-top:16px}#door .plain{font:inherit;padding:8px 0;border:0;background:none;color:var(--link);text-decoration:underline;cursor:pointer}
 dialog details{margin-top:12px}dialog li{margin-block:6px}dialog .go{flex-wrap:wrap}dialog>form>.hint{margin-top:14px}
 .line{display:flex;gap:8px;margin-top:8px}.line>*{flex:1}.line .b{flex:0 0 auto}.line input,dialog input[type=date]{font:inherit;min-height:40px;padding:6px 10px;border:1px solid light-dark(#8b8f96,#6d727a);border-radius:4px;background:var(--bg);color:var(--ink)}.line.head{font-size:14px;color:var(--soft);padding-right:96px}.lines+.b{margin-top:10px}dialog textarea{min-height:220px}dialog p{margin-top:12px}
-/* The dashboard: a few large counts, then one line for each country. */
-.counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:8px 0 18px}
-.count{font:inherit;text-align:left;padding:12px 16px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);cursor:pointer}.count:hover{border-color:var(--link)}
-.count strong{display:block;font-size:30px;line-height:1.1;color:var(--ink)}.count span{font-size:14px;color:var(--soft)}.count.bad{border-color:var(--down)}.count.bad strong,#panel button.plain.bad{color:var(--down)}
+/* The dashboard: today first. */
+.today{padding:18px 20px;border:1px solid var(--line);border-radius:8px;margin:10px 0 14px}#panel h2.big{font-size:28px;line-height:1.2;margin:0}#panel h2.big:focus{outline:none}.today .health{margin:10px 0 0;font-size:14px;color:var(--soft)}
+.go{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-top:12px}#panel .today button.b,#panel .guide button.b,.guide a.b{min-height:42px;padding:8px 18px;font-size:16px;width:auto}
+.ask{margin:18px 0 6px}#panel .ask input{width:100%;font:inherit;min-height:44px;padding:8px 14px;border:1px solid light-dark(#8b8f96,#6d727a);border-radius:6px;background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr));gap:0 40px}.plainlist{list-style:none;margin:0 0 4px;padding:0}.plainlist li{padding:7px 0;border-bottom:1px solid var(--line);font-size:15px;line-height:1.4}
+.words{margin-top:14px;font-size:14px;color:var(--soft)}.words p{margin:4px 0}.words strong{color:var(--ink)}#panel button.plain.bad{color:var(--down)}
+/* One check at a time. */
+.guide{max-width:760px;margin:14px 0}.guide h3{font-size:17px;margin:24px 0 8px}.guide progress{width:100%;height:8px;margin:6px 0 18px;accent-color:var(--brand)}.guide .compare td{padding-block:8px}.guide details{margin:2px 0;padding:0;border:0}.guide summary{padding:2px 0;font-size:15px;font-weight:400}.guide .soft{margin:6px 0 0}#panel .grid button.main{white-space:nowrap}.words p{max-width:none}.start{margin:10px 0 4px!important}
 .change{display:block}#job{min-height:1.5em;margin-top:12px}#panel button:disabled{opacity:.5;cursor:default}.grid.plain td{vertical-align:top;padding-block:6px}
 #tabs .pick button{flex:none}.grid.plain td:first-child,.grid.plain summary{white-space:nowrap}#view .fine{margin-top:12px}
 #panel .home button.plain{min-height:0;padding:0;font-size:15px}.home td{font-size:15px}.home thead th{white-space:normal!important;vertical-align:bottom}
 @media(max-width:999px){.home tr{flex-flow:row wrap!important}.home td{flex:0 0 50%;padding-right:8px!important}.home td:first-child{flex-basis:100%;font-size:17px}.home td:first-child::before{content:none!important}}
-@media(max-width:480px){.count{padding:10px 12px}.count strong{font-size:24px}}
+@media(max-width:480px){#panel h2.big{font-size:23px}.today{padding:14px 16px}}

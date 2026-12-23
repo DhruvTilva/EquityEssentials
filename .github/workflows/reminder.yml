@@ -2,8 +2,8 @@ name: Rate reminder
 
 on:
   schedule:
-    # The 2nd of every month, and 28 December for the new year
-    - cron: '11 9 2 * *'
+    # The 2nd to the 6th of every month, one country each day, and 28 December for the new year
+    - cron: '11 9 2-6 * *'
     - cron: '11 9 28 12 *'
   workflow_dispatch:
     inputs:
@@ -27,4 +27,4 @@ jobs:
         run: |
           node tools/reminder.js "${DAY:-$(date +%F)}" > note.md
           cat note.md >> "$GITHUB_STEP_SUMMARY"; cat note.md
-          if [ -s note.md ] && [ -z "$DAY" ]; then bash tools/open_issue.sh "Check the rates: $(date +'%B %Y')" note.md; fi
+          if [ -s note.md ] && [ -z "$DAY" ]; then bash tools/open_issue.sh "Check the rates: $(date +'%-d %B %Y')" note.md; fi
