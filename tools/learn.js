@@ -1,0 +1,87 @@
+/* The Learn section: learn/ (pick a country), learn/india/ (search and all topics) and one page for every topic.
+
+     node tools/learn.js     writes assets/learn-in.js, the short list that the India tools and search use
+
+   The words are in content/in/*.js, one file for each group. Every example is worked out by the site's own calculators.
+   tools/stamp.py runs this, and tools/pages.js uses it to write the pages. */
+const fs = require('fs'), path = require('path');
+const DIR = path.join(__dirname, '..'), HOME = 'learn/india';
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+const plain = (s) => s.replace(/<[^>]+>/g, '');
+
+const cap = (text, html) => `<figure class="fig"><figcaption>${esc(text)}</figcaption>${html}</figure>`;
+const pic = {
+  flow: (l, text) => cap(text, `<ol class="flow">${l.map(([a, b]) => `<li><b>${esc(a)}</b><span>${esc(b)}</span></li>`).join('')}</ol>`),
+  vs: (a, x, b, y) => `<figure class="fig vs">${[[a, x], [b, y]].map(([h, l]) => `<div><h3>${esc(h)}</h3><ul>${l.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>`).join('')}</figure>`,
+  split: (l, text) => cap(text, `<div class="split">${l.map(([n, v]) => `<div style="flex:${v}"><b>${v}%</b><span>${esc(n)}</span></div>`).join('')}</div>`),
+  bars: (l, text) => { const top = Math.max(...l.map((r) => Math.abs(r[1]))); return cap(text, `<div class="hbars">${l.map(([n, v, s]) => `<div><span>${esc(n)}</span><b>${esc(s)}</b><i${v < 0 ? ' class="less"' : ''} style="width:${Math.max(0.6, (Math.abs(v) / top) * 100).toFixed(1)}%"></i></div>`).join('')}</div>`); },
+  scale: (l, text) => cap(text, `<div class="scale">${l.map(([n, h, d]) => `<div><i></i><small>${n}</small><b>${esc(h)}</b><span>${esc(d)}</span></div>`).join('')}</div>`),
+};
+// Two lines over the years, named at their ends, with the numbers in a table below.
+pic.line = (inr, short) => (names, rows, text) => {
+  const W = 640, H = 250, L = 8, R = 150, B = 28, T = 14, top = Math.max(...rows.flatMap((r) => r.slice(1))), last = rows.at(-1)[0];
+  const X = (n) => L + (n / last) * (W - L - R), Y = (v) => T + (1 - v / top) * (H - T - B);
+  const one = (k) => { const pts = rows.map((r) => `${X(r[0]).toFixed(1)},${Y(r[k]).toFixed(1)}`), end = rows.at(-1); return `<polyline class="s${k}" points="${pts.join(' ')}"/>${rows.map((r) => `<circle class="s${k}" cx="${X(r[0]).toFixed(1)}" cy="${Y(r[k]).toFixed(1)}" r="4"><title>${r[0]} years: ${inr(r[k])}</title></circle>`).join('')}<text class="nm" x="${X(last) + 12}" y="${(Y(end[k]) - 2).toFixed(1)}">${esc(names[k - 1])}</text><text class="nm v" x="${X(last) + 12}" y="${(Y(end[k]) + 16).toFixed(1)}">${short(end[k])}</text>`; };
+  return cap(text, `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(`${names[0]} reaches ${inr(rows.at(-1)[1])} after ${last} years. ${names[1]} reaches ${inr(rows.at(-1)[2])}.`)}"><path class="ax" d="M${L} ${H - B}H${X(last)}"/>${rows.map((r) => `<text class="yr" x="${X(r[0]).toFixed(1)}" y="${H - 8}" text-anchor="${r[0] ? 'middle' : 'start'}">${r[0] ? r[0] : 'Start'}${r[0] === last ? ' years' : ''}</text>`).join('')}${one(2)}${one(1)}</svg><details><summary>See the numbers</summary><table><thead><tr><th>Years</th>${names.map((n) => `<th class="n">${esc(n)}</th>`).join('')}</tr></thead><tbody>${rows.map((r) => `<tr><td>${r[0]}</td><td class="n">${inr(r[1])}</td><td class="n">${inr(r[2])}</td></tr>`).join('')}</tbody></table></details>`);
+};
+
+const ICON = {
+  start: ['invest', '<path d="M5 21V4M5 5h13l-3 4 3 4H5"/>'], invest: ['stocks', '<path d="M4 20h16M5 15l5-5 4 3 6-8"/>'],
+  loans: ['daily', '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'], protect: ['home', '<path d="M12 3l8 3v6c0 5-3.5 7.500-8 9-4.500-1.500-8-4-8-9V6z"/><path d="M9 12l2.200 2.200L15.200 10"/>'],
+  safe: ['options', '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'], look: ['value', '<path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/>'],
+};
+
+// Every group with its topics. `EE` is India's own scripts, loaded by tools/pages.js.
+function groups(EE) {
+  const { TOOLS, F, words } = EE;
+  const run = (id, v) => { const t = TOOLS.find((x) => x.id === id), r = t.run({ ...Object.fromEntries(t.f.map((f) => [f.k, f.d])), ...v }); return { main: r.main[1], rows: Object.fromEntries(r.rows.map(([k, x]) => [k, x])) }; };
+  const x = { ...pic, inr: F.inr, num: F.num, run, line: pic.line(F.inr, (v) => words(v)) };
+  const dir = path.join(DIR, 'content/in');
+  return fs.readdirSync(dir).filter((f) => f.endsWith('.js')).sort().map((f) => require(path.join(dir, f))(x));
+}
+
+function pages(EE) {
+  const { V, TOOLS } = EE.in, G = groups(EE.in), all = G.flatMap((g) => g.topics.map((t) => ({ ...t, g })));
+  const tool = (id) => TOOLS.find((t) => t.id === id), topic = (id) => { const t = all.find((o) => o.id === id); if (!t) throw new Error('No topic ' + id); return t; };
+  const page = (id) => V.PAGES.find((p) => p[0] === id);
+  const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>';
+  const icon = (id) => V.icon(ICON[id][1], ICON[id][0]);
+  const out = [];
+  const item = (href, n, d, find = '') => `<li><a href="${href}"${find ? ` data-find="${esc(find)}"` : ''}><b>${esc(n)}</b><span>${esc(d)}</span></a></li>`;
+  const guide = (id) => { const [, n, d] = page(id); return item(`../../in/${id}/`, n, d); };
+
+  /* Pick a country */
+  const LAND = [['in', 'India', '../learn/india/', `${all.length} questions answered, ${V.PAGES.length} guides and a dictionary`], ...['us', 'uk', 'ca', 'au'].map((c) => [c, EE[c].CO.name, `../${c}/learn/`, `${EE[c].V.PAGES.length} guides and a dictionary of ${EE[c].TERMS} words`])];
+  out.push({ dir: 'learn', name: 'Learn', title: 'Learn about money in plain words | Penny Basics', info: 'Simple guides to saving, investing, loans and staying safe from scams. Pick your country to begin.', crumbs: [['Learn', 'learn/']],
+    main: `<section class="band home"><h1>Learn about money</h1><p>Money rules are different in every country. Pick yours to begin.</p><ul class="lands">${LAND.map(([c, n, u, d]) => `<li><a href="${u}"><img src="../assets/flags/${c}.svg" width="160" height="120" alt=""><b>${esc(n)}</b><span>${esc(d)}</span></a></li>`).join('')}</ul></section>` });
+
+  /* India: one search, then everything in groups */
+  const look = { id: 'look', name: 'Look something up', text: 'Rates, words and good books.', guides: ['rates', 'books'], topics: [] };
+  const more = JSON.stringify([...EE.in.WORDS.map(([n, d, id]) => [n, d, id && (tool(id) || page(id)) ? id : 'glossary', 'Word']), ...TOOLS.map((t) => [t.name + ' calculator', t.d, t.id, 'Tool'])]).replace(/</g, '\\u003c');
+  out.push({ dir: HOME, name: 'Learn India', title: 'Learn about money in India: simple answers | Penny Basics', info: 'Plain answers to common money questions in India: SIP, shares, loans, credit score, insurance and scams.', crumbs: [['Learn', 'learn/'], ['India', HOME + '/']],
+    main: `<section class="band home"><p class="crumb"><a href="../">${arrow}All countries</a></p><h1>What do you want to know?</h1><p>Money in India, explained in plain words.</p>
+      <div class="find"><input id="lq" type="search" autocomplete="off" aria-label="Search topics, words and calculators" placeholder="Search: SIP, credit score, UPI…"><div class="hits" id="lh" role="region" aria-label="Search results" aria-live="polite"></div></div>
+      <nav class="jump" aria-label="Topics">${[...G, look].map((g) => `<a href="#${g.id}">${esc(g.name)}</a>`).join('')}</nav></section>
+      <div id="topics">${[...G, look].map((g) => `<section class="band topic" id="${g.id}"><div class="side">${icon(g.id)}<h2>${esc(g.name)}</h2><p>${esc(g.text)}</p></div><ul class="qs">${g.topics.map((t) => item(t.id + '/', t.t, t.d, t.find)).join('')}${(g.guides || []).map(guide).join('')}${g === look ? item('../../in/glossary/', 'Dictionary', `${EE.in.WORDS.length} market words in plain language.`) : ''}</ul></section>`).join('')}</div><script type="application/json" id="more">${more}</script>` });
+
+  /* One page for every topic */
+  for (const t of all) {
+    const link = (s) => s.replace(/\[\[([\w-]+)\|([^\]]+)\]\]/g, (_, id, n) => { if (!tool(id)) throw new Error('No tool ' + id); return `<a href="../../../in/${id}/">${esc(n)}</a>`; });
+    const part = ([h, b]) => `<h2>${esc(h)}</h2>${Array.isArray(b) ? `<ul>${b.map((s) => `<li>${link(s)}</li>`).join('')}</ul>` : `<p>${link(b)}</p>`}`;
+    out.push({ dir: `${HOME}/${t.id}`, name: t.t, topic: true, title: `${t.t}${/[?!]$/.test(t.t) ? '' : ':'} Simple guide, India | Penny Basics`.replace(': Simple', ': simple'), info: t.d.length < 60 ? `${t.d} ${plain(t.short).match(/^.+?[.?!](?=\s|$)/)[0]}` : t.d, crumbs: [['Learn', 'learn/'], ['India', HOME + '/'], [t.t, `${HOME}/${t.id}/`]],
+      main: `<article class="band read"><p class="crumb"><a href="../#${t.g.id}">${arrow}${esc(t.g.name)}</a></p><h1>${esc(t.t)}</h1><p class="short">${esc(t.short)}</p>${t.fig}${t.body.map(part).join('')}<div class="avoid"><h2>Mistakes to avoid</h2><ul>${t.avoid.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>${t.src ? `<div class="src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg><p><b>Official website${t.src.length > 1 ? 's' : ''}</b>${t.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</p></div>` : ''}</article>
+      <section class="band after">${t.tools.length ? `<h2>Work it out with your numbers</h2><ul class="cards three-up">${t.tools.map((id) => { const o = tool(id); if (!o) throw new Error(`No tool ${id} in ${t.id}`); return `<li><a href="../../../in/${id}/">${V.icon(o.icon, o.cat)}<b>${esc(o.name)}</b><span>${esc(o.d)}</span></a></li>`; }).join('')}</ul>` : ''}<h2>Read next</h2><ul class="qs three-up">${t.next.map(topic).map((o) => item(`../${o.id}/`, o.t, o.d)).join('')}</ul></section>` });
+  }
+  return out;
+}
+
+// The short list for India's home search and tool pages: [address, question, text, search words, tools].
+const index = (EE) => `/* Written by tools/learn.js. Do not edit. */\nwindow.EE_LEARN = ${JSON.stringify(groups(EE).flatMap((g) => g.topics.map((t) => [t.id, t.t, t.d, t.find, t.tools.join(' ')])))};\n`;
+
+module.exports = { pages, index, HOME };
+if (require.main === module) {
+  const { load, read } = require('./pages.js'), f = path.join(DIR, 'assets/learn-in.js');
+  if (!fs.existsSync(f)) fs.writeFileSync(f, 'window.EE_LEARN = [];\n');
+  const now = index(load('in', read('in/index.html')));
+  if (now !== fs.readFileSync(f, 'utf8')) { fs.writeFileSync(f, now); console.log('updated assets/learn-in.js'); }
+}

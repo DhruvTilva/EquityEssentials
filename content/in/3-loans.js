@@ -1,0 +1,84 @@
+module.exports = (x) => {
+  // Paying a fixed amount on a card that charges 3.5% a month.
+  const card = (pay, owe = 50000) => { let b = owe, n = 0, sum = 0; while (b > 0.5 && n < 600) { b += b * 0.035; const p = Math.min(pay, b); b -= p; sum += p; n++; } return { n, sum, cost: sum - owe }; };
+  const c1 = card(2500), c2 = card(5000), emi = (n) => x.run('emi', { p: 500000, r: 10, n });
+  const flat = x.run('flat-rate', { p: 300000, r: 8, n: 3 }), pre = x.run('prepay', { p: 3000000, r: 8.5, n: 20, extra: 5000 });
+  return {
+    id: 'loans', name: 'Loans and credit', text: 'What borrowing really costs, before you sign.',
+    topics: [
+      {
+        id: 'what-is-emi', t: 'What is an EMI?', d: 'What is inside your monthly instalment, and why early payments are mostly interest.', find: 'equated monthly instalment home car loan interest principal tenure',
+        short: 'EMI means Equated Monthly Instalment. It is the fixed amount you pay every month, made of two parts: interest, and paying back the loan.',
+        fig: x.bars([1, 3, 5].map((n) => [`${n} ${n > 1 ? 'years' : 'year'}`, emi(n).rows['Total interest'], x.inr(emi(n).rows['Total interest'])]), `Total interest on ${x.inr(500000)} at 10%, by how long you take`),
+        body: [
+          ['An example', `Borrow ${x.inr(500000)} at 10%. Over 3 years, the EMI is ${x.inr(emi(3).main)} and the total interest is ${x.inr(emi(3).rows['Total interest'])}. Over 5 years, the EMI drops to ${x.inr(emi(5).main)}, but you pay ${x.inr(emi(5).rows['Total interest'])} in interest.`],
+          ['Why the loan falls slowly at first', 'Interest is charged on what you still owe. At the start you owe the most, so most of the EMI is interest. Later, more of it goes to the loan itself. This is why paying extra in the early years saves the most.'],
+          ['How much EMI is too much?', 'Try to keep all your EMIs together under about 40% of your take-home pay. Many banks look at this too when they decide how much to lend.'],
+        ],
+        avoid: ['Choosing the longest loan because the EMI looks small.', 'Looking only at the EMI and not at the total you repay.', 'Missing an EMI. It adds a charge and hurts your credit score.'],
+        tools: ['emi', 'loan-limit', 'prepay'], next: ['flat-or-reducing', 'prepay-loan', 'credit-score'],
+      },
+      {
+        id: 'credit-score', t: 'What is a credit score, and how to improve it', d: 'What the 300 to 900 number means and what really moves it.', find: 'cibil score experian equifax crif low score increase check free loan rejected',
+        short: 'It is a number, usually from 300 to 900, that tells banks how well you have repaid loans and cards. Many lenders see 750 or more as good.',
+        fig: x.scale([['300 to 649', 'Low', 'Loans are hard to get'], ['650 to 749', 'Fair', 'Often a higher rate'], ['750 to 900', 'Good', 'More choice of loans']], 'A rough guide. Each lender has its own rules'),
+        body: [
+          ['What helps the most', ['Pay every EMI and card bill on time. This matters more than anything else.', 'Use only part of your card limit. Under about 30% is a common guide.', 'Keep an old card open if it has no fee. A longer history helps.', 'Do not apply for many loans or cards in a short time.']],
+          ['Check it for free', 'You can get one full report free each year from each of the four credit companies: CIBIL, Experian, Equifax and CRIF High Mark. Checking your own score does not lower it.'],
+          ['Is something wrong in the report?', 'Look for loans that are not yours and for closed loans that still show as open. Raise a dispute on that company’s website and tell your bank too. It is free.'],
+          ['How long does it take?', 'There is no trick that fixes a score overnight. Paying on time for several months usually starts to show.'],
+        ],
+        avoid: ['Paying someone who promises to “clean” your score.', 'Settling a loan for less without knowing that it stays on your report.', 'Signing as a guarantor without thinking. If they do not pay, your score falls too.'],
+        tools: ['loan-limit', 'emi', 'prepay'], next: ['credit-card-minimum-due', 'what-is-emi', 'loan-apps'], src: [['CIBIL, free yearly report', 'https://www.cibil.com/freecibilscore'], ['RBI', 'https://www.rbi.org.in/']],
+      },
+      {
+        id: 'credit-card-minimum-due', t: 'What happens if you pay only the minimum due?', d: 'Why a small card payment can keep you in debt for years.', find: 'credit card bill interest minimum amount due debt trap',
+        short: 'You avoid a late fee, but interest runs on the rest at a very high rate. New purchases also lose their interest-free days. Pay the full bill whenever you can.',
+        fig: x.bars([[`${x.inr(2500)} a month`, c1.cost, `${x.inr(c1.cost)} interest, ${c1.n} months`], [`${x.inr(5000)} a month`, c2.cost, `${x.inr(c2.cost)} interest, ${c2.n} months`], ['Full bill now', 0, 'No interest']], `Paying off a ${x.inr(50000)} card bill at 3.5% a month`),
+        body: [
+          ['An example', `You owe ${x.inr(50000)} and stop using the card. At 3.5% a month, the first month’s interest is ${x.inr(1750)}. If you pay ${x.inr(2500)}, only ${x.inr(750)} goes towards the bill. It would take ${c1.n} months to finish, and you would pay ${x.inr(c1.cost)} in interest. GST on the interest would add more.`],
+          ['How to get out', ['Stop using the card until it is paid off.', 'Pay as much as you can above the minimum, every month.', 'Ask the bank to turn the bill into EMIs, and compare the rate and fee. It is often lower than card interest.', 'If you have several cards, clear the one with the highest rate first.']],
+          ['How to use a card well', 'Set up auto-pay for the <b>total</b> amount due, not the minimum. Then a card costs you nothing extra and helps your credit score.'],
+        ],
+        avoid: ['Taking cash from an ATM with a credit card. Interest usually starts on the same day.', 'Thinking “minimum due” means the bill is settled.', 'Paying one card with another.'],
+        tools: ['emi', 'percentage', 'prepay'], next: ['credit-score', 'repay-or-invest', 'monthly-budget'],
+      },
+      {
+        id: 'flat-or-reducing', t: 'Flat or reducing interest rate?', d: 'Why an 8% flat rate can really cost you almost double.', find: 'flat rate car bike loan real interest effective rate',
+        short: 'A flat rate charges interest on the full loan until the end, even after you have repaid part of it. A reducing rate charges only on what you still owe. An 8% flat rate is much more expensive than 8% reducing.',
+        fig: x.bars([['8% reducing', 8, '8% real cost'], ['8% flat', flat.main, `${x.num(Math.round(flat.main * 10) / 10)}% real cost`]], `${x.inr(300000)} over 3 years`),
+        body: [
+          ['An example', `On ${x.inr(300000)} for 3 years, 8% flat means ${x.inr(72000)} in interest and an EMI of ${x.inr(flat.rows['EMI at the flat rate'])}. At 8% reducing, the EMI would be ${x.inr(flat.rows['EMI at 8% reducing'])}. The flat loan costs you ${x.inr(flat.rows['Extra interest you pay'])} more.`],
+          ['Where you may see flat rates', 'They are common with bike, used car and shop loans, and with some small lenders. Home loans normally use a reducing rate.'],
+          ['What to ask before you sign', ['“Is this flat or reducing?”', '“What is the APR?” This one number includes the interest and most fees, so you can compare lenders with it.', '“Can I see the Key Facts Statement?” Lenders have to give it to you before a personal loan.']],
+        ],
+        avoid: ['Comparing a flat rate from one lender with a reducing rate from another.', 'Ignoring processing fees and insurance added to the loan.', 'Deciding in the showroom without checking your own bank.'],
+        tools: ['flat-rate', 'emi', 'loan-limit'], next: ['what-is-emi', 'prepay-loan', 'loan-apps'],
+      },
+      {
+        id: 'prepay-loan', t: 'Should you pay your home loan early?', d: 'How a little extra each month can remove years from your loan.', find: 'prepayment part payment reduce tenure or emi foreclosure charges',
+        short: 'Paying a little extra cuts the interest a lot, especially in the first years. Ask the bank to shorten the loan and keep the EMI the same, because that saves the most.',
+        fig: x.bars([['No extra payment', pre.rows['Interest without extra'], x.inr(pre.rows['Interest without extra'])], [`${x.inr(5000)} extra a month`, pre.rows['Interest with extra'], x.inr(pre.rows['Interest with extra'])]], `Interest on ${x.inr(3000000)} at 8.5% for 20 years`),
+        body: [
+          ['Shorter loan or smaller EMI?', 'When you pay extra, the bank can do one of two things. It can keep the EMI and end the loan sooner, or lower the EMI and keep the end date. Ending sooner saves more interest. A lower EMI helps when your monthly budget is tight.'],
+          ['Is there a charge?', 'On a floating-rate loan that a person takes for personal use, such as a home loan, banks may not charge you for paying early. A fixed-rate loan can have a charge, so read your agreement.'],
+          ['Easy ways to do it', ['Pay one extra EMI every year from your bonus.', 'Raise your EMI by 5% each time your pay goes up.', 'Use a gift, refund or matured deposit for a one-time payment.']],
+        ],
+        avoid: ['Emptying your emergency fund to pay the loan.', 'Paying extra on a home loan while a costlier loan is still running.', 'Not checking the next statement to see that the loan really became shorter.'],
+        tools: ['prepay', 'emi', 'sip'], next: ['repay-or-invest', 'what-is-emi', 'flat-or-reducing'],
+      },
+      {
+        id: 'loan-apps', t: 'Is this loan app safe?', d: 'Five checks before you borrow from an app.', find: 'instant loan app fake harassment contacts rbi registered digital lending',
+        short: 'A real loan app always works for a bank or a lender registered with the RBI, and names it before you borrow. If you cannot find that name, do not use the app.',
+        fig: x.vs('A real lender', ['Names its bank or NBFC', 'Shows the full cost first', 'Sends money to your bank account', 'Has a complaints officer'], 'A dangerous app', ['Hides who the lender is', 'Asks for your contacts and photos', 'Takes a fee before the loan', 'Gives 7 days to repay']),
+        body: [
+          ['Five checks', ['Find the name of the bank or NBFC in the app and look it up on the RBI’s website.', 'Check that the app is in the RBI’s list of digital lending apps.', 'Read the Key Facts Statement. It shows the yearly cost (APR), fees and what you repay.', 'Say no if the app wants your contacts, call history or photo gallery.', 'Never pay money first to “release” a loan.']],
+          ['Changed your mind?', 'Digital loans must give you a short time to cancel, at least one day. You pay back the amount and the interest for those days, and possibly a processing fee that was shown to you.'],
+          ['Being threatened?', 'Do not pay out of fear. Save the messages and numbers, call <b>1930</b>, report it at cybercrime.gov.in and go to the police. If the lender is registered, complain to the RBI too.'],
+        ],
+        avoid: ['Borrowing from a second app to repay the first.', 'Installing a loan app from a link in a message.', 'Sending a photo of your Aadhaar or PAN to a number you do not know.'],
+        tools: ['flat-rate', 'emi', 'emergency'], next: ['lost-money-to-fraud', 'credit-score', 'emergency-fund'], src: [['RBI, Digital Lending Directions', 'https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12848'], ['Cyber crime portal', 'https://cybercrime.gov.in/']],
+      },
+    ],
+  };
+};

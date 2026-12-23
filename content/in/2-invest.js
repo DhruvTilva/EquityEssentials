@@ -1,0 +1,92 @@
+module.exports = (x) => ({
+  id: 'invest', name: 'Shares and mutual funds', text: 'What they are, and how to begin without mistakes.',
+  guides: ['first-share', 'mutual-funds', 'principles'],
+  topics: [
+    {
+      id: 'what-is-sip', t: 'What is a SIP?', d: 'How investing a small amount every month works, with an example.', find: 'systematic investment plan monthly invest start sip minimum amount stop',
+      short: 'SIP means Systematic Investment Plan. A fixed amount goes from your bank into a mutual fund every month, without you doing anything.',
+      fig: x.line(['Worth', 'You put in'], [0, 5, 10, 15, 20].map((n) => [n, n ? x.run('sip', { m: 5000, r: 12, n }).main : 0, 60000 * n]), `${x.inr(5000)} a month, if it grows 12% a year`),
+      body: [
+        ['An example', `If you invest ${x.inr(5000)} every month for 20 years, you put in ${x.inr(1200000)}. If the fund grows 12% a year, it could be worth about ${x.inr(x.run('sip', { m: 5000, r: 12, n: 20 }).main)}. At 8% it would be about ${x.inr(x.run('sip', { m: 5000, r: 8, n: 20 }).main)}. Nobody can tell you the real rate in advance.`],
+        ['Why people like it', ['You can start small. Many funds accept a few hundred rupees a month.', 'When prices are low, the same money buys more units. When they are high, it buys fewer.', 'It happens automatically, so you do not have to pick the right day.']],
+        ['Can I stop or change it?', 'Yes. You can stop, pause or change a SIP in the app you use. The money already invested stays in the fund until you sell. Tax-saving (ELSS) funds lock each payment for three years.'],
+        ['A SIP is not an investment by itself', 'It is only a way of paying. What you earn depends on the fund you choose. A SIP in a poor fund is still a poor investment.'],
+      ],
+      avoid: ['Stopping the SIP when the market falls. That is when your money buys more.', 'Starting an amount you cannot continue.', 'Running ten SIPs in very similar funds.'],
+      tools: ['sip', 'step-up-sip', 'delay'], next: ['mutual-fund', 'index-fund', 'direct-or-regular'],
+    },
+    {
+      id: 'mutual-fund', t: 'What is a mutual fund?', d: 'How one fund puts your money in many companies at once.', find: 'mf nav units equity debt hybrid fund manager safe',
+      short: 'A mutual fund collects money from many people and buys shares or bonds with it. You own a small part of everything it holds.',
+      fig: x.flow([['You', 'Put in money'], ['The fund', 'Joins it with others’ money'], ['Many companies', 'Shares or bonds are bought'], ['Your units', 'Go up or down with them']], 'How it works'),
+      body: [
+        ['The main types', ['<b>Equity funds</b> buy shares. They can grow the most and fall the most. Keep them for seven years or more.', '<b>Debt funds</b> lend to companies and the government. They are steadier, but they can still fall.', '<b>Hybrid funds</b> mix both.', '<b>Index funds</b> copy a list such as the Nifty 50, at a low cost.']],
+        ['What is NAV?', `NAV is the price of one unit. If the NAV is ${x.inr(50)} and you invest ${x.inr(5000)}, you get about 100 units. A low NAV does not make a fund cheap. What matters is how much it grows from here.`],
+        ['Is it safe?', 'Your money is not guaranteed, and the value moves every day. But the shares are kept separately by a custodian, so the fund company cannot simply use them as its own.'],
+      ],
+      avoid: ['Choosing a fund only because it did best last year.', 'Thinking that a low NAV means a bargain.', 'Putting short-term money in an equity fund.'],
+      tools: ['sip', 'lumpsum', 'fd-or-fund'], next: ['index-fund', 'direct-or-regular', 'what-is-sip'], src: [['AMFI, mutual fund association', 'https://www.amfiindia.com/']],
+    },
+    {
+      id: 'index-fund', t: 'What is an index fund?', d: 'A low-cost fund that simply copies the market.', find: 'nifty 50 sensex passive etf low cost',
+      short: 'An index fund buys all the companies in a list, such as the Nifty 50, and does nothing clever. You get close to the market’s return at a very low cost.',
+      fig: x.vs('Index fund', ['Copies a list of companies', 'Low yearly cost', 'Close to the market’s return', 'Nothing to choose or check often'], 'Active fund', ['A manager picks companies', 'Higher yearly cost', 'May do better or worse', 'You need to review it']),
+      body: [
+        ['What is the Nifty 50?', 'It is a list of 50 of the largest companies on the National Stock Exchange. When a company becomes too small, it leaves the list and another one enters. The fund changes with it.'],
+        ['Why low cost matters', `Say two funds both earn 12% before costs. One costs 0.2% a year and the other 1.2%. On ${x.inr(10000)} a month for 25 years, the cheaper one could leave you with about ${x.inr(x.run('sip', { m: 10000, r: 11.8, n: 25 }).main - x.run('sip', { m: 10000, r: 10.8, n: 25 }).main)} more.`],
+        ['Who is it for?', 'It suits people who want shares for the long term but do not want to study companies or managers. It still falls when the market falls.'],
+      ],
+      avoid: ['Expecting it to beat the market. It is built to match it.', 'Buying five index funds that all copy the same list.', 'Choosing one without comparing its cost.'],
+      tools: ['sip', 'lumpsum', 'cagr'], next: ['direct-or-regular', 'spread-your-money', 'mutual-fund'], src: [['NSE Indices', 'https://www.niftyindices.com/']],
+    },
+    {
+      id: 'direct-or-regular', t: 'Direct or regular mutual fund plan?', d: 'The same fund at two prices, and what the gap costs you.', find: 'direct plan regular plan commission expense ratio distributor switch',
+      short: 'Both are the same fund with the same shares. A regular plan also pays a commission to the seller each year, so it costs more and grows a little less.',
+      fig: (() => { const a = x.run('sip', { m: 10000, r: 12, n: 20 }).main, b = x.run('sip', { m: 10000, r: 11.2, n: 20 }).main; return x.bars([['Direct plan', a, x.inr(a)], ['Regular plan', b, x.inr(b)]], `${x.inr(10000)} a month for 20 years, if the regular plan costs 0.8% more each year`); })(),
+      body: [
+        ['How to know which one you have', 'Look at the full name of your fund. It says “Direct” or “Regular” in the name, on your app and on your statement.'],
+        ['When is a regular plan worth it?', 'When the person who sold it really helps you: plans your goals, stops you from selling in panic and handles the paperwork. If nobody has called you in years, you are paying for nothing.'],
+        ['Can I change to direct?', 'Yes, but it counts as selling the old plan and buying the new one. You may have to pay tax on the profit or an exit charge, so check first. An easy way is to start new SIPs in the direct plan and leave the old money for now.'],
+      ],
+      avoid: ['Switching everything in one day without checking tax.', 'Thinking the direct plan is a different or riskier fund.', 'Choosing direct and then never reviewing your funds.'],
+      tools: ['sip', 'capital-gains', 'lumpsum'], next: ['index-fund', 'mutual-fund', 'what-is-sip'], src: [['AMFI, mutual fund association', 'https://www.amfiindia.com/']],
+    },
+    {
+      id: 'what-is-a-share', t: 'What is a share?', d: 'What you really own, and the two ways it can earn money.', find: 'stock equity meaning share market how it works dividend',
+      short: 'A share is a small piece of a company. If the company does well, your piece can become more valuable, and it may pay you part of its profit.',
+      fig: x.flow([['A company', 'Is divided into shares'], ['You buy one', 'You own a small part'], ['Price goes up', 'You can sell for more'], ['Dividend', 'You may get part of the profit']], 'How a share can earn'),
+      body: [
+        ['An example', `A company has 1,00,000 shares and you own 100. You own 0.1% of it. If you bought at ${x.inr(200)} and the price goes to ${x.inr(260)}, your ${x.inr(20000)} is now worth ${x.inr(26000)}. If the price falls to ${x.inr(140)}, it is worth ${x.inr(14000)}.`],
+        ['Why do prices move?', 'Every day, some people want to buy and others want to sell. If more people think the company will earn more, the price goes up. In the short term, news and mood matter. Over many years, profits matter most.'],
+        ['Can I lose everything?', 'With one share, yes. Companies do fail. You cannot lose more than you paid when you buy shares with your own money. That changes if you borrow or trade futures and options.'],
+      ],
+      avoid: ['Buying because of a tip in a WhatsApp or Telegram group.', 'Putting all your money in one company, even your employer.', 'Starting with intraday trading or futures and options.'],
+      tools: ['average', 'dividend-yield', 'brokerage'], next: ['demat-account', 'spread-your-money', 'investment-scams'],
+    },
+    {
+      id: 'demat-account', t: 'What is a demat account?', d: 'The account that holds your shares, and how to open one safely.', find: 'demat trading account broker open cdsl nsdl documents charges',
+      short: 'A demat account keeps your shares in digital form, the way a bank account keeps your money. You also need a trading account to buy and sell, and most brokers open both together.',
+      fig: x.flow([['Bank account', 'Holds your money'], ['Trading account', 'Places the order'], ['Demat account', 'Holds your shares']], 'Three accounts that work together'),
+      body: [
+        ['What you need', ['PAN and Aadhaar, with a phone number linked to Aadhaar.', 'A bank account in your own name.', 'A photo and your signature.', 'Proof of income, only if you want to trade futures and options.']],
+        ['Who really keeps the shares?', 'One of two central companies, NSDL or CDSL. The broker is only the door. You can check your holdings on their websites, even if your broker’s app is not working.'],
+        ['What does it cost?', 'Look at three things: the yearly fee, the brokerage on each trade and the charge when you sell. Our [[brokerage|brokerage calculator]] adds them up for you.'],
+        ['Do I need one for mutual funds?', 'No. You can buy mutual funds directly from the fund company or an app without a demat account.'],
+      ],
+      avoid: ['Opening an account through a link sent by a stranger.', 'Sharing your password or OTP, even with someone from the broker.', 'Letting anyone trade for you with your login.'],
+      tools: ['brokerage', 'average', 'dividend-yield'], next: ['what-is-a-share', 'investment-scams', 'nominee'], src: [['SEBI, check a broker', 'https://www.sebi.gov.in/sebiweb/other/OtherAction.do?doRecognised=yes']],
+    },
+    {
+      id: 'spread-your-money', t: 'Why you should spread your money', d: 'How one bad investment stops being a disaster.', find: 'diversification asset allocation risk portfolio gold debt equity mix',
+      short: 'Do not put all your money in one place. If it is spread over many companies and different types of investment, one bad result cannot ruin you.',
+      fig: x.bars([['All in one company', 50, 'You lose 50%'], ['5 equal companies', 10, 'You lose 10%'], ['50 equal companies', 1, 'You lose 1%']], 'If one company falls by half, and the others stay the same'),
+      body: [
+        ['Three ways to spread', ['<b>Across companies:</b> one equity fund already holds dozens.', '<b>Across types:</b> shares, deposits, PF and some gold do not all fall together.', '<b>Across time:</b> investing every month means you never buy everything at the highest price.']],
+        ['How much in shares?', 'A simple test: if your shares fell 40%, could you wait for years without selling? If not, keep less in shares. People who are close to needing the money usually keep less too.'],
+        ['Once a year, set it right again', 'If shares grow quickly, they can become a bigger part of your money than you planned. Once a year, move some back or put new money in the smaller part.'],
+      ],
+      avoid: ['Owning eight funds that all hold the same big companies.', 'Counting your own house as your only investment.', 'Adding more and more funds. Three or four are enough for most people.'],
+      tools: ['recovery', 'percentage', 'position-size'], next: ['index-fund', 'where-to-keep-money', 'mutual-fund'],
+    },
+  ],
+});

@@ -86,7 +86,7 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           node tools/pages.js
-          git add assets/rates-set.js index.html sitemap.xml in us uk ca au
+          git add assets/rates-set.js index.html sitemap.xml in us uk ca au learn
           git diff --cached --quiet && exit 0
           git commit -m "Change a rate: $RATE"
           git push

@@ -5,7 +5,8 @@
   const byId = (id) => TOOLS.find((t) => t.id === id);
   const PLACE = CO.short || CO.name, SITE = IN ? 'Penny Basics' : `Penny Basics ${PLACE}`;
   // `base` is the country's home page. tools/pages.js replaces it with a relative one.
-  const V = window.EE.V = { base: '', url: (id) => V.base + (id === 'home' ? '' : id + '/') };
+  const V = window.EE.V = { base: '', url: (id) => V.base + (id === 'home' ? '' : IN && id === 'learn' ? '../learn/india/' : id + '/') };
+  const LEARN = window.EE_LEARN || [];
   const icon = (path, cat) => `<svg class="ic ${cat}" viewBox="0 0 24 24" aria-hidden="true">${path.replace(/<path d="([^z"]*)"/g, '<path fill="none" d="$1"')}</svg>`; // only closed shapes get the light tint
   // Tools on the home page that are not calculators: [id, name, card text, category, icon]
   let OTHER = [
@@ -71,7 +72,10 @@
 <p>Found a mistake, or need a tool that is missing? Tell us which tool and which numbers you used.</p>
 <p><strong>Email:</strong> <a href="mailto:gencore.ai.labs@gmail.com">gencore.ai.labs@gmail.com</a><br><strong>Built by:</strong> <a href="https://github.com/DhruvTilva" target="_blank" rel="noopener">Byte Crafter</a></p></section>`;
   const terms = (find = '') => { const s = find.trim().toLowerCase(); return [...T.glossary].sort((a, b) => a[0].localeCompare(b[0])).filter((g) => (g[0] + g[1]).toLowerCase().includes(s)).map(([n, d, id]) => `<div><dt>${esc(n)}</dt><dd>${esc(d)}${open(id)}</dd></div>`).join('') || '<div><dd>That term is not here yet.</dd></div>'; };
-  const learn = () => `<section class="band"><h1>Learn</h1><p style="margin-top:12px">Short, practical guides. No jargon without an explanation.</p><div style="margin-top:20px">${pages(PAGES)}</div></section>
+  const dictionary = () => `<section class="band" id="gl">${back()}<h1>Dictionary</h1><p style="margin-top:12px">Market words explained in simple language.</p><div style="max-width:420px;margin-top:20px"><label for="gl-q">Find a term</label><input id="gl-q" type="search" autocomplete="off" placeholder="For example, ex-date"></div><dl class="terms">${terms()}</dl></section>`;
+  // Topic pages about the same thing as a tool.
+  const topics = (id) => { const l = LEARN.filter((t) => t[4].split(' ').includes(id)).sort((a, b) => a[4].split(' ').indexOf(id) - b[4].split(' ').indexOf(id)).slice(0, 3); return l.length ? `<h2 class="next">Understand it better</h2><ul class="qs three-up">${l.map(([t, n, d]) => `<li><a href="${V.base}../learn/india/${t}/"><b>${esc(n)}</b><span>${esc(d)}</span></a></li>`).join('')}</ul>` : ''; };
+  const learn = () => `<section class="band"><p class="crumb"><a href="${V.base}../learn/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>All countries</a></p><h1>Learn</h1><p style="margin-top:12px">Short, practical guides. No jargon without an explanation.</p><div style="margin-top:20px">${pages(PAGES)}</div></section>
       <section class="band" style="background:var(--panel)" id="gl"><h2>Dictionary</h2><div style="max-width:420px;margin-top:16px"><label for="gl-q">Find a term</label><input id="gl-q" type="search" autocomplete="off" placeholder="For example, ex-date"></div><dl class="terms">${terms()}</dl></section>`;
   // Cards on the home page: [id, name, card text, category, icon], most useful first.
   const cards = () => {
@@ -90,10 +94,10 @@
   const tool = (t) => `<section class="band tool">${t.of ? back(t.of, 'All states') : back('home')}<div class="head">${icon(t.icon, t.cat)}<div><h1>${esc(t.name)}</h1><p>${esc(t.d)}</p></div></div><p class="about">${esc(t.about)}</p>
       <div class="calc"><form class="form" autocomplete="off"></form><div class="out"></div></div>${official(t.id)}${V.quick(t)}${V.after?.(t) || ''}
       <div class="notes"><div><h2>Watch out</h2><p>${esc(t.watch)}</p></div><div><h2>How it is worked out</h2><p>${esc(t.how)}</p></div></div>
-      <h2 class="next">Try next</h2><ul class="cards three-up">${related(t).map((r) => `<li><a href="${V.url(r.id)}">${icon(r.icon, r.cat)}<b>${esc(r.name)}</b><span>${esc(r.d)}</span></a></li>`).join('')}</ul></section>`;
+      <h2 class="next">Try next</h2><ul class="cards three-up">${related(t).map((r) => `<li><a href="${V.url(r.id)}">${icon(r.icon, r.cat)}<b>${esc(r.name)}</b><span>${esc(r.d)}</span></a></li>`).join('')}</ul>${topics(t.id)}</section>`;
   // Pages that are only text: id → HTML.
   const TEXT = {
-    learn, glossary: learn, rates, about,
+    ...(IN ? { glossary: dictionary } : { learn, glossary: learn }), rates, about,
     'first-share': () => steps('How to buy your first share', 'Take these in order. Nothing here needs to be done in a hurry.', T.firstShare),
     principles: () => steps('Ten principles of investing', 'Simple habits that protect you from most expensive mistakes.', T.principles),
     ...(IN ? { books, 'mutual-funds': () => steps('Choosing a mutual fund', 'Work through these before you put money in a fund.', T.mutualFunds) } : {}),
@@ -103,6 +107,7 @@
     ...Object.fromEntries(OTHER.map(([id, n, d]) => [id, [n, d]])), ...Object.fromEntries(PAGES.map(([id, n, d]) => [id, [n, d]])),
     learn: ['Learn', 'Short, practical guides and a dictionary of market words in plain language.'], about: ['About', 'Who builds Penny Basics, and how it treats your numbers.'],
   };
+  if (IN) delete INFO.learn; // India has its own Learn section, written by tools/learn.js
   const title = (id) => { const t = byId(id); return t ? `${t.name} calculator ${PLACE} | Penny Basics` : INFO[id] ? `${INFO[id][0]} | ${SITE}` : `Simple money tools for ${CO.the} | Penny Basics`; };
   Object.assign(V, { PLACE, esc, icon, table, OTHER, PAGES, INFO, TEXT, cards, sheet, groups, homeTop, tool, terms, back, official, open, title });
 })();

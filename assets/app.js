@@ -193,12 +193,14 @@
   }
 
   /* ---------- home and search ---------- */
+  const LEARN = window.EE_LEARN || [];
   const EXTRA = { brokerage: 'zerodha groww charges stt gst', 'capital-gains': 'ltcg stcg income tax', goal: 'child education house', retirement: 'fire pension', 'option-price': 'delta theta vega black scholes', 'option-payoff': 'call put f&o', emi: 'home car loan', lumpsum: 'fd fixed deposit mutual fund', ratios: 'pe pb roe valuation', 'position-size': 'risk reward stop loss', portfolio: 'holdings profit loss tracker', actions: 'dividend bonus split buyback rights', results: 'quarterly earnings profit q3', insider: 'promoter sebi pit', watchlist: 'asm gsm surveillance', holidays: 'closed open today timing trading hours', 'step-up-sip': 'top up increase', 'fd-or-fund': 'fixed deposit versus tax', reinvest: 'drip', transfer: 'remittance currency exchange wire', mortgage: 'home loan house', loan: 'car loan personal loan', ...CO.terms };
   const INDEX = [
     ...TOOLS.map((t) => ({ id: t.id, n: t.name, d: t.q })),
     { id: 'portfolio', n: 'Portfolio tracker', d: 'See all your holdings, profit and risk together.' }, ...(IN ? [{ id: 'actions', n: 'Dividends, bonuses, splits', d: 'Upcoming and past dividends, bonuses, splits, rights and buybacks.' }] : []),
     ...OTHER.filter(([id]) => ['results', 'insider', 'watchlist', 'holidays'].includes(id)).map(([id, n, d]) => ({ id, n, d })),
     ...PAGES.map(([id, n, d]) => ({ id, n, d })), ...T.glossary.map(([n, d, id]) => ({ id: id || 'glossary', n, d, w: 1 })),
+    ...LEARN.map(([id, n, d, f]) => ({ id: '../learn/india/' + id, n, d: d, f })),
   ];
   const search = (q) => {
     const all = q.toLowerCase().trim().replace(/\s*calculator$/, '');
@@ -206,7 +208,7 @@
     if (!ws.length) return [];
     // “texas” or “paycheck in texas” opens that state's own page.
     const said = ` ${all.replace(/\./g, '').replace('washington dc', 'washington, d.c.')} `, there = Object.values(V.states || {}).filter((t) => said.includes(` ${t.state.toLowerCase()} `) || (all.length > 2 && t.state.toLowerCase().startsWith(all))).filter((t, i, l) => !l.some((o) => o !== t && said.includes(` ${o.state.toLowerCase()} `) && o.state.length > t.state.length)).slice(0, 3).map((t) => ({ id: t.id, n: t.name, d: t.d }));
-    return [...there, ...INDEX.map((e) => ({ e, s: ws.reduce((s, w) => s + (e.n.toLowerCase().includes(w) ? 5 : 0) + ((e.d + ' ' + (e.w ? '' : EXTRA[e.id] || '')).toLowerCase().includes(w) ? 2 : 0), 0) + (all.length > 2 && !e.w && ` ${e.n} ${EXTRA[e.id] || ''}`.toLowerCase().includes(' ' + all) ? 9 : 0) - (e.w || 0) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).map((r) => r.e).filter((e, i, l) => e.id === 'glossary' || l.findIndex((x) => x.id === e.id) === i)].slice(0, 7);
+    return [...there, ...INDEX.map((e) => ({ e, s: ws.reduce((s, w) => s + (e.n.toLowerCase().includes(w) ? 5 : 0) + ((e.d + ' ' + (e.w ? '' : e.f || EXTRA[e.id] || '')).toLowerCase().includes(w) ? 2 : 0), 0) + (all.length > 2 && !e.w && ` ${e.n} ${EXTRA[e.id] || ''}`.toLowerCase().includes(' ' + all) ? 9 : 0) - (e.w || 0) })).filter((r) => r.s > 0).sort((a, b) => b.s - a.s).map((r) => r.e).filter((e, i, l) => e.id === 'glossary' || l.findIndex((x) => x.id === e.id) === i)].slice(0, 7);
   };
   let cat = 'all';
   /* ---------- countries ---------- */
@@ -420,7 +422,7 @@
 
   /* ---------- learn ---------- */
   function learn(focus) {
-    main.innerHTML = V.TEXT.learn();
+    main.innerHTML = V.TEXT.glossary();
     const q = $('#gl-q'), box = $('.terms', main);
     q.oninput = () => { box.innerHTML = V.terms(q.value); };
     if (focus) $('#gl').scrollIntoView();
@@ -443,7 +445,7 @@
   const VIEWS = {
     ...Object.fromEntries(Object.entries(V.TEXT).map(([id, html]) => [id, () => { main.innerHTML = html(); }])),
     ...(IN ? { ...Object.fromEntries(Object.keys(MARKET).map((id) => [id, () => market(id)])), actions } : {}),
-    home, portfolio, holidays, learn: () => learn(), glossary: () => learn(true), 'scam-check': scam,
+    home, portfolio, holidays, learn: () => (IN ? location.replace(V.url('learn')) : learn()), glossary: () => learn(!IN), 'scam-check': scam,
   };
   // The page's id is the folder after the country. An old address such as #sip is changed to the new one.
   const route = () => {
@@ -460,10 +462,10 @@
     scrollTo({ top: 0, behavior: 'instant' });
     observer?.disconnect();
     if (t) toolPage(t); else VIEWS[id]();
-    document.title = V.title(id); $('link[rel=canonical]').href = V.url(id === 'glossary' ? 'learn' : id);
+    document.title = V.title(id); $('link[rel=canonical]').href = V.url(id === 'glossary' && !IN ? 'learn' : id);
     const sec = t ? 'home' : PAGES.some((p) => p[0] === id) || id === 'glossary' ? 'learn' : id;
     // Tax rates are in the top bar outside India, and under Learn in India.
-    $$('.top nav a').forEach((a) => (a.href === V.url(sec) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
+    $$('.top nav a').forEach((a) => (a.href === (sec === 'learn' ? ROOT + 'learn/' : V.url(sec)) ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current')));
     if (!first) main.focus({ preventScroll: true }); first = false;
   }
   // Fix the menu's links first, because the address changes without loading a new page.

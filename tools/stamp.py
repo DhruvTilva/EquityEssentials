@@ -21,7 +21,7 @@ def stamped(page):
     with open(page, encoding="utf-8") as f:
         text = f.read()
     total = hashlib.sha256()
-    for name in sorted({m[1] for p in PAGES for m in LINK.findall(open(p, encoding="utf-8").read())} - LIVE):
+    for name in sorted({m[1] for p in PAGES for m in LINK.findall(open(p, encoding="utf-8").read())} - LIVE | {"learn.js"}):
         with open("assets/" + name, "rb") as f:
             total.update(f.read())
     v = total.hexdigest()[:8]
@@ -29,6 +29,7 @@ def stamped(page):
 
 
 if __name__ == "__main__":
+    subprocess.run(["node", "tools/learn.js"], check=True)
     for p in PAGES:
         old, new = stamped(p)
         if old != new:
