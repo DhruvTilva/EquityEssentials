@@ -32,7 +32,12 @@ const summary = (t) => {
   // The short line under a question is left out when it says the same as the answer.
   const big = (x) => x.toLowerCase().match(/[a-z$£₹\d]{4,}/g) || [], had = new Set(big(out)), line = big(t.d), same = line.filter((w) => had.has(w)).length / (line.length || 1);
   const both = `${t.d.replace(/([^.?!”])$/, '$1.')} ${out}`; if (out !== t.d && same < 0.34 && both.length <= 160) out = both;
-  if (out.length < 105) { const rest = s.slice(s.indexOf(all[0].trim())).slice(out.endsWith(all[0].trim()) ? all[0].length : 0).trim(), next = s.endsWith(out.slice(-20)) ? plain(t.body.map((b) => [].concat(b[1])).flat()[0] || '').replace(/\[\[[^|]+\|([^\]]+)\]\]/g, '$1') : s.includes(out) ? s.slice(s.indexOf(out) + out.length).trim() : rest; const full = `${out} ${next}`; out = full.length <= 158 ? full : `${full.slice(0, full.lastIndexOf(' ', 154)).replace(/[,;:–-]+$/, '')}…`; }
+  if (out.length < 120 && !out.endsWith('…')) {
+    // Fill up with the next sentences that are not there yet, first from the answer, then from the page.
+    const body = plain(t.body.map((b) => [].concat(b[1])).flat()[0] || '').replace(/\[\[[^|]+\|([^\]]+)\]\]/g, '$1');
+    const next = [...all, ...(body.match(/.+?[.?!]+[”"]?(?=\s|$)\s*/g) || [body])].map((x) => x.trim()).filter((x) => x && !out.includes(x)).join(' ');
+    const full = `${out} ${next}`.trim(); out = full.length <= 158 ? full : `${full.slice(0, full.lastIndexOf(' ', 154)).replace(/[,;:–-]+$/, '')}…`;
+  }
   return out.trim();
 };
 // Some topics are chosen by few others. Such a topic takes the place of a much used one, on a page of its own group about nearly the same thing.
@@ -87,7 +92,7 @@ const ICON = {
 };
 
 // Every group with its topics. `EE` is a country's own scripts, loaded by tools/pages.js.
-const SOURCES = require('../content/sources.js');
+const SOURCES = require('../content/sources.js'), NAMES = require('../content/names.js');
 // Gives each topic the official websites listed for it in content/sources.js.
 function sourced(c, G) {
   const all = Object.fromEntries(G.flatMap((g) => g.topics.map((t) => [t.id, t]))), own = new Set(Object.values(all).filter((t) => t.src).map((t) => t.id));
@@ -128,6 +133,7 @@ function land(EE, c) {
   const { V, TOOLS } = EE, L = LAND[c], HOME = L.at, CHANGED = changed(c), G = groups(EE), all = G.flatMap((g) => g.topics.map((t) => ({ ...t, g })));
   share(all);
   const tool = (id) => TOOLS.find((t) => t.id === id), topic = (id) => { const t = all.find((o) => o.id === id); if (!t) throw new Error('No topic ' + id); return t; };
+  for (const id of Object.keys(NAMES[c] || {})) topic(id); // stops the build if a topic was renamed
   const page = (id) => V.PAGES.find((p) => p[0] === id);
   const arrow = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m6-6-6 6 6 6"/></svg>';
   const icon = (id) => V.icon(ICON[id][1], ICON[id][0]);
@@ -149,7 +155,7 @@ function land(EE, c) {
     const link = (s) => s.replace(/\[\[([\w/-]+)\|([^\]]+)\]\]/g, (_, id, n) => { if (id[0] === '/') return `<a href="../${topic(id.slice(1)).id}/">${esc(n)}</a>`; if (!tool(id) && !V.INFO[id]) throw new Error('No tool ' + id); return `<a href="../../../${c}/${id}/">${esc(n)}</a>`; });
     const part = ([h, b]) => `<h2>${esc(h)}</h2>${Array.isArray(b) ? `<ul>${b.map((s) => `<li>${link(s)}</li>`).join('')}</ul>` : `<p>${link(b)}</p>`}`;
     out.push({ dir: `${HOME}/${t.id}`, name: t.t, topic: true, title: heading(c, t), info: summary(t), id: t.id, src: t.src, crumbs: [['Learn', 'learn/'], [L.name, HOME + '/'], [t.t, `${HOME}/${t.id}/`]],
-      main: `<article class="band read"><p class="crumb"><a href="../#${t.g.id}">${arrow}${esc(t.g.name)}</a></p><h1>${esc(t.t)}</h1><p class="short">${esc(t.short)}</p><div data-at="by"></div>${CHANGED.has(t.id) ? '<p class="changed"><b>These rules have just changed.</b> We are updating this page. Until then, please use the official website.</p>' : ''}${t.fig}${t.body.map(part).join('')}<div class="avoid"><h2>Mistakes to avoid</h2><ul>${t.avoid.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>${t.more ? `<p class="soft" style="margin-top:24px">${esc(t.more)}</p>` : ''}${t.src ? `<div class="src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg><p><b>Official website${t.src.length > 1 ? 's' : ''}</b>${t.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</p></div>` : ''}</article>
+      main: `<article class="band read"><p class="crumb"><a href="../#${t.g.id}">${arrow}${esc(t.g.name)}</a></p><h1>${esc(t.t)}</h1><p class="short">${esc(t.short)}</p>${NAMES[c]?.[t.id] ? `<p class="hint">Also called: ${esc(NAMES[c][t.id])}.</p>` : ''}<div data-at="by"></div>${CHANGED.has(t.id) ? '<p class="changed"><b>These rules have just changed.</b> We are updating this page. Until then, please use the official website.</p>' : ''}${t.fig}${t.body.map(part).join('')}<div class="avoid"><h2>Mistakes to avoid</h2><ul>${t.avoid.map((s) => `<li>${esc(s)}</li>`).join('')}</ul></div>${t.more ? `<p class="soft" style="margin-top:24px">${esc(t.more)}</p>` : ''}${t.src ? `<div class="src"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l7 3v5c0 4.6-2.9 8.2-7 10-4.1-1.8-7-5.4-7-10V6z"/><path d="M9 12l2.2 2.2L15.2 10"/></svg><p><b>Official website${t.src.length > 1 ? 's' : ''}</b>${t.src.map(([n, u]) => `<a href="${u}" target="_blank" rel="noopener">${esc(n)}</a>`).join('')}</p></div>` : ''}</article>
       <section class="band after">${t.tools.length ? `<h2>Work it out with your numbers</h2><ul class="cards three-up">${t.tools.map((id) => { const o = tool(id); if (!o) throw new Error(`No tool ${id} in ${t.id}`); return `<li><a href="../../../${c}/${id}/">${V.icon(o.icon, o.cat)}<b>${esc(o.name)}</b><span>${esc(o.d)}</span></a></li>`; }).join('')}</ul>` : ''}<h2>Read next</h2><ul class="qs three-up">${t.next.map(topic).map((o) => item(`../${o.id}/`, o.t, o.d)).join('')}</ul></section>` });
   }
   return out;

@@ -24,7 +24,11 @@ function swap(html, find, to) {
 }
 // Whole sentences, up to about the length Google shows.
 const short = (text) => { let out = ''; for (const s of text.match(/.+?[.?!]+(?=\s|$)\s*/g) || [text]) { if (out && (out + s).trim().length > 158) break; out += s; } return out.trim(); };
-const sum = (V, t) => { const s = short(V.sum(t)); return s.length < 105 && !s.includes(t.d) && s.length + t.d.length < 158 ? `${s} ${t.d}` : s; };
+const sum = (V, t) => {
+  let s = short(V.sum(t));
+  for (const more of [t.d, 'No sign-up needed.', 'No sign-up.']) if (s.length < 125 && !s.includes(more) && s.length + more.length < 158 && !/sign-up/.test(s)) s += ' ' + more;
+  return s;
+};
 // Links are written for in/index.html and the like, one folder deep. Change them for a page in another folder.
 const move = (html, from, to) => html.replace(/(\s(?:href|src)=")(?!https?:|mailto:|#)([^"]*)"/g, (_, a, link) => {
   const [, p, rest] = link.match(/^([^?#]*)(.*)$/), full = path.posix.join('/', from, p), folder = p === '' || /(^|\/)$/.test(p) || p === '.';
