@@ -17,7 +17,7 @@
     presume: { pro: 50, online: 6, cash: 8, proTop: 7500000, bizTop: 30000000 }, land: { flat: 12.5, indexed: 20 },
     cii: Object.fromEntries([100, 105, 109, 113, 117, 122, 129, 137, 148, 167, 184, 200, 220, 240, 254, 264, 272, 280, 289, 301, 317, 331, 348, 363, 376, 384].map((n, i) => [2001 + i, n])), // cost inflation index, by the year in which April falls
     // Limits that are used in texts. npsKeep: percent. npsAll and npsMid: savings. bond: 54EC bonds. late: percent a month.
-    rule: { npsKeep: 20, npsAll: 800000, npsMid: 1200000, rentPan: 100000, gstFrom: 2000000, gstLow: 1000000, bond: 5000000, late: 1, insured: 500000 },
+    rule: { npsKeep: 20, npsAll: 800000, npsMid: 1200000, rentPan: 100000, gstFrom: 2000000, gstLow: 1000000, bond: 5000000, late: 1, insured: 500000, npsGov: 40, margin: 20, apyLow: 1000, apyHigh: 5000 },
     noPan: 20, oneBill: 30000, advanceMin: 10000, gratuity: 2000000, leave: 2500000, advance: [[15, 'June'], [45, 'September'], [75, 'December'], [100, 'March']],
     // [name, rate, limit, what the limit counts, rate without PAN]
     tdsOn: {

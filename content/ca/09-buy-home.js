@@ -54,7 +54,7 @@ module.exports = (x) => {
         short: 'Five things can help: the FHSA, the RRSP plan, a tax credit when you buy, a lower land transfer tax in some places, and the federal GST back on many new homes, up to {{ca-gst-home}}.',
         fig: x.scale([['Before', 'FHSA and RRSP plan', 'Save tax'], ['When you buy', 'Land transfer rebate', 'Some provinces'], ['New home', 'GST rebate', 'Up to {{ca-gst-home}}'], ['After', 'Home buyers’ tax credit', 'On your return']], 'When you get it'),
         body: [
-          ['The GST rebate', 'It is for a newly built home, up to $1 million, and gets smaller up to $1.5 million. The agreement with the builder must be from March 20, 2025 or later. A used home normally has no GST.'],
+          ['The GST rebate', 'It is for a newly built home, up to ${{ca-new-home-full}} million, and gets smaller up to ${{ca-new-home-end}} million. The agreement with the builder must be from March 20, 2025 or later. A used home normally has no GST.'],
           ['The tax credit', 'You claim a {{ca-buyer-amount}} “home buyers’ amount” on your return, worth up to about $1,400.'],
           ['What counts as “first-time”?', 'Each program has its own rule. Often it means no home of your own in this year and the last four.'],
         ],

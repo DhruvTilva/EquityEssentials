@@ -31,7 +31,7 @@ module.exports = (x) => {
         fig: x.vs('CHESS, in your name', ['You have your own HIN', 'Easy to move to another broker'], 'Held for you', ['Often cheaper', 'You depend more on the company']),
         body: [
           ['Small amounts?', `A fee of ${m(10)} is 2% of ${m(500)}, but only 0.2% of ${m(5000)}. Save up and buy less often, or use a service without that fee.`],
-          ['The first purchase', 'On the ASX, your first purchase of a company must usually be at least ' + m(500) + '.'],
+          ['The first purchase', 'On the ASX, your first purchase of a company must usually be at least ' + m(x.P.rule.firstBuy) + '.'],
         ],
         avoid: ['Apps that make trading feel like a game.', 'Any broker without an Australian licence.'],
         tools: ['percentage'], next: ['what-is-an-etf', 'start-investing', 'dividends-franking'], src: [['Moneysmart: How to buy and sell shares', M + 'shares/how-to-buy-and-sell-shares']],
@@ -42,7 +42,7 @@ module.exports = (x) => {
         fig: x.flow([['Dividend', m(700)], ['Credit', m(fr.rows['Franking credit'])], ['Counts as income', m(fr.rows['Counted as your income'])], ['You keep', m(fr.main) + ' after tax']], 'If you earn ' + m(85000)),
         body: [
           ['Do I have to do anything?', 'It is usually already in your tax return. If you do not send a return, you can still ask the tax office for a refund.'],
-          ['The 45-day rule', 'Hold the shares for more than 45 days, or you can lose the credit if you have more than ' + m(5000) + ' of them in a year.'],
+          ['The 45-day rule', 'Hold the shares for more than 45 days, or you can lose the credit if you have more than {{au-frank-days}} of them in a year.'],
         ],
         avoid: ['Buying a company only for its high dividend. The price can fall by more.', 'Owning only four banks and two miners.'],
         tools: ['franking'], next: ['capital-gains-tax', 'choose-broker', 'what-is-an-etf'], src: [['ATO: Franking credits', 'https://www.ato.gov.au/individuals-and-families/investments-and-assets/shares-funds-and-trusts/investing-in-shares/refund-of-franking-credits-for-individuals']],
@@ -83,7 +83,7 @@ module.exports = (x) => {
       },
       {
         id: 'invest-for-kids', t: 'How do I save or invest for my child?', d: 'Children pay high tax on savings income.', find: 'invest for kids account in trust minor tax 416 investment bond savings account baby best way',
-        short: 'A child can earn only ' + m(416) + ' a year from savings and shares before high tax starts. For small amounts, a savings account is fine. For more, many parents invest in the name of the parent who earns less.',
+        short: 'A child can earn only {{au-child-free}} a year from savings and shares before high tax starts. For small amounts, a savings account is fine. For more, many parents invest in the name of the parent who earns less.',
         fig: x.line(['Invested at 6%', 'What you put in'], [0, 6, 12, 18].map((n) => [n, n ? x.run('sip', { m: 100, r: 6, n, step: 0 }).main : 0, 1200 * n]), `${m(100)} a month from birth`),
         body: [
           ['Three common ways', ['A child’s savings account with a good rate.', 'An ETF in a parent’s name, kept “for” the child.', 'An investment bond, where the fund pays the tax. It is for ten years or more.']],

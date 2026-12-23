@@ -1,6 +1,6 @@
-/* Lists the sentences that still hold a typed number, for the "All numbers" tab of the admin page (big-boss/words.json).
+/* Lists the sentences that still hold a typed number. Most are examples and common tips, and those stay as they are.
    It changes every value of the list for a moment and draws all texts again. A number that did not move is typed in the words.
-   So a new calculator or topic is found by itself. python3 tools/stamp.py runs it. */
+   */
 const fs = require('node:fs'), path = require('node:path');
 const V = require('../big-boss/values.js'), { site, read, ROOT } = require('./site.js'), { load } = require('./pages.js'), learn = require('./learn.js'), X = require('./extras.js');
 const { facts } = require('../content/checks.json');
@@ -39,8 +39,5 @@ function words() {
   }
   return out;
 }
-module.exports = { words };
-if (require.main === module) {
-  const f = path.join(ROOT, 'big-boss/words.json'), text = `{\n${Object.entries(words()).map(([c, o]) => `${JSON.stringify(c)}: {\n${Object.entries(o).map(([k, l]) => `${JSON.stringify(k)}: ${JSON.stringify(l)}`).join(',\n')}\n}`).join(',\n')}\n}\n`;
-  if (!fs.existsSync(f) || fs.readFileSync(f, 'utf8') !== text) fs.writeFileSync(f, text);
-}
+// It is not part of the site or the admin page: run it by hand to look for an official number that is only typed.
+for (const o of Object.values(words())) for (const [k, l] of Object.entries(o)) console.log(k, '|', l.join(' ¦ '));

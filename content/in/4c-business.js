@@ -25,7 +25,7 @@ module.exports = (x) => {
           ['Selling online', 'If you sell goods on a shopping site and stay below the limit, you may sell inside your own state without GST, after a short enrolment on the GST website. To sell to other states, you need a GST number.'],
           ['How to get it', ['Go to gst.gov.in and choose “New registration”. It is free.', 'Keep PAN, Aadhaar, a photo, bank details and proof of address ready.', 'Confirm your Aadhaar when it asks. A small, low-risk business can get the number in about 3 working days.', 'Answer any question from the officer before the date shown.']],
           ['Should you register early?', 'It helps if your customers are companies, because they can claim back the GST you charge. But you must then file returns even in a month with no sales.'],
-          ['The simple scheme', 'A shop with sales up to {{gst-simple}} can choose the “composition scheme”. You pay a small part of sales, often 1%, but you cannot charge GST on the bill or sell to other states.'],
+          ['The simple scheme', 'A shop with sales up to {{gst-simple}} can choose the “composition scheme”. You pay a small part of sales, often {{composition-rate}}, but you cannot charge GST on the bill or sell to other states.'],
         ],
         avoid: ['Charging GST without a GST number. It is illegal.', 'Lending your PAN or number to a friend’s business.', 'Paying an agent who says the government fee is high. There is none.'],
         tools: ['gst', 'percentage'], next: ['gst-returns', 'make-an-invoice', 'udyam-registration'], src: [['GST website', 'https://www.gst.gov.in/']],

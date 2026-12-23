@@ -50,7 +50,7 @@ module.exports = (x) => {
         tools: ['mortgage'], next: ['remortgage', 'overpay-mortgage', 'how-much-can-i-borrow'], src: [['MoneyHelper: Mortgage types', 'https://www.moneyhelper.org.uk/en/homes/buying-a-home/mortgage-interest-rate-options']],
       },
       {
-        id: 'stamp-duty-explained', t: 'Do I pay stamp duty on my first home?', d: 'In England, often nothing up to £300,000.', find: 'stamp duty first time buyer threshold 300000 500000 lbtt scotland ltt wales second home surcharge how much',
+        id: 'stamp-duty-explained', t: 'Do I pay stamp duty on my first home?', d: 'In England, often nothing up to {{uk-first-free}}.', find: 'stamp duty first time buyer threshold 300000 500000 lbtt scotland ltt wales second home surcharge how much',
         short: 'In England and Northern Ireland, first-time buyers pay nothing up to {{uk-first-free}}, and {{uk-first-rate}} on the part from there to {{uk-first-end}}. If the home costs more than {{uk-first-end}}, you pay like everyone else.',
         fig: x.bars([['First home, {{uk-first-free}}', sd(300000, 'first'), m(sd(300000, 'first'))], ['First home, £400,000', sd(400000, 'first'), m(sd(400000, 'first'))], ['Next home, {{uk-first-free}}', sd(300000, 'next'), m(sd(300000, 'next'))]], 'England and Northern Ireland'),
         body: [
@@ -87,7 +87,7 @@ module.exports = (x) => {
       },
       {
         id: 'shared-ownership', t: 'Is shared ownership a good idea?', d: 'You buy a part and rent the rest.', find: 'shared ownership part buy part rent staircasing help to buy pros cons first homes scheme',
-        short: 'It lets you start with a small deposit: you buy 10% to 75% and pay rent on the rest. But you pay a mortgage, rent and a service charge, and selling can be slower.',
+        short: 'It lets you start with a small deposit: you buy {{uk-share-least}} to {{uk-share-most}} and pay rent on the rest. But you pay a mortgage, rent and a service charge, and selling can be slower.',
         fig: x.bars([['Your 40% share', 80000, '£80,000'], ['Deposit of 10% on it', 8000, '£8,000'], ['Rent each year on the rest', 3300, '£3,300']], 'A £200,000 home in England'),
         body: [
           ['Who can get it?', 'In England, homes with an income of up to {{uk-share-income}}, or {{uk-share-london}} in London, who cannot afford a home on the open market.'],

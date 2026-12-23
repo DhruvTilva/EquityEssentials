@@ -47,8 +47,8 @@
   }
   async function open() {
     try {
-      const [learn, checked, found, planned, history, used, words] = await Promise.all(['../content/checks.json', 'checked.json', 'found.json', 'planned.json', 'history.json', 'used.json', 'words.json'].map(file));
-      D = { learn, checked, found, planned, history, used, words }; list();
+      const [learn, checked, found, planned, history, used] = await Promise.all(['../content/checks.json', 'checked.json', 'found.json', 'planned.json', 'history.json', 'used.json'].map(file));
+      D = { learn, checked, found, planned, history, used }; list();
     } catch { D = null; }
     document.querySelectorAll('#door input[type=password]').forEach((i) => { i.value = ''; });
     $('#door').hidden = true; panel.hidden = false; $('#out').hidden = false; draw();
@@ -176,29 +176,22 @@
     if (walk) guide(view); else ({ home, calc: values, learn: values, numbers, next, pages, past, jobs: jobsTab, help })[tab](view); bar();
   }
 
-  /* ---------- all numbers: every value that can change, one line each, and the numbers typed in sentences ---------- */
+  /* ---------- all numbers: every value that can change, one line each ---------- */
   let shown = 100;
   function numbers(view) {
     const WAY = { all: () => true, auto: (g) => g.how === 'auto', watch: (g) => g.how === 'watch', hand: (g) => g.how === 'hand' || g.how === 'code' }, now = how || 'all', lines = G.flatMap((g) => g.v.map((v) => ({ g, v })));
-    const said = Object.entries(D.words).flatMap(([c, o]) => Object.entries(o).map(([at, l]) => ({ c, at, l }))), sum = (l) => l.reduce((n, x) => n + x.l.length, 0);
-    const mine = lines.filter((x) => only(x.g)), words = said.filter(only), count = (c, h) => lines.filter((x) => (c === 'all' || x.g.c === c) && WAY[h](x.g)).length;
-    const nameOf = (x) => { const id = x.at.split('/').pop(), N = D.used.names; return N[x.at.startsWith('learn/') ? 'learn-' + x.c : x.c]?.[id] || id[0].toUpperCase() + id.slice(1).replace(/-/g, ' '); };
-    const press = (n, c, h) => button(String(n), () => { shown = 100; go('numbers', c, h); }, 'plain', `${FLAG[c]}: ${{ all: 'every number', auto: 'automatic', watch: 'you confirm', hand: 'by hand', words: 'in sentences' }[h]}, ${n}`);
-    const total = () => table(['Country', 'Numbers in the list', 'Automatic', 'You confirm', 'By hand', 'Sentences to read'], Object.keys(FLAG).map((c) => [make('strong', { textContent: FLAG[c] }), ...['all', 'auto', 'watch', 'hand'].map((h) => press(count(c, h), c, h)), press(sum(said.filter((x) => x.c === c)), c, 'words')]));
+    const mine = lines.filter((x) => only(x.g)), count = (c, h) => lines.filter((x) => (c === 'all' || x.g.c === c) && WAY[h](x.g)).length;
+    const press = (n, c, h) => button(String(n), () => { shown = 100; go('numbers', c, h); }, 'plain', `${FLAG[c]}: ${{ all: 'every number', auto: 'automatic', watch: 'you confirm', hand: 'by hand' }[h]}, ${n}`);
+    const total = () => table(['Country', 'Numbers in the list', 'Automatic', 'You confirm', 'By hand'], Object.keys(FLAG).map((c) => [make('strong', { textContent: FLAG[c] }), ...['all', 'auto', 'watch', 'hand'].map((h) => press(count(c, h), c, h))]));
     const value = ({ g, v }) => { const y = g.years ? V.yearsOf(P, g).at(-1) : ''; return [make('strong', { textContent: V.text(v, V.value(P, v.p, y)) }), ...(y ? [' ', make('span', { className: 'tag', textContent: y })] : [])]; };
     const line = (x) => { const { g, v } = x, d = g.how !== 'auto' && V.nextCheck(g); return [FLAG[g.c], [g.n, ' ', make('span', { className: 'tag', textContent: g.learn ? 'Learn' : g.s })], v.n, value(x), make('span', { className: HOW[g.how][1], textContent: HOW[g.how][0] }), g.how === 'auto' ? 'By itself' : V.isDue(P, g) ? make('strong', { className: 'bad', textContent: 'Now' }) : d ? day(d) : '–', usedIn(g), [link(g.page, 'Official page'), ...(g.how === 'auto' ? [] : [' ', button('Change', () => { go(g.learn ? 'learn' : 'calc', g.c, 'all'); find = g.n; draw(); }, '', `Change: ${FLAG[g.c]}, ${g.n}, ${v.n}`)])]]; };
     const show = () => {
-      if (now === 'words') {
-        const l = words.filter((x) => !find || hits(nameOf(x) + ' ' + x.l.join(' '))), few = l.slice(0, shown);
-        return [make('p', { textContent: 'These numbers are written in a sentence, so you cannot change them here. Most are examples or common tips and stay right. If an official one is old, copy the message and send it to Claude.' }), fine(`${plural(sum(l), 'sentence')} on ${plural(l.length, 'page')}`),
-          ...(l.length ? [table(['Country', 'Page', 'Sentences with a number', ''], few.map((x) => [FLAG[x.c], [link(`../${x.at}/`, nameOf(x)), ' ', make('span', { className: 'tag', textContent: x.at.startsWith('learn/') ? 'Learn' : 'Tool' })], x.l.map((t) => make('span', { className: 'change', textContent: t })), copy(`Friendly Penny, ${C[x.c]}: please check these sentences on the page “${nameOf(x)}” (${x.at}) against the official source, and correct what is old: ${x.l.join(' | ')}`, nameOf(x))])), ...rest(l.length)] : [fine('Nothing matches.')])];
-      }
       const l = mine.filter((x) => WAY[now](x.g) && (!find || hits(`${x.g.n} ${x.g.s} ${x.v.n}`)));
       return [...(country === 'all' && now === 'all' && !find ? [make('div', { className: 'home' }, total())] : []), fine(plural(l.length, 'number')), ...(l.length ? [table(['Country', 'Topic', 'Value', 'On the site', 'How it changes', 'Next check', 'Used in', ''], l.slice(0, shown).map(line)), ...rest(l.length)] : [fine('Nothing matches.')])];
     };
     const again = () => $('#rows').replaceChildren(...show()), rest = (n) => (n > shown ? [make('p', {}, button(`Show all ${n}`, () => { shown = Infinity; again(); }, 'main'))] : []);
     const i = make('input', { type: 'search', value: find, placeholder: 'Find a number, for example deposit' }); i.setAttribute('aria-label', 'Find a number'); i.oninput = () => { find = i.value.trim(); shown = 100; again(); };
-    const s = pick([['all', `Every number (${count(country, 'all')})`], ['auto', `Automatic (${count(country, 'auto')})`], ['watch', `You confirm (${count(country, 'watch')})`], ['hand', `By hand (${count(country, 'hand')})`], ['words', `In sentences (${sum(words)})`]], now, (h) => { how = h; shown = 100; }, 'How it changes');
+    const s = pick([['all', `Every number (${count(country, 'all')})`], ['auto', `Automatic (${count(country, 'auto')})`], ['watch', `You confirm (${count(country, 'watch')})`], ['hand', `By hand (${count(country, 'hand')})`]], now, (h) => { how = h; shown = 100; }, 'How it changes');
     view.append(make('div', { className: 'tools' }, countries(Object.keys(FLAG)), s, i), make('div', { id: 'rows', className: 'numbers' }, ...show()));
   }
 

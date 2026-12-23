@@ -41,7 +41,7 @@ module.exports = (x) => {
       },
       {
         id: 'lower-council-tax', t: 'How can I pay less council tax?', d: 'Discounts that many people never ask for.', find: 'council tax reduction single person discount 25% student exempt band challenge rebate low income disabled',
-        short: 'Live alone? You get 25% off. Students do not count. On a low income, you can ask for Council Tax Reduction, which can cut the bill a lot, even if you work or own your home.',
+        short: 'Live alone? You get {{uk-one-adult}} off. Students do not count. On a low income, you can ask for Council Tax Reduction, which can cut the bill a lot, even if you work or own your home.',
         fig: x.bars([['Two adults', 100, 'full bill'], ['One adult', 75, '25% off'], ['Everyone “not counted”', 50, '50% off'], ['All full-time students', 0, 'nothing']], 'The bill for the same home'),
         body: [
           ['People who do not count', ['Full-time students, and many apprentices.', 'Anyone under 18.', 'Some carers who live in.', 'A person with a severe mental impairment, such as dementia. This one is missed very often.']],

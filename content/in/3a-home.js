@@ -58,7 +58,7 @@ module.exports = (x) => {
         short: 'A ready flat costs more, but you see what you get and can move in now. A flat still being built is often cheaper, but it can be late, and you may pay rent and EMI together.',
         fig: x.vs('Ready to live in', ['You see the real home', 'No GST with a completion certificate', 'No rent plus EMI', 'Usually a higher price'], 'Still being built', ['Often a lower price', 'GST of {{gst-flat-low}} or {{gst-flat}}', 'Can be late or change', 'Payment in stages']),
         body: [
-          ['If you choose one being built', ['Check the project on your state’s RERA website, with its finish date and complaints.', 'Visit an older project by the same builder and talk to the people there.', 'The builder cannot take more than 10% before signing a registered agreement.', 'Pay in stages as the building grows, not mostly at the start.']],
+          ['If you choose one being built', ['Check the project on your state’s RERA website, with its finish date and complaints.', 'Visit an older project by the same builder and talk to the people there.', 'The builder cannot take more than {{builder-first}} before signing a registered agreement.', 'Pay in stages as the building grows, not mostly at the start.']],
           ['Compare the right size', 'Ask for the “carpet area”. This is the floor that you can really use. “Super built-up” also counts stairs and lobbies, so it sounds bigger.'],
           ['Which one for you?', 'If your budget is tight or you already pay rent, a ready or resale flat is safer. If you have time and spare money, a well-known builder’s project can work.'],
         ],

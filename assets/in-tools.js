@@ -42,7 +42,7 @@
       },
       about: 'NPS is a government pension scheme that invests your money in shares and bonds until you are 60. Then you take a part as cash, and the rest buys a pension that is paid every month.',
       how: 'Your monthly payments grow at the return you enter. At 60, the pension part earns the yearly pension rate, paid monthly. Since December 2025, people outside government jobs must use at least ' + R.rule.npsKeep + '% for the pension if they have more than ' + words(R.rule.npsMid) + '.',
-      watch: 'The return is not fixed, because NPS invests in the market. The pension is taxed as income. Government employees must use at least 40% for the pension.',
+      watch: 'The return is not fixed, because NPS invests in the market. The pension is taxed as income. Government employees must use at least ' + R.rule.npsGov + '% for the pension.',
       rel: ['epf', 'retirement', 'apy'],
     },
     {
@@ -109,7 +109,7 @@
         const row = I.APY[v.p], m = row[v.age - 18], n = 60 - v.age, late = v.age < 40 ? row[Math.min(22, v.age - 13)] : 0;
         return { main: ['You pay every month', m, 'inr'], rows: [['For how long', `${n} years`, 'x'], ['You pay in total', m * 12 * n, 'inr'], ['Pension from age 60, per month', +v.p, 'inr'], ['Your nominee gets later, about', v.p * 170, 'inr']], say: `Pay ${F.inr(m)} a month until 60, then get ${F.inr(+v.p)} a month for life. After you, your husband or wife gets the same pension.${late ? ` If you wait until ${Math.min(40, v.age + 5)}, it costs ${F.inr(late)} a month.` : ''}` };
       },
-      about: 'Atal Pension Yojana gives you a fixed pension of ₹1,000 to ₹5,000 a month from age 60. The government guarantees the minimum pension. The younger you start, the less you pay.',
+      about: 'Atal Pension Yojana gives you a fixed pension of ' + F.inr(R.rule.apyLow) + ' to ' + F.inr(R.rule.apyHigh) + ' a month from age 60. The government guarantees the minimum pension. The younger you start, the less you pay.',
       how: 'These are the monthly amounts from the official contribution chart for each age.',
       watch: 'You can join from age 18 to 40, and only if you do not pay income tax. ₹5,000 a month will buy much less by the time you are 60, so do not depend on this alone.',
       rel: ['nps', 'retirement', 'inflation'],
@@ -360,7 +360,7 @@
         return { main: ['Money you need', need, 'inr'], rows: [['Value of the trade', value, 'inr'], ['Your trade is bigger than your money by', `${F.num(100 / v.need)} times`, 'x'], ['Most shares you can buy', most, 'num'], ['You lose if the price falls 2%', value * 0.02, 'inr'], ['That is this much of your margin', 200 / v.need, 'pct']], say: `${need > v.cash ? `You are ${F.inr(need - v.cash)} short for this trade. ` : ''}Every 1% move in the price changes your money by ${F.pct(100 / v.need)}.` };
       },
       about: 'For a same-day trade, a broker asks for only a part of the price. This part is the margin. It lets you trade more than you have, but losses grow just as fast.',
-      how: 'Margin = price × quantity × margin %. For shares, the lowest allowed is 20%, which means up to 5 times your money.',
+      how: 'Margin = price × quantity × margin %. For shares, the lowest allowed is ' + R.rule.margin + '%, which means up to ' + Math.round(100 / R.rule.margin) + ' times your money.',
       watch: 'Riskier shares need a bigger margin, so check the exact number in your broker’s app. Futures and options have their own margins, which change every day. SEBI found that most intraday traders lose money.',
       rel: ['mtf', 'position-size', 'brokerage'],
     },

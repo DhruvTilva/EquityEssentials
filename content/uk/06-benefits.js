@@ -19,7 +19,7 @@ module.exports = (x) => {
         short: 'A single person aged 25 or over gets {{uk-uc-single}} a month before extras. You can get more for children, rent, childcare, illness or caring. As you earn more, it goes down slowly.',
         fig: x.bars([['Single, under 25', f('uk-uc-young'), '{{uk-uc-young}}'], ['Single, 25 or over', f('uk-uc-single'), '{{uk-uc-single}}'], ['Couple, one 25 or over', f('uk-uc-couple'), '{{uk-uc-couple}}'], ['Extra for each child', f('uk-uc-child'), '{{uk-uc-child}}']], 'Basic amounts each month'),
         body: [
-          ['If you work', 'You lose 55p for each £1 of take-home pay. If you have a child or cannot work much because of your health, you can first earn {{uk-work-low}} a month (or {{uk-work-high}} with no help for rent) before it goes down.'],
+          ['If you work', 'You lose {{uk-uc-taper}}p for each £1 of take-home pay. If you have a child or cannot work much because of your health, you can first earn {{uk-work-low}} a month (or {{uk-work-high}} with no help for rent) before it goes down.'],
           ['An example', 'You have no children and take home £400 this month. 55% of £400 is £220, so your payment is £220 lower. You are still £180 better off than without the work.'],
           ['More children', 'Since April 2026, there is no two-child limit. You can get the child amount for each child.'],
           ['What can go wrong', 'Paid twice in one month, for example before Christmas? Your next payment may be very low. Ask your work coach what to do.'],

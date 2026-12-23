@@ -117,7 +117,7 @@ module.exports = (x) => {
     'property-sale': [
       ['How can I save tax when I sell a house?', 'If you owned it for more than 24 months and use the profit to buy or build one home in time, that part is not taxed. You can also put up to ' + w(P.rule.bond) + ' of the profit in special bonds within six months.'],
       ['Can I still use indexation?', 'Yes, if you live in India and bought the property before 23 July 2024. You work out the tax both ways and pay the lower one.'],
-      ['Who takes the 1% TDS?', 'The buyer, if the price is ₹50 lakh or more. It is not an extra tax. You get credit for it in your tax return. If the seller lives outside India, the TDS is much higher.'],
+      ['Who takes the ' + P.tdsOn.home[1] + '% TDS?', 'The buyer, if the price is ' + w(P.tdsOn.home[2]) + ' or more. It is not an extra tax. You get credit for it in your tax return. If the seller lives outside India, the TDS is much higher.'],
     ],
     'education-loan': [
       ['Does interest run while I study?', 'Yes. It starts when the bank pays the college. If nobody pays it during the course, it is added to the loan.'],

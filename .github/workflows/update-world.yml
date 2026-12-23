@@ -28,7 +28,6 @@ jobs:
         id: world
         continue-on-error: true
       - run: node tools/used.js
-      - run: node tools/words.js
       - run: node --test tests/world-calc.test.js tests/world-live.test.js tests/more-calc.test.js tests/more-live.test.js tests/values.test.js
       # From October the IRS publishes next year's tax tables as a PDF
       - name: Install the PDF reader

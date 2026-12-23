@@ -83,7 +83,7 @@ module.exports = (x) => {
       },
       {
         id: 'probate-explained', t: 'What is probate, and what does it cost?', d: 'A court paper that proves the will.', find: 'probate fees ontario 1.5% bc alberta manitoba quebec avoid probate joint account small estate',
-        short: 'It is the court’s proof that the will is valid and who may act. Banks and land offices often ask for it. In Ontario, the tax is about 1.5% of the part above ' + m(50000) + '. Alberta has a small fixed fee.',
+        short: 'It is the court’s proof that the will is valid and who may act. Banks and land offices often ask for it. In Ontario, the tax is about {{ca-probate-rate}} of the part above {{ca-probate-from}}. Alberta has a small fixed fee.',
         fig: x.bars([['Ontario', 6750, m(6750)], ['Alberta', 525, m(525)], ['Manitoba', 0, m(0)]], `About what it costs for an estate of ${m(500000)}`),
         body: [
           ['Do I always need it?', 'No. Many banks pay out smaller sums without it. Joint accounts, and TFSAs or insurance with a named person, often do not need it.'],

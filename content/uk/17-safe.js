@@ -94,7 +94,7 @@ module.exports = (x) => ({
     },
     {
       id: 'pension-scams', t: 'Free pension review? How to protect your pension', d: 'A cold call about pensions is against the law.', find: 'pension scam cold call free review unlock early before 55 liberation overseas investment transfer',
-      short: 'Companies must not call you out of the blue about your pension. Hang up. Anyone who says you can take the money before 55 without a serious illness is lying, and you could pay 55% tax.',
+      short: 'Companies must not call you out of the blue about your pension. Hang up. Anyone who says you can take the money before 55 without a serious illness is lying, and you could pay {{uk-early-pension}} tax.',
       fig: x.vs('They say', ['“Free review”', '“Only this week”', '“A loophole”', 'Hotels, forests or storage abroad'], 'You do', ['Hang up', 'Check the FCA register', 'Book Pension Wise, which is really free']),
       body: [
         ['Your provider stops the transfer?', 'That can be a good thing. If they see warning signs, you must first talk to MoneyHelper.'],

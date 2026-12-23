@@ -38,7 +38,7 @@ module.exports = (x) => {
         tools: ['take-home'], next: ['tax-code', 'hmrc-scams', 'marriage-allowance'], src: [['GOV.UK: Claim a refund', 'https://www.gov.uk/claim-tax-refund'], ['GOV.UK: Tax relief for your job', 'https://www.gov.uk/tax-relief-for-employees']],
       },
       {
-        id: 'marriage-allowance', t: 'What is Marriage Allowance?', d: 'A few minutes, and up to £252 a year back.', find: 'marriage allowance transfer 1260 252 backdate four years married couple tax low earner',
+        id: 'marriage-allowance', t: 'What is Marriage Allowance?', d: 'A few minutes, and up to {{uk-marriage-saves}} a year back.', find: 'marriage allowance transfer 1260 252 backdate four years married couple tax low earner',
         short: `If one of you earns less than ${m(U.allowance)} and the other pays basic-rate tax, you can move part of the tax-free amount and save up to {{uk-marriage-saves}} a year. You can go back four years.`,
         fig: x.flow([['Lower earner applies', 'On GOV.UK'], ['{{uk-marriage-moves}} moves', 'To the other partner'], ['Their tax falls', 'By up to {{uk-marriage-saves}}'], ['It continues', 'Until you stop it']], 'How it works'),
         body: [

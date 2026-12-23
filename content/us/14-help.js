@@ -32,7 +32,7 @@ module.exports = (x) => {
         short: 'It depends on your state, income and family. In most states, adults with a low income can get it. Children can often join at a higher income through CHIP. You can apply at any time of the year.',
         fig: x.vs('Often covered', ['Children and pregnant women', 'Low-income adults, in most states', 'People with a disability', 'Older people who need long care'], 'What you may be asked', ['Income and family size', 'Where you live', 'Your immigration status', 'Work hours, for some adults']),
         body: [
-          ['New work rules from January 2027', 'In most states, many adults from 19 to 64 who joined through the expansion must show 80 hours a month of work, study or volunteering, or earn at least $580 a month. Pregnant women, people who are seriously ill, many parents and others are exempt.'],
+          ['New work rules from January 2027', 'In most states, many adults from 19 to 64 who joined through the expansion must show 80 hours a month of work, study or volunteering, or earn at least {{us-work-pay}} a month. Pregnant women, people who are seriously ill, many parents and others are exempt.'],
           ['Do not lose it because of paper', 'Update your address and phone with the state. Open every letter, and answer by the date. Ask for an exemption if you are ill.'],
           ['Income too high?', 'Try the [[/marketplace-insurance|Marketplace]]. The same form checks both.'],
         ],

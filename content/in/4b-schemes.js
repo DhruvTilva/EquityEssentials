@@ -31,7 +31,7 @@ module.exports = (x) => {
         tools: [], next: ['health-insurance', 'hospital-bill', 'money-for-parents'], src: [['National Health Authority', 'https://nha.gov.in/PM-JAY']],
       },
       {
-        id: 'pm-kisan', t: 'PM-Kisan money not received? What to check', d: 'Who gets ₹6,000 a year, and why a payment stops.', find: 'pm kisan 2000 installment not received ekyc beneficiary status farmer land seeding aadhaar kisan samman nidhi',
+        id: 'pm-kisan', t: 'PM-Kisan money not received? What to check', d: 'Who gets {{kisan-year}} a year, and why a payment stops.', find: 'pm kisan 2000 installment not received ekyc beneficiary status farmer land seeding aadhaar kisan samman nidhi',
         short: `PM-Kisan gives farming families with their own land {{kisan-year}} a year, in three parts of {{kisan-part}}. If a part did not come, the usual reasons are eKYC, land records or a bank account that is not linked with Aadhaar.`,
         fig: x.flow([['Check your status', '“Know Your Status”'], ['eKYC', 'By OTP, face or finger'], ['Land record', 'In your own name'], ['Bank', 'Linked with Aadhaar']], 'Check these four, in order'),
         body: [
@@ -96,7 +96,7 @@ module.exports = (x) => {
         short: `It is a government savings account for a girl under 10. It pays ${ssyRate}% a year now, tax-free. You pay in for 15 years, and it ends 21 years after opening.`,
         fig: x.bars([[`${x.inr(12000)} a year`, girl(12000).main, x.inr(girl(12000).main)], [`${x.inr(60000)} a year`, girl(60000).main, x.inr(girl(60000).main)], [`${x.inr(150000)} a year`, girl(150000).main, x.inr(girl(150000).main)]], `What it could become after 21 years, if the rate stays at ${ssyRate}%`),
         body: [
-          ['The main rules', [`Pay from {{ssy-least}} to ${x.inr(1.5 * L)} each year.`, 'One account for each girl, and usually two girls in a family.', 'Open it at a post office or a bank.', 'The government reviews the rate every three months, so it can change.']],
+          ['The main rules', [`Pay from {{ssy-least}} to {{ssy-most}} each year.`, 'One account for each girl, and usually two girls in a family.', 'Open it at a post office or a bank.', 'The government reviews the rate every three months, so it can change.']],
           ['When can money come out?', 'After she turns 18 or passes class 10, up to half of the balance can be used for her studies. The account can be closed for her marriage after she is 18.'],
           ['Is it the best choice?', 'It is one of the best safe choices. But the money is locked for long. If she is small, you can use both this and an equity fund, so that part of the money can grow faster.'],
         ],
@@ -110,7 +110,7 @@ module.exports = (x) => {
         body: [
           ['The main rules', ['It lasts five years, and you can continue in blocks of three years.', 'Some people who retire between 55 and 60 can also join, soon after they get their retirement money.', 'Husband and wife can each have their own.', 'Open it at a post office or a bank.']],
           ['What about tax?', `The interest is added to your income and taxed. TDS starts when it goes above the yearly limit, now ${x.inr(L)} for seniors. If your income is too low for tax, give Form 121 so that no TDS is cut.`],
-          ['If you need the money early', 'You can close it, but you lose something: {{scss-early}} of the deposit in the second year, and 1% after that. In the first year, the interest already paid is taken back.'],
+          ['If you need the money early', 'You can close it, but you lose something: {{scss-early}} of the deposit in the second year, and {{scss-late}} after that. In the first year, the interest already paid is taken back.'],
         ],
         avoid: ['Putting in all your money. Keep some in a savings account for emergencies.', 'Forgetting that prices rise but this income stays the same.', 'Not adding a nominee.'],
         tools: ['post-office', 'fd', 'swp'], next: ['money-for-parents', 'how-much-to-retire', 'fixed-deposit'], src: [['National Savings Institute', 'https://www.nsiindia.gov.in/']],
@@ -130,12 +130,12 @@ module.exports = (x) => {
       },
       {
         id: 'atal-pension', t: 'What is Atal Pension Yojana?', d: 'A small fixed pension from age 60, for a small monthly payment.', find: 'apy pension 1000 5000 monthly unorganised worker atal pension close account exit',
-        short: `You pay a small amount every month until 60. Then you get a fixed pension of ${x.inr(1000)} to ${x.inr(5000)} a month for life. You can join from age 18 to 40, if you do not pay income tax.`,
-        fig: x.bars([18, 25, 30, 40].map((a) => [`Join at ${a}`, apy(a), `${x.inr(apy(a))} a month`]), `What you pay for a ${x.inr(5000)} pension`),
+        short: `You pay a small amount every month until 60. Then you get a fixed pension of {{apy-low}} to {{apy-high}} a month for life. You can join from age 18 to 40, if you do not pay income tax.`,
+        fig: x.bars([18, 25, 30, 40].map((a) => [`Join at ${a}`, apy(a), `${x.inr(apy(a))} a month`]), `What you pay for a {{apy-high}} pension`),
         body: [
           ['Who is it for?', 'It suits people without a company pension, such as drivers, house workers and small shopkeepers. Anyone who pays, or has paid, income tax cannot join now.'],
           ['What happens after 60?', 'You get the pension for life. After you, your husband or wife gets the same amount. After both, the nominee gets the saved money.'],
-          ['Is it enough?', `Prices will rise. ${x.inr(5000)} in 30 years may buy only what about ${x.inr(x.run('inflation', { p: 5000, inf: 6, n: 30, r: 7 }).rows['Buying power of today’s amount, if kept as cash'])} buys today. Use it as a base, and save more elsewhere when you can.`],
+          ['Is it enough?', `Prices will rise. {{apy-high}} in 30 years may buy only what about ${x.inr(x.run('inflation', { p: 5000, inf: 6, n: 30, r: 7 }).rows['Buying power of today’s amount, if kept as cash'])} buys today. Use it as a base, and save more elsewhere when you can.`],
         ],
         avoid: ['Joining without knowing that the money is locked until 60.', 'Keeping a low balance on the payment day. You pay a penalty.', 'Opening two accounts. Only one is allowed.'],
         tools: ['apy', 'nps', 'inflation'], next: ['what-is-nps', 'how-much-to-retire', 'cheap-government-insurance'], src: [['PFRDA', 'https://www.pfrda.org.in/']],

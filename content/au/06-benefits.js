@@ -109,7 +109,7 @@ module.exports = (x) => {
         short: 'Carer Payment is for people who cannot work much because they give constant care. Carer Allowance is a smaller extra payment of about {{au-carer-allowance}} every two weeks. You can get it even if you work.',
         fig: x.vs('Carer Payment', ['Like a pension', 'Low income and savings', 'Constant care'], 'Carer Allowance', ['About {{au-carer-allowance}} every two weeks', 'Family income under {{au-carer-income}}', 'Care every day']),
         body: [
-          ['More help', ['A Carer Supplement of ' + m(600) + ' once a year.', 'Carer Gateway: free support and time off. Call 1800 422 737.', 'You can ask your employer for flexible hours.']],
+          ['More help', ['A Carer Supplement of {{au-carer-year}} once a year.', 'Carer Gateway: free support and time off. Call 1800 422 737.', 'You can ask your employer for flexible hours.']],
           ['What you need', 'A form filled in by you and one by a doctor. Write down a normal day, hour by hour, before you start.'],
         ],
         avoid: ['Saying “we manage fine”. Describe a bad day too.', 'Waiting for years. Payment starts from the claim.'],

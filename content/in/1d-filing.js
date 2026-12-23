@@ -62,7 +62,7 @@ module.exports = (x) => {
           ['How to get it back', ['Check your tax statement on the income tax website. The amount must be there.', 'File your return and include that income.', 'The website works out the refund. It comes to your bank account.']],
           ['How to stop it', 'If your total income is so low that you owe no tax, you can give the bank a declaration each year so that it does not cut TDS. This is Form 121. Since April 2026 it replaces Forms 15G and 15H.'],
         ],
-        avoid: ['Thinking that TDS means you need not file a return.', 'Not giving your PAN. The rate can go up to 20%.', 'Giving the no-TDS form when your income is really taxable.'],
+        avoid: ['Thinking that TDS means you need not file a return.', 'Not giving your PAN. The rate can go up to {{tds-no-pan}}.', 'Giving the no-TDS form when your income is really taxable.'],
         tools: ['tds', 'income-tax', 'fd'], next: ['file-tax-return', 'form-16', 'fixed-deposit'], src: [['Income Tax Department', 'https://www.incometax.gov.in/']],
       },
       {

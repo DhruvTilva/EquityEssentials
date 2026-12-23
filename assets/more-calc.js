@@ -76,10 +76,10 @@
 
   const MORE = {
     us: {
-      rule: { seBase: 92.35, estimated: 1000, early: 10, homeOne: 250000, homeTwo: 500000, sipc: 500000, remit: 1, aid529: 5.64, ssTax: 85 },
+      rule: { seBase: 92.35, estimated: 1000, early: 10, homeOne: 250000, homeTwo: 500000, sipc: 500000, remit: 1, aid529: 5.64, ssTax: 85, pmiAsk: 80, pmiEnd: 78, missed: 25 },
       states, insure: INSURE, wageBase: { 2026: 184500, 2027: 192300 }, fica: { ss: 6.2, medicare: 1.45, extra: 0.9 }, qbi: 20 },
     ca: {
-      rule: { gstFrom: 30000, over: 1, apr: 35, report: 10000, vacation: 4 },
+      rule: { gstFrom: 30000, over: 1, apr: 35, report: 10000, vacation: 4, house: 39, debts: 44, cppEarly: 36, cppLate: 42 },
       rrif: [5.28, 5.4, 5.53, 5.67, 5.82, 5.98, 6.17, 6.36, 6.58, 6.82, 7.08, 7.38, 7.71, 8.08, 8.51, 8.99, 9.55, 10.21, 10.99, 11.92, 13.06, 14.49, 16.34, 18.79, 20], // from age 71 to 95
       child: { under: 8157, over: 6883, from: 38237, to: 82847 },
       names: Object.fromEntries(Object.entries(PROV).map(([k, p]) => [k, p[0]])),
@@ -94,7 +94,7 @@
       first: { on: 4000, toronto: 4475, bc: 8000, bcFrom: 835000, bcTo: 860000, newFrom: 1100000, newTo: 1150000 }, premium: [[80, 0], [85, 2.8], [90, 3.1], [95, 4]],
     },
     uk: {
-      rule: { trade: 1000, onAccount: 1000, levyFrom: 10000, bondLeast: 25, bondMost: 50000 },
+      rule: { trade: 1000, onAccount: 1000, levyFrom: 10000, bondLeast: 25, bondMost: 50000, abroad: 2, charity: 36 },
       home: { england: B('125000:0 250000:2 925000:5 1500000:10 :12'), first: B('300000:0 500000:5'), more: 5, scotland: B('145000:0 250000:2 325000:5 750000:10 :12'), scotFirst: 175000, scotMore: 8, wales: B('225000:0 400000:6 750000:7.5 1500000:10 :12'), walesMore: B('180000:5 250000:8.5 400000:10 750000:12.5 1500000:15 :17') },
       child: { first: 27.05, next: 17.9, from: 60000, to: 80000 }, estate: { free: 325000, home: 175000, rate: 40, taper: 2000000 },
       leave: { week: 751, years: 20 }, self: [6, 2], baby: { week: 194.32, least: 129, share: 90, allowance: 30 }, statePension: { week: 241.3, years: 35, least: 10, buy: 18.4 }, vat: { main: 20, low: 5 },
@@ -145,7 +145,7 @@
   }
   // Part of the full monthly amount for each age, for people born in 1960 or later.
   const ssShare = (age) => (age < 67 ? 100 - Math.min(36, (67 - age) * 12) * (5 / 9) - Math.max(0, (67 - age) * 12 - 36) * (5 / 12) : 100 + Math.min(3, age - 67) * 8);
-  const cppShare = (age) => (age < 65 ? 100 - (65 - age) * 12 * 0.6 : 100 + Math.min(5, age - 65) * 12 * 0.7);
+  const cppShare = (age) => (age < 65 ? 100 - (65 - age) * 12 * (WORLD.ca.rule.cppEarly / 60) : 100 + Math.min(5, age - 65) * 12 * (WORLD.ca.rule.cppLate / 60));
   // Total received by a certain age, for every starting age. In today's money.
   function claim(full, share, from, to, live) {
     const list = []; for (let a = from; a <= to; a++) { const month = full * pct(share(a)); list.push({ age: a, month, total: Math.max(0, live - a) * 12 * month }); }
@@ -195,7 +195,7 @@
   const caMinDown = (price) => { const D = WORLD.ca.down; return price >= D.high ? price * 0.2 : Math.min(price, D.low) * 0.05 + Math.max(0, price - D.low) * 0.1; };
   const highest = (ok, top = 1e8) => { let a = 0, b = top; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; } return a; };
   function caAfford({ income, debts, home, down, rate, years }) {
-    const C = WORLD.ca, room = Math.max(0, Math.min((income / 12) * 0.39 - home, (income / 12) * 0.44 - home - debts)), test = Math.max(C.stress.floor, rate + C.stress.add);
+    const C = WORLD.ca, room = Math.max(0, Math.min((income / 12) * pct(C.rule.house) - home, (income / 12) * pct(C.rule.debts) - home - debts)), test = Math.max(C.stress.floor, rate + C.stress.add);
     const loan = (p) => { const l = Math.max(0, p - down), share = (l / p) * 100; return l * (1 + pct(caFee(share, years))); };
     const price = highest((p) => down >= caMinDown(p) - 0.01 && (p < C.down.high || down >= p * 0.2) && monthly(loan(p), W.canadaRate(test), years * 12) <= room);
     return { price, loan: loan(price || 1), fee: loan(price || 1) - Math.max(0, price - down), pay: monthly(loan(price || 1), W.canadaRate(rate), years * 12), test, room, held: price > 0 && down < caMinDown(price * 1.002) };

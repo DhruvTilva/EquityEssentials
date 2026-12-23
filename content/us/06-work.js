@@ -33,7 +33,7 @@ module.exports = (x) => {
         short: 'You can leave it, move it to your new employer’s plan, or move it to an IRA. Ask for a direct rollover, so no tax is taken. Cashing out costs income tax, usually plus a {{us-early}} penalty before age 59½.',
         fig: x.bars([['Moved to an IRA', 10000, 'all $10,000 stays'], ['Cashed out at 30', 6800, 'about $6,800 left']], 'An old account with $10,000 (22% tax bracket)'),
         body: [
-          ['Which is best?', ['<b>New 401(k):</b> simple, everything in one place.', '<b>IRA:</b> more choice, and you control it.', '<b>Leave it:</b> fine if the fees are low and the balance is above $7,000. Smaller accounts can be moved out for you.']],
+          ['Which is best?', ['<b>New 401(k):</b> simple, everything in one place.', '<b>IRA:</b> more choice, and you control it.', '<b>Leave it:</b> fine if the fees are low and the balance is above {{us-small-plan}}. Smaller accounts can be moved out for you.']],
           ['Do it safely', 'Open the new account first, and ask the old plan to send the money straight there. If a check comes in your own name, you have 60 days to put it all in.'],
           ['Lost track of one?', 'Search the government’s Retirement Savings Lost and Found.'],
         ],

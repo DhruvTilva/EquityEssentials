@@ -9,7 +9,7 @@ module.exports = (x) => {
         fig: x.flow([['Before', 'Check leave, plan and child care'], ['In the hospital', 'Ask for the Social Security number'], ['Within 30 days', 'Add the baby to your insurance'], ['This year', 'Will, life insurance and tax credit']], 'What to do, and when'),
         body: [
           ['Leave', 'Federal law gives many workers up to 12 weeks, but without pay. Some states and employers pay part of it. Ask HR, and look at your state’s program.'],
-          ['Money you may get', ['The [[/child-tax-credit|Child Tax Credit]] for the whole year, even if the baby comes on December 31.', 'The [[/trump-accounts|$1,000 government deposit]] for a new child.', '[[/wic|WIC]], for food and formula.', 'Medicaid for pregnancy, which has higher income limits.']],
+          ['Money you may get', ['The [[/child-tax-credit|Child Tax Credit]] for the whole year, even if the baby comes on December 31.', 'The [[/trump-accounts|{{newborn-deposit}} government deposit]] for a new child.', '[[/wic|WIC]], for food and formula.', 'Medicaid for pregnancy, which has higher income limits.']],
         ],
         avoid: ['Missing the 30 days. The baby could be without cover until next year.', 'Buying everything new.', 'Waiting until birth to look for child care. Lists can be a year long.'],
         tools: ['budget', 'take-home'], next: ['child-care-costs', 'trump-accounts', 'life-insurance'], src: [['Department of Labor: Family leave', 'https://www.dol.gov/agencies/whd/fmla']],
@@ -28,13 +28,13 @@ module.exports = (x) => {
       {
         id: 'trump-accounts', t: 'What is a Trump Account for children?', d: 'A new investment account, with $1,000 for many newborns.', find: 'trump account 1000 baby form 4547 app newborn 2025 2028 530a invest kids claim',
         short: 'It is an investment account for a child under 18. Children who are US citizens and born from 2025 to 2028 can get {{newborn-deposit}} from the government, but a parent must ask for it.',
-        fig: x.bars([['The deposit', 1000, '$1,000'], ['At 18, with 6% a year', x.run('lumpsum', { p: 1000, r: 6, n: 18, f: '1' }).main, m(x.run('lumpsum', { p: 1000, r: 6, n: 18, f: '1' }).main)], ['At 60, with 6% a year', x.run('lumpsum', { p: 1000, r: 6, n: 60, f: '1' }).main, m(x.run('lumpsum', { p: 1000, r: 6, n: 60, f: '1' }).main)]], 'If nothing more is added (example)'),
+        fig: x.bars([['The deposit', 1000, '{{newborn-deposit}}'], ['At 18, with 6% a year', x.run('lumpsum', { p: 1000, r: 6, n: 18, f: '1' }).main, m(x.run('lumpsum', { p: 1000, r: 6, n: 18, f: '1' }).main)], ['At 60, with 6% a year', x.run('lumpsum', { p: 1000, r: 6, n: 60, f: '1' }).main, m(x.run('lumpsum', { p: 1000, r: 6, n: 60, f: '1' }).main)]], 'If nothing more is added (example)'),
         body: [
-          ['How to get it', ['Use the official Trump Accounts app, or IRS Form 4547.', 'The child needs a Social Security number.', 'Ask for the $1,000 yourself, even if an account was opened for you.']],
+          ['How to get it', ['Use the official Trump Accounts app, or IRS Form 4547.', 'The child needs a Social Security number.', 'Ask for the {{newborn-deposit}} yourself, even if an account was opened for you.']],
           ['The rules', ['Family and friends can add up to {{newborn-year}} a year in total.', 'It is put in low-cost funds that follow the US market.', 'It normally cannot be used before the year the child turns 18. After that, IRA rules apply.']],
-          ['Trump Account or 529?', 'Take the free $1,000 first. For college money of your own, a [[/save-for-college|529 plan]] is usually better, because growth used for school is tax-free.'],
+          ['Trump Account or 529?', 'Take the free {{newborn-deposit}} first. For college money of your own, a [[/save-for-college|529 plan]] is usually better, because growth used for school is tax-free.'],
         ],
-        avoid: ['Paying anyone to claim it.', 'Links in texts about “your child’s $1,000”.', 'Adding money before you have your own emergency fund.'],
+        avoid: ['Paying anyone to claim it.', 'Links in texts about “your child’s {{newborn-deposit}}”.', 'Adding money before you have your own emergency fund.'],
         tools: ['lumpsum', 'sip'], next: ['save-for-college', 'having-a-baby', 'child-tax-credit'], src: [['IRS: Trump Accounts', 'https://www.irs.gov/trumpaccounts']],
       },
       {
@@ -102,7 +102,7 @@ module.exports = (x) => {
         short: 'The person who receives a gift normally pays no income tax on it. The giver can give up to {{gift-year}} to each person in 2027 with no form. Above that, there is a form, but almost never any tax.',
         fig: x.bars([['To one child', x.fact('gift-year'), m(x.fact('gift-year'))], ['From two parents to one child', x.fact('gift-year') * 2, m(x.fact('gift-year') * 2)], ['From two parents to a couple', x.fact('gift-year') * 4, m(x.fact('gift-year') * 4)]], 'Gifts in 2027 with no form'),
         body: [
-          ['What happens above that?', 'The giver files Form 709. The extra amount is taken from a lifetime limit of about $15 million, so very few people ever pay.'],
+          ['What happens above that?', 'The giver files Form 709. The extra amount is taken from a lifetime limit of about ${{us-gift-life}} million, so very few people ever pay.'],
           ['No limit at all', 'Paying a school’s tuition or a hospital’s bill directly does not count, whatever the amount.'],
           ['Inheritance', 'Most people pay no federal tax on what they inherit. A few states have their own tax.'],
         ],

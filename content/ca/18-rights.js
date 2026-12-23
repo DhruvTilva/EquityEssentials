@@ -21,7 +21,7 @@ module.exports = (x) => {
         fig: x.bars([['Bank wire', 45, '$45'], ['Online service', 9, '$9']], 'An example of the total cost to send $1,000'),
         body: [
           ['Check the company', 'It must be registered with FINTRAC. Search the name before the first transfer.'],
-          ['Is there tax?', 'A normal gift to family is not taxed. Companies report transfers of ' + m(10000) + ' or more. That is routine.'],
+          ['Is there tax?', 'A normal gift to family is not taxed. Companies report transfers of {{ca-report-from}} or more. That is routine.'],
         ],
         avoid: ['Splitting a large transfer to stay under the limit. That is illegal.', 'Sending money for someone else.'],
         tools: ['transfer'], next: ['new-to-canada', 'card-abroad', 'money-mule'], src: [['FINTRAC: Registry search', 'https://fintrac-canafe.canada.ca/']],
@@ -40,7 +40,7 @@ module.exports = (x) => {
       {
         id: 'flight-delay', t: 'My flight was late or cancelled. What can I get?', d: 'Sometimes up to $1,000.', find: 'flight delay compensation canada appr air canada westjet 3 hours 6 hours 9 hours claim one year cta refund baggage',
         short: 'If it was the airline’s fault and not about safety, a large airline must pay {{ca-flight-least}} to {{ca-flight-most}}, depending on how late you arrive. You have one year to ask. For any long delay, they must give you food and drink.',
-        fig: x.bars([['3 to 6 hours', 400, '$400'], ['6 to 9 hours', 700, '$700'], ['9 hours or more', 1000, '$1,000']], 'Large airline, its own fault. Small airlines pay less'),
+        fig: x.bars([['3 to 6 hours', 400, '$400'], ['6 to 9 hours', 700, '$700'], ['9 hours or more', 1000, '{{ca-flight-most}}']], 'Large airline, its own fault. Small airlines pay less'),
         body: [
           ['How to ask', 'Use the form on the airline’s site, with your ticket and times. They have 30 days to answer.'],
           ['Refused?', 'Complain to the Canadian Transportation Agency. It is free, but there is a long queue. New rules are planned, so check the site.'],

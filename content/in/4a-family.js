@@ -153,7 +153,7 @@ module.exports = (x) => {
         body: [
           ['Where to look', ['Bank statements and SMS messages, for accounts, EMIs and insurance payments.', 'The employer: last salary, PF, gratuity and office life insurance.', 'Email, for mutual fund and demat statements.', 'Papers at home and in the bank locker.']],
           ['With a nominee', 'You usually need a claim form, the death certificate and your identity proof. RBI tells banks to settle a claim within 15 days after they have all the papers.'],
-          ['Without a nominee', `For smaller amounts, up to ${x.inr(1500000)} in most banks, there is a simpler process for legal heirs. Above that, the bank can ask for a legal paper such as a succession certificate.`],
+          ['Without a nominee', `For smaller amounts, up to {{heir-limit}} in most banks, there is a simpler process for legal heirs. Above that, the bank can ask for a legal paper such as a succession certificate.`],
           ['Loans and cards', 'Tell the lender. Some loans have insurance that pays them off, so ask about it. The debt is normally paid from what the person left. Family members do not have to pay from their own money unless they signed for the loan.'],
         ],
         avoid: ['Using the person’s ATM card or UPI after their death. It can cause legal trouble with other heirs.', 'Paying someone who calls and offers to “release” a policy.', 'Forgetting to stop automatic payments.'],

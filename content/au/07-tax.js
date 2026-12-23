@@ -5,7 +5,7 @@ module.exports = (x) => {
     topics: [
       {
         id: 'how-tax-works', t: 'How does income tax work?', d: 'Each part of your pay has its own rate.', find: 'income tax brackets rates 2026-27 tax free threshold 18200 medicare levy how much tax will i pay marginal',
-        short: `The first ${m(18200)} is free of tax. Only the part above each line has the higher rate. On ${m(90000)}, you pay about ${m(pay(90000).rows['Income tax'])} in tax and ${m(pay(90000).rows['Medicare levy'])} for Medicare.`,
+        short: `The first {{au-free}} is free of tax. Only the part above each line has the higher rate. On ${m(90000)}, you pay about ${m(pay(90000).rows['Income tax'])} in tax and ${m(pay(90000).rows['Medicare levy'])} for Medicare.`,
         fig: x.bars(x.P.income.map(([top, r], i) => [Number.isFinite(top) && top ? (i ? 'Up to ' + m(top) : 'First ' + m(top)) : 'Above ' + m(x.P.income[i - 1][0]), r, r + '%']), 'Tax on each part of your income, ' + x.P.year),
         body: [
           ['Will a pay rise make me worse off?', 'No. The higher rate is only for the extra dollars. You always keep more.'],
@@ -28,13 +28,13 @@ module.exports = (x) => {
       },
       {
         id: 'what-can-i-claim', t: 'What can I claim on tax?', d: 'Three rules decide it.', find: 'tax deductions list what can i claim without receipts 300 1000 standard deduction work clothes tools phone car',
-        short: 'You paid for it yourself, it is for your work, and you have proof. From the 2026-27 year, you can choose a simple deduction of ' + m(1000) + ' for work costs with no receipts. If your costs are higher, claim the real ones.',
+        short: 'You paid for it yourself, it is for your work, and you have proof. From the 2026-27 year, you can choose a simple deduction of {{au-simple}} for work costs with no receipts. If your costs are higher, claim the real ones.',
         fig: x.vs('You can often claim', ['Tools and safety gear', 'Driving between two jobs', 'Courses for your current job', 'Gifts to charities'], 'You cannot claim', ['Driving to work and home', 'Normal clothes', 'Lunch', 'Costs your boss paid back']),
         body: [
-          ['What is it worth?', 'A claim lowers your income, not your tax. A ' + m(1000) + ' claim gives back about ' + m(320) + ' if you earn ' + m(85000) + '.'],
+          ['What is it worth?', 'A claim lowers your income, not your tax. A {{au-simple}} claim gives back about ' + m(320) + ' if you earn ' + m(85000) + '.'],
           ['Keep proof', 'Take a photo of each receipt. The free ATO app has a place for them. Keep them for five years.'],
         ],
-        avoid: ['Copying the claims of a friend with another job.', 'Claiming the simple ' + m(1000) + ' in the 2025-26 return. It starts one year later.'],
+        avoid: ['Copying the claims of a friend with another job.', 'Claiming the simple {{au-simple}} in the 2025-26 return. It starts one year later.'],
         tools: ['take-home', 'percentage'], next: ['work-from-home-claim', 'car-claim', 'do-my-tax-return'], src: [['ATO: Deductions you can claim', T + 'income-deductions-offsets-and-records/deductions-you-can-claim']],
       },
       {
@@ -45,7 +45,7 @@ module.exports = (x) => {
           ['What you can add', 'A desk, chair or computer that you paid for. If it cost more than {{au-tool-limit}}, you claim a part each year.'],
           ['What counts as proof', 'A calendar, a timesheet or a roster. A guess at the end of the year is not enough.'],
           ['Check the rate first', 'This is the rate for 2025-26. The tax office can change it for 2026-27, so look before you send your return.'],
-          ['The simple ' + m(1000) + ' may be better', 'From 2026-27, compare it with your real costs, and choose one.'],
+          ['The simple {{au-simple}} may be better', 'From 2026-27, compare it with your real costs, and choose one.'],
         ],
         avoid: ['Claiming rent or home loan interest as an employee.', 'Claiming your phone bill again on top of the hourly rate.'],
         tools: ['take-home'], next: ['what-can-i-claim', 'car-claim', 'side-job-tax'], src: [['ATO: Working from home expenses', T + 'income-deductions-offsets-and-records/deductions-you-can-claim/work-related-deductions/working-from-home-expenses']],
@@ -67,7 +67,7 @@ module.exports = (x) => {
         fig: x.flow([['Sign in', 'See which years are missing'], ['Get numbers', 'They are in myTax'], ['Send', 'One year after the other'], ['Ask', 'Remove the fine, pay in parts']], 'What to do'),
         body: [
           ['No papers left?', 'Your employers and banks sent their numbers to the tax office. You can see most of them in your account.'],
-          ['Did you earn under ' + m(18200) + '?', 'If no tax was taken, you may only need to send a “non-lodgment advice”. It takes two minutes.'],
+          ['Did you earn under {{au-free}}?', 'If no tax was taken, you may only need to send a “non-lodgment advice”. It takes two minutes.'],
         ],
         avoid: ['Waiting for a letter. It is worse then.', 'Guessing your income.'],
         tools: [], next: ['tax-bill', 'do-my-tax-return', 'free-debt-help'], src: [['ATO: Failure to lodge on time penalty', T + 'paying-the-ato/interest-and-penalties/penalties/failure-to-lodge-on-time-penalty']],
@@ -107,7 +107,7 @@ module.exports = (x) => {
       },
       {
         id: 'medicare-surcharge', t: 'What is the Medicare levy surcharge?', d: 'An extra tax if you earn more and have no hospital cover.', find: 'medicare levy surcharge threshold 2026-27 single family avoid hospital cover excess days',
-        short: 'If you are single and earn more than {{au-mls-single}}, or a couple with more than {{au-mls-family}}, and have no private hospital cover, you pay 1% to 1.5% extra. Basic cover can cost less than that.',
+        short: 'If you are single and earn more than {{au-mls-single}}, or a couple with more than {{au-mls-family}}, and have no private hospital cover, you pay {{au-mls-low}} to {{au-mls-high}} extra. Basic cover can cost less than that.',
         fig: x.bars([[m(110000), 1100, m(1100)], [m(130000), 1625, m(1625)], [m(170000), 2550, m(2550)]], 'The extra tax in a year for a single person without cover'),
         body: [
           ['What counts', 'Only hospital cover, not extras for teeth or glasses. The excess must be {{au-excess}} or less for one person.'],
