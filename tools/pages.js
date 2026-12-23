@@ -57,7 +57,7 @@ function build() {
       if (b === undefined) throw new Error('No main part in ' + c);
       // Tells search engines where the page belongs and, for a tool, what it is.
       if (!home) {
-        const facts = [{ '@type': 'BreadcrumbList', itemListElement: [['Equity Essentials ' + V.PLACE, `${SITE}${c}/`], [t ? t.name : V.INFO[id][0], at]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }];
+        const facts = [{ '@type': 'BreadcrumbList', itemListElement: [['Penny Basics ' + V.PLACE, `${SITE}${c}/`], [t ? t.name : V.INFO[id][0], at]].map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) }];
         if (t) facts.push({ '@type': 'WebApplication', name: `${t.name} calculator`, description: short(`${t.q} ${t.about}`), url: at, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: LANG[c], isAccessibleForFree: true, offers: { '@type': 'Offer', price: '0', priceCurrency: { in: 'INR', us: 'USD', uk: 'GBP', ca: 'CAD', au: 'AUD' }[c] } });
         a0 = a.replace('</head>', () => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': facts }).replace(/</g, '\\u003c')}</script>\n</head>`);
       } else a0 = a;

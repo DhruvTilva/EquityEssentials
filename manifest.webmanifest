@@ -1,7 +1,7 @@
 {
-  "short_name": "Equity Essentials",
-  "name": "Equity Essentials",
-  "description": "Stock market calculators that explain the answer in plain words.",
+  "short_name": "Penny Basics",
+  "name": "Penny Basics",
+  "description": "All your money tools in one place, with answers in plain words.",
   "icons": [{ "src": "assets/icon.svg", "sizes": "any", "type": "image/svg+xml" }],
   "start_url": "./",
   "scope": "./",

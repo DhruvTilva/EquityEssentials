@@ -1,8 +1,10 @@
-# Equity Essentials
+# Penny Basics
 
 Stock market calculators and guides for investors in India, the US, the UK, Canada and Australia that explain the answer in plain words.
 
 Live site: https://dhruvtilva.github.io/EquityEssentials/
+
+The site was called Equity Essentials until December 2026. The repository and the web address keep the old name for now.
 
 ## Run it
 
