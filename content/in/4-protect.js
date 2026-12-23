@@ -90,5 +90,30 @@ module.exports = (x) => ({
       avoid: ['Naming a person by nickname only.', 'Leaving out a child without saying why. It invites a court case.', 'Hiding the will so well that nobody finds it.'],
       tools: [], next: ['nominee', 'money-after-death', 'term-insurance'], more: 'Rules can depend on your religion, and family property has its own rules. For property, a business or a family dispute, ask a lawyer.',
     },
+    {
+      id: 'stop-life-policy', t: 'Should you stop an LIC or other life policy?', d: 'Surrender, make it paid-up or continue: how to decide.', find: 'surrender lic policy value paid up money back endowment close policy loss stop premium',
+      short: 'You have three choices: continue, stop paying but keep a smaller policy (“paid-up”), or take the money now (“surrender”). Ask the insurer for all three numbers in writing before you decide.',
+      fig: x.vs('Paid-up', ['You stop paying', 'Smaller cover stays', 'Money comes at the end'], 'Surrender', ['You stop paying', 'Cover ends today', 'You get part of your money now']),
+      body: [
+        ['How to compare', ['Ask: what do I get if I surrender today?', 'Ask: what do I get at the end if I continue, and how much more must I pay?', 'Put the two in our [[xirr|XIRR calculator]] to see what the remaining years really earn.', 'If that is less than a bank deposit, stopping may be better.']],
+        ['The money already paid is gone from the decision', 'Do not continue only because you have paid for many years. Look only at what you pay and get <b>from today</b>.'],
+        ['When continuing makes sense', 'If only two or three years are left, finishing is often better. It can also be hard to get new cover if your health has changed.'],
+        ['How to surrender', 'Go to your branch with the policy paper, the surrender form, identity proof and a cancelled cheque. For most policies sold since October 2024, you can get something back even after one year of premiums.'],
+      ],
+      avoid: ['Stopping before your new term cover has started.', 'Listening only to the agent who sold it.', 'Forgetting that some payouts are taxed when the policy ends early.'],
+      tools: ['xirr', 'cagr', 'fd'], next: ['insurance-or-investment', 'term-insurance', 'nominee'], src: [['LIC', 'https://licindia.in/'], ['IRDAI, complaints', 'https://bimabharosa.irdai.gov.in/']],
+    },
+    {
+      id: 'change-health-insurer', t: 'How to change your health insurance company', d: 'Move to a better policy without starting the waiting years again.', find: 'port health insurance portability waiting period renewal 45 days star hdfc ergo premium increased',
+      short: 'You can move to another company at renewal and keep the waiting years you have already finished. Ask the new company about 45 to 60 days before your policy ends.',
+      fig: x.flow([['60 days before', 'Compare new policies'], ['45 days before', 'Send the request'], ['The new company checks', 'Your health and claims'], ['Renew there', 'Without a single day’s gap']], 'Time it with your renewal'),
+      body: [
+        ['What you keep', ['The waiting time already served for old illnesses.', 'This is only up to your <b>old</b> cover amount. A bigger cover can have a new waiting time for the extra part.', 'Often your no-claim bonus too. Ask how it is counted.']],
+        ['Can they say no?', 'Yes. The new company can refuse because of your health, age or past claims. So never stop the old policy until the new one is confirmed in writing.'],
+        ['Office insurance', 'If you leave your job, ask the same insurer to change it to your own policy. Do it before your last day.'],
+      ],
+      avoid: ['Hiding an illness. It is the easiest reason to refuse a claim.', 'Changing only for a lower price. Compare room limits and co-payment too.', 'Asking in the last week.'],
+      tools: ['percentage', 'emergency'], next: ['health-insurance', 'term-insurance', 'emergency-fund'], src: [['IRDAI', 'https://irdai.gov.in/']],
+    },
   ],
 });

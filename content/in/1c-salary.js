@@ -131,6 +131,56 @@ module.exports = (x) => {
         avoid: ['Resigning a few weeks before you complete five years without checking.', 'Forgetting to fill in the nominee form for gratuity.', 'Counting it as monthly income because it is in your CTC.'],
         tools: ['gratuity', 'leave', 'salary'], next: ['ctc-and-in-hand', 'what-is-pf', 'how-much-to-retire'], src: [['Labour Ministry, labour code FAQs', 'https://labour.gov.in/en/faqs-labour-codes']],
       },
+      {
+        id: 'transfer-old-pf', t: 'How to join your old PF accounts', d: 'Move PF from an old job and end up with one account.', find: 'pf transfer old company two uan merge one member one epf account job change passbook',
+        short: 'Log in to the EPFO member website with your latest UAN and send a transfer request. All your old PF comes together in one place, keeps growing, and counts as one long service.',
+        fig: x.flow([['Check the exit date', 'The old employer must enter it'], ['Log in', 'With your latest UAN'], ['Ask for a transfer', '“One member, one EPF account”'], ['Check both passbooks', 'Old one zero, new one higher']], 'Joining two accounts'),
+        body: [
+          ['Why it matters', ['Your service years are added. This helps with tax when you take money out, and with the pension.', 'You make only one claim later.', 'It is easy to forget an old account after ten years.']],
+          ['I have two UANs', 'Use the newest one that is linked to your Aadhaar. Move the money from the old UAN to it. If the website does not let you, write to EPFO on EPFiGMS with both numbers.'],
+          ['The request does not move', 'Look at the reason under “Track claim status”. It is mostly a missing exit date or a name that does not match. [[/pf-claim-rejected|See how to fix these]].'],
+        ],
+        avoid: ['Taking the money out only because you changed jobs.', 'Letting a new employer make a second UAN for you.', 'Forgetting to move the pension service too.'],
+        tools: ['epf', 'retirement'], next: ['what-is-pf', 'pf-claim-rejected', 'withdraw-pf'], src: [['EPFO', 'https://www.epfo.gov.in/']],
+      },
+      {
+        id: 'tax-refund-late', t: 'Income tax refund not received? What to check', d: 'Four reasons for the delay, and how to ask for it again.', find: 'itr refund status delay reissue failed bank validate processed not credited',
+        short: 'First check that you verified your return. Then check that your bank account is “validated” on the income tax website. These two cause many delays. A refund often comes a few weeks after you verify.',
+        fig: x.flow([['Return verified?', 'If not, do it now'], ['Bank validated?', 'Same name as on your PAN'], ['Any old tax due?', 'It can be cut from the refund'], ['Refund failed?', 'Ask for it again']], 'Check in this order'),
+        body: [
+          ['How to ask for it again', ['Log in to incometax.gov.in.', 'Correct your bank details and wait until the account is validated.', 'Go to Services, then “Refund reissue”.', 'Choose the return and the account, then confirm with an OTP.']],
+          ['It says my refund was adjusted', 'You owed tax from an earlier year, and it was cut from this refund. If you do not agree, answer under “Response to outstanding demand”.'],
+          ['Still nothing?', 'Look under “pending actions” for a question that you have not answered. If there is none, make a complaint (grievance) on the same website.'],
+        ],
+        avoid: ['Pressing a “claim your refund” link in an SMS or email.', 'Using a closed or joint account that is not in your name.', 'Filing the same return again to make it faster.'],
+        tools: ['income-tax', 'tds'], next: ['file-tax-return', 'tax-notice', 'link-pan-aadhaar'], src: [['Income Tax Department', 'https://www.incometax.gov.in/']],
+      },
+      {
+        id: 'tax-on-gifts', t: 'Do you pay tax on gifts and money from family?', d: 'Who can give you money tax-free, and what to write down.', find: 'gift tax money from parents wife transfer 50000 wedding gift cash 2 lakh relative friend loan',
+        short: 'Money from close relatives is tax-free, whatever the amount. From friends and others, it is tax-free only up to ₹50,000 in a year. Above that, the whole amount is taxed.',
+        fig: x.vs('No tax', ['From parents, spouse or children', 'From a brother or sister', 'Wedding gifts from anyone', 'Under a will'], 'Tax above ₹50,000 a year', ['From friends', 'From cousins', 'From colleagues', 'From people you do not know well']),
+        body: [
+          ['The trap: it is all or nothing', `If friends give you ${x.inr(50000)} in a year, you pay no tax. If they give you ${x.inr(51000)}, tax is counted on the full ${x.inr(51000)}, not only on the extra ${x.inr(1000)}.`],
+          ['Sending money to your wife or husband', 'The gift itself is tax-free. But if they invest it, the income from it is normally added to <b>your</b> income. Money for running the house is not a problem.'],
+          ['Cash', `Do not take ${x.inr(200000)} or more in cash from one person in a day, or for one event. It can bring a penalty as large as the amount. Use a bank transfer.`],
+          ['For a big gift', 'Write a simple gift letter with both names, the relation, the date and the amount. Keep the bank statement with it. It helps if the tax department asks later.'],
+        ],
+        avoid: ['Calling a loan a gift, or a gift a loan.', 'Forgetting that a gift of land, gold or shares also counts.', 'Taking large wedding gifts in cash without a list.'],
+        tools: ['income-tax'], next: ['gift-shares', 'tax-notice', 'file-tax-return'], src: [['Income Tax Department, gifts', 'https://www.incometaxindia.gov.in/w/tax-treatment-of-gifts-received-by-an-individual-or-huf']],
+      },
+      {
+        id: 'tax-on-selling-house', t: 'How much tax do you pay when you sell a house?', d: 'The two-year rule, the rate and the legal ways to pay less.', find: 'capital gains property sale flat land 12.5% 20% indexation section 54 54ec bonds sell house tax',
+        short: 'You pay tax only on the profit, not on the full price. If you kept the house for more than two years, the rate is normally 12.5%. You can pay less, or nothing, if you buy another home with the profit.',
+        fig: x.bars([['Sale price', 8000000, x.inr(8000000)], ['Profit', 3000000, x.inr(3000000)], ['Tax at 12.5%', 375000, x.inr(375000)]], `Bought for ${x.inr(5000000)}, sold for ${x.inr(8000000)} after more than two years. Cess and other costs are extra`),
+        body: [
+          ['How to count the profit', ['Take the sale price.', 'Subtract the price you paid, with stamp duty and registration.', 'Subtract money spent on real improvements, if you have bills.', 'Subtract the broker’s and lawyer’s fees for the sale.']],
+          ['Bought before 23 July 2024?', 'Residents can compare two ways and pay the lower tax: 12.5% on the simple profit, or 20% after raising your old cost for inflation (indexation).'],
+          ['Sold within two years?', 'The profit is added to your income and taxed at your normal rate. If you can wait until two years are over, the tax may be much lower.'],
+          ['Legal ways to pay less', ['Buy another home one year before or two years after the sale, or build one within three years.', 'Put up to ₹50 lakh of the profit into special government bonds within six months.', 'If you have not bought yet when your return is due, keep the money in a “Capital Gains Account” at a bank.']],
+        ],
+        avoid: ['Taking part of the price in cash. Both sides can be punished.', 'Spending the profit before you know the tax.', 'Losing the old bills and papers.'],
+        tools: ['percentage', 'income-tax', 'inflation'], next: ['file-tax-return', 'tax-on-gifts', 'what-is-tds'], more: 'For a sale this big, an hour with a chartered accountant before you sign usually pays for itself.', src: [['Income Tax Department', 'https://www.incometax.gov.in/']],
+      },
     ],
   };
 };

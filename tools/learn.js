@@ -28,6 +28,7 @@ pic.line = (inr, short) => (names, rows, text) => {
 const ICON = {
   start: ['invest', '<path d="M5 21V4M5 5h13l-3 4 3 4H5"/>'], invest: ['stocks', '<path d="M4 20h16M5 15l5-5 4 3 6-8"/>'],
   save: ['save', '<path d="M5 10h14v10H5z"/><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v2"/>'], salary: ['tax', '<rect x="3" y="6" width="18" height="12" rx="1"/><path d="M12 9.5a2.5 2.5 0 1 0 .01 0M6.5 9.5v5M17.5 9.5v5"/>'],
+  demat: ['learn', '<path d="M4 8h13l-4-4M20 16H7l4 4"/>'], bank: ['home', '<path d="M4 10l8-5 8 5zM6 10v7M10 10v7M14 10v7M18 10v7M4 19h16"/>'],
   loans: ['daily', '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'], protect: ['home', '<path d="M12 3l8 3v6c0 5-3.5 7.500-8 9-4.500-1.500-8-4-8-9V6z"/><path d="M9 12l2.200 2.200L15.200 10"/>'],
   safe: ['options', '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'], look: ['value', '<path d="M12 6c-2-2-5-2-8-2v14c3 0 6 0 8 2 2-2 5-2 8-2V4c-3 0-6 0-8 2zM12 6v14"/>'],
 };

@@ -103,6 +103,67 @@ module.exports = (x) => {
         avoid: ['Signing blank papers.', 'Signing at a family function or in a hurry.', 'Giving your house papers as security for another person’s business.'],
         tools: ['emi', 'loan-limit'], next: ['credit-score', 'loan-rejected', 'what-is-emi'],
       },
+      {
+        id: 'close-credit-card', t: 'How to close a credit card', d: 'Close it cleanly, so no fee or bad mark comes later.', find: 'cancel credit card closure annual fee rbi 7 days 500 per day cibil unused card',
+        short: `Pay everything, use your points, then ask the bank in writing to close it. RBI says the bank must do it within 7 working days. If it is late, it owes you ${x.inr(500)} for each day.`,
+        fig: x.flow([['Pay it to zero', 'With EMIs and small dues'], ['Use the points', 'They may be lost'], ['Ask in writing', 'App, email or phone'], ['Get proof', 'A closing message or letter']], 'A clean closing'),
+        body: [
+          ['Before you ask', ['Stop subscriptions and bills that this card pays.', 'Wait for the last statement. A small amount can still come.', 'If the yearly fee is the only problem, ask the bank to remove it or give you a free card.']],
+          ['Will my credit score fall?', 'It can fall a little for some time, because your total limit gets smaller. If you have a few cards, close a newer one and keep the oldest. Do not close a card just before you ask for a home loan.'],
+          ['After it is closed', 'Cut the card through the chip. After a month or two, look at your free credit report. The card should show as closed, with zero due.'],
+        ],
+        avoid: ['Just cutting the card. The account stays open, and the fee still comes.', 'Leaving ₹20 unpaid. Late fees grow on it.', 'Keeping a card you never use and never check.'],
+        tools: ['percentage'], next: ['credit-card-minimum-due', 'credit-score', 'complain-about-bank'], src: [['RBI, card FAQs', 'https://www.rbi.org.in/Scripts/FAQView.aspx?Id=167']],
+      },
+      {
+        id: 'after-loan-closed', t: 'Loan finished? Papers you must collect', d: 'What to ask for after the last EMI.', find: 'noc no dues certificate home loan closed property papers return cibil hypothecation car loan rc',
+        short: `The last EMI is not the last step. Get a “no dues” letter and all your original papers. The lender must return property papers within 30 days, or pay you ${x.inr(5000)} for each day of its delay.`,
+        fig: x.flow([['No dues letter', 'Loan number and date'], ['Original papers', 'Check against the list'], ['Remove the bank’s name', 'From the property or car'], ['Credit report', 'It must say “closed”']], 'Finish these four'),
+        body: [
+          ['Home loan', ['Take the list of papers you gave at the start, and check each one.', 'If the loan was registered on the property, ask the bank to remove that charge at the registrar’s office.', 'Get back unused cheques.', 'Stop the automatic payment.']],
+          ['Car or bike loan', 'Ask for the NOC and Form 35. Take them to the transport office or its website, so that the lender’s name is removed from your RC. Tell the insurance company too. The NOC is valid for a limited time, so do it soon.'],
+          ['The bank lost my papers', 'It must help you get certified copies and pay the cost. Ask for this in writing.'],
+          ['Closed, but still in my credit report', 'Lenders now send updates every week. If it is still wrong after a month, raise a dispute on the credit bureau’s website with your no dues letter.'],
+        ],
+        avoid: ['Waiting for years. Banks merge and papers get lost.', 'Signing that you received papers before you check them.', 'Keeping the only copy of your no dues letter on your phone.'],
+        tools: ['prepay', 'emi'], next: ['prepay-loan', 'credit-score', 'loan-settlement'], src: [['RBI, return of property papers', 'https://www.rbi.org.in/scripts/FS_Notification.aspx?Id=12535']],
+      },
+      {
+        id: 'loan-settlement', t: 'Loan settlement: should you accept it?', d: 'What “settled” does to your credit report, and better choices.', find: 'settled cibil written off settlement offer cannot pay emi recovery agent harass one time settlement',
+        short: 'In a settlement, the bank takes less than you owe and closes the loan. It ends the pressure, but your credit report says “settled”, and new loans become hard to get for years. Try other ways first.',
+        fig: x.vs('Closed', ['You paid everything', 'Good for your score', 'New loans are easier'], 'Settled', ['You paid only a part', 'A bad mark for years', 'Many banks say no']),
+        body: [
+          ['Try these first', ['Tell the bank early that you have a problem. Ask for a longer loan with a smaller EMI.', 'Ask for a few months of lower payments.', 'Sell something, or use a deposit that earns less than the loan costs.', 'Pay the most expensive loan first, usually the credit card.']],
+          ['If you do settle', ['Get the offer in writing before you pay, with the exact amount and the words “full and final”.', 'Pay only to the bank’s own account, never to an agent.', 'Ask for a closing letter.', 'When you can, pay the rest and ask the bank to change “settled” to “closed”.']],
+          ['Recovery agents have limits', 'They may call only between 8 in the morning and 7 in the evening. They may not threaten you, shame you or call your relatives and friends. Note the date and number, and complain to the bank. If it does not help, go to the RBI Ombudsman.'],
+        ],
+        avoid: ['Paying a company that promises to “erase” your loan or repair your score.', 'Taking a loan app’s money to pay a bank.', 'Hiding. Banks can help more before you miss payments.'],
+        tools: ['emi', 'loan-limit'], next: ['credit-score', 'complain-about-bank', 'loan-apps'], src: [['CIBIL, settled status', 'https://www.cibil.com/blog/impact-of-settled-status-on-cibil-score']],
+      },
+      {
+        id: 'gold-loan', t: 'What to check before you take a gold loan', d: 'How much you get, what it costs and how to keep your gold.', find: 'gold loan interest ltv muthoot manappuram bullet repayment auction jewellery pledge',
+        short: 'A gold loan is quick and often cheaper than a personal loan. But if you do not pay, your gold is sold. Before you sign, ask for the yearly rate, the last date and how the gold was weighed.',
+        fig: x.bars([['Up to ₹2.5 lakh', 85, `Up to ${x.inr(85)}`], ['₹2.5 to ₹5 lakh', 80, `Up to ${x.inr(80)}`], ['Above ₹5 lakh', 75, `Up to ${x.inr(75)}`]], `The most you can borrow for each ${x.inr(100)} of gold, by size of loan`),
+        body: [
+          ['Ask these questions', ['What is the rate for a full <b>year</b>? “1.5% a month” is 18% a year.', 'Do I pay every month, or everything at the end?', 'What happens to the rate if I am late?', 'What weight and purity did you write? Stones are not counted.']],
+          ['Paying everything at the end', `It feels easy, but the interest waits for you. On ${x.inr(100000)} at 18% for a year, you must bring ${x.inr(118000)} on the last day. If you can, pay the interest every month.`],
+          ['Getting your gold back', `Under RBI rules, the lender should return it on the day you pay, or within 7 working days at most. For its own delay, it owes you ${x.inr(5000)} a day. Check the weight before you leave.`],
+        ],
+        avoid: ['Borrowing the highest amount. If the gold price falls, you may be asked for more money.', 'Giving gold to a small lender without a proper receipt.', 'Using it for a holiday or a wedding party.'],
+        tools: ['simple-interest', 'emi'], next: ['how-to-buy-gold', 'loan-apps', 'flat-or-reducing'], src: [['RBI, gold loan rules', 'https://www.rbi.org.in/Scripts/BS_ViewMasDirections.aspx?id=12859']],
+      },
+      {
+        id: 'lower-home-loan-rate', t: 'How to lower your home loan rate', d: 'Ask your own bank first, then compare a transfer.', find: 'home loan balance transfer reduce interest rate repo linked mclr eblr spread conversion fee switch bank',
+        short: 'New customers often get a lower rate than old ones. Ask your bank to match it. Many do, for a small fee. If it says no, moving the loan to another bank can save a lot, mainly in the early years.',
+        fig: x.bars([[9.25, 0], [8.75, 0], [8.5, 0]].map(([r]) => { const v = x.run('emi', { p: 4000000, r, n: 18 }).rows['Total interest']; return [`At ${r}%`, v, x.inr(v)]; }), `Interest still to pay on ${x.inr(4000000)} over 18 years`),
+        body: [
+          ['Do it in this order', ['Find your rate today in the bank’s app.', 'See what your bank offers new customers with your credit score.', 'Write to the bank: “Please give me this rate.” Ask for the conversion fee.', 'Only if it refuses, ask two other banks for a full offer.']],
+          ['Count the cost of moving', 'A new bank can charge for processing, legal checks, valuation and stamp duty. Divide the total by what you save each month. If you get it back within a year or so, moving is usually worth it. You normally pay nothing to leave a floating-rate home loan.'],
+          ['Keep the EMI the same', 'When the rate falls, do not lower the EMI. The loan then ends earlier, and you save much more. When rates rise, banks often make the loan longer without asking. Check your end date every year.'],
+        ],
+        avoid: ['Starting again with a new 20-year loan. The low EMI hides more interest.', 'Moving in the last few years, when little interest is left.', 'Buying insurance that is quietly added to the new loan.'],
+        tools: ['emi', 'prepay', 'loan-limit'], next: ['prepay-loan', 'what-is-emi', 'after-loan-closed'], src: [['RBI, charges for early payment', 'https://www.rbi.org.in/Scripts/NotificationUser.aspx?Id=12878']],
+      },
     ],
   };
 };
