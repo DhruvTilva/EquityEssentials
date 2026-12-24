@@ -1,5 +1,6 @@
 {
  "in-gains": {"on":"2026-12-24","n":5,"sign":"lv4ruw"},
+ "in-insured": {"on":"2026-12-24","n":1,"sign":"ear57r"},
  "in-limits": {"on":"2026-12-24","n":3,"sign":"beiuu5"},
  "in-new-tax": {"on":"2026-12-24","n":15,"sign":"m0hm21"},
  "in-old-tax": {"on":"2026-12-24","n":15,"sign":"15b2kcr"},
@@ -11,6 +12,7 @@
  "learn-uk-benefits": {"on":"2026-12-24","n":19,"sign":"1dqfc4j"},
  "learn-uk-energy": {"on":"2026-12-24","n":3,"sign":"1d5yv3x"},
  "learn-uk-home": {"on":"2026-12-24","n":4,"sign":"yobxne"},
+ "learn-uk-news": {"on":"2026-12-24","n":4,"sign":"pxu2i"},
  "learn-uk-saving": {"on":"2026-12-24","n":1,"sign":"1cwyr81"},
  "learn-uk-stamp": {"on":"2026-12-24","n":3,"sign":"1f7yim2"},
  "learn-uk-state-pension": {"on":"2026-12-24","n":8,"sign":"1cyekxq"},
@@ -30,6 +32,7 @@
  "uk-income-rates": {"on":"2026-12-24","n":3,"sign":"1qjlu61"},
  "uk-isa": {"on":"2026-12-24","n":4,"sign":"1xz87hg"},
  "uk-leave": {"on":"2026-12-24","n":3,"sign":"l3cmec"},
+ "uk-levy": {"on":"2026-12-24","n":1,"sign":"1w8ud12"},
  "uk-lisa-home": {"on":"2026-12-24","n":1,"sign":"1uoxlom"},
  "uk-lisa-over": {"on":"2026-12-24","n":1,"sign":"1b07ia9"},
  "uk-loan-share": {"on":"2026-12-24","n":2,"sign":"1dzmtjm"},
@@ -53,5 +56,6 @@
  "us-roth": {"on":"2026-12-24","n":8,"sign":"1yxbgoa"},
  "us-rules": {"on":"2026-12-24","n":8,"sign":"q38bqk"},
  "us-self": {"on":"2026-12-24","n":2,"sign":"1jisg6t"},
+ "us-sipc": {"on":"2026-12-24","n":1,"sign":"z3eft9"},
  "us-tax-year": {"on":"2026-12-24","n":54,"sign":"v8znkc"}
 }

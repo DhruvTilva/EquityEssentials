@@ -343,6 +343,20 @@
   "https://www.ontario.ca/document/land-transfer-tax/calculating-land-transfer-tax"
  ],
  "learn-uk-news": [
-  "https://www.gov.uk/early-retirement-pension/personal-and-workplace-pensions"
+  "https://www.gov.uk/early-retirement-pension/personal-and-workplace-pensions",
+  "https://www.caa.co.uk/air-passengers/resolving-travel-problems/delays-and-cancellations/delays/",
+  "https://www.gov.uk/tax-on-your-private-pension/pension-tax-free-lump-sum",
+  "https://www.gov.uk/tax-on-your-private-pension/pension-tax-free",
+  "https://www.gov.uk/tax-on-pension/tax-free"
+ ],
+ "in-insured": [
+  "https://www.dicgc.org.in/guide-to-deposit-insurance",
+  "https://www.dicgc.org.in/FAQs"
+ ],
+ "uk-levy": [
+  "https://www.thetakeoverpanel.org.uk/disclosure/ptm-levy"
+ ],
+ "learn-au-home": [
+  "https://firsthomebuyers.gov.au/australian-government-5-percent-deposit-scheme"
  ]
 }
