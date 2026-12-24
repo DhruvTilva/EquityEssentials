@@ -50,8 +50,8 @@
   }
 
   /* ---------- a picture of the result ---------- */
-  // card: { tool, q, names, rows, asks }. Without rows there are no numbers in the picture, only the question and what the tool asks.
-  async function picture({ tool, q, main, rows, names, asks }) {
+  // card: { tool, q, names, rows, asks, typed }. `typed` is what the person entered, in words. Without rows there are no numbers in the picture, only the question and what the tool asks.
+  async function picture({ tool, q, main, rows, names, asks, typed = [] }) {
     const W = 1080, H = 1350, c = document.createElement('canvas'), x = c.getContext('2d'); c.width = W; c.height = H;
     await Promise.all(['400 34px Figtree', '600 34px Figtree', '700 34px Figtree'].map((f) => document.fonts.load(f, 'Ag₹£$').catch(() => {})));
     const font = (s, w = 400) => { x.font = `${w} ${s}px Figtree, system-ui, sans-serif`; };
@@ -61,16 +61,18 @@
     const box = (px, y, w, h, r, fill, line) => { x.beginPath(); x.roundRect(px, y, w, h, r); if (fill) { x.fillStyle = fill; x.fill(); } if (line) { x.strokeStyle = line; x.lineWidth = 3; x.stroke(); } };
     x.fillStyle = '#0b45d9'; x.fillRect(0, 0, W, H); box(48, 48, W - 96, H - 226, 28, '#fff');
     const L = 104, R = W - 104, room = R - L; let y = write(tool, L, 100, room, 60, { w: 700 }) + 14;
+    // As many of the typed numbers as fit in three lines. The main ones come first.
+    if (rows && typed.length) { font(32); let n = typed.length; while (n > 1 && wrap(typed.slice(0, n).join('\u00a0· '), room).length > 3) n--; y = write(typed.slice(0, n).join('\u00a0· '), L, y, room, 32, { color: '#565b63', most: 3 }) + 14; }
     if (!rows) {
       y = write(q, L, y, room, 40, { color: '#565b63', most: 3 }) + 44; font(34, 600);
       y = write('Fill in your own numbers:', L, y, room, 34, { w: 600 }) + 22;
       for (const a of asks.slice(0, 4)) { box(L, y, room, 118, 12, '#f3f5fa', '#c9cdd6'); write(a, L + 32, y + 36, room - 64, 36, { most: 1, color: '#565b63' }); y += 146; }
     } else if (names) {
       const col = room * 0.29, a = R - col - 24, bAt = R; y += 16; write(names[0], a, y, col, 32, { w: 700, end: true, color: '#0b45d9' }); y = Math.max(y + 84, write(names[1], bAt, y, col, 32, { w: 700, end: true, color: '#b3470f' }) + 14);
-      for (const [l, p, s] of rows.slice(0, 8)) { if (y > 1040) break; x.fillStyle = '#d9dad7'; x.fillRect(L, y, room, 2); const e = write(l, L, y + 22, room * 0.38, 32, { color: '#565b63' }); write(p, a, y + 22, col, 36, { w: 600, end: true }); write(s, bAt, y + 22, col, 36, { w: 600, end: true }); y = Math.max(e, y + 76) + 18; }
+      for (const [l, p, s] of rows.slice(0, 8)) { if (y > 985) break; x.fillStyle = '#d9dad7'; x.fillRect(L, y, room, 2); const e = write(l, L, y + 22, room * 0.38, 32, { color: '#565b63' }); write(p, a, y + 22, col, 36, { w: 600, end: true }); write(s, bAt, y + 22, col, 36, { w: 600, end: true }); y = Math.max(e, y + 76) + 18; }
     } else {
       y = write(main[0], L, y + 6, room, 38, { color: '#565b63' }) + 4; y = write(main[1], L, y, room, 112, { w: 700, color: '#0b45d9', most: 1 }) + 40;
-      for (const [l, v] of rows.slice(0, 7)) { if (y > 1050) break; x.fillStyle = '#d9dad7'; x.fillRect(L, y, room, 2); const e = write(l, L, y + 22, room * 0.6, 34, { color: '#565b63' }); write(v, R, y + 22, room * 0.38, 38, { w: 600, end: true }); y = Math.max(e, y + 78) + 16; }
+      for (const [l, v] of rows.slice(0, 7)) { if (y > 985) break; x.fillStyle = '#d9dad7'; x.fillRect(L, y, room, 2); const e = write(l, L, y + 22, room * 0.6, 34, { color: '#565b63' }); write(v, R, y + 22, room * 0.38, 38, { w: 600, end: true }); y = Math.max(e, y + 78) + 16; }
     }
     write(rows ? 'An estimate. Check important numbers yourself.' : 'Free. No account needed.', L, 1100, room, 28, { color: '#565b63', most: 1 });
     const im = new Image(); im.src = ROOT + 'assets/icon-192.png'; await im.decode().catch(() => {}); if (im.width) x.drawImage(im, 60, 1214, 92, 92); write('Friendly Penny', 176, 1218, 460, 46, { w: 700, color: '#fff', most: 1 }); write('Simple money tools', 176, 1270, 460, 28, { color: '#dfe7ff', most: 1 });
