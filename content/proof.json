@@ -1,0 +1,338 @@
+{
+ "uk-income": [
+  "https://www.gov.uk/income-tax-rates",
+  "https://www.gov.uk/income-tax-rates/income-over-100000",
+  "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027"
+ ],
+ "uk-income-rates": [
+  "https://www.gov.uk/income-tax-rates"
+ ],
+ "uk-scot": [
+  "https://www.gov.uk/scottish-income-tax",
+  "https://www.gov.uk/scottish-income-tax/2026-to-2027-tax-year",
+  "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027"
+ ],
+ "uk-ni": [
+  "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027",
+  "https://www.gov.uk/national-insurance-rates-letters"
+ ],
+ "uk-loans": [
+  "https://www.gov.uk/repaying-your-student-loan/what-you-pay",
+  "https://www.gov.uk/repaying-your-student-loan/interest-rates",
+  "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027",
+  "https://www.gov.uk/government/news/student-loan-interest-rates-and-repayment-threshold-announcement"
+ ],
+ "uk-loan-share": [
+  "https://www.gov.uk/repaying-your-student-loan/what-you-pay"
+ ],
+ "uk-gains": [
+  "https://www.gov.uk/capital-gains-tax/rates",
+  "https://www.gov.uk/capital-gains-tax/allowances",
+  "https://www.gov.uk/tax-on-dividends",
+  "https://www.gov.uk/tax-buy-shares"
+ ],
+ "uk-isa": [
+  "https://www.gov.uk/individual-savings-accounts",
+  "https://www.gov.uk/lifetime-isa",
+  "https://www.gov.uk/lifetime-isa/withdrawing-money-from-your-lifetime-isa"
+ ],
+ "uk-lisa-over": [
+  "https://www.gov.uk/lifetime-isa/withdrawing-money-from-your-lifetime-isa",
+  "https://www.gov.uk/lifetime-isa"
+ ],
+ "uk-savings": [
+  "https://www.gov.uk/apply-tax-free-interest-on-savings"
+ ],
+ "uk-savings-tax": [
+  "https://www.gov.uk/income-tax-rates",
+  "https://www.gov.uk/government/publications/income-tax-changes-resulting-from-new-savings-and-property-rates",
+  "https://www.gov.uk/government/publications/income-tax-changes-resulting-from-new-savings-and-property-rates/income-tax-changes-resulting-from-new-savings-and-property-rates",
+  "https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar/budget-2026-overview-of-tax-legislation-and-rates-ootlar",
+  "https://www.gov.uk/government/publications/budget-2026-overview-of-tax-legislation-and-rates-ootlar"
+ ],
+ "uk-home": [
+  "https://www.gov.uk/stamp-duty-land-tax/residential-property-rates",
+  "https://www.gov.uk/guidance/stamp-duty-land-tax-buying-an-additional-residential-property"
+ ],
+ "uk-family": [
+  "https://www.gov.uk/child-benefit/what-youll-get",
+  "https://www.gov.uk/child-benefit-tax-charge",
+  "https://www.gov.uk/inheritance-tax",
+  "https://www.gov.uk/inheritance-tax/passing-on-home",
+  "https://www.gov.uk/guidance/check-if-you-can-get-an-additional-inheritance-tax-threshold"
+ ],
+ "uk-leave": [
+  "https://www.gov.uk/redundancy-your-rights/statutory-redundancy-pay",
+  "https://www.gov.uk/vat-rates"
+ ],
+ "uk-baby": [
+  "https://www.gov.uk/maternity-pay-leave/pay",
+  "https://www.gov.uk/guidance/rates-and-thresholds-for-employers-2026-to-2027",
+  "https://www.gov.uk/maternity-pay-leave/eligibility",
+  "https://www.gov.uk/maternity-allowance/eligibility"
+ ],
+ "uk-state-pension": [
+  "https://www.gov.uk/new-state-pension/what-youll-get",
+  "https://www.gov.uk/voluntary-national-insurance-contributions/rates"
+ ],
+ "uk-abroad": [
+  "https://www.gov.uk/stamp-duty-land-tax/residential-property-rates",
+  "https://www.gov.uk/guidance/rates-for-non-uk-residents-stamp-duty-land-tax"
+ ],
+ "learn-uk-benefits": [
+  "https://www.gov.uk/universal-credit/what-youll-get",
+  "https://www.gov.uk/pip/how-much-youll-get",
+  "https://www.gov.uk/carers-allowance",
+  "https://www.gov.uk/carers-allowance/eligibility",
+  "https://www.gov.uk/new-style-jobseekers-allowance/what-youll-get",
+  "https://www.gov.uk/benefit-cap/benefit-cap-amounts",
+  "https://www.gov.uk/universal-credit/how-your-wages-affect-your-payments",
+  "https://www.gov.uk/attendance-allowance/what-youll-get",
+  "https://www.gov.uk/universal-credit/eligibility",
+  "https://www.gov.uk/employment-support-allowance/what-youll-get",
+  "https://www.gov.uk/jobseekers-allowance/what-youll-get",
+  "https://www.gov.uk/bereavement-support-payment/what-youll-get",
+  "https://www.gov.uk/housing-and-universal-credit/bedroom-tax",
+  "https://www.gov.uk/bereavement-support-payment/what-youll-get"
+ ],
+ "learn-uk-state-pension": [
+  "https://www.gov.uk/new-state-pension/what-youll-get",
+  "https://www.gov.uk/pension-credit/what-youll-get",
+  "https://www.gov.uk/voluntary-national-insurance-contributions/rates",
+  "https://www.gov.uk/pension-credit/eligibility",
+  "https://www.gov.uk/deferring-state-pension/what-you-may-get",
+  "https://www.gov.uk/workplace-pensions/what-you-your-employer-and-the-government-pay"
+ ],
+ "learn-uk-pay": [
+  "https://www.gov.uk/national-minimum-wage-rates",
+  "https://www.gov.uk/statutory-sick-pay/what-youll-get",
+  "https://www.gov.uk/maternity-pay-leave/pay",
+  "https://www.gov.uk/redundancy-your-rights/tax-and-national-insurance",
+  "https://www.gov.uk/sure-start-maternity-grant/what-youll-get",
+  "https://www.gov.uk/tax-free-childcare",
+  "https://www.gov.uk/help-with-childcare-costs/childcare-on-universal-credit-if-you-work",
+  "https://www.gov.uk/help-with-childcare-costs/universal-credit",
+  "https://www.gov.uk/holiday-entitlement-rights/calculate-leave-entitlement",
+  "https://www.gov.uk/guidance/holiday-pay-and-entitlement-reforms-from-1-january-2024",
+  "https://www.gov.uk/tax-free-childcare/eligibility",
+  "https://www.gov.uk/check-eligible-free-childcare-if-youre-working",
+  "https://www.gov.uk/free-childcare-if-working"
+ ],
+ "learn-uk-bills": [
+  "https://www.gov.uk/tv-licence",
+  "https://www.gov.uk/get-a-tv-licence",
+  "https://www.gov.uk/find-licences/tv-licence",
+  "https://www.gov.uk/council-tax/discounts-for-full-time-students",
+  "https://www.gov.uk/council-tax/who-has-to-pay",
+  "https://www.nhs.uk/nhs-services/prescriptions/nhs-prescription-charges/"
+ ],
+ "learn-uk-energy": [
+  "https://www.ofgem.gov.uk/energy-price-cap",
+  "https://www.gov.uk/the-warm-home-discount-scheme",
+  "https://www.gov.uk/winter-fuel-payment/eligibility",
+  "https://www.gov.uk/winter-fuel-payment"
+ ],
+ "learn-uk-fees": [
+  "https://www.gov.uk/applying-for-probate/fees",
+  "https://www.gov.uk/make-court-claim-for-money",
+  "https://www.gov.uk/make-court-claim-for-money/court-fees",
+  "https://www.gov.uk/inheritance-tax/gifts",
+  "https://www.gov.uk/power-of-attorney/register",
+  "https://www.gov.uk/make-money-claim",
+  "https://www.gov.uk/government/publications/social-care-charging-for-local-authorities-2026-to-2027",
+  "https://www.gov.uk/government/publications/social-care-charging-for-local-authorities-2026-to-2027/social-care-charging-for-care-and-support-local-authority-circular"
+ ],
+ "learn-uk-students": [
+  "https://www.gov.uk/student-finance/new-fulltime-students",
+  "https://www.gov.uk/student-finance"
+ ],
+ "learn-uk-tax": [
+  "https://www.gov.uk/rent-room-in-your-home/the-rent-a-room-scheme",
+  "https://www.gov.uk/guidance/find-out-if-and-when-you-need-to-use-making-tax-digital-for-income-tax",
+  "https://www.gov.uk/marriage-allowance",
+  "https://www.gov.uk/marriage-allowance/how-it-works",
+  "https://www.gov.uk/self-assessment-tax-returns/penalties",
+  "https://www.gov.uk/estimate-self-assessment-penalties",
+  "https://www.gov.uk/pay-self-assessment-tax-bill/through-your-tax-code",
+  "https://www.gov.uk/apply-tax-free-interest-on-savings",
+  "https://www.gov.uk/difficulties-paying-hmrc"
+ ],
+ "learn-uk-home": [
+  "https://www.gov.uk/shared-ownership-scheme",
+  "https://www.gov.uk/shared-ownership-scheme/who-can-apply",
+  "https://www.gov.uk/shared-ownership-scheme/how-it-works"
+ ],
+ "us-tax-year": [
+  "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+  "https://www.irs.gov/filing/federal-income-tax-rates-and-brackets",
+  "https://www.irs.gov/pub/irs-drop/rp-26-35.pdf",
+  "https://www.irs.gov/pub/irs-drop/rp-26-32.pdf"
+ ],
+ "us-rates": [
+  "https://www.irs.gov/filing/federal-income-tax-rates-and-brackets"
+ ],
+ "us-rules": [
+  "https://www.irs.gov/taxtopics/tc751",
+  "https://www.irs.gov/taxtopics/tc559",
+  "https://www.irs.gov/taxtopics/tc409"
+ ],
+ "us-limits": [
+  "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+  "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+  "https://www.irs.gov/pub/irs-drop/n-26-67.pdf",
+  "https://www.irs.gov/pub/irs-drop/n-26-68.pdf",
+  "https://www.irs.gov/pub/irs-drop/n-26-70.pdf",
+  "https://www.irs.gov/pub/irs-drop/n-26-72.pdf",
+  "https://www.irs.gov/pub/irs-drop/n-25-67.pdf"
+ ],
+ "us-roth": [
+  "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500",
+  "https://www.irs.gov/pub/irs-drop/n-26-66.pdf",
+  "https://www.irs.gov/pub/irs-drop/n-26-67.pdf",
+  "https://www.irs.gov/pub/irs-drop/n-26-68.pdf",
+  "https://www.irs.gov/pub/irs-drop/n-26-70.pdf",
+  "https://www.irs.gov/pub/irs-drop/n-26-72.pdf"
+ ],
+ "us-self": [
+  "https://www.irs.gov/taxtopics/tc554",
+  "https://www.irs.gov/businesses/small-businesses-self-employed/estimated-taxes",
+  "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040"
+ ],
+ "us-early": [
+  "https://www.irs.gov/taxtopics/tc558",
+  "https://www.irs.gov/taxtopics/tc423",
+  "https://www.irs.gov/newsroom/one-big-beautiful-bill-provisions"
+ ],
+ "us-remit": [
+  "https://www.irs.gov/newsroom/one-big-beautiful-bill-provisions",
+  "https://www.irs.gov/newsroom/treasury-irs-provide-penalty-relief-for-remittance-transfer-tax"
+ ],
+ "learn-us-filing": [
+  "https://www.irs.gov/credits-deductions/individuals/child-tax-credit",
+  "https://www.irs.gov/newsroom/one-big-beautiful-bill-act-tax-deductions-for-working-americans-and-seniors",
+  "https://www.irs.gov/credits-deductions/individuals/earned-income-tax-credit/earned-income-and-earned-income-tax-credit-eitc-tables",
+  "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+  "https://www.irs.gov/newsroom/one-big-beautiful-bill-provisions",
+  "https://www.irs.gov/filing/irs-free-file-do-your-taxes-for-free",
+  "https://www.irs.gov/payments/failure-to-file-penalty",
+  "https://www.irs.gov/payments/failure-to-pay-penalty",
+  "https://www.irs.gov/taxtopics/tc502",
+  "https://www.irs.gov/credits-deductions/individuals/llc"
+ ],
+ "learn-us-family": [
+  "https://www.irs.gov/trumpaccounts",
+  "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
+  "https://www.irs.gov/businesses/small-businesses-self-employed/frequently-asked-questions-on-gift-taxes"
+ ],
+ "learn-us-home": [
+  "https://www.hud.gov/helping-americans/loans"
+ ],
+ "ca-tax-year": [
+  "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html",
+  "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/canadian-income-tax-rates-individuals-current-previous-years.html",
+  "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html",
+  "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html"
+ ],
+ "ca-rules": [
+  "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account/contributing-your-fhsa.html",
+  "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html",
+  "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/first-home-savings-account.html"
+ ],
+ "ca-pay-year": [
+  "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html",
+  "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html",
+  "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/employment-insurance-ei/ei-premium-rates-maximums.html"
+ ],
+ "ca-provinces": [
+  "https://www.canada.ca/en/revenue-agency/services/forms-publications/payroll/t4127-payroll-deductions-formulas/t4127-jan/t4127-jan-payroll-deductions-formulas-computer-programs.html",
+  "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/canadian-income-tax-rates-individuals-current-previous-years.html"
+ ],
+ "ca-cpp-rule": [
+  "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp-contribution-rates-maximums-exemptions.html",
+  "https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll/payroll-deductions-contributions/canada-pension-plan-cpp/cpp2-contribution-rates-maximums.html"
+ ],
+ "ca-ei-pay": [
+  "https://www.canada.ca/en/services/benefits/ei/ei-regular-benefit/benefit-amount.html",
+  "https://www.canada.ca/en/services/benefits/ei/ei-maternity-parental.html"
+ ],
+ "ca-child": [
+  "https://www.canada.ca/en/revenue-agency/services/child-family-benefits/canada-child-benefit/how-much.html",
+  "https://www.canada.ca/en/revenue-agency/services/tax/individuals/frequently-asked-questions-individuals/adjustment-personal-income-tax-benefit-amounts.html"
+ ],
+ "ca-cpp-age": [
+  "https://www.canada.ca/en/services/benefits/publicpensions/cpp/when-start.html",
+  "https://www.canada.ca/en/services/benefits/publicpensions/cpp/cpp-benefit/when-start.html",
+  "https://www.canada.ca/en/services/benefits/publicpensions/cpp.html"
+ ],
+ "ca-over": [
+  "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/over-contribute.html",
+  "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/tax-payable-on-tfsas.html"
+ ],
+ "ca-loan-limits": [
+  "https://www.canada.ca/en/financial-consumer-agency/services/loans/payday-loans.html",
+  "https://www.canada.ca/en/financial-consumer-agency/services/loans.html"
+ ],
+ "learn-ca-tfsa": [
+  "https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/tax-free-savings-account/contributing/calculate-room.html",
+  "https://www.canada.ca/en/revenue-agency/services/tax/registered-plans-administrators/pspa/mp-rrsp-dpsp-tfsa-limits-ympe.html"
+ ],
+ "learn-ca-cpp": [
+  "https://www.canada.ca/en/services/benefits/publicpensions/cpp/amount.html",
+  "https://www.canada.ca/en/services/benefits/publicpensions/cpp/cpp-death-benefit.html"
+ ],
+ "in-new-tax": [
+  "https://www.indiabudget.gov.in/doc/memo.pdf",
+  "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf"
+ ],
+ "in-old-tax": [
+  "https://www.indiabudget.gov.in/doc/memo.pdf",
+  "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf"
+ ],
+ "in-surcharge": [
+  "https://www.indiabudget.gov.in/doc/memo.pdf",
+  "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf"
+ ],
+ "in-gains": [
+  "https://www.indiabudget.gov.in/doc/memo.pdf",
+  "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf"
+ ],
+ "in-tds": [
+  "https://www.indiabudget.gov.in/doc/memo.pdf",
+  "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf"
+ ],
+ "in-job-end": [
+  "https://www.indiabudget.gov.in/doc/memo.pdf",
+  "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf"
+ ],
+ "in-simple": [
+  "https://www.indiabudget.gov.in/doc/memo.pdf",
+  "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf"
+ ],
+ "in-property": [
+  "https://www.indiabudget.gov.in/doc/memo.pdf",
+  "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf"
+ ],
+ "in-stt": [
+  "https://www.indiabudget.gov.in/doc/memo.pdf",
+  "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf"
+ ],
+ "in-limits": [
+  "https://www.indiabudget.gov.in/doc/memo.pdf",
+  "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf"
+ ],
+ "learn-filing": [
+  "https://www.indiabudget.gov.in/doc/memo.pdf",
+  "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf"
+ ],
+ "learn-gains": [
+  "https://www.indiabudget.gov.in/doc/memo.pdf",
+  "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf"
+ ],
+ "learn-abroad": [
+  "https://www.indiabudget.gov.in/doc/memo.pdf",
+  "https://www.indiabudget.gov.in/doc/Finance_Bill.pdf"
+ ],
+ "us-wage": [
+  "https://www.irs.gov/taxtopics/tc751"
+ ]
+}

@@ -63,6 +63,7 @@ function build(today = new Date().toISOString().slice(0, 10), ads = JSON.parse(r
   const dates = {}, when = dated(JSON.parse(read('content/dates.json') || '{}'), dates, today);
   const learn = require('./learn.js'), out = {}, C = Object.keys(LANG), src = {}, EE = {}, ids = {}, urls = [];
   for (const c of C) { src[c] = bare(read(c + '/index.html')).replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>\n/, '').replace(/<link [^\n]*Site guide for AI[^\n]*\n/, ''); EE[c] = load(c, src[c]); ids[c] = [...EE[c].TOOLS.map((t) => t.id), ...Object.keys(EE[c].V.INFO), ...Object.keys(EE[c].V.states || {})]; }
+  const check = require('./verify.js'), book = JSON.parse(read('content/seen.json') || '{}'), used = JSON.parse(read('big-boss/used.json')).used, all5 = require('./site.js').site(), seenOn = (c, kind, id) => check.dated(all5, used, book, c, kind, id);
   for (const c of C) {
     const ASK = X.faq(EE[c]), asked = new Set(), NEAR = X.local(EE[c], new Set(learn.groups(EE[c]).flatMap((g) => g.topics.map((t) => t.id))), learn.LAND[c].at);
     const { V, TOOLS } = EE[c], homeInfo = src[c].match(/<meta name="description" content="([^"]*)">/)[1];
@@ -93,7 +94,7 @@ function build(today = new Date().toISOString().slice(0, 10), ads = JSON.parse(r
       const day = when(at.slice(SITE.length), main), list = home ? [{ '@type': 'WebSite', '@id': SITE + '#site', name: 'Friendly Penny', url: SITE, publisher: { '@id': ORG['@id'] } }, ORG, { '@type': 'CollectionPage', name: V.title(id).split(' | ')[0], description: homeInfo, url: at, inLanguage: LANG[c], isPartOf: { '@id': SITE + '#site' }, dateModified: day.dateModified }]
         : [crumbs([['Friendly Penny ' + V.PLACE, `${SITE}${c}/`], ...(t?.of ? [[TOOLS.find((x) => x.id === t.of).name, `${SITE}${c}/${t.of}/`]] : []), [t ? V.h1(t) : V.INFO[id][0], at]])];
       // Who made it and when. A list from BSE shows its own time.
-      if (!home && id !== 'about' && !V.LISTS?.[id]) { const line = X.by(day.dateModified, LANG[c], V.url('about')); if (t) main = main.replace('<div data-at="by"></div>', () => line); else main = more ? main.replace(/<\/section>$/, () => line + '</section>') : `${main}<section class="band end">${line}</section>`; }
+      if (!home && id !== 'about' && !V.LISTS?.[id]) { const line = X.by(day.dateModified, LANG[c], V.url('about'), seenOn(c, 't', id)); if (t) main = main.replace('<div data-at="by"></div>', () => line); else main = more ? main.replace(/<\/section>$/, () => line + '</section>') : `${main}<section class="band end">${line}</section>`; }
       if (t) list.push({ '@type': 'WebApplication', name: V.h1(t), description: short(`${t.q} ${t.about}`.trim()), url: at, applicationCategory: 'FinanceApplication', operatingSystem: 'Any', inLanguage: LANG[c], isAccessibleForFree: true, ...day, ...OWNED, publisher: ORG, offers: { '@type': 'Offer', price: '0', priceCurrency: { in: 'INR', us: 'USD', uk: 'GBP', ca: 'CAD', au: 'AUD' }[c] } });
       else if (!home) list.push(id === 'about' ? { '@type': 'AboutPage', name: V.INFO[id][0], url: at, inLanguage: LANG[c], ...day, mainEntity: ORG } : { '@type': 'WebPage', name: V.title(id).split(' | ')[0], description: V.about(id), url: at, inLanguage: LANG[c], ...day, ...OWNED, publisher: ORG });
       a0 = a.replace('</head>', () => (home ? `<link rel="alternate" type="text/plain" title="Site guide for AI assistants" href="${SITE}llms.txt">\n` : '') + facts(list));
@@ -122,7 +123,7 @@ function build(today = new Date().toISOString().slice(0, 10), ads = JSON.parse(r
       : { '@type': 'CollectionPage', name: p.title.split(' | ')[0], description: p.info, url: at, inLanguage: all ? 'en' : LANG[c], dateModified: day.dateModified, publisher: ORG });
     html = html.replace('</head>', () => facts(list));
     const [a, b] = html.split(/<main id="main" tabindex="-1">[\s\S]*<\/main>/);
-    out[p.dir + '/index.html'] = `${move(a, c, p.dir)}<main id="main" tabindex="-1">${p.main.replace('<div data-at="by"></div>', () => X.by(day.dateModified, LANG[c], '../'.repeat(p.dir.split('/').length) + c + '/about/'))}</main>${move(b, c, p.dir)}`;
+    out[p.dir + '/index.html'] = `${move(a, c, p.dir)}<main id="main" tabindex="-1">${p.main.replace('<div data-at="by"></div>', () => X.by(day.dateModified, LANG[c], '../'.repeat(p.dir.split('/').length) + c + '/about/', seenOn(c, 'l', p.dir.split('/')[2])))}</main>${move(b, c, p.dir)}`;
   }
   // Ads, if there is an account: calculators, and guides that are not about fraud, debt or a loss. The other pages of a country need the file
   // too, because a calculator opened from there does not load a new page. It shows nothing on them.

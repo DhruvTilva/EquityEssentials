@@ -1,0 +1,35 @@
+name: Match rates with official pages
+
+on:
+  schedule:
+    # Every Sunday. It never changes a rate. It writes down which ones were found on the official page, and when
+    - cron: '23 5 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  issues: write
+
+# Shares a queue with the daily updates, so two never push at the same time
+concurrency: update-actions
+
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install the PDF reader
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq poppler-utils
+      - run: node tools/verify.js --note=gone.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: node --test tests/verify.test.js
+      - name: Save and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash tools/publish.sh 'Match rates with official pages'
+      # A number that was on the page before and is not now has probably changed
+      - name: Tell the owner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: if [ -s gone.md ]; then bash tools/open_issue.sh "Rates that may have changed: $(date +'%-d %B %Y')" gone.md; fi

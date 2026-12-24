@@ -1,7 +1,8 @@
 /* The parts of a page that are the same for the browser and for search engines and AI assistants, which do not run the site's scripts:
    when the page last changed, the common questions (content/faq), a worked example and the list of holidays. */
 const day = (d, lang) => new Date(d + 'T00:00Z').toLocaleDateString(lang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const by = (d, lang, about) => `<p class="by">Updated <time datetime="${d}">${day(d, lang)}</time>. <a href="${about}">How we check the numbers</a></p>`;
+// `seen` is the day our official numbers were really found on the official pages (tools/verify.js). Without it, the page does not claim a check.
+const by = (d, lang, about, seen) => `<p class="by">Page updated <time datetime="${d}">${day(d, lang)}</time>.${seen ? ` Rates matched with the official website on <time datetime="${seen}">${day(seen, lang)}</time>.` : ''} <a href="${about}">How we check the numbers</a></p>`;
 
 // Every question of a country: page → [[question, answer], …].
 function faq(EE) {
