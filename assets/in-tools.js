@@ -131,12 +131,24 @@
       id: 'income-tax', cat: 'tax', name: 'Income tax', d: 'Compare the new and old tax regimes.',
       icon: DOC + '<path d="M9 12h6M9 16h6M9 8h2"/>',
       q: 'How much income tax will I pay, and which regime is better?',
-      f: [money('income', 'Your income in a year', 1500000), pick('salaried', 'Is it a salary or pension?', YESNO), money('less', 'Deductions in the old regime', 150000, { zero: true, help: 'Add up 80C, 80D, HRA and home loan interest. Do not add the standard deduction.' }), pick('age', 'Your age', { a: 'Under 60', b: '60 to 79', c: '80 or over' })],
+      f: [money('income', 'Your income in a year', 1500000, { help: 'Before any tax is cut. For a job, use your yearly pay without the employer’s PF.' }), pick('salaried', 'Is it a salary or pension?', YESNO),
+        money('c80', 'PF, PPF, ELSS, life insurance (80C)', '', { opt: true, help: `Only up to ${F.inr(R.old.c80)} counts.` }), money('hra', 'Tax-free part of your HRA', '', { opt: true, help: 'If you pay rent. Our HRA tool works it out.' }), money('home', 'Home loan interest', '', { opt: true, help: `For the home you live in. Up to ${F.inr(R.old.home)} counts.` }),
+        money('health', 'Health insurance you pay (80D)', '', { opt: true, help: `For your own family. Up to ${F.inr(R.old.health)}, or ${F.inr(R.old.healthOld)} from age 60.` }), money('nps', 'Your own extra NPS', '', { opt: true, help: `Up to ${F.inr(R.old.nps)} counts.` }), money('less', 'Other deductions', '', { opt: true, help: 'For example your parents’ health insurance, education loan interest or donations.' }), pick('age', 'Your age', { a: 'Under 60', b: '60 to 79', c: '80 or over' })],
+      moreName: 'Your deductions and age', moreNote: 'These lower your tax only in the old regime. Leave a box empty if you do not know it.', moreOpen: true,
       run(v) {
-        const t = I.compareTax({ ...v, salaried: v.salaried === 'yes' }), best = Math.min(t.now.total, t.was.total), gap = Math.abs(t.now.total - t.was.total), isNew = t.now.total <= t.was.total;
+        const salaried = v.salaried === 'yes', cut = I.oldCuts({ ...v, salaried }), t = I.compareTax({ income: v.income, age: v.age, salaried, less: cut.total }), a = t.now, b = t.was, best = Math.min(a.total, b.total), gap = Math.abs(a.total - b.total), isNew = a.total <= b.total;
+        const std = (x) => (salaried ? -Math.min(v.income, x) : 0), row = (l, x, y, sum) => [l, [x || 0, 'inr'], [y || 0, 'inr'], sum], band = (p) => (Number.isFinite(p.top) ? `${words(p.from)} to ${words(p.top)}` : `Above ${words(p.from)}`);
+        const list = (n, x) => `<div><h3>${n}</h3>${window.EE.V.table(['Part of your income', 'Rate', 'Tax'], x.parts.filter((p) => p.part > 0).map((p) => [band(p), p.r + '%', F.inr(p.tax)]))}</div>`;
+        const over = cut.over.map((x) => ({ c80: '80C', nps: 'extra NPS', health: 'health insurance', home: 'home loan interest' }[x.k])), need = Math.ceil(t.needed / 1000) * 1000;
         return {
-          main: [`Tax to pay, ${YEAR}`, best, 'inr'], rows: [['New regime', t.now.total, 'inr'], ['Old regime', t.was.total, 'inr'], ['Taxed income, new regime', t.taxableNew, 'inr'], ['Taxed income, old regime', t.taxableOld, 'inr'], ['Tax per month', best / 12, 'inr']],
-          say: gap < 1 ? (best ? 'Both regimes cost you the same.' : 'You pay no tax in either regime.') : `The ${isNew ? 'new' : 'old'} regime is better for you and saves ${F.inr(gap)}.${isNew && t.now.total > 0 ? ` The old one wins only if your deductions are above about ${words(Math.ceil(t.needed / 1000) * 1000)}.` : ''}`,
+          main: [`Tax to pay, ${YEAR}`, best, 'inr'], rows: [['New regime', a.total, 'inr'], ['Old regime', b.total, 'inr'], ['Taxed income, new regime', t.taxableNew, 'inr'], ['Taxed income, old regime', t.taxableOld, 'inr'], ['Tax per month', best / 12, 'inr']],
+          say: (gap < 1 ? (best ? 'Both regimes cost you the same.' : 'You pay no tax in either regime.') : `The ${isNew ? 'new' : 'old'} regime is better for you and saves ${F.inr(gap)}.${isNew && a.total > 0 ? ` The old one wins only if your deductions are above about ${words(need)}. ${cut.total ? `You entered ${words(cut.total)}.` : 'Add yours to check.'}` : ''}`) + (over.length ? ` You entered more than the limit for ${over.join(' and ')}, so only the limit is counted.` : ''),
+          side: {
+            names: ['New regime', 'Old regime'], best: gap < 1 ? -1 : isNew ? 0 : 1, tag: 'Less tax', used: new Set(['New regime', 'Old regime', 'Taxed income, new regime', 'Taxed income, old regime']),
+            rows: [row('Tax to pay', a.total, b.total), row('Your income', v.income, v.income), ...(salaried ? [row('Standard deduction', std(R.tax.std), std(R.old.std))] : []), row('Your deductions', 0, -Math.min(cut.total, Math.max(0, v.income + std(R.old.std)))), row('Income that is taxed', t.taxableNew, t.taxableOld, true),
+              row('Tax from the slabs', a.slabs, b.slabs), ...(a.rebate >= 1 || b.rebate >= 1 ? [row('Rebate for lower incomes', -a.rebate, -b.rebate)] : []), ...(a.sur || b.sur ? [row('Surcharge', a.sur, b.sur)] : []), row(`Cess (${R.cess}%)`, a.cess, b.cess), row('You keep after tax', v.income - a.total, v.income - b.total, true)],
+            more: `<details><summary>See the tax slab by slab</summary><div class="pairs">${list('New regime', a)}${list('Old regime', b)}</div></details>`,
+          },
         };
       },
       about: `India has two ways to work out income tax. The new regime has lower rates but few deductions. The old one lets you take off things like 80C and HRA. This shows which one costs you less.`,
@@ -365,7 +377,7 @@
       rel: ['mtf', 'position-size', 'brokerage'],
     },
   ], {
-    epf: ['on', 'rise', 'rate'], nps: ['saved', 'ann', 'ar'], fd: ['tax'], ssy: ['r'], 'post-office': ['who', 'r'], 'income-tax': ['age'], salary: ['grat', 'regime', 'bonus', 'cuts', 'pt'], gratuity: ['months', 'covered'], leave: ['used'], 'advance-tax': ['old'], tds: ['pan'],
+    epf: ['on', 'rise', 'rate'], nps: ['saved', 'ann', 'ar'], fd: ['tax'], ssy: ['r'], 'post-office': ['who', 'r'], 'income-tax': ['c80', 'hra', 'home', 'health', 'nps', 'less', 'age'], salary: ['grat', 'regime', 'bonus', 'cuts', 'pt'], gratuity: ['months', 'covered'], leave: ['used'], 'advance-tax': ['old'], tds: ['pan'],
     fire: ['r', 'inf', 'take'], prepay: ['once'], 'loan-limit': ['share'], mtf: ['brokerPct', 'brokerCap'],
   });
   window.EE.TOOLS.find((t) => t.id === 'ppf').cat = 'save';

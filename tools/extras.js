@@ -29,8 +29,8 @@ const start = (t) => Object.fromEntries(t.f.map((f) => [f.k, f.cols ? f.d.map((r
 function example(EE, t) {
   const { F, V: { esc }, CO } = EE, v = start(t), r = t.run(v); if (r.err || (r.main[2] !== 'x' && !Number.isFinite(r.main[1]))) return '';
   const cur = t.f.find((f) => f.u && F.inr(1).includes(f.u))?.u, one = (f, x) => (f.opts ? f.opts[x] : f.u && f.u === cur ? F.inr(x) : f.u === '%' ? F.pct(x) : f.u ? `${x} ${f.u}` : x);
-  const given = t.f.map((f) => (f.cols ? `${f.l}: ${v[f.k].map((row) => f.cols.map(([k, l]) => `${l.toLowerCase()} ${row[k]}`).join(', ')).join('; ')}` : `${f.lk && t.labelBy ? f.lk[v[t.labelBy]] : f.l}: ${one(f, v[f.k])}`)).join('. ');
-  return `<div><span class="soft">${esc(r.main[0])}</span><div class="big">${esc(F[r.main[2]](r.main[1]))}</div><p class="say">${esc(r.say)}</p></div><dl>${r.rows.map(([a, b, k]) => `<div><dt>${esc(a)}</dt><dd>${esc(F[k](b))}</dd></div>`).join('')}</dl><p class="hint">Example. ${esc(given)}.</p>`;
+  const given = t.f.filter((f) => !f.opt || v[f.k]).map((f) => (f.cols ? `${f.l}: ${v[f.k].map((row) => f.cols.map(([k, l]) => `${l.toLowerCase()} ${row[k]}`).join(', ')).join('; ')}` : `${f.lk && t.labelBy ? f.lk[v[t.labelBy]] : f.l}: ${one(f, v[f.k])}`)).join('. ');
+  return `<div><span class="soft">${esc(r.main[0])}</span><div class="big">${esc(F[r.main[2]](r.main[1]))}</div><p class="say">${esc(r.say)}</p></div>${EE.pair.body(t, r, v)}<p class="hint">Example. ${esc(given)}.</p>`;
 }
 function holidays(EE, lang) {
   const { CO, V: { esc }, TEXT } = EE, K = CO.clock, at = (n) => `${Math.floor(n / 60) % 12 || 12}:${String(n % 60).padStart(2, '0')} ${n < 720 ? 'am' : 'pm'}`;

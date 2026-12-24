@@ -11,7 +11,7 @@
   };
   for (const k in base) R[k] = { ...base[k], ...R[k] };
   Object.assign(R, {
-    old: { std: 50000, free: 500000, nil: { a: 250000, b: 300000, c: 500000 }, c80: 150000, tops: [500000, 1000000], rates: [5, 20, 30] },
+    old: { std: 50000, free: 500000, nil: { a: 250000, b: 300000, c: 500000 }, c80: 150000, health: 25000, healthOld: 50000, home: 200000, nps: 50000, tops: [500000, 1000000], rates: [5, 20, 30] },
     surcharge: [[5e6, 10], [1e7, 15], [2e7, 25], [5e7, 37]], // the new regime stops at 25%
     // Profit counted by the simple method for freelancers and small businesses, and tax when a home or land is sold.
     presume: { pro: 50, online: 6, cash: 8, proTop: 7500000, bizTop: 30000000 }, land: { flat: 12.5, indexed: 20 },
@@ -52,8 +52,15 @@
       const [from, r] = steps[n - 1], before = plain(from) * (1 + pct(n > 1 ? steps[n - 2][1] : 0));
       sur = Math.max(0, Math.min(tax * (1 + pct(r)), before + income - from) - tax);
     }
-    const cess = (tax + sur) * pct(R.cess);
-    return { tax, sur, cess, total: tax + sur + cess };
+    const cess = (tax + sur) * pct(R.cess), slabs = inBands(income, bands);
+    // parts: how much of the income is in each band, and its tax.
+    const parts = bands.map(([top, r], i) => { const from = i ? bands[i - 1][0] : 0, part = Math.max(0, Math.min(income, top) - from); return { from, top, r, part, tax: part * pct(r) }; }).filter((b) => b.top > b.from);
+    return { tax, sur, cess, total: tax + sur + cess, slabs, parts, rebate: slabs - tax };
+  }
+  // Deductions of the old regime, each cut to its own limit. hra counts only for a salary.
+  function oldCuts({ c80 = 0, nps = 0, health = 0, hra = 0, home = 0, less = 0, age = 'a', salaried = true }) {
+    const O = R.old, top = age === 'a' ? O.health : O.healthOld, list = [['c80', c80, O.c80], ['nps', nps, O.nps], ['health', health, top], ['hra', salaried ? hra : 0, X], ['home', home, O.home], ['less', less, X]].map(([k, x, max]) => ({ k, put: +x || 0, max, used: Math.min(+x || 0, max) }));
+    return { list, total: list.reduce((s, x) => s + x.used, 0), over: list.filter((x) => x.put > x.max) };
   }
   function compareTax({ income, salaried, age, less }) {
     const n = Math.max(0, income - (salaried ? R.tax.std : 0)), o = Math.max(0, income - (salaried ? R.old.std : 0) - less);
@@ -134,6 +141,6 @@
     return { add, late, early, total: late.total, cheap: early.total + add, monthly: add / (hold * 12) };
   }
 
-  const api = { propertySale, studyLoan, APY, incomeTax, compareTax, salary, hra, gratuity, leavePay, fd, rd, ssy, epf, fire: C.fire, prepay, flatRate, loanLimit, mtf };
+  const api = { oldCuts, propertySale, studyLoan, APY, incomeTax, compareTax, salary, hra, gratuity, leavePay, fd, rd, ssy, epf, fire: C.fire, prepay, flatRate, loanLimit, mtf };
   if (typeof module !== 'undefined') module.exports = api; else root.InCalc = api;
 })(this);

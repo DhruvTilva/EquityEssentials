@@ -108,7 +108,10 @@
         return {
           main: [Math.abs(gap) < 1 ? 'Both are worth the same' : `${best} is worth more by, per year`, Math.abs(gap), 'inr'],
           rows: [['Cash left each month, offer A', a.left / 12, 'inr'], ['Cash left each month, offer B', b.left / 12, 'inr'], ['Real pay per hour, offer A', a.hour, 'inr2'], ['Real pay per hour, offer B', b.hour, 'inr2']],
-          table: { head: ['Per year', 'Offer A', 'Offer B'], rows: [['Pay after tax', a.net, b.net], [only({ in: 'PF, your part and the employer’s', us: 'Employer’s 401(k) money', uk: 'Employer’s pension money', ca: 'Employer’s retirement money', au: 'Employer’s super' }), a.own, b.own], ['Costs of the job', -a.cost, -b.cost], ['What it is worth', a.all, b.all], ['Hours you give', a.hours, b.hours]].map(([n, x, y], i) => [n, i === 4 ? F.num(Math.round(x)) : F.inr(x), i === 4 ? F.num(Math.round(y)) : F.inr(y)]) },
+          side: {
+            names: ['Offer A', 'Offer B'], best: Math.abs(gap) < 1 ? -1 : gap > 0 ? 1 : 0, tag: 'Worth more', used: new Set(['Cash left each month, offer A', 'Cash left each month, offer B', 'Real pay per hour, offer A', 'Real pay per hour, offer B']),
+            rows: [['What it is worth in a year', a.all, b.all], ['Pay after tax', a.net, b.net], [only({ in: 'PF, your part and the employer’s', us: 'Employer’s 401(k) money', uk: 'Employer’s pension money', ca: 'Employer’s retirement money', au: 'Employer’s super' }), a.own, b.own], ['Costs of the job', -a.cost, -b.cost], ['Cash left each month', a.left / 12, b.left / 12], ['Real pay per hour', a.hour, b.hour, 'inr2'], ['Hours you give in a year', Math.round(a.hours), Math.round(b.hours), 'num']].map(([n, x, y, f = 'inr']) => [n, [x || 0, f], [y || 0, f]]),
+          },
           say: perHour !== best && Math.abs(gap) >= 1 ? `${best} gives you more money, but ${perHour} pays more for each hour of your life. Decide which one matters more to you now.` : `${best} is ahead on money and for each hour too. Now compare what money cannot show: the people, the work and what you will learn.`,
         };
       },
