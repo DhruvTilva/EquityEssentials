@@ -299,7 +299,7 @@
     const tabs = { all: 'All', fav: 'Favourites', ...CATS, learn: 'Learn' };
     main.innerHTML = `<section class="band home">${V.homeTop}${suggest()}
       <div class="find"><label for="q">Ask a money question, or find a tool</label><input id="q" type="search" autocomplete="off" autocapitalize="off" aria-describedby="q-how" aria-controls="hits" placeholder="Type a question or the name of a tool"><div class="hits" id="hits" role="region" aria-label="Search results"></div></div><p class="hint sr" id="q-how">Results appear as you type. Use the down arrow to reach them, and Escape to clear.</p><p class="sr" id="q-say" role="status"></p>
-      <p class="tries"><span>Try:</span> ${CO.tries.map((x) => `<button type="button" data-try>${esc(x)}</button>`).join(' ')}</p>
+      <p class="tries"><span>Try:</span><span>${CO.tries.map((x) => `<button type="button" data-try>${esc(x)}</button>`).join(' ')}</span></p>
       <div class="tabs" role="group" aria-label="Filter tools">${Object.entries(tabs).map(([k, n]) => `<button type="button" data-cat="${k}">${esc(n)}</button>`).join('')}</div>
       <div id="list"></div></section>${V.trust}`;
     const list = $('#list');
