@@ -1,9 +1,12 @@
-{"updated":"2026-12-24T09:32+00:00","rows":[
+{"updated":"2026-12-24T19:17+00:00","rows":[
 {"s":"TCS","c":"Tata Consultancy Services Ltd","t":"Dividend","p":"Interim Dividend","d":"2027-01-15"},
 {"s":"SHUKRAMED","c":"Shukra Medtech Ltd","t":"Dividend","p":"Interim Dividend - Rs 0.5","d":"2027-01-11","v":0.5},
 {"s":"MONARCH","c":"Monarch Networth Capital Ltd","t":"Split","p":"Stock Split From Rs.10/- to Rs.2/-","d":"2027-01-11"},
 {"s":"STYLAMIND","c":"Stylam Industries Ltd","t":"Split","p":"Stock Split From Rs.5/- to Rs.1/-","d":"2027-01-08"},
+{"s":"ASMS","c":"Avio Smart Market Stack Ltd","t":"Rights","p":"Right Issue of Equity Shares","d":"2027-01-07"},
 {"s":"IRCTC","c":"Indian Railway Catering and Tourism Corporation Ltd","t":"Dividend","p":"Interim Dividend","d":"2027-01-01"},
+{"s":"RVNL","c":"Rail Vikas Nigam Ltd","t":"Dividend","p":"Interim Dividend - Rs 1","d":"2026-12-31","v":1.0},
+{"s":"IRCON","c":"IRCON International Ltd","t":"Dividend","p":"Interim Dividend - Rs 2","d":"2026-12-31","v":2.0},
 {"s":"IOC","c":"Indian Oil Corporation Ltd","t":"Dividend","p":"Interim Dividend - Rs 3","d":"2026-12-30","v":3.0},
 {"s":"HYPERSOFT","c":"Hypersoft Technologies Ltd","t":"Split","p":"Stock Split From Rs.10/- to Rs.2/-","d":"2026-12-30"},
 {"s":"VAML","c":"Vedanta Aluminium Metal Ltd","t":"Buyback","p":"Buy Back of Shares","d":"2026-12-29"},
