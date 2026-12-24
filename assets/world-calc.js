@@ -10,7 +10,7 @@
   const WORLD = {
     us: {
       asOf: 'December 2026',
-      rates: [10, 12, 22, 24, 32, 35, 37],
+      rates: [10, 12, 22, 24, 32, 35, 37], gainRates: [15, 20],
       status: { single: 'Single', joint: 'Married, filing together', head: 'Head of household' },
       years: {
         2026: {
@@ -48,7 +48,7 @@
     },
     au: {
       asOf: 'December 2026', year: '2026-27',
-      income: [[18200, 0], [45000, 15], [135000, 30], [190000, 37], [X, 45]], medicare: 2, medicareFrom: 28011,
+      income: [[18200, 0], [45000, 15], [135000, 30], [190000, 37], [X, 45]], medicare: 2, medicareFrom: 28011, medicareStep: 10,
       discount: 50, reform: '2027-07-01', nextLow: 14, minTax: 30, sg: 12, cap: 32500, afterTaxCap: 130000, superTax: 15, company: { 30: 30, 25: 25 },
     },
   };
@@ -72,7 +72,7 @@
       at[0] = Math.max(0, Math.min(gain, zero - income));
       at[1] = Math.max(0, Math.min(gain - at[0], fifteen - Math.max(income, zero)));
       at[2] = gain - at[0] - at[1];
-      tax = at[1] * 0.15 + at[2] * 0.2;
+      tax = at[1] * pct(WORLD.us.gainRates[0]) + at[2] * pct(WORLD.us.gainRates[1]);
     } else { const b = usBands(year, status); tax = bandTax(b, income + gain) - bandTax(b, income); }
     // The extra tax looks at total income, so the standard deduction is added back.
     const niit = Math.min(gain, Math.max(0, income + Y.deduction[status] + gain - U.niit[status])) * pct(U.niit.rate);
@@ -138,7 +138,7 @@
   /* ---------- Australia ---------- */
   function auTax(income) {
     const A = WORLD.au;
-    return bandTax(A.income, income) + Math.min(income * pct(A.medicare), Math.max(0, income - A.medicareFrom) * 0.1);
+    return bandTax(A.income, income) + Math.min(income * pct(A.medicare), Math.max(0, income - A.medicareFrom) * pct(A.medicareStep));
   }
   // Rules for sales before 1 July 2027.
   function auGains({ buy, sell, cost, long, income }) {
@@ -148,7 +148,7 @@
     return { gain, off, taxable, total: auTax(income + taxable) - auTax(income) };
   }
   function franking({ dividend, franked, company, income }) {
-    const credit = dividend * pct(franked) * (company / (100 - company)), tax = auTax(income + dividend + credit) - auTax(income);
+    const credit = dividend * pct(franked) * (WORLD.au.company[company] / (100 - WORLD.au.company[company])), tax = auTax(income + dividend + credit) - auTax(income);
     return { credit, taxable: dividend + credit, tax, due: tax - credit, keep: dividend + credit - tax };
   }
   // Employer and before-tax money, less 15% tax, at the end of each month. The yearly cap stays at today's level.
@@ -188,7 +188,7 @@
     const tax = bandTax(bands, Math.max(0, salary - put + wide - ukAllowance(salary - put)));
     const [start, top, rate, above] = K.ni, ni = Math.max(0, Math.min(pay, top) - start) * pct(rate) + Math.max(0, pay - top) * pct(above);
     const debt = (loan ? Math.max(0, pay - K.loans[loan]) * pct(K.share.main) : 0) + (pg ? Math.max(0, pay - K.loans.pg) * pct(K.share.pg) : 0);
-    const mine = how === 'ras' ? put * 0.8 : how === 'net' ? put : 0;
+    const mine = how === 'ras' ? put * (1 - pct(WORLD.uk.income[0])) : how === 'net' ? put : 0;
     return { tax, ni, loan: debt, pension: put, net: pay - tax - ni - debt - mine };
   }
   function savingsTax(income, interest, day = new Date().toISOString().slice(0, 10)) {

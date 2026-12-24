@@ -170,7 +170,8 @@
   "https://www.irs.gov/pub/irs-drop/rp-26-32.pdf"
  ],
  "us-rates": [
-  "https://www.irs.gov/filing/federal-income-tax-rates-and-brackets"
+  "https://www.irs.gov/filing/federal-income-tax-rates-and-brackets",
+  "https://www.irs.gov/taxtopics/tc409"
  ],
  "us-rules": [
   "https://www.irs.gov/taxtopics/tc751",

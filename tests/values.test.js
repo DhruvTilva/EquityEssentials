@@ -33,3 +33,8 @@ test('the history keeps the old value, so that it can be put back', () => {
   const { save } = require('../tools/save_values.js'), out = save({ set: { 'in.ppf.rate': 7.3 } }), h = JSON.parse(out['big-boss/history.json'])[0];
   assert.equal(h.p, 'in.ppf.rate'); assert.equal(h.old, V.get(P, 'in.ppf.rate')); assert.ok(save({ set: { [h.p]: h.old } }));
 });
+
+test('the admin panel shows every job that runs on GitHub', () => {
+  const fs = require('node:fs'), path = require('node:path'), at = path.join(__dirname, '..'), js = fs.readFileSync(path.join(at, 'big-boss/admin.js'), 'utf8');
+  for (const f of fs.readdirSync(path.join(at, '.github/workflows'))) assert.ok(js.includes(`'${f}': [`), f);
+});

@@ -137,13 +137,13 @@
       id: 'pension', cat: 'invest', name: 'Pension tax relief', d: 'See what the government adds to your pension.',
       icon: '<path d="M4 20V10l8-6 8 6v10z"/><path d="M12 9v7M9 12.500h6"/>',
       q: 'If I pay into a pension, how much is added for me?',
-      f: [money('a', 'You pay every month', 200), pick('t', 'Your income tax rate', { 20: '20% (basic)', 40: '40% (higher)', 45: '45% (additional)' }), money('boss', 'Your employer pays every month', 150, { zero: true }), years('n', 'For how long', 25), perc('r', RET, 5, { zero: true, max: 50 })],
+      f: [money('a', 'You pay every month', 200), pick('t', 'Your income tax rate', { 20: R.income[0] + '% (basic)', 40: R.income[1] + '% (higher)', 45: R.income[2] + '% (additional)' }), money('boss', 'Your employer pays every month', 150, { zero: true }), years('n', 'For how long', 25), perc('r', RET, 5, { zero: true, max: 50 })],
       run(v) {
-        const gross = v.a / 0.8, more = gross * (v.t - 20) / 100, inn = gross + v.boss, s = window.Calc.sip(inn, v.r, v.n);
+        const base = R.income[0], mine = R.income[{ 20: 0, 40: 1, 45: 2 }[v.t]], gross = v.a / (1 - base / 100), more = gross * (mine - base) / 100, inn = gross + v.boss, s = window.Calc.sip(inn, v.r, v.n);
         return { main: ['Your pension could be worth', s.value, 'inr'], rows: [['Goes in every month', inn, 'inr2'], ['Added by the government every month', gross - v.a, 'inr2'], ...(more ? [['Extra you can claim back every month', more, 'inr2']] : []), ['Paid in over the years', s.invested, 'inr']], say: `Your ${F.inr(v.a)} becomes ${F.inr(gross)} in the pension straight away.${more ? ` You can also claim back ${F.inr(more)} a month through your tax return, so it really costs you ${F.inr(v.a - more)}.` : ''}${inn * 12 > R.pension ? ` This is above the usual ${F.inr(R.pension)} yearly limit, so you may have extra tax to pay.` : ''}`, chart: growth(s.points) };
       },
       about: 'When you pay into a personal pension, the government gives back the tax you paid on that money. For example, you pay £80 and £100 goes into your pension. Higher-rate taxpayers can claim back even more.',
-      how: 'This is for pensions where 20% is added for you, called relief at source. Some work pensions take the money before tax instead, and the result is similar.',
+      how: 'This is for pensions where ' + R.income[0] + '% is added for you, called relief at source. Some work pensions take the money before tax instead, and the result is similar.',
       watch: 'You cannot take the money out until at least age 55, rising to 57 in 2028. Usually a quarter is tax-free and you pay income tax on the rest. Scottish tax rates are different.',
       rel: ['isa', 'retirement', 'swp'],
     },
@@ -173,7 +173,7 @@
       intro: `Rates for the ${R.year} tax year, as of ${R.asOf}.`,
       tables: [
         ['On your investments', ['What you earned', 'Basic rate', 'Higher rate', 'Additional rate', 'Tax-free each year'], [['Profit on shares', R.cgt[0] + '%', R.cgt[1] + '%', R.cgt[1] + '%', F.inr(R.cgtFree)], ['Dividends', ...R.dividend.map((d) => d + '%'), F.inr(R.dividendFree)]]],
-        ['Which rate do I pay?', ['Band', 'Income before tax', 'Income tax'], [['Personal allowance', `Up to ${F.inr(R.allowance)}`, '0%'], ['Basic', `Up to ${F.inr(R.allowance + R.basic)}`, '20%'], ['Higher', `Up to ${F.inr(R.additional)}`, '40%'], ['Additional', `Over ${F.inr(R.additional)}`, '45%']]],
+        ['Which rate do I pay?', ['Band', 'Income before tax', 'Income tax'], [['Personal allowance', `Up to ${F.inr(R.allowance)}`, '0%'], ['Basic', `Up to ${F.inr(R.allowance + R.basic)}`, R.income[0] + '%'], ['Higher', `Up to ${F.inr(R.additional)}`, R.income[1] + '%'], ['Additional', `Over ${F.inr(R.additional)}`, R.income[2] + '%']]],
         ['Limits and charges', ['What', 'Amount'], [['ISA, each tax year', F.inr(R.isa)], ['Lifetime ISA, each tax year', F.inr(R.lisa.max)], ['Pension, usual yearly limit', F.inr(R.pension)], ['Stamp duty when you buy UK shares', R.stamp + '%']]],
         ['National Insurance from your pay', ['Yearly pay', 'Rate'], [[`Up to ${F.inr(K.ni[0])}`, '0%'], [`Up to ${F.inr(K.ni[1])}`, K.ni[2] + '%'], [`Over ${F.inr(K.ni[1])}`, K.ni[3] + '%']]],
         ['Income tax in Scotland', ['Income, with the normal allowance', 'Rate'], K.scot.map(([top, r], i) => [top === Infinity ? `Over ${F.inr(R.additional)}` : `Up to ${F.inr(i === K.scot.length - 2 ? top : top + R.allowance)}`, r + '%'])],

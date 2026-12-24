@@ -5,7 +5,7 @@
    A group counts as seen only when all its numbers are on the pages. The line “Rates seen on the official website on …” uses that date and no other.
    When a page can't be opened, or a number is not there, the old date stays. Nothing here changes a rate: it only compares. */
 const fs = require('node:fs'), path = require('node:path'), { execFileSync } = require('node:child_process');
-const V = require('../big-boss/values.js'), PAGES = require('../content/proof.json');
+const V = require('../big-boss/values.js'), PAGES = require('../content/proof.json'), { weak, singles, sign } = V;
 const text = (html) => html.replace(/<(script|style|noscript)\b([^>]*)>([\s\S]*?)<\/\1>/gi, (_, tag, at, body) => (/ld\+json/.test(at) ? ' ' + body.replace(/\\u003c/g, '<').replace(/\\u003e/g, '>') + ' ' : ' ')).replace(/<!--[\s\S]*?-->/g, ' ').replace(/<[^>]+>/g, ' ').replace(/&pound;|&#163;/g, '£').replace(/&#8377;|&#x20b9;/gi, '₹').replace(/&#36;|&dollar;/g, '$').replace(/&nbsp;|&#160;|&#xa0;|[\u00a0\u2009\u202f]/gi, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 // How a number may be written. Grouping differs by country, so the commas are taken out of the page first.
 const flat = (t) => t.replace(/(\d),(?=\d{2,3}(?!\d))/g, '$1');
@@ -17,23 +17,7 @@ function ways(v, kind) {
   if (v >= 1e5 && v % 1e3 === 0) { list.push(`(?<![\\d.])${esc(v / 1e5)}(?:\\.0+)? ?(?:lakhs?|lacs?)`); if (v >= 1e7) list.push(`(?<![\\d.])${esc(v / 1e7)}(?:\\.0+)? ?crores?`); if (v >= 1e6) list.push(`(?<![\\d.])${esc(v / 1e6)}(?:\\.0+)? ?(?:m\\b|million)`); }
   return list;
 }
-// A bare small number, such as 3, is on every page. It proves nothing, so it is reported apart.
-const weak = (v, kind) => kind !== 'pct' && Math.abs(v) < 100 && Number.isInteger(+v);
 const seen = (t, v, kind) => new RegExp(ways(v, kind).join('|'), 'i').test(t);
-// Every single number of a group: a plain one, or the parts of a list of bands.
-function singles(P, g) {
-  const out = [];
-  const now = new Date().getUTCFullYear(), ys = V.yearsOf(P, g).filter((y) => +y >= now), years = ys.length ? ys : V.yearsOf(P, g).slice(-1);
-  for (const x of g.v) for (const y of x.p.includes('{y}') ? years : ['']) {
-    const v = V.value(P, x.p, y), at = x.p.replace('{y}', y), k = x.k === 'num' && x.sign ? 'money' : x.k;
-    if (typeof v === 'number' && Number.isFinite(v)) out.push([at, v, k]);
-    else if (k === 'bands') v?.forEach(([top, r], n) => { if (Number.isFinite(top)) out.push([`${at}.${n}.0`, top, 'money']); out.push([`${at}.${n}.1`, r, 'pct']); });
-    else if (k === 'pay') v?.forEach(([, r, cap], n) => { out.push([`${at}.${n}.1`, r, 'pct']); if (Number.isFinite(cap)) out.push([`${at}.${n}.2`, cap, 'money']); });
-  }
-  return out;
-}
-// The numbers in one short word. When a rate changes, its old date no longer counts.
-const sign = (P, g) => { let h = 5381; for (const ch of JSON.stringify(singles(P, g))) h = (h * 33 + ch.charCodeAt(0)) >>> 0; return h.toString(36); };
 /* The day on which every official number behind a page was seen, or null. A page with one unseen group gets no date.
    `used` is big-boss/used.json, kind is 't' for a calculator and 'l' for a Learn topic. */
 function dated({ P, G }, used, book, c, kind, id) {

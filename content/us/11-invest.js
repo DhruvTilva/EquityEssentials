@@ -86,7 +86,7 @@ module.exports = (x) => {
       },
       {
         id: 'tax-on-investments', t: 'How are stocks and funds taxed?', d: 'Wait a year, and the tax is usually much lower.', find: 'capital gains short term long term dividends 1099-b wash sale tax loss harvesting crypto',
-        short: `Profit on something you held for more than a year is taxed at 0%, 15% or 20%. A year or less, and it is taxed like your pay. In ${last}, a single person with taxable income up to ${m(Y.gains.single[0])} pays 0% on long-term profit.`,
+        short: `Profit on something you held for more than a year is taxed at 0%, ${x.P.gainRates[0]}% or ${x.P.gainRates[1]}%. A year or less, and it is taxed like your pay. In ${last}, a single person with taxable income up to ${m(Y.gains.single[0])} pays 0% on long-term profit.`,
         fig: x.bars([['Sold after 11 months', x.run('capital-gains', { term: 'short', buy: 10000, sell: 15000, status: 'single', income: 90000, cost: 0 }).main, m(x.run('capital-gains', { term: 'short', buy: 10000, sell: 15000, status: 'single', income: 90000, cost: 0 }).main)], ['Sold after 13 months', x.run('capital-gains', { term: 'long', buy: 10000, sell: 15000, status: 'single', income: 90000, cost: 0 }).main, m(x.run('capital-gains', { term: 'long', buy: 10000, sell: 15000, status: 'single', income: 90000, cost: 0 }).main)]], `Federal tax on ${m(5000)} profit, single, ${m(90000)} income`),
         body: [
           ['Good to know', ['Nothing is due until you sell, except on dividends and fund payouts.', 'Losses cancel profits, and up to {{us-loss}} more can lower your other income each year.', 'Inside an IRA or 401(k), you do not pay tax on each sale.', 'Most states add their own tax.']],

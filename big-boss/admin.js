@@ -47,8 +47,8 @@
   }
   async function open() {
     try {
-      const [learn, checked, found, planned, history, used] = await Promise.all(['../content/checks.json', 'checked.json', 'found.json', 'planned.json', 'history.json', 'used.json'].map(file));
-      D = { learn, checked, found, planned, history, used }; list();
+      const [learn, checked, found, planned, history, used, book] = await Promise.all(['../content/checks.json', 'checked.json', 'found.json', 'planned.json', 'history.json', 'used.json', '../content/seen.json'].map(file));
+      D = { learn, checked, found, planned, history, used, book }; list();
     } catch { D = null; }
     document.querySelectorAll('#door input[type=password]').forEach((i) => { i.value = ''; });
     $('#door').hidden = true; panel.hidden = false; $('#out').hidden = false; draw();
@@ -74,6 +74,11 @@
   const copy = (t, name) => { const b = button('Copy a message for Claude', async () => { try { await navigator.clipboard.writeText(t); b.textContent = '✓ Copied. Paste it in your chat'; } catch { prompt('Copy this message:', t); } }, '', `Copy a message for Claude: ${name}`); return b; };
 
   // The calculators and Learn pages that use a group. Three are shown, and the rest open with one press.
+  // GitHub reads the official pages every Sunday. This says if it found all numbers of a topic there.
+  const met = (g) => (g.how === 'auto' || g.how === 'code' ? '' : V.found(P, g, D.book));
+  const metLine = (g) => (g.how === 'auto' || !g.v.length ? [] : [make('span', { className: 'hint' + (met(g) ? ' good' : ''), textContent: met(g) ? `✓ Found on the official page, ${day(met(g))}` : 'Not found by GitHub. Check by eye' })]);
+  // A calculator topic that is due, but whose numbers were all found on its check day or later.
+  const ready = (g) => !g.learn && !g.changed && !V.newYear(P, g) && met(g) && late(g) && new Date(met(g)) >= V.nextCheck(g);
   function usedIn(g) {
     const u = D.used.used[g.id] || { t: g.t || [], l: [] }, N = D.used.names;
     const t = [...u.t.map((id) => link(`../${g.c}/${id}/`, N[g.c][id] || id)), ...(g.id === 'us-state-tax' ? [link('../us/take-home/', '51 state pages')] : [])], l = u.l.map((id) => link(`../learn/${g.c === 'in' ? 'india' : g.c}/${id}/`, N['learn-' + g.c][id] || id));
@@ -107,7 +112,7 @@
       const known = V.yearsOf(P, g), next = String(+known.at(-1) + 1), all = [...known, ...(g.how === 'auto' || g.after ? [] : [next])], s = make('select', { onchange: () => { year[g.id] = s.value; again('select'); } }, ...all.map((x) => make('option', { value: x, textContent: known.includes(x) ? x : `Add ${x}`, selected: x === y })));
       s.setAttribute('aria-label', `Year for ${g.n}`); name.append(s);
     }
-    const check = make('td', { className: 'act', rowSpan: lines.length }, ...nextOf(g)); check.dataset.l = 'Next check';
+    const check = make('td', { className: 'act', rowSpan: lines.length }, ...nextOf(g), ...metLine(g)); check.dataset.l = 'Next check';
     const press = (cls, text, mine, other) => { const on = mine.has(g.id), b = button(on ? '✓ ' + text : text, () => { on ? mine.delete(g.id) : (mine.add(g.id), other.delete(g.id)); again('.' + cls); }, cls, `${g.n}: ${text.toLowerCase()}`); b.setAttribute('aria-pressed', on); check.append(b); };
     if ((g.how === 'hand' || g.how === 'code') && !isNew(g)) press('right', 'Nothing changed', draft.ok, draft.changed);
     if (g.learn) press('changed', 'A rule changed', draft.changed, draft.ok);
@@ -179,19 +184,19 @@
   /* ---------- all numbers: every value that can change, one line each ---------- */
   let shown = 100;
   function numbers(view) {
-    const WAY = { all: () => true, auto: (g) => g.how === 'auto', watch: (g) => g.how === 'watch', hand: (g) => g.how === 'hand' || g.how === 'code' }, now = how || 'all', lines = G.flatMap((g) => g.v.map((v) => ({ g, v })));
+    const WAY = { all: () => true, auto: (g) => g.how === 'auto', watch: (g) => g.how === 'watch', hand: (g) => g.how === 'hand' || g.how === 'code', eye: (g) => g.how !== 'auto' && !met(g) }, now = how || 'all', lines = G.flatMap((g) => g.v.map((v) => ({ g, v })));
     const mine = lines.filter((x) => only(x.g)), count = (c, h) => lines.filter((x) => (c === 'all' || x.g.c === c) && WAY[h](x.g)).length;
     const press = (n, c, h) => button(String(n), () => { shown = 100; go('numbers', c, h); }, 'plain', `${FLAG[c]}: ${{ all: 'every number', auto: 'automatic', watch: 'you confirm', hand: 'by hand' }[h]}, ${n}`);
     const total = () => table(['Country', 'Numbers in the list', 'Automatic', 'You confirm', 'By hand'], Object.keys(FLAG).map((c) => [make('strong', { textContent: FLAG[c] }), ...['all', 'auto', 'watch', 'hand'].map((h) => press(count(c, h), c, h))]));
     const value = ({ g, v }) => { const y = g.years ? V.yearsOf(P, g).at(-1) : ''; return [make('strong', { textContent: V.text(v, V.value(P, v.p, y)) }), ...(y ? [' ', make('span', { className: 'tag', textContent: y })] : [])]; };
-    const line = (x) => { const { g, v } = x, d = g.how !== 'auto' && V.nextCheck(g); return [FLAG[g.c], [g.n, ' ', make('span', { className: 'tag', textContent: g.learn ? 'Learn' : g.s })], v.n, value(x), make('span', { className: HOW[g.how][1], textContent: HOW[g.how][0] }), g.how === 'auto' ? 'By itself' : V.isDue(P, g) ? make('strong', { className: 'bad', textContent: 'Now' }) : d ? day(d) : '–', usedIn(g), [link(g.page, 'Official page'), ...(g.how === 'auto' ? [] : [' ', button('Change', () => { go(g.learn ? 'learn' : 'calc', g.c, 'all'); find = g.n; draw(); }, '', `Change: ${FLAG[g.c]}, ${g.n}, ${v.n}`)])]]; };
+    const line = (x) => { const { g, v } = x, d = g.how !== 'auto' && V.nextCheck(g); return [FLAG[g.c], [g.n, ' ', make('span', { className: 'tag', textContent: g.learn ? 'Learn' : g.s })], v.n, value(x), [make('span', { className: HOW[g.how][1], textContent: HOW[g.how][0] }), ...metLine(g)], g.how === 'auto' ? 'By itself' : V.isDue(P, g) ? make('strong', { className: 'bad', textContent: 'Now' }) : d ? day(d) : '–', usedIn(g), [link(g.page, 'Official page'), ...(g.how === 'auto' ? [] : [' ', button('Change', () => { go(g.learn ? 'learn' : 'calc', g.c, 'all'); find = g.n; draw(); }, '', `Change: ${FLAG[g.c]}, ${g.n}, ${v.n}`)])]]; };
     const show = () => {
       const l = mine.filter((x) => WAY[now](x.g) && (!find || hits(`${x.g.n} ${x.g.s} ${x.v.n}`)));
       return [...(country === 'all' && now === 'all' && !find ? [make('div', { className: 'home' }, total())] : []), fine(plural(l.length, 'number')), ...(l.length ? [table(['Country', 'Topic', 'Value', 'On the site', 'How it changes', 'Next check', 'Used in', ''], l.slice(0, shown).map(line)), ...rest(l.length)] : [fine('Nothing matches.')])];
     };
     const again = () => $('#rows').replaceChildren(...show()), rest = (n) => (n > shown ? [make('p', {}, button(`Show all ${n}`, () => { shown = Infinity; again(); }, 'main'))] : []);
     const i = make('input', { type: 'search', value: find, placeholder: 'Find a number, for example deposit' }); i.setAttribute('aria-label', 'Find a number'); i.oninput = () => { find = i.value.trim(); shown = 100; again(); };
-    const s = pick([['all', `Every number (${count(country, 'all')})`], ['auto', `Automatic (${count(country, 'auto')})`], ['watch', `You confirm (${count(country, 'watch')})`], ['hand', `By hand (${count(country, 'hand')})`]], now, (h) => { how = h; shown = 100; }, 'How it changes');
+    const s = pick([['all', `Every number (${count(country, 'all')})`], ['auto', `Automatic (${count(country, 'auto')})`], ['watch', `You confirm (${count(country, 'watch')})`], ['hand', `By hand (${count(country, 'hand')})`], ['eye', `Not found by GitHub (${count(country, 'eye')})`]], now, (h) => { how = h; shown = 100; }, 'How it changes');
     view.append(make('div', { className: 'tools' }, countries(Object.keys(FLAG)), s, i), make('div', { id: 'rows', className: 'numbers' }, ...show()));
   }
 
@@ -214,6 +219,8 @@
     say(0);
     if (due.length) go_.append(button(due.length > 1 ? `Start the ${things(due.length)}` : 'Start the check', () => begin(due), 'main'));
     else if (then.length) go_.append(make('span', { textContent: `Your next check day is ${day(first)}: ${FLAG[then[0].c]}, ${things(then.length)}.` }), button('Do them early', () => begin(then)));
+    const easy = due.filter(ready);
+    if (easy.length) go_.append(button(`Mark ${easy.length} as “Nothing changed”`, () => { for (const g of easy) draft.ok.add(g.id); review(draft); }, '', `Mark ${plural(easy.length, 'topic')} that GitHub found on the official page as unchanged`));
     // One line for each thing to do, with its button.
     const rows = () => [
       ...fresh.map((f) => { const g = G.find((x) => x.id === f.g); return ['Confirm', [make('strong', { textContent: `${FLAG[g.c]}: ${g.n}` }), ' ', link(f.page, 'Official page')], changes(f), button('Put it live', () => review(asDraft(f)), 'main', `Put it live: ${g.n}`)]; }),
@@ -235,7 +242,7 @@
   const changes = (f) => Object.entries(f.set).slice(0, 4).map(([p, x]) => { const w = where(p); return make('span', { className: 'change' }, `${w.v.n}${w.y ? ' ' + w.y : ''}: ${V.text(w.v, V.value(P, w.v.p, w.y))} → `, make('strong', { textContent: V.text(w.v, x) })); }).concat(Object.keys(f.set).length > 4 ? [make('span', { className: 'change', textContent: `and ${Object.keys(f.set).length - 4} more` })] : []);
   const asDraft = (f) => ({ set: new Map(Object.entries(f.set)), ok: new Set(), changed: new Set() });
   const word = (t, x) => make('p', {}, make('strong', { textContent: t + ': ' }), x);
-  const meanings = () => [word('Automatic', 'GitHub reads the official page and updates your site. You do nothing.'), word('You confirm', 'GitHub finds the new number. You press “Put it live”.'), word('By hand', 'The official site cannot be read by GitHub. On the check day, you compare and press one button.')];
+  const meanings = () => [word('Automatic', 'GitHub reads the official page and updates your site. You do nothing.'), word('You confirm', 'GitHub finds the new number. You press “Put it live”.'), word('By hand', 'On the check day, you compare the numbers with the official page and press one button.'), word('Found on the official page', 'Every Sunday, GitHub looks for your numbers on the official pages. A green line shows the day it found them all, so those checks are quick.')];
   // Below the work of today: the next dates, what changed lately, each country, and what the words mean.
   function lists() {
     const to = (n, open, name, bad) => button(String(n), open, 'plain' + (bad && n ? ' bad' : ''), name), near = Ev.coming(G, V.nextCheck).slice(0, 5), past_ = D.history.slice(0, 5);
@@ -268,7 +275,7 @@
     };
     const years = g.years ? [make('p', { textContent: isNew(g) ? `The year ${yearOf(g)} is missing. Fill in every number. If it is not published yet, press “Skip”.` : `These are the numbers for ${yearOf(g)}.` })] : [];
     body.append(make('p', { className: 'soft', textContent: `Check ${i + 1} of ${ids.length}` }), bar_, head(`${C[g.c]}: ${g.n}`),
-      make('h3', { textContent: '1. Open the official page' }), make('p', {}, Object.assign(link(g.page, 'Open the official page ↗'), { className: 'b' })), ...(g.ask ? [make('p', { textContent: g.ask })] : []),
+      make('h3', { textContent: '1. Open the official page' }), ...metLine(g).map((x) => { const p = make('p', { className: x.className.replace('hint', '') }); p.textContent = met(g) ? `GitHub found all these numbers there on ${day(met(g))}. Look only for a new year or a new rule.` : 'GitHub could not find all these numbers by itself, so please compare them.'; return p; }), make('p', {}, Object.assign(link(g.page, 'Open the official page ↗'), { className: 'b' })), ...(g.ask ? [make('p', { textContent: g.ask })] : []),
       make('h3', { textContent: g.v.length ? '2. Compare the numbers' : '2. Compare the words' }), ...years, g.v.length ? values_() : make('p', { textContent: g.how === 'code' ? 'This rule is written in the calculator.' : 'Open the pages below and see if they still say what the official page says.' }), make('p', { className: 'soft' }, 'Used in: ', ...usedIn(g)),
       make('h3', { textContent: '3. Choose what you found' }), make('div', { className: 'go' }, same, ...(g.learn ? [rule] : []), ...(g.how === 'code' || g.changed ? [copyFor(g)] : []), skip, ...(i ? [button('Back', () => step(i - 1))] : []), stop));
     edited = () => { const t = typed(); same.textContent = t ? 'Use the new values' : g.changed ? 'The words are right now' : 'Nothing changed'; same.disabled = !t && isNew(g); }; edited();
@@ -392,6 +399,7 @@
   const JOBS = {
     'update-actions.yml': ['Indian market data', 'Gets dividends, bonuses, splits and market data from BSE.', 'Every day, about 8:23 and 18:23 in India', {}],
     'update-world.yml': ['Rates and new values', 'Reads the official UK, US and exchange rate pages. Updates what it can and lists the rest as “new values found”.', 'Monday to Friday, about 22:07 in India', {}],
+    'check-rates.yml': ['Match with official pages', 'Looks for your numbers on the official pages and writes down which ones it found. It never changes a rate. If a number has left its page, it opens a GitHub issue for you.', 'Every Sunday, about 10:53 in India', {}],
     'planned-values.yml': ['Planned changes', 'Puts your planned changes live on their start date.', '4 times a day', {}],
     'reminder.yml': ['Reminder', 'Opens a GitHub issue with what you should check. Started here, it only shows the list on GitHub.', 'From the 2nd to the 6th of each month, one country a day, and 28 December', { date: V.today('in') }],
     'pages-build-deployment': ['Publish the site', 'Puts every change on the live site.', 'After every change', null],
@@ -437,6 +445,7 @@
         ask_('Change one value right now?', steps('On the Dashboard, type its name in the search box, for example PPF.', 'Type the new number in the “New value” box.', 'Press “Review and save”, then “Put it live”.'), 'Every calculator and Learn page that uses the number changes together, in a few minutes.', open('Open the Dashboard', 'home')),
         ask_('Save a change that starts later?', 'Type the new value as usual. Before you press the last button, pick the start date. It then goes live by itself on that day. Until then you can cancel it in “Coming up”.', open('Open Coming up', 'next')),
         ask_('Put a value live that GitHub found?', 'It shows at the top of the Dashboard, with the old and the new number. Open the official page to be sure, then press “Put it live”.', open('See what GitHub watches', 'calc', 'all', 'watch')),
+        ask_('See which numbers GitHub found on the official pages?', 'A topic with a green line was found, with the date. The others need your eye, because many official websites do not let GitHub read them. If a number leaves its page later, GitHub opens an issue for you.', open('See the ones to check by eye', 'numbers', 'all', 'eye')),
         ask_('Undo a mistake?', 'Open History, find the change and press “Undo”. You check it once more before it goes live.', open('Open History', 'past')),
         ask_('Add a new tax year?', 'When a new year is due, the check says which year is missing and asks for every number. If the government has not published it yet, press “Skip”.', open('See the next dates', 'next')),
         ask_('Handle a rule that changed in words?', steps('Press “A rule changed”. Those Learn pages then show visitors a notice.', 'Save.', 'On the Dashboard, press “Copy a message for Claude” and paste it in your chat.', 'When the words are rewritten, open the check again and press “The words are right now”.'), open('Open the Learn checks', 'learn', 'all', 'all')),

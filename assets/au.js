@@ -55,7 +55,7 @@
       id: 'franking', cat: 'stocks', name: 'Franking credits', d: 'See the tax already paid on your dividends.',
       icon: '<path d="M5 3h10l4 4v14H5z"/><path d="M9 14l2 2 4-5"/>',
       q: 'What is my dividend really worth with franking credits?',
-      f: [money('dividend', 'Dividends you received', 1400), perc('franked', 'Franked part', 100, { zero: true, max: 100 }), income(), pick('company', 'Company’s tax rate', { 30: '30% (large companies)', 25: '25% (smaller companies)' })],
+      f: [money('dividend', 'Dividends you received', 1400), perc('franked', 'Franked part', 100, { zero: true, max: 100 }), income(), pick('company', 'Company’s tax rate', { 30: R.company[30] + '% (large companies)', 25: R.company[25] + '% (smaller companies)' })],
       run(v) {
         const t = W.franking({ ...v, company: +v.company });
         return { main: ['You keep, after tax', t.keep, 'inr'], rows: [['Franking credit', t.credit, 'inr2'], ['Counted as your income', t.taxable, 'inr2'], ['Tax on it', t.tax, 'inr2'], [t.due >= 0 ? 'Still to pay' : 'You get back', Math.abs(t.due), 'inr2']], say: t.due >= 0 ? `The company already paid ${F.inr(t.credit)} of tax for you, so you only owe ${F.inr(t.due)} more.` : `The company paid more tax than you owe, so you get ${F.inr(-t.due)} back.` };

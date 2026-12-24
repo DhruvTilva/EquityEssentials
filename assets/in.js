@@ -37,7 +37,7 @@
         const t = C.capitalGains(v.term, v.buy, v.sell, v.cost, v.used), other = C.capitalGains(v.term === 'long' ? 'short' : 'long', v.buy, v.sell, v.cost, v.used);
         return {
           main: ['Tax to pay', t.total, 'inr'],
-          rows: [['Gain or loss', t.gain, 'inr'], ['Tax-free part', t.exempt, 'inr'], ['Taxable gain', t.taxable, 'inr'], ['Tax', t.tax, 'inr'], ['Cess (4%)', t.cess, 'inr'], ['Left after tax', t.gain - t.total, 'inr']],
+          rows: [['Gain or loss', t.gain, 'inr'], ['Tax-free part', t.exempt, 'inr'], ['Taxable gain', t.taxable, 'inr'], ['Tax', t.tax, 'inr'], [`Cess (${R.cess}%)`, t.cess, 'inr'], ['Left after tax', t.gain - t.total, 'inr']],
           say: t.gain <= 0 ? 'There is no gain, so there is no tax. You can usually set this loss off against other capital gains, and carry it forward if you file your return on time.'
             : v.term === 'short' ? `Because you sold within 12 months, the whole gain is taxed at ${R.stcg}%. The same gain after 12 months would cost ${F.inr(other.total)}, which is ${F.inr(t.total - other.total)} less.`
               : t.total === 0 ? `Your gain fits inside the ${words(R.ltcgExempt)} yearly tax-free limit, so there is nothing to pay.` : `The first ${words(t.exempt)} is tax-free and the rest is taxed at ${R.ltcg}%. Selling within 12 months would have cost ${F.inr(other.total)}.`,

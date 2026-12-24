@@ -52,11 +52,11 @@
         const o = W.usGains({ ...v, term: v.term === 'long' ? 'short' : 'long' });
         return {
           main: ['Federal tax to pay', t.total, 'inr'],
-          rows: [['Profit', gain, 'inr'], ...(v.term === 'long' ? [['Taxed at 0%', t.at[0], 'inr'], ['Taxed at 15%', t.at[1], 'inr'], ...(t.at[2] ? [['Taxed at 20%', t.at[2], 'inr']] : [])] : []), ...(t.niit ? [[`Extra ${R.niit.rate}% tax on investment income`, t.niit, 'inr']] : []), ['You keep', gain - t.total, 'inr']],
+          rows: [['Profit', gain, 'inr'], ...(v.term === 'long' ? [['Taxed at 0%', t.at[0], 'inr'], [`Taxed at ${R.gainRates[0]}%`, t.at[1], 'inr'], ...(t.at[2] ? [[`Taxed at ${R.gainRates[1]}%`, t.at[2], 'inr']] : [])] : []), ...(t.niit ? [[`Extra ${R.niit.rate}% tax on investment income`, t.niit, 'inr']] : []), ['You keep', gain - t.total, 'inr']],
           say: v.term === 'short' ? `Because you held them for 1 year or less, the profit is taxed like your salary. ${o.total < t.total - 1 ? `Holding for more than 1 year would have cost ${F.inr(o.total)}, which is ${F.inr(t.total - o.total)} less.` : ''}` : t.total === 0 ? 'Your income is low enough that this long-term profit is taxed at 0%.' : `Holding for more than 1 year helped. Sold earlier, the tax would have been ${F.inr(o.total)}.`,
         };
       },
-      about: 'When you sell shares at a profit, you pay a part of it as tax. If you held them for more than 1 year, the rate is 0%, 15% or 20%, depending on your income. If you held them for less, it is taxed like your salary.',
+      about: 'When you sell shares at a profit, you pay a part of it as tax. If you held them for more than 1 year, the rate is 0%, ' + R.gainRates[0] + '% or ' + R.gainRates[1] + '%, depending on your income. If you held them for less, it is taxed like your salary.',
       how: `Long-term profit is stacked on top of your other income, using IRS limits for the year you pick. The extra ${R.niit.rate}% applies above ${F.inr(R.niit.single)} of income (${F.inr(R.niit.joint)} for couples), and is estimated by adding back the standard deduction.`,
       watch: 'State tax is not included, and many states tax gains too. If you sell at a loss and buy the same share within 30 days, you usually cannot use that loss. This is called a wash sale.',
       rel: ['reinvest', '401k', 'average'],
@@ -73,7 +73,7 @@
     rates: () => ({
       intro: `Federal rates as of ${R.asOf}. State taxes are separate.`,
       tables: [
-        ...Q.show.map((y) => [`Shares held more than 1 year, ${y}`, ['You file as', '0% up to', '15% up to', '20%'], Object.entries(R.status).map(([k, n]) => [n, F.inr(R.years[y].gains[k][0]), F.inr(R.years[y].gains[k][1]), 'Above that'])]),
+        ...Q.show.map((y) => [`Shares held more than 1 year, ${y}`, ['You file as', '0% up to', R.gainRates[0] + '% up to', R.gainRates[1] + '%'], Object.entries(R.status).map(([k, n]) => [n, F.inr(R.years[y].gains[k][0]), F.inr(R.years[y].gains[k][1]), 'Above that'])]),
         [`Income tax, ${now}`, ['Rate', 'Single', 'Married, together', 'Head of household'], R.rates.map((r, i) => [r + '%', band(now, 'single', i), band(now, 'joint', i), band(now, 'head', i)])],
         ['Retirement account limits', ['Account', ...Q.show.map(String)], [['401(k)', 'k401'], ['401(k), extra from age 50', 'k401at50'], ['401(k), extra at ages 60 to 63', 'k401at60'], ['IRA', 'ira'], ['IRA, extra from age 50', 'iraAt50']].map(([n, k]) => [n, ...Q.show.map((y) => F.inr(R.years[y][k]))])],
       ],

@@ -74,3 +74,15 @@ test('a guide opens the calculator at its own example', () => {
   }
   assert.equal(n, 6);
 });
+
+test('no calculator says NaN, undefined or Infinity in its words, whatever is chosen or typed', () => {
+  for (const [c, E] of ALL) for (const t of E.TOOLS) {
+    if (!t.run) continue; const s = E.form.defaults(t), sets = [{}, ...t.f.filter((f) => f.opts).flatMap((f) => Object.keys(f.opts).map((k) => ({ [f.k]: k })))];
+    for (const p of sets) for (const f of t.f) {
+      if (f.opts || f.cols || f.type === 'date') continue;
+      for (const x of ['0', '15', '40000', '90000000']) {
+        const g = E.form.solve(t, { ...s, ...p, [f.k]: x }); assert.doesNotMatch(JSON.stringify([g.err, g.r?.say, g.r?.rows.map((r) => [r[0], E.F[r[2]](r[1])]), g.r?.table]) || '', /NaN|Infinity|undefined/, `${c}/${t.id} ${f.k}=${x} ${JSON.stringify(p)}`);
+      }
+    }
+  }
+});

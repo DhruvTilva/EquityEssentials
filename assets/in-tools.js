@@ -37,7 +37,7 @@
         const s = C.sip(v.m, v.r, 60 - v.age, 0, v.saved), pen = (s.value * v.ann) / 100, cash = s.value - pen, taxed = Math.max(0, cash - s.value * 0.6);
         return {
           main: ['Pension every month', (pen * v.ar) / 1200, 'inr'], rows: [['Savings at age 60', s.value, 'inr'], ['You put in', s.invested, 'inr'], ['Cash you get at 60', cash, 'inr'], ...(taxed ? [['Cash that may be taxed', taxed, 'inr']] : []), ['Used to buy the pension', pen, 'inr']],
-          say: `You would get ${words(cash)} in cash at 60, and about ${F.inr((pen * v.ar) / 1200)} a month as pension.${s.value <= R.rule.npsAll ? ' With ' + words(R.rule.npsAll) + ' or less, you can take all of it as cash.' : taxed ? ' You may take up to ' + 100 - R.rule.npsKeep + '% as cash, but only 60% is clearly tax-free.' : ''}`, chart: growth(s.points),
+          say: `You would get ${words(cash)} in cash at 60, and about ${F.inr((pen * v.ar) / 1200)} a month as pension.${s.value <= R.rule.npsAll ? ' With ' + words(R.rule.npsAll) + ' or less, you can take all of it as cash.' : taxed ? ` You may take up to ${100 - R.rule.npsKeep}% as cash, but only 60% is clearly tax-free.` : ''}`, chart: growth(s.points),
         };
       },
       about: 'NPS is a government pension scheme that invests your money in shares and bonds until you are 60. Then you take a part as cash, and the rest buys a pension that is paid every month.',

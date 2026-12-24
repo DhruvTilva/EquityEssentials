@@ -79,7 +79,7 @@
     /* ---------- United States ---------- */
     const seven = P.us.rates.slice(0, 6).map((r) => `${r}% band up to`);
     add('us', 'Tax', 'tax-year', 'Federal tax, for each year', IRS + 'newsroom', [11, 12, 1], [...Object.entries(WHO).flatMap(([k, n]) => [...tops(`years.{y}.income.${k}`, seven.map((b) => `${n}: ${b}`)), [`years.{y}.deduction.${k}`, `${n}: standard deduction`, 'money'], [`years.{y}.gains.${k}.0`, `${n}: 0% on long-term profit up to`, 'money'], [`years.{y}.gains.${k}.1`, `${n}: 15% on long-term profit up to`, 'money']])], { how: 'watch', years: 'us.years', whole: 1, ask: 'The IRS publishes these in one document each autumn. From October we look for it every working day.' });
-    add('us', 'Tax', 'rates', 'Federal tax rates', IRS + 'filing/federal-income-tax-rates-and-brackets', [11], P.us.rates.map((_, i) => [`rates.${i}`, `Band ${i + 1}: tax rate`, 'pct']));
+    add('us', 'Tax', 'rates', 'Federal tax rates', IRS + 'filing/federal-income-tax-rates-and-brackets', [11], [...P.us.rates.map((_, i) => [`rates.${i}`, `Band ${i + 1}: tax rate`, 'pct']), ['gainRates.0', 'Long-term profit: middle rate', 'pct'], ['gainRates.1', 'Long-term profit: high rate', 'pct']]);
     add('us', 'Tax', 'rules', 'Investment tax, Social Security and Medicare', IRS + 'taxtopics/tc751', [1], [['niit.rate', 'Extra tax on investments', 'pct'], ...Object.entries(WHO).map(([k, n]) => [`niit.${k}`, `Extra tax starts above, ${n}`, 'money']), ['lossLimit', 'Loss that reduces other income', 'money'], ['fica.ss', 'Social Security', 'pct'], ['fica.medicare', 'Medicare', 'pct'], ['fica.extra', 'Medicare, high pay', 'pct']], { how: 'watch' });
     add('us', 'Tax', 'business', 'Business income deduction', IRS + 'newsroom/qualified-business-income-deduction', [1], [['qbi', 'Part of the profit', 'pct']]);
     add('us', 'Pay and retirement', 'wage', 'Social Security wage limit', IRS + 'taxtopics/tc751', [], [['wageBase.{y}', 'Pay that counts', 'money']], { how: 'auto', years: 'us.wageBase' });
@@ -99,12 +99,12 @@
     add('ca', 'Pay', 'ei-pay', 'EI payments', 'https://www.canada.ca/en/services/benefits/ei/ei-regular-benefit/benefit-amount.html', [1], [['eiPay.share', 'Part of pay', 'pct'], ['eiPay.long', 'Part of pay, longer parental leave', 'pct']]);
     add('ca', 'Tax and savings', 'resp', 'RESP grant', 'https://www.canada.ca/en/services/benefits/education/education-savings/estimating-amounts.html', [1], [['resp.share', 'Grant, part of what you put in', 'pct'], ['resp.year', 'Grant for a year', 'money'], ['resp.life', 'Grant in total', 'money'], ['resp.most', 'You can put in, in total', 'money'], ['resp.low', 'Extra 20%: family income up to', 'money'], ['resp.high', 'Extra 10%: family income up to', 'money']]);
     add('ca', 'Home', 'land', 'Land transfer tax', 'https://www.ontario.ca/document/land-transfer-tax', [1, 4], [...Object.keys(P.ca.land).map((k) => [`land.${k}`, PLACE[k] || prov[k], 'bands']), ['first.on', 'First home saving, Ontario', 'money'], ['first.toronto', 'First home saving, Toronto', 'money'], ['first.bc', 'First home saving, British Columbia', 'money'], ['first.bcFrom', 'British Columbia: first home saving shrinks above', 'money'], ['first.bcTo', 'British Columbia: first home saving ends at', 'money'], ['first.newFrom', 'British Columbia: new home saving shrinks above', 'money'], ['first.newTo', 'British Columbia: new home saving ends at', 'money']], { whole: 1 });
-    add('ca', 'Home', 'mortgage', 'Mortgage rules', 'https://www.cmhc-schl.gc.ca/', [1, 7], [['stress.floor', 'Test rate, at least', 'pct'], ['stress.add', 'Test rate, added to yours', 'pct'], ['down.low', '5% down up to', 'money'], ['down.high', '20% down from', 'money'], ...P.ca.premium.flatMap(([t], i) => (i ? [[`premium.${i}.1`, `Insurance for a loan up to ${t}% of the price`, 'pct']] : []))]);
+    add('ca', 'Home', 'mortgage', 'Mortgage rules', 'https://www.cmhc-schl.gc.ca/', [1, 7], [['stress.floor', 'Test rate, at least', 'pct'], ['stress.add', 'Test rate, added to yours', 'pct'], ['down.first', 'Least down payment, first part of the price', 'pct'], ['down.low', 'First part of the price, up to', 'money'], ['down.next', 'Least down payment, part above that', 'pct'], ['down.high', 'Full down payment from this price', 'money'], ['down.full', 'Full down payment, no insurance', 'pct'], ['down.years', 'Longest insured mortgage, years', 'num'], ['down.long', 'Extra insurance for more than 25 years', 'pct'], ...P.ca.premium.flatMap(([t], i) => (i ? [[`premium.${i}.1`, `Insurance for a loan up to ${t}% of the price`, 'pct']] : []))]);
     add('ca', 'Shopping and family', 'sales', 'GST, HST and PST', CRA + '/services/tax/businesses/topics/gst-hst-businesses/charge-collect-which-rate.html', [1, 4, 7], Object.keys(P.ca.sales).map((k) => [`sales.${k}`, prov[k], 'pct']), { whole: 1 });
     add('ca', 'Shopping and family', 'child', 'Canada Child Benefit', CRA + '/services/child-family-benefits/canada-child-benefit/how-much.html', [7], [['child.under', 'Child under 6, per year', 'money'], ['child.over', 'Child 6 to 17, per year', 'money'], ['child.from', 'First income limit', 'money'], ['child.to', 'Second income limit', 'money']]);
 
     /* ---------- Australia ---------- */
-    add('au', 'Tax', 'income', 'Income tax', ATO + 'tax-rates-and-codes/tax-rates-australian-residents', [5, 7], [...P.au.income.slice(0, -1).map((_, i) => [`income.${i}.0`, `Band ${i + 1}: income up to`, 'money']), ...P.au.income.map((_, i) => [`income.${i}.1`, `Band ${i + 1}: rate`, 'pct', { max: 60 }]), ['medicare', 'Medicare levy', 'pct'], ['medicareFrom', 'Medicare levy starts above', 'money'], ['offset.max', 'Low income offset', 'money'], ['offset.from', 'Offset shrinks above', 'money'], ['offset.mid', 'Offset, second step', 'money'], ['nextLow', 'Lowest rate from 1 July 2027', 'pct']], { label: { year: 'auyear' } });
+    add('au', 'Tax', 'income', 'Income tax', ATO + 'tax-rates-and-codes/tax-rates-australian-residents', [5, 7], [...P.au.income.slice(0, -1).map((_, i) => [`income.${i}.0`, `Band ${i + 1}: income up to`, 'money']), ...P.au.income.map((_, i) => [`income.${i}.1`, `Band ${i + 1}: rate`, 'pct', { max: 60 }]), ['medicare', 'Medicare levy', 'pct'], ['medicareFrom', 'Medicare levy starts above', 'money'], ['medicareStep', 'Medicare levy, part of income above that', 'pct'], ['offset.max', 'Low income offset', 'money'], ['offset.from', 'Offset shrinks above', 'money'], ['offset.mid', 'Offset, second step', 'money'], ['nextLow', 'Lowest rate from 1 July 2027', 'pct']], { label: { year: 'auyear' } });
     add('au', 'Tax', 'gains', 'Profit and company tax', ATO + 'individuals-and-families/investments-and-assets/capital-gains-tax', [5, 7], [['discount', 'Part of a long-term profit without tax', 'pct'], ['minTax', 'Lowest tax on profit from July 2027', 'pct'], ['company.30', 'Company tax, large companies', 'pct'], ['company.25', 'Company tax, small companies', 'pct'], ['gst', 'GST', 'pct']]);
     add('au', 'Super and pay', 'super', 'Super', ATO + 'tax-rates-and-codes/key-superannuation-rates-and-thresholds', [2, 7], [['sg', 'Employer super', 'pct'], ['cap', 'Yearly limit before tax', 'money'], ['afterTaxCap', 'Yearly limit after tax', 'money'], ['superTax', 'Tax when money goes in', 'pct']], { label: { year: 'auyear' } });
     add('au', 'Super and pay', 'help', 'Study loans (HELP)', ATO + 'tax-rates-and-codes/study-and-training-support-loans-rates-and-repayment-thresholds', [6, 7], [['help.from', 'Pay back above', 'money'], ['help.mid', 'Second limit', 'money'], ['help.top', 'Third limit', 'money'], ['helpRate.0', 'Rate, first part', 'pct'], ['helpRate.1', 'Rate, second part', 'pct'], ['helpRate.2', 'Most of your pay', 'pct']]);
@@ -155,12 +155,12 @@
     const code = (c, s, id, n, page, due, ask) => add(c, s, id, n, page, due, [], { how: 'code', ask });
     code('in', 'Tax', 'formulas', 'HRA, gratuity and NPS formulas', TAX, [2, 4], 'HRA parts (10%, 40%, 50% of pay), gratuity (15 days for each year), Atal Pension payments, and the 20% of NPS that must buy a pension.');
     code('in', 'Tax', 'gst-list', 'GST rates to choose from', 'https://www.cbic.gov.in/', [4, 10], 'The GST calculator offers 5%, 18%, 40% and 3% for gold.');
-    code('uk', 'Family and work', 'formulas', 'Redundancy weeks', G + 'redundancy-your-rights/statutory-redundancy-pay', [4], 'Half a week, one week or one and a half weeks of pay for each year, by age.');
+    code('uk', 'Family and work', 'formulas', 'Redundancy weeks', G + 'redundancy-your-rights/statutory-redundancy-pay', [4], 'Half a week, one week or one and a half weeks of pay for each year, by age. Maternity pay lasts 39 weeks.');
     code('us', 'States', 'state-rules', 'Special rules in some states', 'https://taxfoundation.org/data/all/state/state-income-tax-rates/', [1], 'Alabama, Arkansas, Connecticut, Missouri, Ohio, Oregon, Rhode Island, South Carolina, Utah and Wisconsin change deductions or credits with income.');
     code('us', 'States', 'state-notes', 'Facts on the state paycheck pages', 'https://taxfoundation.org/data/all/state/sales-tax-rates/', [1, 7], 'Tax agreements between states, the sales tax in South Dakota (4.2%, then 4.5% from 1 July 2027), Florida (6%), Tennessee (7%) and Wyoming (4%), and which states have no income tax.');
     code('us', 'Pay and retirement', 'ages', 'Social Security ages and yearly withdrawals', 'https://www.ssa.gov/', [1], 'What each starting age pays, and the IRS life table for people over 72.');
-    code('ca', 'Pay', 'formulas', 'Ontario, Quebec and British Columbia extras', T4127, [1], 'Ontario health premium, Quebec federal tax cut, British Columbia tax reduction, and CPP by starting age.');
-    code('au', 'Home', 'formulas', 'Duty in the Northern Territory and small rules', 'https://treasury.nt.gov.au/', [7], 'The Northern Territory uses its own formula. The ACT and Tasmania have small extra rules.');
+    code('ca', 'Pay', 'formulas', 'Ontario, Quebec and British Columbia extras', T4127, [1], 'Ontario surtax (20% and 36%) and health premium, Quebec federal tax cut (16.5%), British Columbia tax reduction, Manitoba income limit, and how fast the Canada Child Benefit falls with income.');
+    code('au', 'Home', 'formulas', 'Duty in the Northern Territory and small rules', 'https://treasury.nt.gov.au/', [7], 'The Northern Territory uses its own formula. Victoria (5.5%), the ACT (4.54%) and Tasmania have small extra rules. Also the small tax cut for low incomes (it falls by 5% and 1.5%), and redundancy weeks by years worked.');
     code('au', 'Tax', 'reform', 'New tax on profit from 1 July 2027', ATO, [6, 7], 'The rule for profit on shares changes on 1 July 2027. That calculator needs new maths.');
 
     // The "Good to know" notes under shared calculators, in content/local.js.
@@ -247,6 +247,25 @@
     auyear: (d) => { const y = d.getUTCFullYear() - (d.getUTCMonth() < 6 ? 1 : 0); return `${y}-${String((y + 1) % 100).padStart(2, '0')}`; },
   };
 
-  const api = { COUNTRY, FILES, LABEL, numbers, groups, get, at, value, yearsOf, newYear, text, wrong, DAY, nextCheck, isDue, today };
+  // A bare small number, such as 3, is on every page. It proves nothing, so it is reported apart.
+  const weak = (v, kind) => kind !== 'pct' && Math.abs(v) < 100 && Number.isInteger(+v);
+  // Every single number of a group: a plain one, or the parts of a list of bands.
+  function singles(P, g) {
+    const out = [];
+    const now = new Date().getUTCFullYear(), ys = yearsOf(P, g).filter((y) => +y >= now), years = ys.length ? ys : yearsOf(P, g).slice(-1);
+    for (const x of g.v) for (const y of x.p.includes('{y}') ? years : ['']) {
+      const v = value(P, x.p, y), at = x.p.replace('{y}', y), k = x.k === 'num' && x.sign ? 'money' : x.k;
+      if (typeof v === 'number' && Number.isFinite(v)) out.push([at, v, k]);
+      else if (k === 'bands') v?.forEach(([top, r], n) => { if (Number.isFinite(top)) out.push([`${at}.${n}.0`, top, 'money']); out.push([`${at}.${n}.1`, r, 'pct']); });
+      else if (k === 'pay') v?.forEach(([, r, cap], n) => { out.push([`${at}.${n}.1`, r, 'pct']); if (Number.isFinite(cap)) out.push([`${at}.${n}.2`, cap, 'money']); });
+    }
+    return out;
+  }
+  // The numbers in one short word. When a rate changes, its old date no longer counts.
+  const sign = (P, g) => { let h = 5381; for (const ch of JSON.stringify(singles(P, g))) h = (h * 33 + ch.charCodeAt(0)) >>> 0; return h.toString(36); };
+  // The day GitHub last found every number of a group on the official page, or ''. `book` is content/seen.json.
+  const found = (P, g, book) => (g.v.length && book?.[g.id]?.sign === sign(P, g) ? book[g.id].on : '');
+
+  const api = { weak, singles, sign, found, COUNTRY, FILES, LABEL, numbers, groups, get, at, value, yearsOf, newYear, text, wrong, DAY, nextCheck, isDue, today };
   if (typeof module !== 'undefined') module.exports = api; else root.Values = api;
 })(this);

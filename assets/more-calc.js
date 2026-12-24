@@ -90,7 +90,7 @@
       sales: { ab: 5, bc: 12, mb: 12, nb: 15, nl: 15, ns: 14, nt: 5, nu: 5, on: 13, pe: 15, qc: 14.975, sk: 11, yt: 5 },
       land: { toronto: B('55000:0.5 250000:1 400000:1.5 2000000:2 3000000:2.5 4000000:4.4 5000000:5.45 10000000:6.5 20000000:7.55 :8.6'), on: B('55000:0.5 250000:1 400000:1.5 2000000:2 :2.5'), bc: B('200000:1 2000000:2 3000000:3 :5'), mb: B('30000:0 90000:0.5 150000:1 200000:1.5 :2'), qc: B('64400:0.5 322600:1 :1.5'), montreal: B('64400:0.5 322600:1 552300:1.5 1104700:2 2136500:2.5 3113000:3.5 :4'), nb: B(':1'), ns: B(':1.5'), pe: B(':1'), nl: B(':0.4'), sk: B(':0.4'), ab: B(':0.1') },
       eiPay: { share: 55, long: 33 }, resp: { share: 20, year: 500, life: 7200, most: 50000, low: 58523, high: 117045 },
-      stress: { floor: 5.25, add: 2 }, cppRule: { free: 3500, second: 4 }, down: { low: 500000, high: 1500000 },
+      stress: { floor: 5.25, add: 2 }, cppRule: { free: 3500, second: 4 }, down: { low: 500000, high: 1500000, first: 5, next: 10, full: 20, long: 0.2, years: 30 },
       first: { on: 4000, toronto: 4475, bc: 8000, bcFrom: 835000, bcTo: 860000, newFrom: 1100000, newTo: 1150000 }, premium: [[80, 0], [85, 2.8], [90, 3.1], [95, 4]],
     },
     uk: {
@@ -191,13 +191,13 @@
     return { tax: tax + fee, city, off, total: tax + fee + city - off };
   }
   // CMHC premium. A mortgage longer than 25 years costs 0.2% more.
-  const caFee = (share, years) => { const f = WORLD.ca.premium.find(([top]) => share <= top + 1e-9)?.[1] ?? 99; return f ? f + (years > 25 ? 0.2 : 0) : 0; };
-  const caMinDown = (price) => { const D = WORLD.ca.down; return price >= D.high ? price * 0.2 : Math.min(price, D.low) * 0.05 + Math.max(0, price - D.low) * 0.1; };
+  const caFee = (share, years) => { const f = WORLD.ca.premium.find(([top]) => share <= top + 1e-9)?.[1] ?? 99; return f ? f + (years > 25 ? WORLD.ca.down.long : 0) : 0; };
+  const caMinDown = (price) => { const D = WORLD.ca.down; return price >= D.high ? price * pct(D.full) : Math.min(price, D.low) * pct(D.first) + Math.max(0, price - D.low) * pct(D.next); };
   const highest = (ok, top = 1e8) => { let a = 0, b = top; for (let i = 0; i < 60; i++) { const m = (a + b) / 2; if (ok(m)) a = m; else b = m; } return a; };
   function caAfford({ income, debts, home, down, rate, years }) {
     const C = WORLD.ca, room = Math.max(0, Math.min((income / 12) * pct(C.rule.house) - home, (income / 12) * pct(C.rule.debts) - home - debts)), test = Math.max(C.stress.floor, rate + C.stress.add);
     const loan = (p) => { const l = Math.max(0, p - down), share = (l / p) * 100; return l * (1 + pct(caFee(share, years))); };
-    const price = highest((p) => down >= caMinDown(p) - 0.01 && (p < C.down.high || down >= p * 0.2) && monthly(loan(p), W.canadaRate(test), years * 12) <= room);
+    const price = highest((p) => down >= caMinDown(p) - 0.01 && (p < C.down.high || down >= p * pct(C.down.full)) && monthly(loan(p), W.canadaRate(test), years * 12) <= room);
     return { price, loan: loan(price || 1), fee: loan(price || 1) - Math.max(0, price - down), pay: monthly(loan(price || 1), W.canadaRate(rate), years * 12), test, room, held: price > 0 && down < caMinDown(price * 1.002) };
   }
 
@@ -219,7 +219,7 @@
   /* ---------- Australia ---------- */
   function auPay({ salary, inside, debt }) {
     const A = WORLD.au, pay = inside ? salary / (1 + pct(A.sg)) : salary, O = A.offset, back = pay <= O.from ? O.max : pay <= O.mid ? O.max - (pay - O.from) * 0.05 : Math.max(0, O.max - (O.mid - O.from) * 0.05 - (pay - O.mid) * 0.015);
-    const medicare = Math.min(pay * pct(A.medicare), Math.max(0, pay - A.medicareFrom) * 0.1), tax = Math.max(0, bandTax(A.income, pay) - back), K = A.help, [low, high, cap] = A.helpRate;
+    const medicare = Math.min(pay * pct(A.medicare), Math.max(0, pay - A.medicareFrom) * pct(A.medicareStep)), tax = Math.max(0, bandTax(A.income, pay) - back), K = A.help, [low, high, cap] = A.helpRate;
     const loan = !debt || pay <= K.from ? 0 : pay > K.top ? pay * pct(cap) : Math.min(pay * pct(cap), bandTax([[K.from, 0], [K.mid, low], [X, high]], pay));
     return { pay, tax, medicare, loan, super: pay * pct(A.sg), net: pay - tax - medicare - loan };
   }
