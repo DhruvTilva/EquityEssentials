@@ -32,4 +32,5 @@ jobs:
       - name: Tell the owner
         env:
           GH_TOKEN: ${{ github.token }}
-        run: if [ -s gone.md ]; then bash tools/open_issue.sh "Rates that may have changed: $(date +'%-d %B %Y')" gone.md; fi
+        run: |
+          if [ -s gone.md ]; then bash tools/open_issue.sh "Rates that may have changed: $(date +'%-d %B %Y')" gone.md; fi

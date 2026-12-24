@@ -38,3 +38,10 @@ test('the admin panel shows every job that runs on GitHub', () => {
   const fs = require('node:fs'), path = require('node:path'), at = path.join(__dirname, '..'), js = fs.readFileSync(path.join(at, 'big-boss/admin.js'), 'utf8');
   for (const f of fs.readdirSync(path.join(at, '.github/workflows'))) assert.ok(js.includes(`'${f}': [`), f);
 });
+
+test('no one-line command in a GitHub job holds a colon and a space, because GitHub then refuses the whole file', () => {
+  const fs = require('node:fs'), path = require('node:path'), at = path.join(__dirname, '../.github/workflows');
+  for (const f of fs.readdirSync(at)) for (const l of fs.readFileSync(path.join(at, f), 'utf8').split('\n')) {
+    const m = l.match(/^\s*(?:- )?(?:run|name|if): (?!["'|>])(.*)$/); if (m) assert.doesNotMatch(m[1].replace(/ #.*$/, ''), /: /, `${f}: ${l.trim()}`);
+  }
+});
