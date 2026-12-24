@@ -271,7 +271,7 @@
       run(v) {
         const f = I.fire(v);
         if (f.months === null) return { err: 'At this pace your savings never reach the amount you need. Try investing more or spending less.' };
-        return { main: ['You could stop working at', `age ${Math.ceil(v.age + f.months / 12)}`, 'x'], rows: [['That is in', f.months ? span(f.months) : 'You have enough now', 'x'], ['Amount you will need then', f.target, 'inr'], ['The same in today’s money', f.today, 'inr']], say: `You need ${F.num(100 / v.take)} times your yearly expenses. ${f.months ? `Prices rise too, so the target grows from ${words(f.today)} to ${words(f.target)} by then.` : 'You are already there.'}`, chart: f.points.length > 2 ? { x: f.points.map((p) => p.year), xl: 'Year', series: [{ n: 'Your money', d: f.points.map((p) => p.value) }, { n: 'What you need', d: f.points.map((p) => p.invested) }] } : null };
+        return { n: f.months, main: ['You could stop working at', `age ${Math.ceil(v.age + f.months / 12)}`, 'x'], rows: [['That is in', f.months ? span(f.months) : 'You have enough now', 'x'], ['Amount you will need then', f.target, 'inr'], ['The same in today’s money', f.today, 'inr']], say: `You need ${F.num(100 / v.take)} times your yearly expenses. ${f.months ? `Prices rise too, so the target grows from ${words(f.today)} to ${words(f.target)} by then.` : 'You are already there.'}`, chart: f.points.length > 2 ? { x: f.points.map((p) => p.year), xl: 'Year', series: [{ n: 'Your money', d: f.points.map((p) => p.value) }, { n: 'What you need', d: f.points.map((p) => p.invested) }] } : null };
       },
       about: 'FIRE means Financial Independence, Retire Early. You are there when your investments can pay your expenses for life. This shows how many years that will take you.',
       how: 'You need yearly expenses ÷ the part you use each year. At 3.5%, that is about 29 times your yearly expenses. The target rises with prices every year.',
@@ -325,15 +325,16 @@
       id: 'loan-limit', cat: 'daily', name: 'Loan eligibility', d: 'See how big a loan your income allows.',
       icon: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M9 14l2 2 4-4"/>',
       q: 'How big a home, car or personal loan can I get?',
-      f: [money('income', 'Your take-home pay, per month', 80000), money('other', 'EMIs you pay now', 0, { zero: true }), perc('r', 'Interest rate', 8.5, { max: 40 }), years('n', 'For how long', 20, { max: 40 }), perc('share', 'Part of income for all EMIs', 45, { max: 70 })],
+      f: [money('income', 'Your take-home pay, per month', 80000), money('other', 'EMIs you pay now', 0, { zero: true }), perc('r', 'Interest rate', 8.5, { max: 40 }), years('n', 'For how long', 20, { max: 40 }), perc('share', 'Part of income for all EMIs', 45, { max: 70 }), money('own', 'Buying a home? Your own savings for it', 1500000, { zero: true, help: 'Enter 0 for a car or personal loan.' }), perc('costs', 'Stamp duty, registration and other costs', 7, { zero: true, max: 20, more: true, help: 'As a part of the price. It is often 5% to 10%, depending on the state.' })],
       run(v) {
         const l = I.loanLimit(v.income, v.share, v.other, v.r, v.n), safe = I.loanLimit(v.income, 30, v.other, v.r, v.n);
         if (!l.pay) return { err: 'Your current EMIs already use the whole limit, so a bank may not lend you more now.' };
-        return { main: ['A bank may lend you about', l.loan, 'inr'], rows: [['EMI for that loan', l.pay, 'inr'], ['A safer loan (30% of income)', safe.loan, 'inr'], ['EMI for the safer loan', safe.pay, 'inr']], say: `Banks often let all your EMIs use 40% to 50% of your income. Keeping them near 30% leaves room for a bad month.` };
+        const home = v.own > 0 ? I.homePrice(l.loan, v.own, v.costs) : null;
+        return { main: ['A bank may lend you about', l.loan, 'inr'], rows: [...(home ? [['Home you could buy, about', home.price, 'inr'], ...(home.loan < l.loan - 1 ? [['Loan you would need for that home', home.loan, 'inr']] : [])] : []), ['EMI for that loan', l.pay, 'inr'], ['A safer loan (30% of income)', safe.loan, 'inr'], ['EMI for the safer loan', safe.pay, 'inr']], say: home && home.loan < l.loan - 1 ? 'Your savings are the limit here, not your income. A bank does not lend the full price, and stamp duty also comes from your own money.' : 'Banks often let all your EMIs use 40% to 50% of your income. Keeping them near 30% leaves room for a bad month.' };
       },
       about: 'Before giving a loan, a bank checks how much of your income is free for an EMI. This estimates the largest loan you may get, and a safer amount for you.',
       how: 'Income × the part allowed for EMIs − your current EMIs = the EMI you can pay. The loan is worked out from that EMI.',
-      watch: 'Banks also look at your credit score, age and job. For a home, they usually lend only 75% to 90% of its price, so you need the rest yourself.',
+      watch: `Banks also look at your credit score, age and job. For a home, they may lend only ${R.homeLoan.high}% to ${R.homeLoan.low}% of its value, and they may value it below the price. You pay the rest yourself, with stamp duty and fees.`,
       rel: ['emi', 'prepay', 'flat-rate'],
     },
     {

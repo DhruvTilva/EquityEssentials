@@ -1,5 +1,5 @@
 module.exports = (x) => {
-  const { run, m, w, P } = x;
+  const { need, run, m, w, P } = x;
   return {
     brokerage: [
       ['Why do I pay charges when my broker says delivery is free?', 'Free means no brokerage. You still pay STT, stamp duty, exchange charges, a SEBI fee and GST, and a DP charge when you sell.'],
@@ -49,6 +49,7 @@ module.exports = (x) => {
       ['Can I use 80C in the new regime?', 'No. 80C, HRA and most other deductions work only in the old regime. Your employer’s payment into NPS still counts in the new one.'],
     ],
     salary: [
+      ['What CTC do I need to get ₹1 lakh in hand?', `About ${w(need('salary', {}, 100000))} a year with the new regime, if basic pay is half of the CTC and the full PF is cut. Your company’s split changes it, so open “What pay do I need?” under the calculator.`],
       ['How much in-hand salary will I get from a ₹12 lakh CTC?', `About ${m(run('salary', { ctc: 1200000 }).main)} a month in the new tax regime, if basic pay is half of the CTC and full PF is taken.`],
       ['Why is in-hand salary lower than CTC?', 'CTC also counts your employer’s PF and gratuity, which do not come to you each month. Then your own PF, income tax and professional tax are taken off.'],
       ['Is a bonus part of my monthly pay?', 'No. A yearly or performance bonus is often inside the CTC, but it is paid once and may not be paid in full. Take it out before you work out your monthly pay.'],

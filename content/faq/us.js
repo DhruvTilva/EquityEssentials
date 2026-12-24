@@ -1,5 +1,5 @@
 module.exports = (x) => {
-  const { run, m, P, yr } = x, S = { status: 'single', give: 0, health: 0, local: 0 }, h = (k, id = 'single') => P.years[yr][k]?.[id];
+  const { need, run, m, P, yr } = x, S = { status: 'single', give: 0, health: 0, local: 0 }, h = (k, id = 'single') => P.years[yr][k]?.[id];
   const M = (n) => run('mortgage', { price: 400000, down: 80000, r: 6.5, n, hoa: 0, x: 0 }).rows;
   return {
     mortgage: [
@@ -8,6 +8,7 @@ module.exports = (x) => {
       ['How much do I need for a down payment?', 'Many people start with 3% to 5%, and some VA and USDA loans need nothing. With 20% you avoid PMI.'],
     ],
     'take-home': [
+      ['What salary do I need to take home $5,000 a month?', `For a single person in ${yr}, about ${m(need('take-home', { ...S, state: 'TX' }, 5000))} a year in Texas and ${m(need('take-home', { ...S, state: 'CA' }, 5000))} in California. Open “What pay do I need?” under the calculator to do it for your state.`],
       ['How much is $60,000 a year after taxes?', `For a single person in ${yr}, about ${m(run('take-home', { ...S, salary: 60000, state: 'TX' }).rows['Take-home pay each year'])} in Texas and ${m(run('take-home', { ...S, salary: 60000, state: 'CA' }).rows['Take-home pay each year'])} in California.`],
       ['Which states do not tax your pay?', 'Alaska, Florida, Nevada, New Hampshire, South Dakota, Tennessee, Texas, Washington and Wyoming have no state income tax on wages.'],
       ['Why does my real paycheck look different?', 'Health insurance, a 401(k), what you wrote on your W-4 and local taxes all change it. Add them above to get closer.'],

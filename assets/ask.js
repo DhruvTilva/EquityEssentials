@@ -172,11 +172,27 @@
   }
   const clean = (x) => String(Math.round(x * 100) / 100);
 
+  // “What salary do I need to take home 5,000 a month?” The amount is what the person keeps, so the salary is worked out from it.
+  const NET = /take ?home|in ?hand|after tax|\bnet\b/, WISH = /\b(need|needed|needs|required|requires?|what (yearly )?(salary|ctc|pay|income)|which salary|to gross|(salary|ctc|gross) for)\b/;
+  function wish(q, picks) {
+    const small = IN && /in ?hand/.test(q) && !/lpa|ctc|\ba year|per year|yearly|annum|annual|variable|bonus|regime/.test(q); // “50,000 in hand” is what reaches the bank
+    if (!has(PAY) || !(small || WISH.test(q)) || !/salary|ctc|pay\b|gross|income|earn|net/.test(q) || !(NET.test(q) || /a month|per month|every month|each month|monthly/.test(q)) || /sip|invest|loan|mortgage|retire|fund|debt|card|house|home\b(?<!take home)(?<!takehome)|car\b|rent/.test(q)) return null;
+    const all = [...q.matchAll(/([₹$£€]|rs\.? ?)?\s*(\d[\d,]*(?:\.\d+)?)\s*(k|lakhs?|lacs?|l|crores?|cr)?\b\s*(%?)/g)].filter((m) => !m[4]); if (all.length !== 1) return null;
+    const [text, sign, digits, size] = all[0], v = +digits.replace(/,/g, '') * ({ k: 1e3, l: 1e5, c: 1e7 }[size?.[0]] || 1); if (!(v > 0) || (sign && !/rs/.test(sign) && sign !== EE.CO.sym.trim().slice(-1)) || (small && !WISH.test(q) && v > 5e5)) return null;
+    const rest = q.replace(text, ' '), gone = /\b(what|which|is|are|do|does|i|you|we|the|my|a|an|to|in|for|of|on|get|have|must|should|can|much|how|need|needed|needs|require|required|requires|yearly|annual|salary|ctc|pay|income|gross|net|take|home|takehome|hand|inhand|after|tax|per|every|each|month|monthly|year|earn|make|keep|calculator|want|if|reverse|equivalent|convert|from|with|about|around)\b/g;
+    const base = ask(`${IN ? '12 lakh ctc' : '100000 a year salary'} ${rest.replace(gone, ' ')}`, picks), k = IN ? 'ctc' : 'salary'; if (!base || base.id !== PAY || base.putB) return null; if (base.ask || base.stop) return base;
+    const per = /month/.test(q) ? 'month' : /year|annual|annum/.test(rest.replace(/(yearly|annual) (?=salary|pay|ctc)/g, '')) ? 'year' : picks.wish;
+    if (!per) return { ...base, ask: { key: 'wish', q: `Do you want to keep ${F.inr(v)} every month, or every year?`, choices: [['Every month', 'month'], ['Every year', 'year']] } };
+    const goal = per === 'year' ? v / 12 : v, t = tool(PAY), a = EE.next.backwards(t, { ...FM.defaults(t), ...base.put }, goal); if (!a || a.err || a.none) return { ...base, stop: a?.err || 'Please check the amount.' };
+    return { ...base, put: { ...base.put, [k]: String(a.x) }, notes: [`You want to keep ${F.inr(goal)} a month. This is the lowest yearly ${IN ? 'CTC' : 'pay'} that gives it.`, ...base.notes] };
+  }
+
   // → null, or { id, put, putB, ask: { key, q, choices: [[label, value]] }, stop: a reason for not showing a number, notes }
   function ask(q, picks = {}) {
     const asked = q.trim().toLowerCase(), pct = asked.match(/^(?:what is |what's |how much is )?(\d+(?:\.\d+)?)\s*(?:%|percent|per cent)\s*of\s*[₹$£]?\s*(\d[\d,]*(?:\.\d+)?)\s*(k|lakhs?|crores?|million)?\s*\??$/);
     if (pct && has('percentage')) return { id: 'percentage', put: { mode: 'of', a: pct[1], b: String(+pct[2].replace(/,/g, '') * (SIZE[pct[3]] || 1)) }, notes: [] };
     if (q.length > 200) return null;
+    const w = wish(asked, picks); if (w) return w; if (WISH.test(asked) && /salary|income|earn/.test(asked) && /buy|house|\bhome\b(?<!take home)|mortgage|loan|\bcar\b|rent|\bflat\b/.test(asked)) return null; // the amount is a price, not pay
     const r = read(q), { nums, facts, issues } = r; if (!nums.length || !(r.plain.replace(/[^a-z]/g, '') || facts.inside || facts.help)) return null;
     if (nums.every((n) => n.is === 'plain') && nums.length === 1 && !issues.length && !/ (sip|loan|salary|debt|deposit|mortgage|pay|invest|rent|income|ctc|earn|hourly|monthly|yearly|vat|gst|tax|card|save|saving|house|home|price|hecs|help|fd|rd|ppf) /.test(` ${r.words.join(' ')} `)) return null;
     let id = choose(r, picks); if (!id) return null;

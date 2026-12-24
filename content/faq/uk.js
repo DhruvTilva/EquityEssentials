@@ -1,7 +1,8 @@
 module.exports = (x) => {
-  const { run, m, P } = x, top = P.home.first, sal = (s) => run('take-home', { salary: s, pension: 0, loan: '0', scot: 'no', how: 'net', pg: 'no' }).rows['Take-home pay each year'];
+  const { need, run, m, P } = x, top = P.home.first, sal = (s) => run('take-home', { salary: s, pension: 0, loan: '0', scot: 'no', how: 'net', pg: 'no' }).rows['Take-home pay each year'];
   return {
     'take-home': [
+      ['What salary do I need to take home £2,500 a month?', `About ${m(need('take-home', { pension: 0, loan: '0', scot: 'no', how: 'net', pg: 'no' }, 2500))} a year in England, Wales and Northern Ireland, with no pension or student loan. For your own case, open “What pay do I need?” under the calculator.`],
       ['How much is £35,000 after tax?', `About ${m(sal(35000))} a year, or ${m(sal(35000) / 12)} a month, in England, Wales and Northern Ireland, before any pension or student loan.`],
       ['How much can I earn before I pay tax?', `${m(P.allowance)} a year for most people. This is your Personal Allowance. It shrinks if you earn over ${m(P.taper)}.`],
       ['Why was too much tax taken from my first pay?', 'You may have an emergency tax code, because HMRC does not know your details yet. It is usually corrected in a later payslip once your code is right.'],

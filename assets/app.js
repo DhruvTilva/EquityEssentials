@@ -4,7 +4,7 @@
   const { TOOLS, CATS, F, words, CO, COUNTRIES, V } = window.EE, T = window.EE_TEXT, RATES = window.Calc.RATES, IN = CO.id === 'in', Y = CO.sym;
   const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
   const { esc, icon, table, OTHER, PAGES, sheet, back, official } = V;
-  const ROOT = new URL('../', document.currentScript.src).href; // the folder that holds every country
+  const SRC = document.currentScript.src, ROOT = new URL('../', SRC).href; // the folder that holds every country
   V.base = ROOT + CO.path;
   const main = $('#main');
   const PRE = IN ? 'ee.' : `ee.${CO.id}.`; // each country keeps its own numbers
@@ -30,6 +30,11 @@
     let ok = false; try { ok = document.execCommand('copy'); } catch { /* not allowed */ } box.remove(); was?.focus({ preventScroll: true });
     toast(ok ? done : 'Your browser blocked copying. Select the text and copy it yourself.'); return ok;
   }
+
+  // Plans and pictures are in a file of their own, which is fetched when someone first needs it.
+  let late; const plansFile = () => (late ??= new Promise((ok, no) => { const el = document.createElement('script'); el.src = SRC.replace('app.js', 'plans.js'); el.onload = () => ok(window.EE.plans); el.onerror = () => { late = null; el.remove(); no(new Error('offline')); }; document.head.append(el); }));
+  const offline = () => toast('This part could not be loaded. Check your connection and try again.');
+  window.EE.app = { store, toast, byId, esc, $, ROOT };
 
   /* ---------- shared pieces ---------- */
   const starred = () => store.get('stars', []);
@@ -92,15 +97,15 @@
     let two = false, note = '', from = Object.keys(store.get('in.' + (t.of || t.id), {})).length ? 'mine' : 'example';
     // Numbers from a search or a shared link are only shown. They live in this page's history entry, so reload and back keep them,
     // and they never replace what was typed here before.
-    const was = history.state?.calc, brief = () => history.replaceState({ ...history.state, calc: { id: t.id, from, a: A, b: two ? sides[1] : null } }, '');
-    const lent = () => ['search', 'part', 'offer', 'shared'].includes(from);
-    if (!sent && was?.id === t.id) { from = was.from; Object.assign(A, defaults(t), was.a); if (was.b && mode) { sides[1] = { ...defaults(t), ...was.b }; two = true; } }
-    if (sent) { from = hash.startsWith('from=search&') ? 'search' : /^from=(part|offer)&/.test(hash) ? hash.slice(5).split('&')[0] : 'shared'; Object.assign(A, defaults(t), sent); if (sentB && mode) { sides[1] = { ...defaults(t), ...sentB }; two = true; } history.replaceState(history.state, '', location.pathname + location.search); brief(); }
+    const was = history.state?.calc, brief = () => history.replaceState({ ...history.state, calc: { id: t.id, from, plan, a: A, b: two ? sides[1] : null } }, '');
+    const lent = () => ['search', 'part', 'offer', 'shared', 'step', 'plan'].includes(from), next = window.EE.next, then = $('.then', main); let plan = null, had = false;
+    if (!sent && was?.id === t.id) { from = was.from; plan = was.plan; Object.assign(A, defaults(t), was.a); if (was.b && mode) { sides[1] = { ...defaults(t), ...was.b }; two = true; } }
+    if (sent) { from = hash.startsWith('from=search&') ? 'search' : /^from=(part|offer|step|plan)&/.test(hash) ? hash.slice(5).split('&')[0] : 'shared'; if (from === 'plan') plan = new URLSearchParams(hash).get('plan'); had = from === 'step' && Object.keys(store.get('in.' + (t.of || t.id), {})).length > 0; Object.assign(A, had ? saved(t) : defaults(t), sent); if (sentB && mode) { sides[1] = { ...defaults(t), ...sentB }; two = true; } history.replaceState(history.state, '', location.pathname + location.search); brief(); }
     // Says where the numbers in the boxes come from.
     const line = document.createElement('div'); line.className = 'from'; line.setAttribute('role', 'status'); calc.before(line);
     const tell = () => {
-      const off = quiet(), say = { example: 'These are example numbers. Type your own.', mine: 'These are your numbers from last time.', typed: off ? 'Your numbers are not being saved.' : 'Your numbers are saved on this device only.', search: 'These numbers come from your search. Anything you did not say is an example.', offer: 'Your pay is filled in for both offers. Now change offer B.', part: 'We filled in only the parts we were sure about. Please check every box.', shared: 'These numbers came with the link. Your own are not changed.' }[from];
-      const html = `<span>${say}</span>${lent() && !off ? '<button type="button" data-own>Save as mine</button>' : ''}${lent() ? '<button type="button" data-back>Go back to mine</button>' : ''}<button type="button" data-quiet aria-pressed="${off}">${off ? 'Start saving again' : 'Do not save'}</button>`;
+      const off = quiet(), say = { example: 'These are example numbers. Type your own.', mine: 'These are your numbers from last time.', typed: off ? 'Your numbers are not being saved.' : 'Your numbers are saved on this device only.', search: 'These numbers come from your search. Anything you did not say is an example.', offer: 'Your pay is filled in for both offers. Now change offer B.', part: 'We filled in only the parts we were sure about. Please check every box.', shared: 'These numbers came with the link. Your own are not changed.', step: had ? 'We carried over your numbers from the last tool. The other boxes hold what you typed here before.' : 'We carried over your numbers from the last tool. Please check the other boxes, which are examples.', plan: 'These numbers are from your saved plan. Press “Update plan” to keep a change.' }[from];
+      const html = `<span>${say}</span>${lent() && !off ? '<button type="button" data-own>Save as mine</button>' : ''}${lent() ? `<button type="button" data-back>${Object.keys(store.get('in.' + (t.of || t.id), {})).length ? 'Go back to mine' : 'Show the example'}</button>` : ''}<button type="button" data-quiet aria-pressed="${off}">${off ? 'Start saving again' : 'Do not save'}</button>`;
       if (line.innerHTML !== html) line.innerHTML = html;
     };
     line.onclick = (e) => {
@@ -141,17 +146,17 @@
       return { ...r, v: p.v };
     };
     const button = (k, l) => `<button class="b" type="button" data-${k}>${l}</button>`, numbers = (ch, open) => `<details${open ? ' open' : ''}><summary>See the numbers ${ch.xf ? 'as a table' : 'year by year'}</summary><div class="scroll">${table([ch.xl, ...ch.series.map((s) => s.n)], ch.x.map((x, i) => [ch.xf ? F[ch.xf](x) : F.num(x), ...ch.series.map((s) => (s.d[i] === null ? '–' : F.inr(s.d[i])))]))}</div></details>`;
-    const share = () => { const list = t.f.filter((f) => !f.cols && asked(f, A) && A[f.k] !== '').map((f) => `${nameOf(f, A)} ${shown(f, A[f.k])}${two && String(sides[1][f.k]) !== String(A[f.k]) ? ` or ${shown(f, sides[1][f.k])}` : ''}`); return `<div class="share note" hidden><p>The link opens this tool. It does not hold your numbers.</p><label class="tick"><input type="checkbox"> Put my numbers in the link too</label><p class="hint">Anyone with that link can see: ${esc(list.join('; ') || 'every line you typed')}.</p><button class="b main" type="button" data-send>Send the link</button></div>`; };
+    const share = () => { const list = t.f.filter((f) => !f.cols && asked(f, A) && A[f.k] !== '').map((f) => `${nameOf(f, A)} ${shown(f, A[f.k])}${two && String(sides[1][f.k]) !== String(A[f.k]) ? ` or ${shown(f, sides[1][f.k])}` : ''}`); return `<div class="share note" hidden><p>The link opens this tool, and the picture shows what it does. They do not hold your numbers.</p><label class="tick"><input type="checkbox"> Put my numbers in too</label><p class="hint">Then anyone who gets the link can see: ${esc(list.join('; ') || 'every line you typed')}.</p><button class="b main" type="button" data-send>Send the link</button> <button class="b" type="button" data-pic>Make a picture</button><div class="pic"></div></div>`; };
     // Carries the pay to the job offer tool, only when someone chooses to.
     const offer = () => { const pay = A.ctc ?? A.salary, j = ['salary', 'take-home'].includes(t.of || t.id) && byId('job-offer'); if (!j) return ''; const at = A.state || A.prov, q = { aPay: pay, bPay: pay, aPut: 0, bPut: 0, aCost: 0, bCost: 0, ...(at && j.f.some((f) => f.k === 'aAt') ? { aAt: at, bAt: at } : {}) }; return `<p class="carry"><a href="${V.url('job-offer')}#from=offer&${new URLSearchParams(q)}">Compare this pay with another offer</a></p>`; };
-    let result, text = '';
+    let result, text = '', pairs = [];
     const one = () => {
       result = solve(0);
       if (result.err) { outEl.innerHTML = `<p class="err" role="status">${esc(result.err)}</p>`; return; }
       const [l, val, f] = result.main, cls = result.tone > 0 ? 'up' : result.tone < 0 ? 'down' : '';
       text = `${t.name}\n${l}: ${F[f](val)}\n${result.rows.map(([a, b, c]) => `${a}: ${F[c](b)}`).join('\n')}\n\n${result.say}`;
       outEl.innerHTML = `<div role="status"><span class="soft">${esc(l)}</span><div class="big ${cls}">${esc(F[f](val))}</div><p class="say">${esc(result.say)}</p></div>${PR.body(t, result, result.v)}<div class="chart"></div>${result.chart ? numbers(result.chart) : ''}`
-        + (result.table ? `<div class="scroll" style="margin-top:18px">${table(result.table.head, result.table.rows)}</div>` : '') + `<div class="row acts">${button('share aria-expanded="false"', 'Share')}${button('copy', 'Copy result')}${button('reset', 'Start again')}</div>${share()}${offer()}`;
+        + (result.table ? `<div class="scroll" style="margin-top:18px">${table(result.table.head, result.table.rows)}</div>` : '') + `<div class="row acts">${button('share aria-expanded="false"', 'Share')}${button('copy', 'Copy result')}${button('save', plan ? 'Update plan' : 'Save')}${button('reset', 'Start again')}</div>${share()}`;
       if (result.chart) drawChart($('.chart', outEl), result.chart);
     };
     const both = () => {
@@ -160,10 +165,37 @@
       if (wrong) { outEl.innerHTML = wrong; return; }
       const { rows, lead } = PR.versus(a, b), pick = t.f.filter((f) => f.opts && sides[0][f.k] !== sides[1][f.k]), names = AB.map((n, i) => (pick.length === 1 ? `${n}: ${pick[0].opts[sides[i][pick[0].k]]}` : n)), ch = PR.lines(t, a, b, names);
       text = `${t.name}\n${names.join(' | ')}\n${rows.map(([l, x, y]) => `${l}: ${F[x[1]](x[0])} | ${F[y[1]](y[0])}`).join('\n')}\n\n${lead}`;
-      outEl.innerHTML = `<p class="say tell" role="status">${esc(lead)}</p>${note ? `<p class="hint">${esc(note)}</p>` : ''}${PR.sheet(names, rows)}${ch ? `<h2 class="line">${esc(ch.title)}</h2><div class="chart"></div>${numbers(ch)}` : ''}<div class="row acts">${button('share aria-expanded="false"', 'Share')}${button('copy', 'Copy result')}${button('use="0"', 'Keep option A')}${button('use="1"', 'Keep option B')}</div>${share()}`;
+      outEl.innerHTML = `<p class="say tell" role="status">${esc(lead)}</p>${note ? `<p class="hint">${esc(note)}</p>` : ''}${PR.sheet(names, rows)}${ch ? `<h2 class="line">${esc(ch.title)}</h2><div class="chart"></div>${numbers(ch)}` : ''}<div class="row acts">${button('share aria-expanded="false"', 'Share')}${button('copy', 'Copy result')}${button('save', plan ? 'Update plan' : 'Save')}${button('use="0"', 'Keep option A')}${button('use="1"', 'Keep option B')}</div>${share()}`;
+      pairs = rows.map(([l, x, y]) => [l, String(F[x[1]](x[0])), String(F[y[1]](y[0]))]);
       if (ch) drawChart($('.chart', outEl), ch);
     };
-    const update = () => { $$('[aria-invalid]', formEl).forEach((e) => e.removeAttribute('aria-invalid')); if (two) both(); else one(); };
+    // What comes after the answer: “What if?”, working backwards and the next tool. The form for working backwards is drawn once, so typing in it is not lost.
+    let goal = null, found = null;
+    const B = next.spec(t), until = () => { const now = new Date(); return [...Array(60)].map((_, i) => [i + 1, new Date(now.getFullYear(), now.getMonth() + i + 1, 1).toLocaleDateString(CO.loc, { month: 'long', year: 'numeric' })]); };
+    const answer = () => {
+      const out = $('[data-found]', then); if (!out) return; if (goal === null) { goal = next.wish(t, A); const el = $('[data-goal]', then); if (goal !== null) el.value = goal; }
+      found = goal === null ? null : next.backwards(t, A, goal); const h = !found ? '' : found.err ? `<p class="err">${esc(found.err)}</p>` : found.none ? '<p class="say">You are there already. Nothing more is needed.</p>' : `<span class="soft">${esc(found.say)}</span><b>${esc(F.inr(found.x))}</b><button class="b" type="button" data-put>Put this in the calculator</button>`;
+      if (out.innerHTML !== h) out.innerHTML = h;
+    };
+    function after() {
+      if (!then) return; then.hidden = two || !!result?.err; if (then.hidden) return;
+      if (!then.firstChild) then.innerHTML = `<div class="if"></div><div>${B ? `<details class="back"><summary>${esc(B.title)}</summary><label for="${t.id}-goal">${esc(B.ask)}</label>${B.months ? `<select id="${t.id}-goal" data-goal>${until().map(([k, n]) => `<option value="${k}">${n} (${k === 1 ? '1 payment' : k + ' payments'})</option>`).join('')}</select>` : `<div class="in${B.whole ? '' : ' pre'}"><input id="${t.id}-goal" data-goal type="number" inputmode="decimal" min="0" step="any"><i>${B.whole ? 'years' : Y}</i></div>`}<div class="found" data-found role="status"></div><p class="hint">The other boxes above stay as you typed them.</p></details>` : ''}<div class="go"></div></div>`;
+      const list = next.whatIf(t, A), box = $('.if', then), more = next.steps(t, A, result), last = offer();
+      box.innerHTML = list.length ? `<h2>What if?</h2><table><thead class="sr"><tr><th>Change</th><th>New answer</th></tr></thead><tbody>${list.map((w, i) => `<tr><td><button type="button" data-if="${i}">${esc(w.say)}</button></td><td class="n"><b>${esc(w.main)}</b>${w.note ? `<span>${esc(w.note)}</span>` : ''}</td></tr>`).join('')}</tbody></table><p class="hint">Press a line to see it side by side with your numbers.</p>` : '';
+      $('.go', then).innerHTML = more.length || last ? `<h2>Next step</h2>${more.map((x) => `<p class="carry"><a href="${V.url(x.id)}#from=step&${pack({ f: byId(x.id).f.filter((f) => f.k in x.put) }, x.put)}">${esc(x.say)}</a></p>`).join('')}${last}<p class="hint">Your numbers are filled in for you.</p>` : '';
+      then.hidden = !list.length && !B && !more.length && !last; then.list = list;
+      if ($('.back', then)?.open) answer();
+    }
+    if (then) {
+      then.oninput = (e) => { if ('goal' in e.target.dataset) { goal = e.target.value; answer(); } };
+      then.addEventListener('toggle', (e) => { if (e.target.matches('.back') && e.target.open) answer(); }, true);
+      then.onclick = (e) => {
+        const d = e.target.dataset;
+        if (d.if) { const w = then.list[+d.if]; sides[1] = { ...structuredClone(A), ...w.put }; two = true; note = `Option B: ${w.say}.`; show(); calc.scrollIntoView({ block: 'start' }); $('.mode [aria-pressed=true]', main)?.focus({ preventScroll: true }); }
+        if ('put' in d && found?.put) { Object.assign(A, found.put); store1(); fields(); update(); toast('Done. The calculator uses this number now.'); calc.scrollIntoView({ block: 'start' }); $(`[data-k="${B.k}"]`, formEl)?.focus({ preventScroll: true }); }
+      };
+    }
+    const update = () => { $$('[aria-invalid]', formEl).forEach((e) => e.removeAttribute('aria-invalid')); if (two) both(); else one(); after(); };
     const change = (s, k, x) => { sides[s][k] = x; if (t.preset?.k === k) Object.assign(sides[s], t.preset.map[x]); };
     const show = () => {
       calc.classList.toggle('duel', two); if (mode) $$('button', mode).forEach((x) => x.setAttribute('aria-pressed', (x.dataset.mode === 'two') === two));
@@ -195,6 +227,25 @@
     outEl.onclick = (e) => {
       const d = e.target.dataset;
       if ('copy' in d) copy(text);
+      if ('save' in d) {
+        if (quiet()) { toast('Saving is off. Press “Start saving again” above first.'); return; }
+        const list = store.get('plans', []), old = plan && list.find((p) => p.i === plan), now = new Date(), T = { card: 'bal', prepay: 'p' }[t.id], r = two ? null : result;
+        const p = { i: old?.i || now.getTime().toString(36), t: t.id, n: old?.n || t.name, a: structuredClone(A), b: two ? structuredClone(sides[1]) : null, on: new Date(now - now.getTimezoneOffset() * 6e4).toISOString().slice(0, 10), v: r ? F[r.main[2]](r.main[1]) : '', ...(T ? { o: Math.max(old?.o || 0, +A[T] || 0) } : {}) };
+        if (!old && list.length >= 50) { toast('You have 50 plans, which is the most. Remove one first.', 'My plans', () => open(V.url('plans'), '_self')); return; }
+        store.set('plans', old ? list.map((x) => (x === old ? p : x)) : [p, ...list]); if (!store.get('plans', []).some((x) => x.i === p.i)) { toast('Your browser did not allow saving.'); return; }
+        toast(old ? 'Plan updated' : 'Saved on this device', 'My plans', () => { history.pushState({ from: location.href }, '', V.url('plans')); go(); });
+      }
+      if ('pic' in d) {
+        const mine = $('.share input', outEl).checked, spot = $('.pic', outEl), url = V.url(t.id) + (mine ? `#${pack(t, A, two && sides[1])}` : ''), diff = two && t.f.filter((f) => f.opts && A[f.k] !== sides[1][f.k]);
+        const what = { tool: V.h1(t), q: t.q, asks: t.f.filter((f) => !f.more && !f.cols && asked(f, A)).map((f) => nameOf(f, A)), ...(mine ? (two ? { names: diff.length === 1 ? [A, sides[1]].map((s) => diff[0].opts[s[diff[0].k]]) : AB, rows: pairs } : { main: [result.main[0], F[result.main[2]](result.main[1])], rows: result.rows.map(([l, x, f]) => [l, String(F[f](x))]) }) : {}) };
+        e.target.disabled = true;
+        plansFile().then(async (P) => {
+          const blob = await P.picture(what), file = new File([blob], `friendly-penny-${t.id.replace('/', '-')}.png`, { type: 'image/png' }), src = URL.createObjectURL(blob), phone = navigator.canShare?.({ files: [file] }) && matchMedia('(pointer:coarse)').matches; if (!spot.isConnected) return;
+          spot.innerHTML = `<img src="${src}" width="1080" height="1350" alt="${mine ? 'Picture of your result' : 'Picture of this tool, without your numbers'}"><div class="row">${phone ? button('sendpic', 'Send the picture') : ''}${button('getpic', 'Download')}<a class="b" target="_blank" rel="noopener noreferrer" href="https://wa.me/?text=${encodeURIComponent(`${t.q || t.name} ${url}`)}">WhatsApp</a></div><p class="hint">${mine ? 'This picture and the WhatsApp message hold your numbers.' : 'The WhatsApp button sends the link, not the picture.'}</p>`;
+          spot.onclick = (ev) => { if ('getpic' in ev.target.dataset) P.file(blob, file.name); if ('sendpic' in ev.target.dataset) navigator.share({ files: [file], text: url }).catch(() => {}); };
+          spot.scrollIntoView({ block: 'nearest' });
+        }).catch(offline).finally(() => { e.target.disabled = false; });
+      }
       if ('use' in d) { Object.assign(A, structuredClone(sides[d.use])); sides[1] = null; two = false; store1(); show(); toast(`${AB[d.use]} is kept`); calc.scrollIntoView({ block: 'center' }); }
       if ('share' in d) { const p = $('.share', outEl); p.hidden = !p.hidden; e.target.setAttribute('aria-expanded', !p.hidden); if (!p.hidden) $('button', p).focus(); }
       if ('send' in d) {
@@ -245,7 +296,7 @@
     const cards = V.cards();
     const tabs = { all: 'All', fav: 'Favourites', ...CATS, learn: 'Learn' };
     main.innerHTML = `<section class="band home">${V.homeTop}${suggest()}
-      <div class="find"><label for="q">Ask a money question, or find a tool</label><input id="q" type="search" autocomplete="off" autocapitalize="off" aria-describedby="q-how" aria-controls="hits" placeholder="Search: ${CO.find}…"><div class="hits" id="hits" role="region" aria-label="Search results"></div></div><p class="hint sr" id="q-how">Results appear as you type. Use the down arrow to reach them, and Escape to clear.</p><p class="sr" id="q-say" role="status"></p>
+      <div class="find"><label for="q">Ask a money question, or find a tool</label><input id="q" type="search" autocomplete="off" autocapitalize="off" aria-describedby="q-how" aria-controls="hits" placeholder="Type a question or the name of a tool"><div class="hits" id="hits" role="region" aria-label="Search results"></div></div><p class="hint sr" id="q-how">Results appear as you type. Use the down arrow to reach them, and Escape to clear.</p><p class="sr" id="q-say" role="status"></p>
       <p class="tries"><span>Try:</span> ${CO.tries.map((x) => `<button type="button" data-try>${esc(x)}</button>`).join(' ')}</p>
       <div class="tabs" role="group" aria-label="Filter tools">${Object.entries(tabs).map(([k, n]) => `<button type="button" data-cat="${k}">${esc(n)}</button>`).join('')}</div>
       <div id="list"></div></section>${V.trust}`;
@@ -254,7 +305,8 @@
       const fav = starred(), hit = cards.filter((c) => cat === 'all' || (cat === 'fav' ? fav.includes(c[0]) : c[3] === cat));
       $$('[data-cat]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.cat === cat));
       const used = store.get('recent', []).map((id) => cards.find((c) => c[0] === id)).filter(Boolean);
-      list.innerHTML = cat === 'all' ? (used.length ? `<h2 class="group">Used recently</h2>${sheet(used)}` : '') + V.groups()
+      const plans = store.get('plans', []).length;
+      list.innerHTML = cat === 'all' ? (plans ? `<p class="mine"><a href="${V.url('plans')}">My plans (${plans})</a></p>` : '') + (used.length ? `<h2 class="group">Used recently</h2>${sheet(used)}` : '') + V.groups()
         : hit.length ? sheet(hit) : '<ul class="cards"><li class="none">Open a calculator and tap its star to keep it here.</li></ul>';
     };
     $('.tabs').onclick = (e) => { if (e.target.dataset.cat) { cat = e.target.dataset.cat; show(); } };
@@ -290,7 +342,7 @@
     const valid = (r) => r.name && r.qty > 0 && r.avg > 0 && r.now >= 0 && [r.qty, r.avg, r.now].every(Number.isFinite);
     function draw() {
       $('button', form).textContent = edit === null ? 'Add' : 'Save';
-      const tools = `<details><summary>Back up or move to another device</summary><p>Copy your holdings as text, then paste them here on the other device. One holding per line: company, quantity, average price, price now and the date of that price. To move everything at once, use the backup file on the <a href="${ROOT}privacy/#backup">Privacy page</a>.</p><label for="pf-csv" style="margin-top:12px">Holdings</label><textarea id="pf-csv" rows="4" placeholder="Example Ltd, 50, 1200, 1350"></textarea><div class="row" style="margin-top:10px"><button class="b" data-a="in">Add these holdings</button>${list.length ? '<button class="b" data-a="out">Copy my holdings</button>' : ''}</div></details>`;
+      const tools = `<details><summary>Back up or move to another device</summary><p>Copy your holdings as text, then paste them here on the other device. One holding per line: company, quantity, average price, price now and the date of that price. To move everything at once, use the backup file on the <a href="${ROOT}privacy/#backup">Privacy page</a>.</p><label for="pf-csv" style="margin-top:12px">Holdings</label><textarea id="pf-csv" rows="4" placeholder="Example Ltd, 50, 1200, 1350"></textarea><div class="row" style="margin-top:10px"><button class="b" data-a="in">Add these holdings</button>${list.length ? '<button class="b" data-a="out">Copy my holdings</button><button class="b" data-a="remind">Remind me every 3 months</button>' : ''}</div></details>`;
       if (!list.length) { box.innerHTML = `<div class="note"><p>Nothing here yet. Add your first holding above, or load made-up numbers to see how it works.</p><button class="b" data-a="demo" style="margin-top:12px">Load an example</button></div>${tools}`; return; }
       const cost = list.reduce((s, r) => s + r.qty * r.avg, 0), val = list.reduce((s, r) => s + r.qty * r.now, 0), pl = val - cost;
       const rows = list.map((r, i) => ({ ...r, i, v: r.qty * r.now, pl: r.qty * (r.now - r.avg) })).sort((a, b) => b.v - a.v), top = rows[0], share = val ? (top.v / val) * 100 : 0, worst = [...rows].sort((a, b) => a.pl - b.pl)[0];
@@ -312,6 +364,7 @@
       if (a === 'demo') { list = [['Example Bank', 60, 1500, 1720], ['Example Motors', 40, 820, 690], ['Example Foods', 25, 2300, 2510], ['Example Software', 30, 1400, 1465]].map(([n, q, ...p]) => [n, q, ...p.map((x) => (IN ? x : x / 10))]).map(([name, qty, avg, now]) => ({ name, qty, avg, now, on: today() })); save(); toast('Example loaded', 'Clear it', () => { list = []; save(); }); }
       if (a === 'edit') { edit = +i; const r = list[edit]; I.forEach((el, k) => { el.value = [r.name, r.qty, r.avg, r.now, today()][k]; }); draw(); I[3].focus(); I[3].select(); }
       if (a === 'del') { const before = [...list], [r] = list.splice(+i, 1); edit = null; form.reset(); I[4].value = today(); save(); toast(`Removed ${r.name}`, 'Undo', () => { list = before; store.set('folio', list); if (box.isConnected) draw(); }); }
+      if (a === 'remind') plansFile().then((P) => P.remind('Update the prices in my portfolio', V.url('portfolio'), '3m')).catch(offline);
       if (a === 'out') copy(list.map((r) => [r.name.replace(/,/g, ' '), r.qty, r.avg, r.now, ...(r.on ? [r.on] : [])].join(', ')).join('\n'));
       if (a === 'in') {
         const add = $('#pf-csv').value.split('\n').filter((l) => l.trim()).map((l) => { const c = l.split(/[,\t]/).map((x) => x.trim()); return { name: c[0].slice(0, 60), qty: parseFloat(c[1]), avg: parseFloat(c[2]), now: parseFloat(c[3]), on: date(c[4]) }; });
@@ -476,7 +529,7 @@
   const VIEWS = {
     ...Object.fromEntries(Object.entries(V.TEXT).map(([id, html]) => [id, () => { main.innerHTML = html(); }])),
     ...(IN ? { ...Object.fromEntries(Object.keys(MARKET).map((id) => [id, () => market(id)])), actions } : {}),
-    home, portfolio, holidays, learn: () => (V.OWN ? location.replace(V.url('learn')) : learn()), glossary: () => learn(!V.OWN), 'scam-check': scam,
+    home, portfolio, holidays, plans: () => { main.innerHTML = V.TEXT.plans(); plansFile().then((P) => { if (route() === 'plans') P.page(); }).catch(offline); }, learn: () => (V.OWN ? location.replace(V.url('learn')) : learn()), glossary: () => learn(!V.OWN), 'scam-check': scam,
   };
   // The page's id is the folder after the country. An old address such as #sip is changed to the new one.
   const route = () => {

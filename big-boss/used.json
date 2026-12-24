@@ -5,6 +5,7 @@
 "in-post":{"t":["ssy","post-office"],"l":["sukanya-samriddhi","senior-citizen-savings"]},
 "in-epf-rate":{"t":["epf"],"l":["what-is-pf","withdraw-pf"]},
 "in-epf-rules":{"t":["epf","salary","job-offer"],"l":["ctc-and-in-hand","what-is-pf"]},
+"in-home-loan-limits":{"t":["loan-limit"],"l":["home-down-payment"]},
 "in-new-tax":{"t":["income-tax","salary","job-offer","self-employed","capital-gains","fd-or-fund","ppf","property-sale"],"l":["old-or-new-tax-regime","nri-tax"]},
 "in-old-tax":{"t":["income-tax","salary"],"l":["old-or-new-tax-regime","save-tax-legally","home-loan-tax","tax-for-seniors","elss-funds","joint-home-loan"]},
 "in-surcharge":{"t":["income-tax","salary","job-offer","self-employed"],"l":[]},

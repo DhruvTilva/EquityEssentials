@@ -246,7 +246,7 @@
       how: 'The loan payment is fixed for the whole time. Property tax, insurance and any HOA fee are added for each month. Mortgage insurance is counted until you owe ' + W.us.rule.pmiAsk + '% of the price.', watch: 'Rates here are only examples. Closing costs of about 2% to 5% are not included. Your lender must drop PMI by itself when you owe ' + W.us.rule.pmiEnd + '% on schedule, but you can ask earlier.', about: 'See the full monthly cost of a home, not only the loan. It includes property tax, insurance and mortgage insurance, so there are no surprises later.',
     }),
     uk: () => ({
-      more: [years('fixed', 'Your rate is fixed for', 5, { max: 40 }), perc('later', 'Rate after that', 7, { zero: true, max: 25, help: 'Lenders call it the standard variable rate. Yours is on their website.' }), extraField],
+      more: [years('fixed', 'Your rate is fixed for', 5, { max: 40 }), perc('later', 'Rate after that', 7, { zero: true, max: 25, help: 'Lenders call it the standard variable rate. Yours is on their website.' }), money('own', 'Other costs of the home, per month', 0, { zero: true, more: true, help: 'Council tax, buildings insurance, service charge and repairs.' }), extraField],
       run(v, loan, bare) {
         const q = { loan, rate: v.r, years: v.n, fixed: v.fixed, later: v.later }, r = M.homeLoan({ ...q, extra: v.x }), old = M.homeLoan(q);
         return { r, old, main: r.pay + v.x, label: 'You pay each month', rows: [...(r.next ? [['If you stay on the lender’s rate after that', r.next + v.x, 'inr'], [`Still owed after ${v.fixed} ${v.fixed === 1 ? 'year' : 'years'}`, r.atChange.left, 'inr']] : []), ...(bare ? [] : [['Loan as a part of the price', (loan / v.price) * 100, 'pct']])], say: r.next > r.pay * 1.02 ? `Look for a new deal about 6 months before the fixed rate ends. Doing nothing could cost ${F.inr(r.next - r.pay)} more each month.` : 'A bigger deposit often gets you a lower rate. The usual steps are 10%, 15%, 25% and 40%.' };
@@ -254,7 +254,7 @@
       how: 'A normal repayment mortgage. After the fixed years, the payment is worked out again with the later rate for the time that is left.', watch: 'Many fixed deals let you overpay only 10% of the loan each year without a charge. Arrangement fees are not included. Interest-only mortgages work differently.', about: 'See what a mortgage costs each month, and what can happen when your fixed rate ends. Most people have to find a new deal every 2 to 5 years.',
     }),
     ca: () => ({
-      more: [years('fixed', 'Length of your term', 5, { max: 10 }), HALF, extraField],
+      more: [years('fixed', 'Length of your term', 5, { max: 10 }), HALF, money('own', 'Other costs of the home, per month', 0, { zero: true, more: true, help: 'Property tax, heating, insurance, condo fees and repairs.' }), extraField],
       run(v, bare, known) {
         const least = known ? 0 : M.caMinDown(v.price); if (!known && v.down < least - 0.01) return { err: `For this price you need at least ${F.inr(least)} down.` };
         const part = known ? 0 : (bare / v.price) * 100, fee = part > 80 ? (bare * M.caFee(part, v.n)) / 100 : 0; if (fee && v.n > 30) return { err: 'With less than 20% down, the mortgage can last at most 30 years.' };
@@ -264,7 +264,7 @@
       how: 'Canadian fixed-rate mortgages add interest twice a year, so the monthly rate is worked out from that. Half payments every 2 weeks make 26 a year, which equals one extra monthly payment.', watch: 'Variable rates add interest monthly and cost slightly more. Property tax, heating and condo fees are not included. Breaking a mortgage early can bring a large charge.', about: 'See your mortgage payment, the insurance you may need, and what you still owe when your term ends and the rate is set again.',
     }),
     au: () => ({
-      more: [money('offset', 'Money in your offset account', 0, { zero: true, help: 'You pay no interest on this part of the loan.' }), HALF, money('fee', 'Loan fees, per month', 10, { zero: true }), extraField],
+      more: [money('offset', 'Money in your offset account', 0, { zero: true, help: 'You pay no interest on this part of the loan.' }), HALF, money('fee', 'Loan fees, per month', 10, { zero: true }), money('own', 'Other costs of the home, per month', 0, { zero: true, more: true, help: 'Council rates, water, insurance, strata fees and repairs.' }), extraField],
       run(v, loan, bare) {
         const q = { loan, rate: v.r, years: v.n }, half = v.half === 'yes', r = M.homeLoan({ ...q, extra: v.x, half, offset: v.offset }), old = M.homeLoan(q), up = M.monthly(loan, v.r + 1, v.n * 12) - r.pay;
         return { r, old, main: half ? r.pay / 2 + ((v.x + v.fee) * 12) / 26 : r.pay + v.x + v.fee, label: half ? 'You pay every fortnight' : 'You pay each month', rows: [['If the rate goes up by 1%, each month', r.pay + up + v.x + v.fee, 'inr'], ...(bare ? [] : [['Loan as a part of the price', (loan / v.price) * 100, 'pct']])], say: !bare && v.down < v.price * 0.2 ? 'With less than 20% deposit, lenders usually charge mortgage insurance (LMI). It is not included here.' : `Most home loans have a variable rate. A rise of 1% would add ${F.inr(up)} a month.` };
@@ -281,7 +281,7 @@
       const loan = bare ? v.price : v.price - v.down, a = MORT.run(bare ? { ...v, tax: 0, ins: 0, pmi: 0, hoa: 0 } : v, loan, bare); if (a.err) return a;
       const { r, old } = a, less = old.interest - r.interest, sooner = v.n * 12 - r.months;
       return {
-        main: [a.label, a.main, 'inr'], rows: [...a.rows, ['You borrow', r.points[0].left, 'inr'], ['Total interest', r.interest, 'inr'], ...(less > 1 ? [['Interest you save', less, 'inr'], ['Finished sooner by', span(sooner), 'x']] : [])], say: a.say,
+        main: [a.label, a.main, 'inr'], rows: [...(v.own ? [['With the other costs of the home, per month', r.pay + (v.x || 0) + (v.fee || 0) + v.own, 'inr']] : []), ...a.rows, ['You borrow', r.points[0].left, 'inr'], ['Total interest', r.interest, 'inr'], ...(less > 1 ? [['Interest you save', less, 'inr'], ['Finished sooner by', span(sooner), 'x']] : [])], say: a.say,
         chart: { x: r.points.map((p) => p.year), xl: 'Year', series: [{ n: 'Loan left', d: r.points.map((p) => p.left) }, { n: 'Interest paid so far', d: r.points.map((p) => p.interest) }] },
       };
     },

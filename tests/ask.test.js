@@ -16,6 +16,7 @@ for (const [c, q, want] of QUESTIONS) test(`${c}: ${q}`, () => {
   assert.equal(w.err, undefined); assert.ok(w.r.main[2] === 'x' || Number.isFinite(w.r.main[1]));
   const row = (n) => w.r.rows.find((x) => x[0] === n)?.[1];
   if (want.main !== undefined) near(w.r.main[1], want.main, q);
+  if (want.near) assert.ok(w.r.main[1] >= want.near - 0.01 && w.r.main[1] < want.near * 1.005, `${w.r.main[1]} is not just above ${want.near}`);
   if (want.emi) near(w.r.main[1], emi(...want.emi), q);
   for (const [n, x] of Object.entries(want.rows || {})) near(row(n), Array.isArray(x) ? emi(...x) : x, n);
   if (want.months) assert.equal(row('Number of payments'), clears(...want.months));
@@ -41,3 +42,4 @@ test('odd text never breaks the search', () => {
   let seed = 7; const rnd = (n) => (seed = (seed * 16807) % 2147483647) % n;
   for (const c in E) for (let i = 0; i < 400; i++) { const q = Array.from({ length: 1 + rnd(7) }, () => bits[rnd(bits.length)]).join(' '), { ask, answer } = E[c].find, a = ask(q); if (!a) continue; const w = answer(a); if (w.r) assert.ok(w.r.main[2] === 'x' || Number.isFinite(w.r.main[1]), q); if (a.stop || a.ask) assert.equal(w.r, undefined, q); }
 });
+test('the price of a home is never read as a salary', () => { for (const q of ['what salary do i need to buy a 400k house', 'what income needed for 400k mortgage', 'salary needed for 2000 a month rent']) assert.equal(E.us.find.ask(q), null, q); });

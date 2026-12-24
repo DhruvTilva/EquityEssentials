@@ -49,7 +49,7 @@ const OWNED = { copyrightHolder: { '@id': SITE + '#org' }, copyrightNotice: '© 
 const facts = (list) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': list }).replace(/</g, '\\u003c')}</script>\n</head>`;
 const crumbs = (list) => ({ '@type': 'BreadcrumbList', itemListElement: list.map(([name, item], i) => ({ '@type': 'ListItem', position: i + 1, name, item })) });
 // The same name, but a different question in each country.
-const APART = new Set(['tax-refund', 'late-tax-return', 'money-after-death', 'child-benefit-explained', 'open-bank-account']);
+const APART = new Set(['plans', 'tax-refund', 'late-tax-return', 'money-after-death', 'child-benefit-explained', 'open-bank-account']);
 
 // The questions in content/faq/all.js are for tools that only some countries have.
 const GLOBAL = X.faq(load('us', read('us/index.html')));
@@ -79,14 +79,16 @@ function build(today = new Date().toISOString().slice(0, 10), ads = JSON.parse(r
       const at = `${SITE}${c}/${home ? '' : (id === 'glossary' && !learn.LAND[c] ? 'learn' : id) + '/'}`, title = V.esc(V.title(id)), info = home ? homeInfo : V.esc(t ? sum(V, t) : V.about(id));
       const same = C.filter((k) => home || ids[k].includes(id)), alt = [...same.map((k) => [LANG[k], k]), // For a visitor from any other country: the main address, or the tool in dollars when all five countries have it.
         ...(home ? [['x-default', 'in']] : same.length === C.length ? [['x-default', 'us']] : [])];
-      if (id !== 'glossary' || learn.LAND[c]) urls.push(at);
+      // “My plans” shows only what a visitor saved, so search engines have nothing to find there.
+      if (id !== 'plans' && (id !== 'glossary' || learn.LAND[c])) urls.push(at);
       let html = src[c];
       html = swap(html, /<title>[^<]*<\/title>/, `<title>${title}</title>`);
       html = swap(html, /<meta name="description" content="[^"]*">/, `<meta name="description" content="${info}">`);
+      if (id === 'plans') html = swap(html, /<meta name="robots" content="[^"]*">/, '<meta name="robots" content="noindex, follow">');
       html = swap(html, /<meta property="og:title" content="[^"]*">/, `<meta property="og:title" content="${title}">`);
       html = swap(html, /<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${info}">`);
       html = swap(html, /<meta property="og:url" content="[^"]*">/, `<meta property="og:url" content="${at}">`);
-      html = swap(html, /<link rel="canonical" href="[^"]*">\n(?:<link rel="alternate" hreflang[^\n]*\n)*/, `<link rel="canonical" href="${at}">\n${alt.map(([l, k]) => `<link rel="alternate" hreflang="${l}" href="${SITE}${k}/${home ? '' : id + '/'}">\n`).join('')}`);
+      html = swap(html, /<link rel="canonical" href="[^"]*">\n(?:<link rel="alternate" hreflang[^\n]*\n)*/, `<link rel="canonical" href="${at}">\n${(id === 'plans' ? [] : alt).map(([l, k]) => `<link rel="alternate" hreflang="${l}" href="${SITE}${k}/${home ? '' : id + '/'}">\n`).join('')}`);
       // Links in the main part are already right for this page, so only the rest is moved.
       let a0; const [a, b] = html.split(/<main id="main" tabindex="-1">[\s\S]*<\/main>/);
       if (b === undefined) throw new Error('No main part in ' + c);

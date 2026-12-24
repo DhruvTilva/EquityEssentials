@@ -11,3 +11,9 @@ test('broken or strange files are refused', () => {
   const f = (data) => B.open(JSON.stringify({ kind: 'friendly-penny-backup', version: 1, data }), {});
   const r = f({ 'ee.admin': 'x', other: '1', 'ee.folio': '[{"name":"a","qty":-1,"avg":1,"now":1}]', 'ee.stars': '["<img>"]', 'ee.in.sip': '{"m":"<b>"}', 'ee.theme': 'red', 'ee.us.folio': 'nope', 'ee.in.emi': { p: 1 } }); assert.equal(r.items.length, 0); assert.equal(r.skipped, 8);
 });
+test('saved plans go in the backup only with the typed numbers, and damaged ones are refused', () => {
+  const plan = { i: 'mk3a', t: 'take-home/texas', n: 'My card <b>', a: { bal: '3000', debts: [['1', '2', '3']] }, b: null, on: '2026-12-24', v: '2 years', o: 3000 }, all = { 'ee.uk.plans': JSON.stringify([plan]) };
+  assert.deepEqual(JSON.parse(B.make(all, false)).data, {}); const r = B.open(B.make(all, true), {}); assert.deepEqual(JSON.parse(r.items[0].value), [plan]); assert.match(r.items[0].name, /saved plans/);
+  const f = (p) => B.open(JSON.stringify({ kind: 'friendly-penny-backup', version: 1, data: { 'ee.plans': JSON.stringify(p) } }), {}).items.length;
+  for (const bad of [{ i: '"><img>' }, { t: 'Javascript:' }, { a: { x: '<b>' } }, { a: null }, { b: [1] }, { on: 'x' }, { o: -1 }, { n: 'x'.repeat(61) }]) assert.equal(f([{ ...plan, ...bad }]), 0, JSON.stringify(bad)); assert.equal(f(Array(51).fill(plan)), 0); assert.equal(f([plan]), 1);
+});

@@ -5,6 +5,8 @@
   /* ---------- the two choices inside one answer ---------- */
   // Each entry: [name A, name B], which way is better (1: more, -1: less), the words for the winner, and the lines: [label, A, B].
   // A and B are names of lines in the tool's own answer, or values with their format.
+  // A line is always looked up by its name, because its place in the answer can change.
+  const of = (r, l) => (r.rows.find((x) => x[0].startsWith(l)) || [, NaN])[1];
   const main = (r) => [r.main[1], r.main[2]], EMI = IN ? 'EMI' : 'payment';
   const SIDE = {
     'fd-or-fund': () => [['Fixed deposit', 'Mutual fund'], 1, 'More money', [['You have after tax', 'FD, after tax', 'Mutual fund, after tax'], ['Tax you pay', 'Lost to tax on the FD', 'Tax on the fund'], ['Is it certain?', ['Yes, fixed', 'x'], ['No, a guess', 'x']]]],
@@ -22,7 +24,7 @@
     prepay: (r, v) => (v.extra || v.once) && [['Without extra', 'With extra'], -1, 'Costs less', [['Interest you pay', 'Interest without extra', 'Interest with extra'], ['Loan ends in', [EE.H.plural(v.n, 'year'), 'x'], 'Loan ends in'], ['You pay each month', 'EMI you pay now', [r.rows[0][1] + v.extra, 'inr']]]],
     'flat-rate': (r, v) => [['Flat rate', 'Reducing rate'], -1, 'Costs less', [[`EMI at ${v.r}%`, 'EMI at the flat rate', `EMI at ${v.r}% reducing`], ['Total interest', 'Total interest', [r.rows[1][1] - r.rows[3][1], 'inr']]]],
     reinvest: (r) => [['Spend the dividends', 'Reinvest them'], 1, 'More money', [['Shares and dividends together', 'If you spend the dividends', main(r)], ['Of this, paid to you as cash', 'Dividends spent along the way', [0, 'inr']]]],
-    card: (r, v) => v.more > 0 && [[`${F.inr(v.pay)} a month`, `${F.inr(v.pay + v.more)} a month`], -1, 'Costs less', [['Interest you pay', 'Interest you pay', [r.rows[0][1] - r.rows[3][1], 'inr']], ['Card is clear in', main(r), r.rows[2][0]]]],
+    card: (r, v) => v.more > 0 && [[`${F.inr(v.pay)} a month`, `${F.inr(v.pay + v.more)} a month`], -1, 'Costs less', [['Interest you pay', 'Interest you pay', [of(r, 'Interest you pay') - of(r, 'Interest you save'), 'inr']], ['Card is clear in', main(r), `Paying ${F.inr(v.pay + v.more)} a month`]]],
     loan: (r, v) => v.x > 0 && [['Normal payment', 'With extra'], -1, 'Costs less', [['Interest you pay', 'Total interest', 'Interest with the extra payment'], ['You pay each month', main(r), [r.main[1] + v.x, 'inr2']]]],
     'simple-interest': (r) => [['Simple interest', 'Compound interest'], 1, 'Earns more', [['Interest', main(r), 'With compound interest'], ['Total amount', 'Total amount', [r.rows[0][1] - r.main[1] + r.rows[1][1], 'inr']]]],
     cagr: (r, v) => [['Your money', `Same money at ${v.fd}%`], 1, 'More money', [['It became', [v.to, 'inr'], `Same money at ${v.fd}%`], ['Growth each year', main(r), [v.fd, 'pct']]]],

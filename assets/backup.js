@@ -1,7 +1,7 @@
 /* The backup file on the Privacy page: made and read on the device only. The owner's admin key is never included. */
 (function (root) {
   const KIND = 'friendly-penny-backup', VERSION = 1, LANDS = { '': 'India', 'us.': 'United States', 'uk.': 'United Kingdom', 'ca.': 'Canada', 'au.': 'Australia' };
-  const KEY = /^ee\.(?:(country|theme)|((?:us|uk|ca|au)\.)?(folio|stars|recent|in\.[a-z0-9-]{1,40}))$/;
+  const KEY = /^ee\.(?:(country|theme)|((?:us|uk|ca|au)\.)?(folio|plans|stars|recent|in\.[a-z0-9-]{1,40}))$/;
   const str = (x, n) => typeof x === 'string' && x.length <= n, plain = (x) => x && typeof x === 'object' && !Array.isArray(x), id = (x) => str(x, 60) && /^[a-z0-9/-]+$/.test(x);
   // Returns the value in a safe form, or undefined when it is not what this site would have written.
   function check(key, text) {
@@ -10,12 +10,16 @@
     let v; try { v = JSON.parse(text); } catch { return; }
     if (m[3] === 'folio') { if (!Array.isArray(v) || v.length > 1000 || !v.every((r) => plain(r) && str(r.name, 60) && r.name && [r.qty, r.avg, r.now].every(Number.isFinite) && r.qty > 0 && r.avg > 0 && r.now >= 0 && (!r.on || /^\d{4}-\d\d-\d\d$/.test(r.on)))) return; v = v.map(({ name, qty, avg, now, on }) => ({ name, qty, avg, now, ...(on ? { on } : {}) })); } else if (m[3] === 'stars' || m[3] === 'recent') { if (!Array.isArray(v) || v.length > 400 || !v.every(id)) return; } else {
       const cell = (x) => (typeof x === 'number' && Number.isFinite(x)) || (str(x, 40) && /^[\w .:-]*$/.test(x));
-      if (!plain(v) || Object.keys(v).length > 60 || !Object.entries(v).every(([k, x]) => /^\w{1,20}$/.test(k) && k !== '__proto__' && (cell(x) || (Array.isArray(x) && x.length <= 200 && x.every((r) => Array.isArray(r) && r.length <= 8 && r.every(cell)))))) return;
+      const typed = (v) => plain(v) && Object.keys(v).length <= 60 && Object.entries(v).every(([k, x]) => /^\w{1,20}$/.test(k) && k !== '__proto__' && (cell(x) || (Array.isArray(x) && x.length <= 200 && x.every((r) => Array.isArray(r) && r.length <= 8 && r.every(cell)))));
+      if (m[3] === 'plans') {
+        if (!Array.isArray(v) || v.length > 50 || !v.every((p) => plain(p) && str(p.i, 16) && /^[a-z0-9]+$/.test(p.i) && id(p.t) && str(p.n, 60) && typed(p.a) && (!p.b || typed(p.b)) && /^\d{4}-\d\d-\d\d$/.test(p.on) && str(p.v ?? '', 80) && (p.o === undefined || (Number.isFinite(p.o) && p.o >= 0)))) return;
+        v = v.map(({ i, t, n, a, b, on, v, o }) => ({ i, t, n, a, b: b || null, on, v: v || '', ...(o === undefined ? {} : { o }) }));
+      } else if (!typed(v)) return;
     }
     return JSON.stringify(v);
   }
   // all: { key: text } from the browser's storage. numbers: also what was typed in calculators.
-  function make(all, numbers, now = new Date()) { const data = {}; for (const [k, x] of Object.entries(all)) { if (!numbers && /\bin\.[a-z0-9-]+$/.test(k)) continue; const v = check(k, x); if (v !== undefined) data[k] = v; } return JSON.stringify({ kind: KIND, version: VERSION, made: now.toISOString(), data }, null, 1); }
+  function make(all, numbers, now = new Date()) { const data = {}; for (const [k, x] of Object.entries(all)) { if (!numbers && /\b(in\.[a-z0-9-]+|plans)$/.test(k)) continue; const v = check(k, x); if (v !== undefined) data[k] = v; } return JSON.stringify({ kind: KIND, version: VERSION, made: now.toISOString(), data }, null, 1); }
   // → { err } or { made, items: [{ key, name, value, mine }], skipped }. mine: 'new', 'same' or 'other'.
   function open(text, all) {
     let f; try { f = JSON.parse(text); } catch { return { err: 'This is not a backup file from Friendly Penny.' }; }
@@ -28,7 +32,7 @@
   function name(key, value) {
     const [, one, land, what] = KEY.exec(key); if (one) return one === 'theme' ? 'Light or dark setting' : 'Your country';
     const n = () => JSON.parse(value).length, of = LANDS[land || ''];
-    return what === 'folio' ? `${of}: portfolio, ${n()} ${n() === 1 ? 'company' : 'companies'}` : what === 'stars' ? `${of}: favourites, ${n()}` : what === 'recent' ? `${of}: tools used recently` : `${of}: numbers in “${what.slice(3).replace(/-/g, ' ')}”`;
+    return what === 'folio' ? `${of}: portfolio, ${n()} ${n() === 1 ? 'company' : 'companies'}` : what === 'plans' ? `${of}: saved plans, ${n()}` : what === 'stars' ? `${of}: favourites, ${n()}` : what === 'recent' ? `${of}: tools used recently` : `${of}: numbers in “${what.slice(3).replace(/-/g, ' ')}”`;
   }
   const B = { make, open, check };
   if (typeof module !== 'undefined') { module.exports = B; return; }

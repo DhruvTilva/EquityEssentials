@@ -19,7 +19,7 @@ const L = process.argv[2] || 'http://localhost:8123/', bad = [], ok = (x, m) => 
       if (w.ask) { ok(await ans.locator('button').count() > 1, at + ': no choices'); await ans.locator('button').first().click(); }
       const link = p.locator('.hits a.ans').first(); if (!(await link.count())) { bad.push(at + ': no link after the choice'); continue; }
       const shown = await link.locator('b').allInnerTexts(); await link.click(); await p.waitForSelector('.calc [data-k]');
-      const v = await boxes(p); if (!w.ask) for (const [k, x] of Object.entries(w.put || w.has)) ok(v[k] === undefined ? k === 'mo' || x === '0' : v[k] === x, `${at}: ${k} is ${v[k]}`);
+      const v = await boxes(p); if (!w.ask) for (const [k, x] of Object.entries(w.put || w.has || {})) ok(v[k] === undefined ? k === 'mo' || x === '0' : v[k] === x, `${at}: ${k} is ${v[k]}`);
       ok(!/[?#]/.test(p.url()), at + ': numbers left in the address');
       if (w.err) { ok(await p.locator('.out .err').count(), at + ': no message'); continue; }
       if (shown.length === 1) ok((await big(p)) === shown[0], `${at}: ${shown[0]} became ${await big(p)}`); else ok(await p.locator('.calc.duel').count(), at + ': not side by side');

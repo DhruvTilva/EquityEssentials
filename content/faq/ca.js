@@ -1,5 +1,5 @@
 module.exports = (x) => {
-  const { run, m, P, yr } = x, pay = (salary, prov) => run('take-home', { salary, prov, give: 0 }).rows['Take-home pay each year'];
+  const { need, run, m, P, yr } = x, pay = (salary, prov) => run('take-home', { salary, prov, give: 0 }).rows['Take-home pay each year'];
   return {
     mortgage: [
       ['What is the smallest down payment in Canada?', `5% of the first ${m(P.down.low)} and 10% of the rest. From ${m(P.down.high)} it is 20%.`],
@@ -7,6 +7,7 @@ module.exports = (x) => {
       ['What is the difference between term and amortization?', 'The term is how long your rate and contract last, often five years. Amortization is how long it takes to pay the whole loan, often 25 years.'],
     ],
     'take-home': [
+      ['What salary do I need to take home $4,000 a month?', `About ${m(need('take-home', { prov: 'on', give: 0 }, 4000))} a year in Ontario and ${m(need('take-home', { prov: 'ab', give: 0 }, 4000))} in Alberta, with no RRSP payments. Open “What pay do I need?” under the calculator for your province.`],
       ['How much is $65,000 after tax?', `For ${yr}, about ${m(pay(65000, 'on'))} a year in Ontario and ${m(pay(65000, 'ab'))} in Alberta.`],
       ['What is taken off my pay?', 'Federal tax, provincial tax, CPP and EI. In Quebec it is QPP and QPIP, with a lower EI rate.'],
       ['Why does my pay go up late in the year?', 'You have reached the yearly limit for CPP and EI, so they stop until January.'],

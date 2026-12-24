@@ -5,6 +5,7 @@
   const C = typeof module !== 'undefined' ? require('./calc.js') : root.Calc, R = C.RATES, X = Infinity, pct = (n) => n / 100;
   const base = {
     post: { ssy: 8.2, scss: 8.2, nsc: 7.7, mis: 7.4, kvp: 7.5, quarter: 'October to December 2026' },
+    homeLoan: { small: 3000000, middle: 7500000, low: 90, mid: 80, high: 75 }, // the most a bank may lend, as a part of the home's value: loans up to small, up to middle, and above
     epf: { rate: 8.25, year: '2025-26', limit: 25000, share: 12, eps: 8.33 }, // limit: monthly pay, from 17 September 2026. share and eps: part of pay, in percent
     // New regime: top of each band, and the rate of each band. The last rate has no top.
     tax: { tops: [400000, 800000, 1200000, 1600000, 2000000, 2400000], rates: [0, 5, 10, 15, 20, 25, 30], free: 1200000, std: 75000 },
@@ -141,6 +142,9 @@
     return { add, late, early, total: late.total, cheap: early.total + add, monthly: add / (hold * 12) };
   }
 
-  const api = { oldCuts, propertySale, studyLoan, APY, incomeTax, compareTax, salary, hra, gratuity, leavePay, fd, rd, ssy, epf, fire: C.fire, prepay, flatRate, loanLimit, mtf };
+  // The most a bank may lend for a home of this price, and the dearest home for the loan and savings you have. `costs` is stamp duty and fees, in percent.
+  const homeMost = (price) => { const H = R.homeLoan; return Math.max(Math.min(H.small, price * pct(H.low)), Math.min(H.middle, price * pct(H.mid)), price * pct(H.high)); };
+  const homePrice = (loan, own, costs) => { let lo = 0, hi = (loan + own) * 2; for (let i = 0; i < 60; i++) { const p = (lo + hi) / 2; if (Math.min(loan, homeMost(p)) + own >= p * (1 + pct(costs))) lo = p; else hi = p; } return { price: lo, loan: Math.min(loan, homeMost(lo)) }; };
+  const api = { homeMost, homePrice, oldCuts, propertySale, studyLoan, APY, incomeTax, compareTax, salary, hra, gratuity, leavePay, fd, rd, ssy, epf, fire: C.fire, prepay, flatRate, loanLimit, mtf };
   if (typeof module !== 'undefined') module.exports = api; else root.InCalc = api;
 })(this);

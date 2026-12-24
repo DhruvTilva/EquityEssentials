@@ -1,7 +1,8 @@
 module.exports = (x) => {
-  const { run, m, P } = x, pay = (salary) => run('take-home', { salary, inside: 'no', debt: 'no' }).rows['Take-home pay each year'];
+  const { need, run, m, P } = x, pay = (salary) => run('take-home', { salary, inside: 'no', debt: 'no' }).rows['Take-home pay each year'];
   return {
     'take-home': [
+      ['What salary do I need to take home $5,000 a month?', `About ${m(need('take-home', { inside: 'no', debt: 'no' }, 5000))} a year, with super paid on top and no study loan. Open “What pay do I need?” under the calculator for your own case.`],
       ['How much is $90,000 after tax?', `About ${m(pay(90000))} a year in ${P.year}, or ${m(pay(90000) / 12)} a month, if super is paid on top.`],
       ['Is super part of my salary?', 'It depends on your contract. “Plus super” means it is paid on top. “Including super” or “package” means it comes out of the number you see.'],
       ['How much can I earn before I pay tax?', `${m(P.income[0][0])} a year, if you live in Australia for tax. A low-income offset can raise that a little.`],

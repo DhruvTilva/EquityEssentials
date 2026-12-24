@@ -57,6 +57,9 @@ module.exports = [
   ['us', '400k home 6% 30 years', { id: 'mortgage', put: { price: '400000', r: '6', n: '30' }, ask: 'down' }],
   ['uk', '60k salary student loan', { id: 'take-home', put: { salary: '60000' }, ask: 'plan' }],
   ['au', '100k super', { id: 'take-home', put: { salary: '100000' }, ask: 'super' }],
+  // The pay someone wants to keep: the salary is worked out from it.
+  ['uk', 'what salary do i need to take home £2500 a month in scotland', { id: 'take-home', has: { scot: 'yes' }, near: 2500 }], ['uk', 'salary needed for 3000 a month take home', { id: 'take-home', near: 3000 }],
+  ['us', 'net 5000 a month to gross in texas', { id: 'take-home', has: { state: 'TX' }, near: 60000 / 26 }], ['in', 'what ctc for 1 lakh in hand per month', { id: 'salary', near: 100000 }], ['in', 'what salary do i need to get 1 lakh in hand', { id: 'salary', ask: 'wish' }], ['in', '50000 in hand salary', { id: 'salary', ask: 'wish' }],
   // No number is better than a wrong one.
   ...[['in', '-5000 sip for 10 years'], ['in', '5,0 sip 10 years'], ['in', '$5000 sip 10 years'], ['in', 'sip 5000 to 10000 for 10 years'], ['in', 'sip 5000 10 years 12% 15%'], ['in', '12 lpa with 1 lakh joining bonus'], ['us', '100k salary with 10k bonus'],
     ['us', '5000 credit card at 20%'], ['us', '100k salary springfield'], ['us', '100k salary not texas'], ['us', '100000000000000000000 salary texas'], ['us', '0 salary texas'], ['uk', '£60000 salary plan 1 plan 2'], ['au', '100k inc super plus super'], ['au', '30k hecs debt'], ['uk', '€60000 salary']].map(([c, q]) => [c, q, { stop: true }]),

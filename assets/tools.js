@@ -305,7 +305,7 @@
       run(v) {
         const s = C.swp(v.c, v.w, v.r, v.n, v.step), first = ((v.w * 12) / v.c) * 100;
         return {
-          main: s.lasted ? ['Money lasts', months(s.lasted), 'x'] : [`Left after ${plural(v.n, 'year')}`, s.balance, 'inr'], tone: s.lasted ? -1 : 0,
+          n: s.lasted || undefined, main: s.lasted ? ['Money lasts', months(s.lasted), 'x'] : [`Left after ${plural(v.n, 'year')}`, s.balance, 'inr'], tone: s.lasted ? -1 : 0,
           rows: [['Total taken out', s.withdrawn, 'inr'], ['First-year withdrawal rate', first, 'pct'], ['Balance at the end', s.balance, 'inr']],
           say: s.lasted ? `Your savings run out after ${months(s.lasted)}, before the ${plural(v.n, 'year')} you wanted. Take out less, or start with more.` : `Your savings survive ${plural(v.n, 'year')}. You start by taking out ${F.pct(first)} of them a year. A bad market in the first few years could still cut this short, so keep a margin.`,
           chart: balance(s.points, 'Savings left'),

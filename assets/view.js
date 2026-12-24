@@ -18,6 +18,7 @@
     ['results', 'Results calendar', 'See which companies announce results soon.', 'stocks', '<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4M8 16v-2M12 16v-3M16 16v-1"/>'],
     ['insider', 'Insider trading', 'See when owners and officers buy or sell.', 'stocks', '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6"/>'],
     ['watchlist', 'Risky share check', 'Check if a share is on the ASM or GSM list.', 'stocks', '<path d="M12 3l8 3v6c0 5-3.500 7.500-8 9-4.500-1.500-8-4-8-9V6z"/><path d="M12 8v5M12 16h.01"/>'],
+    ['plans', 'My plans', 'Your saved answers, goals and reminders.', 'daily', '<path d="M6 3h12v18l-6-4-6 4z"/>'],
     ['holidays', 'Market holidays', 'See if the market is open and when it closes next.', 'stocks', '<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.500 2"/>'],
     ['scam-check', 'Scam checker', 'Check a tip, app or group before you pay.', 'learn', '<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17h.01"/>'],
     ['first-share', 'Buy your first share', 'Eight simple steps for complete beginners.', 'learn', '<path d="M5 21V4M5 5h13l-3 4 3 4H5"/>'],
@@ -35,7 +36,7 @@
   ];
   if (!IN) {
     // The other pages use Indian data or Indian rules.
-    const keep = ['portfolio', 'holidays', 'scam-check', 'first-share', 'glossary', 'rates', 'principles'];
+    const keep = ['portfolio', 'plans', 'holidays', 'scam-check', 'first-share', 'glossary', 'rates', 'principles'];
     OTHER = OTHER.filter((o) => keep.includes(o[0])); PAGES = PAGES.filter((o) => keep.includes(o[0]));
     OTHER.find((o) => o[0] === 'rates').splice(1, 2, 'Tax rates and limits', 'This year’s tax rates and account limits.');
     PAGES.find((o) => o[0] === 'rates').splice(1, 2, 'Tax rates and limits', `Tax on shares and account limits in ${CO.the}.`);
@@ -103,7 +104,7 @@
   const H1 = { goal: 'Savings goal calculator', transfer: 'Money transfer calculator', budget: 'Budget planner', cpp: 'CPP calculator: when to start', 'share-costs': 'Share dealing cost calculator', ...(IN ? { fire: 'FIRE calculator: retire early', dcf: 'Fair value (DCF) calculator' } : { sip: 'Monthly investment calculator', 'stamp-duty': 'Stamp duty calculator', swp: 'Retirement withdrawal calculator' }) };
   const h1 = (t) => H1[t.id] || (/calculator|planner|\?$/i.test(t.name) ? t.name : `${t.name} calculator`);
   const tool = (t) => `<section class="band tool">${t.of ? back(t.of, 'All states') : back('home')}<div class="head">${icon(t.icon, t.cat)}<div><h1>${esc(h1(t))}</h1><p>${esc(t.d)}</p></div></div><p class="about">${esc(t.about)}</p>
-      ${t.id === 'job-offer' ? '' : '<div class="mode" role="group" aria-label="How to use this tool"><button type="button" data-mode="one" aria-pressed="true">Calculate</button><button type="button" data-mode="two" aria-pressed="false">Compare two</button></div>'}<div class="calc"><form class="form" autocomplete="off"></form><div class="out"></div></div>${official(t.id)}<div data-at="by"></div>${V.quick(t)}${V.after?.(t) || ''}
+      ${t.id === 'job-offer' ? '' : '<div class="mode" role="group" aria-label="How to use this tool"><button type="button" data-mode="one" aria-pressed="true">Calculate</button><button type="button" data-mode="two" aria-pressed="false">Compare two</button></div>'}<div class="calc"><form class="form" autocomplete="off"></form><div class="out"></div></div><div class="then"></div>${official(t.id)}<div data-at="by"></div>${V.quick(t)}${V.after?.(t) || ''}
       <div class="notes"><div><h2>Watch out</h2><p>${esc(t.watch)}</p></div><div><h2>How it is worked out</h2><p>${esc(t.how)}</p></div></div>
       <div data-at="faq"></div>
       <h2 class="next">Try next</h2><ul class="cards three-up">${related(t).map((r) => `<li><a href="${V.url(r.id)}">${icon(r.icon, r.cat)}<b>${esc(r.name)}</b><span>${esc(r.d)}</span></a></li>`).join('')}</ul>${topics(t.id)}</section>`;
@@ -115,6 +116,7 @@
     'scam-check': () => `<section class="band">${back()}<h1>Is this tip a scam?</h1><p style="margin-top:12px">Think of the investment tip, app, group or adviser. Tick everything that is true.</p><div class="calc"><fieldset class="checks" style="margin:0" aria-label="Warning signs">${T.scam.map(([s], i) => `<label><input type="checkbox" id="sc-${i}" value="${i}">${esc(s)}</label>`).join('')}</fieldset><div class="out" role="status"></div></div></section>
       <section class="band sun"><h2>Already sent money?</h2><p style="margin-top:12px;font-size:18px">${SC.help}</p></section>`,
     ...(OWN ? { glossary: dictionary } : { learn, glossary: learn }), rates, about,
+    plans: () => `<section class="band">${back('home')}<h1>My plans</h1><p style="margin-top:12px">Press “Save” under any answer to keep it here. You can come back later, change a number and see how far you are. Plans stay on this device.</p></section>`,
     'first-share': () => steps('How to buy your first share', 'Take these in order. Nothing here needs to be done in a hurry.', T.firstShare),
     principles: () => steps('Ten principles of investing', 'Simple habits that protect you from most expensive mistakes.', T.principles),
     ...(IN ? { books, 'mutual-funds': () => steps('Choosing a mutual fund', 'Work through these before you put money in a fund.', T.mutualFunds) } : {}),

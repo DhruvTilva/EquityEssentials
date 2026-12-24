@@ -30,7 +30,7 @@ test('every page in the list has the day its words last changed, and nothing els
 test('a day changes only when the words change', () => {
   const later = build('2099-01-01'); assert.equal(later['sitemap.xml'], out['sitemap.xml']); assert.equal(later['content/dates.json'], out['content/dates.json']);
 });
-const SAYS = /<p class="by">Updated <time datetime="(20\d\d-\d\d-\d\d)">/;
+const SAYS = /<p class="by">Page updated <time datetime="(20\d\d-\d\d-\d\d)">/;
 test('every calculator and guide says when it last changed', () => {
   const none = /^(|(in|us|uk|ca|au)\/(about\/|learn\/)?|in\/(actions|results|insider|watchlist)\/|learn\/((india|us|uk|ca|au)\/)?|contact\/|privacy\/|terms\/)$/;
   for (const [u, day] of urls) { const m = html(u).match(SAYS); assert.equal(!!m, !none.test(u), u); if (m) assert.equal(m[1], day, u); assert.ok(!html(u).includes('data-at='), u); }

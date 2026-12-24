@@ -8,7 +8,9 @@ const by = (d, lang, about, seen) => `<p class="by">Page updated <time datetime=
 function faq(EE) {
   const { TOOLS, F, words, CO } = EE, c = CO.id, none = { main: 0, rows: {} };
   const run = (id, v) => { const t = TOOLS.find((x) => x.id === id); if (!t) return none; const r = t.run({ ...start(t), ...v }); if (r.err) throw new Error(`${c}/${id}: ${r.err}`); return { main: r.main[1], rows: Object.fromEntries(r.rows.map(([k, x]) => [k, x])) }; };
-  const x = { c, run, m: F.inr, w: words, P: { in: EE.RATES, ...EE.WORLD }[c], clock: CO.clock, yr: TOOLS.find((t) => t.id === 'take-home')?.f.find((f) => f.k === 'year')?.d };
+  // The smallest or largest number that makes a wish come true, from the same place as “work backwards” on the page.
+  const need = (id, v, goal) => { const t = TOOLS.find((y) => y.id === id), a = EE.next.backwards(t, { ...EE.form.defaults(t), ...Object.fromEntries(Object.entries(v).map(([k, z]) => [k, String(z)])) }, goal); if (!a || a.err || a.none) throw new Error(`${c}/${id}: no answer for ${goal}`); return a.x; };
+  const x = { c, run, need, m: F.inr, w: words, P: { in: EE.RATES, ...EE.WORLD }[c], clock: CO.clock, yr: TOOLS.find((t) => t.id === 'take-home')?.f.find((f) => f.k === 'year')?.d };
   return { ...require('../content/faq/all.js')(x), ...require(`../content/faq/${c}.js`)(x) };
 }
 const questions = (list, esc, near = '') => (list || near ? `<div class="faq">${near}${list ? `<h2>Common questions</h2>${list.map(([q, a]) => `<details><summary><h3>${esc(q)}</h3></summary><p>${esc(a)}</p></details>`).join('')}` : ''}</div>` : '');
