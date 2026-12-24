@@ -43,7 +43,12 @@ Then open http://localhost:8000.
 | `tools/extras.js` | The line with the author and date, the questions, and the worked example and holiday list that search engines and AI assistants read, because most of them do not run scripts |
 | `content/site.json`, `tools/address.js` | The site's address, and the script that moves everything to a new one: `node tools/address.js https://www.example.com/`. Run it only when the new address already opens this site |
 
+**Moving to a domain of its own:** 1. open the new address with a copy of this site; 2. run `tools/address.js`, then the tests (they check every link both in a folder and at the root); 3. each old address `/EquityEssentials/x/` becomes `/x/`, so forward the whole folder, keeping what follows `#`; 4. before forwarding, leave a notice on the old address for a few weeks: saved portfolios belong to the old address and must be moved with the backup file on the Privacy page; 5. check the hosting line, `robots.txt` and `ads.txt` at the new root.
+
 **Ads:** they are off. `node tools/ads.js pub-… unit unit unit` turns them on (only on the site's own domain), changes the privacy policy and writes `ads.txt`; `node tools/ads.js off` turns them off. In AdSense, keep Auto ads off and turn on the message for European regulations, or UK visitors are not asked for their choice.
+| `assets/ask.js`, `assets/form.js` | Reads a question with numbers and fills in the right calculator, or asks back. `form.js` holds the rules for typed numbers, used by the page, the search and the tests. Try new questions in `tests/questions.js` |
+| `assets/backup.js` | The backup file on the Privacy page |
+| `tests/browser.js` | The same questions in a real browser. Needs Playwright and a local server; how to run it is at the top of the file |
 | `robots.txt`, `llms.txt` | Search engines and AI assistants may read everything. Both count only at the main address of a domain. `llms.txt` is written by `tools/pages.js` |
 | `tools/learn.js`, `assets/learn.js` | Builds the Learn section (`learn/`), and its search. `assets/learn-in.js`, `learn-us.js`, `learn-uk.js` and `learn-ca.js` are written by it for the home search and the tool pages |
 | `assets/flags/` | Country flags from flag-icons (MIT License, Copyright (c) 2013 Panayiotis Lipiridis) |

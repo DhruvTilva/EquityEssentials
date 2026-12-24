@@ -166,7 +166,7 @@
         if (s.monthly <= 0 || v.bonus >= s.gross) return { err: 'The cuts and the bonus are bigger than the pay. Check these numbers.' };
         return {
           main: ['You get every month', s.monthly, 'inr'], rows: [...(v.bonus ? [['Bonus after tax, once a year', s.bonus, 'inr']] : []), ['Income tax, per year', s.tax, 'inr'], ['Your PF, per year', s.pf, 'inr'], ['Employer’s PF, per year', s.pf, 'inr'], ...(s.gratuity ? [['Gratuity, per year', s.gratuity, 'inr']] : []), ['Professional tax, per year', v.pt, 'inr'], ...(v.cuts ? [['Other cuts, per year', v.cuts, 'inr']] : []), ['Take-home pay, per year', s.net, 'inr']],
-          ...(v.bonus ? { table: { head: ['Variable pay you really get', 'Each month', 'Extra, after tax', 'In the whole year'], rows: [0, 50, 100].map((p) => { const q = I.salary({ ...v, grat: v.grat === 'yes', got: (v.bonus * p) / 100 }); return [`${p}%`, F.inr(q.monthly), F.inr(q.bonus), F.inr(q.net)]; }) } } : {}),
+          ...(v.bonus ? { table: { head: ['Variable pay you really get', 'Extra, after tax', 'Pay in the whole year'], rows: [0, 50, 100].map((p) => { const q = I.salary({ ...v, grat: v.grat === 'yes', got: (v.bonus * p) / 100 }); return [`${p}%`, F.inr(q.bonus), F.inr(q.net)]; }) } } : {}),
           say: `You take home ${F.pct((s.net / v.ctc) * 100)} of your CTC.${s.pf ? ` Another ${words(s.pf * 2)} a year goes into your PF, which is still your money.` : ''}`,
         };
       },

@@ -107,7 +107,7 @@
         const a = val('a'), b = val('b'), gap = b.all - a.all, best = gap >= 0 ? 'Offer B' : 'Offer A', perHour = b.hour >= a.hour ? 'Offer B' : 'Offer A';
         return {
           main: [Math.abs(gap) < 1 ? 'Both are worth the same' : `${best} is worth more by, per year`, Math.abs(gap), 'inr'],
-          rows: [['Cash left each month, offer A', a.left / 12, 'inr'], ['Cash left each month, offer B', b.left / 12, 'inr'], ['Real pay per hour, offer A', a.hour, 'inr2'], ['Real pay per hour, offer B', b.hour, 'inr2']],
+          rows: [['Cash left each month, offer A', a.left / 12, 'inr'], ['Cash left each month, offer B', b.left / 12, 'inr'], ['Real pay per hour, offer A', a.hour, 'inr2'], ['Real pay per hour, offer B', b.hour, 'inr2'], ...(Math.abs(gap) < 1 ? [] : [['Extra monthly cost that would cancel this', Math.abs(gap) / 12, 'inr']])],
           side: {
             names: ['Offer A', 'Offer B'], best: Math.abs(gap) < 1 ? -1 : gap > 0 ? 1 : 0, tag: 'Worth more', used: new Set(['Cash left each month, offer A', 'Cash left each month, offer B', 'Real pay per hour, offer A', 'Real pay per hour, offer B']),
             rows: [['What it is worth in a year', a.all, b.all], ['Pay after tax', a.net, b.net], [only({ in: 'PF, your part and the employer’s', us: 'Employer’s 401(k) money', uk: 'Employer’s pension money', ca: 'Employer’s retirement money', au: 'Employer’s super' }), a.own, b.own], ['Costs of the job', -a.cost, -b.cost], ['Cash left each month', a.left / 12, b.left / 12], ['Real pay per hour', a.hour, b.hour, 'inr2'], ['Hours you give in a year', Math.round(a.hours), Math.round(b.hours), 'num']].map(([n, x, y, f = 'inr']) => [n, [x || 0, f], [y || 0, f]]),

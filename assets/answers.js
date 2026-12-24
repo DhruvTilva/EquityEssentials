@@ -87,7 +87,7 @@
   // Google shows about 60 characters, and the site's name on its own line, so a long title goes without the name.
   const fit = (s) => (s.length > 60 ? s.replace(' | Friendly Penny', '') : s);
   // The About page is the same in every country.
-  V.title = (id) => (id === 'about' ? 'About Friendly Penny: free money tools and guides' : fit(full(id)));
+  V.title = (id) => (id === 'about' ? `About Friendly Penny: money tools for ${CO.the}` : fit(full(id)));
   const full = (id) => {
     const mine = T[CO.id][id], all = EVERY[id], tool = E.TOOLS.find((t) => t.id === id); if (!mine && !all) return tool && /calculator|planner/i.test(tool.name) ? `${tool.name} ${V.PLACE} | Friendly Penny` : own(id);
     return `${mine || (all.includes(V.PLACE) ? all : `${all} ${V.PLACE}`)} | Friendly Penny`;
