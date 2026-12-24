@@ -75,7 +75,7 @@
 <p>What you type is saved in your own browser and nowhere else. We never see it. The <a href="${V.base}../privacy/">privacy policy</a> has the details.</p>
 <h2>Talk to us</h2>
 <p>Spotted a mistake? Wish there was a tool for something? <a href="${V.base}../contact/">Tell us</a>. It really helps.</p>
-<p><strong>Email:</strong> <a href="mailto:gencore.ai.labs@gmail.com">gencore.ai.labs@gmail.com</a><br><strong>Built by:</strong> Byte Crafter</p></section>`;
+<p><strong>Email:</strong> <a href="mailto:gencore.ai.labs@gmail.com">gencore.ai.labs@gmail.com</a></p></section>`;
   const terms = (find = '') => { const s = find.trim().toLowerCase(); return [...T.glossary].sort((a, b) => a[0].localeCompare(b[0])).filter((g) => (g[0] + g[1]).toLowerCase().includes(s)).map(([n, d, id]) => `<div><dt>${esc(n)}</dt><dd>${esc(d)}${open(id)}</dd></div>`).join('') || '<div><dd>That term is not here yet.</dd></div>'; };
   const dictionary = () => `<section class="band" id="gl">${back()}<h1>Dictionary</h1><p style="margin-top:12px">${IN ? 'Market' : 'Money'} words explained in simple language.</p><div style="max-width:420px;margin-top:20px"><label for="gl-q">Find a term</label><input id="gl-q" type="search" autocomplete="off" placeholder="For example, ${IN ? 'ex-date' : 'APR'}"></div><dl class="terms">${terms()}</dl></section>`;
   // Topic pages about the same thing as a tool.
