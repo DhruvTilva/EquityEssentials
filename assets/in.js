@@ -104,6 +104,7 @@
   Object.assign(CO, {
     // First group on the home page, in this order.
     home: ['average', 'brokerage', 'sip', 'actions', 'capital-gains', 'ppf', 'portfolio', 'emi'],
+    tries: ['12 lpa with 2 lakh variable', 'Is this tip a scam?'],
     find: 'average, tax, SIP, P/E',
     clock: { zone: 'Asia/Kolkata', open: 555, close: 930, name: 'India time', source: 'BSE’s holiday notice', check: 'the BSE or NSE website' },
   });

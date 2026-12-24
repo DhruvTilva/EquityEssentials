@@ -39,6 +39,9 @@
   const count = (k, l, d, o) => ({ k, l, d, ...o });
   const whole = (k, l, d, o) => ({ k, l, d, int: true, ...o });
   const years = (k, l, d, o) => ({ k, l, d, u: 'years', int: true, min: 1, max: 60, ...o });
+  // “For how long” in years and months, so that 6 or 30 months work too. span() gives the whole time in months, or 0.
+  const time = (n, o) => [years('n', 'For how long', n, { zero: true, min: 0, ...o }), count('mo', 'Extra months, added to the years', '', { u: 'months', int: true, zero: true, opt: true, max: 11, more: true })];
+  const span = (v) => v.n * 12 + (v.mo || 0), NOTIME = { err: 'Enter at least one month under “For how long”.' };
   const pick = (k, l, opts, o) => ({ k, l, opts, d: Object.keys(opts)[0], ...o });
   const RET = 'Expected yearly return', FALL = { zero: true, neg: true, min: -50, max: 50 };
   const growth = (p) => ({ x: p.map((q) => q.year), xl: 'Year', series: [{ n: 'Value', d: p.map((q) => q.value) }, { n: 'You put in', d: p.map((q) => q.invested) }] });
@@ -227,12 +230,13 @@
       id: 'sip', cat: 'invest', name: 'SIP', d: 'See what investing every month can grow into.',
       icon: '<path d="M5 20v-4M10 20v-7M15 20V9M20 20V4"/>',
       q: 'If I invest every month, how much will I have?',
-      f: [money('m', 'Every month', 10000), perc('r', RET, 12, FALL), years('n', 'For how long', 15), perc('step', 'Raise the amount every year by', 0, { zero: true, max: 100 }), perc('inf', 'Inflation', 6, { zero: true, max: 30 })],
+      f: [money('m', 'Every month', 10000), perc('r', RET, 12, FALL), ...time(15), perc('step', 'Raise the amount every year by', 0, { zero: true, max: 100 }), perc('inf', 'Inflation', 6, { zero: true, max: 30 })],
       run(v) {
-        const s = C.sip(v.m, v.r, v.n, v.step), flat = C.sip(v.m, v.r, v.n), real = s.value / (1 + v.inf / 100) ** v.n;
+        const k = span(v), n = k / 12; if (!k) return NOTIME;
+        const s = C.sip(v.m, v.r, n, v.step), flat = C.sip(v.m, v.r, n), real = s.value / (1 + v.inf / 100) ** n;
         return {
-          main: ['You could have', s.value, 'inr'], rows: [['You put in', s.invested, 'inr'], ['Growth', s.value - s.invested, 'inr'], ['Worth in today’s money', real, 'inr'], [`If it grows ${F.num(v.r - 4)}% a year`, C.sip(v.m, v.r - 4, v.n, v.step).value, 'inr']],
-          say: `${words(s.value)} in ${plural(v.n, 'year')} will buy what ${words(real)} buys today. ` + (v.r <= 0 ? (v.r ? 'With this return you would lose money.' : 'With no return, you only get back what you put in.') : v.step && v.n > 1 ? `Raising the amount by ${v.step}% each year adds ${words(s.value - flat.value)} compared with a fixed ${F.inr(v.m)}.` : 'Try raising the amount by 10% each year. It makes a large difference.'),
+          main: ['You could have', s.value, 'inr'], rows: [['You put in', s.invested, 'inr'], ['Growth', s.value - s.invested, 'inr'], ['Worth in today’s money', real, 'inr'], [`If it grows ${F.num(v.r - 4)}% a year`, C.sip(v.m, v.r - 4, n, v.step).value, 'inr']],
+          say: `${words(s.value)} in ${months(k)} will buy what ${words(real)} buys today. ` + (v.r <= 0 ? (v.r ? 'With this return you would lose money.' : 'With no return, you only get back what you put in.') : v.step && k > 12 ? `Raising the amount by ${v.step}% each year adds ${words(s.value - flat.value)} compared with a fixed ${F.inr(v.m)}.` : 'Try raising the amount by 10% each year. It makes a large difference.'),
           chart: growth(s.points),
         };
       },
@@ -282,10 +286,11 @@
       id: 'lumpsum', cat: 'invest', name: 'Lump sum', d: 'See what a one-time investment becomes.',
       icon: '<ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.500v11c0 1.7 3 3 7 3s7-1.3 7-3v-11M5 12c0 1.7 3 3 7 3s7-1.3 7-3"/>',
       q: 'If I invest once and leave it, what does it become?',
-      f: [money('p', 'Amount', 100000), perc('r', RET, 12, FALL), years('n', 'For how long', 10), pick('f', 'Interest added', { 1: 'Once a year (mutual funds, shares)', 4: 'Every 3 months (most bank FDs)', 12: 'Every month' })],
+      f: [money('p', 'Amount', 100000), perc('r', RET, 12, FALL), ...time(10), pick('f', 'Interest added', { 1: 'Once a year (mutual funds, shares)', 4: 'Every 3 months (most bank FDs)', 12: 'Every month' })],
       run(v) {
-        const s = C.lumpsum(v.p, v.r, v.n, +v.f), dbl = v.r > 0 ? Math.log(2) / (+v.f * Math.log(1 + v.r / 100 / +v.f)) : 0, less = C.lumpsum(v.p, v.r - 4, v.n, +v.f).value;
-        return { main: ['It becomes', s.value, 'inr'], rows: [['Growth', s.value - v.p, 'inr'], ['Times your money', s.value / v.p, 'num'], ...(dbl ? [['Money doubles in', months(Math.round(dbl * 12)) || 'under a month', 'x']] : []), [`If it grows ${F.num(v.r - 4)}% a year`, less, 'inr']], say: `${dbl ? `At ${v.r}% your money doubles about every ${months(Math.round(dbl * 12)) || 'month'}. ` : ''}In ${plural(v.n, 'year')}, ${words(v.p)} becomes ${words(s.value)}.`, chart: growth(s.points) };
+        const k = span(v), n = k / 12; if (!k) return NOTIME;
+        const s = C.lumpsum(v.p, v.r, n, +v.f), dbl = v.r > 0 ? Math.log(2) / (+v.f * Math.log(1 + v.r / 100 / +v.f)) : 0, less = C.lumpsum(v.p, v.r - 4, n, +v.f).value;
+        return { main: ['It becomes', s.value, 'inr'], rows: [['Growth', s.value - v.p, 'inr'], ['Times your money', s.value / v.p, 'num'], ...(dbl ? [['Money doubles in', months(Math.round(dbl * 12)) || 'under a month', 'x']] : []), [`If it grows ${F.num(v.r - 4)}% a year`, less, 'inr']], say: `${dbl ? `At ${v.r}% your money doubles about every ${months(Math.round(dbl * 12)) || 'month'}. ` : ''}In ${months(k)}, ${words(v.p)} becomes ${words(s.value)}.`, chart: growth(s.points) };
       },
       about: 'A lump sum is money you invest once and leave to grow. For example, ₹1 lakh at 12% a year becomes about ₹3.11 lakh in 10 years.',
       how: 'Future value = amount × (1 + rate ÷ n) raised to (n × years), where n is how often interest is added.',
@@ -420,11 +425,12 @@
       id: 'emi', cat: 'daily', name: 'Loan EMI', d: 'Find your monthly instalment and total interest.',
       icon: '<path d="M4 11l8-7 8 7v9H4z"/><path d="M10 12h4M10 15h4"/>',
       q: 'What will my monthly instalment be, and what does the loan really cost?',
-      f: [money('p', 'Loan amount', 3000000), perc('r', 'Interest rate', 8.5, { zero: true, max: 60 }), years('n', 'For how long', 20, { max: 40 }), money('fee', 'Fees and charges to get the loan', 0, { zero: true })],
+      f: [money('p', 'Loan amount', 3000000), perc('r', 'Interest rate', 8.5, { zero: true, max: 60 }), ...time(20, { max: 40 }), money('fee', 'Fees and charges to get the loan', 0, { zero: true })],
       run(v) {
         if (v.fee >= v.p) return { err: 'The fees cannot be as big as the loan.' };
-        const e = C.emi(v.p, v.r, v.n * 12), s = v.n > 5 ? C.emi(v.p, v.r, (v.n - 5) * 12) : null;
-        return { main: ['Monthly EMI', e.pay, 'inr'], rows: [['Total interest', e.interest, 'inr'], ['Total you repay', e.total, 'inr'], [`Interest for each ${Y}1 borrowed`, e.interest / v.p, 'inr2'], ...(v.fee ? [['Real yearly rate, with fees', C.realRate(v.p - v.fee, e.pay, v.n * 12), 'pct']] : [])], say: `You borrow ${words(v.p)} and pay back ${words(e.total)}${v.fee ? `, plus ${words(v.fee)} in fees` : ''}. ${!v.r ? `There is no interest, so a shorter loan saves nothing.${v.fee ? '' : ' Check the fees: “no interest” offers often have one.'}` : s && e.interest - s.interest >= 1 ? `Finishing 5 years sooner raises the EMI by ${F.inr(s.pay - e.pay)} but saves ${words(e.interest - s.interest)} in interest.` : ''}`, chart: balance(e.points, 'Loan left') };
+        const k = span(v); if (!k) return NOTIME;
+        const e = C.emi(v.p, v.r, k), s = k > 60 ? C.emi(v.p, v.r, k - 60) : null;
+        return { main: ['Monthly EMI', e.pay, 'inr'], rows: [['Total interest', e.interest, 'inr'], ['Total you repay', e.total, 'inr'], [`Interest for each ${Y}1 borrowed`, e.interest / v.p, 'inr2'], ...(v.fee ? [['Real yearly rate, with fees', C.realRate(v.p - v.fee, e.pay, k), 'pct']] : [])], say: `You borrow ${words(v.p)} and pay back ${words(e.total)}${v.fee ? `, plus ${words(v.fee)} in fees` : ''}. ${!v.r ? `There is no interest, so a shorter loan saves nothing.${v.fee ? '' : ' Check the fees: “no interest” offers often have one.'}` : s && e.interest - s.interest >= 1 ? `Finishing 5 years sooner raises the EMI by ${F.inr(s.pay - e.pay)} but saves ${words(e.interest - s.interest)} in interest.` : ''}`, chart: balance(e.points, 'Loan left') };
       },
       about: 'EMI means Equated Monthly Instalment. It is the fixed amount you pay every month until your loan is finished. For example, ₹10 lakh at 9% for 10 years costs about ₹12,668 a month.',
       how: 'EMI = P × i × (1 + i)ⁿ ÷ ((1 + i)ⁿ − 1), where i is the monthly rate and n the number of months.',
@@ -457,5 +463,5 @@
     for (const f of t.f) f.more = (more[t.id] || []).includes(f.k); if (!TOOLS.includes(t)) TOOLS.push(t); } };
   add(TOOLS, MORE);
 
-  window.EE = { TOOLS, CATS, F, words, months, COUNTRIES, CO, add, H: { money, perc, count, whole, years, pick, growth, balance, plural, RET } };
+  window.EE = { TOOLS, CATS, F, words, months, COUNTRIES, CO, add, H: { money, perc, count, whole, years, pick, growth, balance, plural, RET, time, span, NOTIME } };
 })();

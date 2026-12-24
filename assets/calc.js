@@ -127,13 +127,14 @@
   }
 
   // Instalment at the start of each month, rate/12 per month.
+  // `years` may have a part, such as 0.5 for 6 deposits.
   function sip(monthly, rate, years, step = 0, start = 0) {
-    const i = pct(rate) / 12;
+    const i = pct(rate) / 12, all = Math.round(years * 12);
     let value = start, invested = start, m = monthly;
     const points = [{ year: 0, invested, value }];
-    for (let y = 1; y <= years; y++) {
-      for (let k = 0; k < 12; k++) { value = (value + m) * (1 + i); invested += m; }
-      points.push({ year: y, invested, value });
+    for (let done = 0; done < all;) {
+      for (let k = 0; k < 12 && done < all; k++, done++) { value = (value + m) * (1 + i); invested += m; }
+      points.push({ year: Math.round((done / 12) * 100) / 100, invested, value });
       m *= 1 + pct(step);
     }
     return { invested, value, points };
@@ -143,6 +144,7 @@
   function lumpsum(amount, rate, years, perYear = 1) {
     const points = [];
     for (let y = 0; y <= years; y++) points.push({ year: y, invested: amount, value: amount * (1 + pct(rate) / perYear) ** (y * perYear) });
+    if (years % 1) points.push({ year: Math.round(years * 100) / 100, invested: amount, value: amount * (1 + pct(rate) / perYear) ** (years * perYear) });
     return { invested: amount, value: amount * (1 + pct(rate) / perYear) ** (years * perYear), points };
   }
 

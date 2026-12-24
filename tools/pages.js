@@ -15,7 +15,7 @@ const read = (f) => (fs.existsSync(path.join(DIR, f)) ? fs.readFileSync(path.joi
 // A country's home page is also the pattern for its other pages, so the ads that were added to it are taken out first.
 const bare = (html) => html.replace(/<script src="[^"]*assets\/ads\.js[^\n]*\n/g, '');
 function load(c, html, change) { html = bare(html);
-  const box = { document: { documentElement: { dataset: { country: c } } }, console };
+  const box = { document: { documentElement: { dataset: { country: c } } }, console, URLSearchParams };
   box.window = box; vm.createContext(box);
   for (const [, f] of html.matchAll(/<script src="\.\.\/assets\/([\w-]+\.js)/g)) if (f !== 'app.js') vm.runInContext(read('assets/' + f), box, { filename: f }), change?.(f, box);
   box.window.EE.TEXT = box.window.EE_TEXT; box.window.EE.RATES = box.window.Calc.RATES; box.window.EE.WORLD = box.window.World?.WORLD; return box.window.EE;

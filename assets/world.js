@@ -65,11 +65,12 @@
       id: 'loan', cat: 'daily', name: 'Car or personal loan', d: 'Find your monthly payment and the real cost.',
       icon: '<path d="M3 16v-4l2.500-5h13L21 12v4z"/><path d="M3 12h18"/><circle cx="7.500" cy="17" r="2"/><circle cx="16.500" cy="17" r="2"/>',
       q: 'What will I pay every month, and what does the loan really cost?',
-      f: [money('p', 'Amount you borrow', 25000), perc('r', 'Interest rate', 7, { zero: true, max: 60 }), years('n', 'For how long', 5, { max: 40 }), money('x', 'Extra you pay every month', 50, { zero: true })],
+      f: [money('p', 'Amount you borrow', 25000), perc('r', 'Interest rate', 7, { zero: true, max: 60 }), ...H.time(5, { max: 40 }), money('x', 'Extra you pay every month', 50, { zero: true })],
       run(v) {
-        const rate = v.r, e = C.emi(v.p, rate, v.n * 12), i = rate / 1200, pay = e.pay + v.x;
-        let bal = v.p, k = 0, cost = 0; while (bal > 0.005 && k < v.n * 12) { const add = bal * i; cost += add; bal = bal + add - Math.min(pay, bal + add); k++; }
-        const sooner = v.n * 12 - k;
+        const all = H.span(v); if (!all) return H.NOTIME;
+        const rate = v.r, e = C.emi(v.p, rate, all), i = rate / 1200, pay = e.pay + v.x;
+        let bal = v.p, k = 0, cost = 0; while (bal > 0.005 && k < all) { const add = bal * i; cost += add; bal = bal + add - Math.min(pay, bal + add); k++; }
+        const sooner = all - k;
         return {
           main: ['Monthly payment', e.pay, 'inr2'], rows: [['Total interest', e.interest, 'inr'], ['Total you repay', e.total, 'inr'], ...(v.x ? [['Interest with the extra payment', cost, 'inr'], ['Loan finishes sooner by', months(sooner) || 'less than a month', 'x']] : [])],
           say: `You borrow ${words(v.p)} and pay back ${words(e.total)}.${v.x && sooner ? ` Paying ${F.inr(v.x)} extra every month saves ${words(e.interest - cost)} in interest.` : ''}`,

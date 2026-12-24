@@ -14,7 +14,9 @@
   };
   const byId = (id) => TOOLS.find((t) => t.id === id) || V.states?.[id];
   // A state's page shares what was typed with the main tool, apart from the state.
-  const keep = (t, state) => store.set('in.' + (t.of || t.id), t.of ? { ...store.get('in.' + t.of, {}), ...state } : state);
+  // “Do not save” stops new numbers from being stored. What was saved before stays until it is deleted.
+  const quiet = () => store.get('nosave', false);
+  const keep = (t, state) => !quiet() && store.set('in.' + (t.of || t.id), t.of ? { ...store.get('in.' + t.of, {}), ...state } : state);
 
   let toastTimer;
   function toast(text, label, act) {
@@ -23,7 +25,10 @@
     toastTimer = setTimeout(() => { el.textContent = ''; }, label ? 8000 : 3000);
   }
   async function copy(text, done = 'Copied') {
-    try { await navigator.clipboard.writeText(text); toast(done); } catch { toast('Your browser blocked copying'); }
+    try { await navigator.clipboard.writeText(text); toast(done); return true; } catch { /* blocked, or an old browser */ }
+    const box = document.createElement('textarea'), was = document.activeElement; box.value = text; box.setAttribute('aria-hidden', 'true'); box.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.append(box); box.select();
+    let ok = false; try { ok = document.execCommand('copy'); } catch { /* not allowed */ } box.remove(); was?.focus({ preventScroll: true });
+    toast(ok ? done : 'Your browser blocked copying. Select the text and copy it yourself.'); return ok;
   }
 
   /* ---------- shared pieces ---------- */
@@ -74,59 +79,40 @@
   }
 
   /* ---------- calculators ---------- */
-  const defaults = (t) => Object.fromEntries(t.f.map((f) => [f.k, f.cols ? f.d.map((r) => [...r]) : f.d]));
+  const { defaults, parse, readable, pack, unpack, open: asked } = window.EE.form;
   const saved = (t) => {
     const d = defaults(t), s = store.get('in.' + (t.of || t.id), {});
     for (const f of t.f) if (s[f.k] !== undefined && (!f.cols || (Array.isArray(s[f.k]) && s[f.k].length)) && (!f.opts || s[f.k] in f.opts)) d[f.k] = s[f.k];
     return d;
   };
-  // Turns what was typed into numbers, or says which field needs attention.
-  function parse(t, raw) {
-    const v = {}, bad = (k, m) => ({ k, err: m });
-    const num = (x) => (x === '' || x === null ? NaN : Number(x));
-    for (const f of t.f) {
-      const name = f.lk && t.labelBy ? f.lk[raw[t.labelBy]] : f.l, x = raw[f.k];
-      if (f.opts) v[f.k] = x;
-      else if (f.type === 'date') { if (!Date.parse(x)) return bad(f.k, `Enter a date for “${name}”.`); v[f.k] = x; }
-      else if (f.cols) {
-        const rows = x.filter((r) => r.some((c) => c !== ''));
-        v[f.k] = rows.map((r) => Object.fromEntries(f.cols.map(([k], i) => [k, k === 'date' ? r[i] : num(r[i])])));
-        if (!rows.length || v[f.k].some((r) => f.cols.some(([k,, o]) => (typeof r[k] === 'number' ? !(o?.zero ? r[k] >= 0 : r[k] > 0) : !Date.parse(r[k]))))) return bad(f.k, `Fill in every line under “${name}”, or remove the empty one.`);
-      } else {
-        const n = num(x);
-        if (f.opt && x === '') { v[f.k] = 0; continue; }
-        if (Number.isNaN(n)) return bad(f.k, `Enter a number for “${name}”.`);
-        if (!f.neg && (f.zero ? n < 0 : n <= 0)) return bad(f.k, `“${name}” has to be ${f.zero ? 'zero or more' : 'more than zero'}.`);
-        if (f.int && n % 1) return bad(f.k, `“${name}” has to be a whole number.`);
-        if (f.min !== undefined && n < f.min) return bad(f.k, `“${name}” has to be at least ${F.num(f.min)}.`);
-        if (f.max !== undefined && n > f.max) return bad(f.k, `“${name}” can be at most ${F.num(f.max)}.`);
-        v[f.k] = n;
-      }
-    }
-    return { v };
-  }
-  const readable = (f, x) => (f.u === Y && Math.abs(x) >= (IN ? 1e5 : 1e6) ? words(+x) : '');
-
-  // A shared link keeps the numbers after the # sign, which browsers never send to a server.
-  const pack = (t, state, b) => { const q = new URLSearchParams(), put = (s, at) => { for (const f of t.f) q.set(at + f.k, f.cols ? JSON.stringify(s[f.k]) : s[f.k]); }; put(state, ''); if (b) put(b, 'b.'); return q.toString(); };
-  function unpack(t, hash, at = '') {
-    if (!hash.includes('=')) return null;
-    const q = new URLSearchParams(hash), out = {}, ok = (x, date) => typeof x === 'string' && x.length < 25 && (x === '' || (date ? /^\d{4}-\d\d-\d\d$/ : /^-?\d*\.?\d+$/).test(x));
-    for (const f of t.f) {
-      const x = q.get(at + f.k); if (x === null) continue;
-      if (f.opts) { if (Object.hasOwn(f.opts, x)) out[f.k] = x; }
-      else if (f.cols) { try { const rows = JSON.parse(x).map((r) => r.map(String)); if (rows.length && rows.length <= 100 && rows.every((r) => r.length === f.cols.length && r.every((c, j) => ok(c, f.cols[j][0] === 'date')))) out[f.k] = rows; } catch { /* not a link from here */ } }
-      else if (ok(x, f.type === 'date')) out[f.k] = x;
-    }
-    return Object.keys(out).length ? out : null;
-  }
-
   // Draws one calculator's form and live result. In “Compare two”, every question has a box for option A and one for option B.
   const AB = ['Option A', 'Option B'], PR = window.EE.pair;
   function mountTool(t, formEl, outEl) {
     const hash = location.hash.slice(1), A = saved(t), sent = unpack(t, hash), sentB = sent && unpack(t, hash, 'b.'), calc = formEl.parentElement, mode = $('.mode', main), sides = [A, null];
-    let two = false, note = '';
-    if (sent) { const mine = hash.startsWith('from=search&'); Object.assign(A, defaults(t), sent); if (sentB && mode) { sides[1] = { ...defaults(t), ...sentB }; two = true; } history.replaceState(null, '', location.pathname + location.search); toast(mine ? 'Filled in from your search' : 'These are the numbers someone shared with you'); }
+    let two = false, note = '', from = Object.keys(store.get('in.' + (t.of || t.id), {})).length ? 'mine' : 'example';
+    // Numbers from a search or a shared link are only shown. They live in this page's history entry, so reload and back keep them,
+    // and they never replace what was typed here before.
+    const was = history.state?.calc, brief = () => history.replaceState({ ...history.state, calc: { id: t.id, from, a: A, b: two ? sides[1] : null } }, '');
+    const lent = () => ['search', 'part', 'shared'].includes(from);
+    if (!sent && was?.id === t.id) { from = was.from; Object.assign(A, defaults(t), was.a); if (was.b && mode) { sides[1] = { ...defaults(t), ...was.b }; two = true; } }
+    if (sent) { from = hash.startsWith('from=search&') ? 'search' : hash.startsWith('from=part&') ? 'part' : 'shared'; Object.assign(A, defaults(t), sent); if (sentB && mode) { sides[1] = { ...defaults(t), ...sentB }; two = true; } history.replaceState(history.state, '', location.pathname + location.search); brief(); }
+    // Says where the numbers in the boxes come from.
+    const line = document.createElement('div'); line.className = 'from'; line.setAttribute('role', 'status'); calc.before(line);
+    const tell = () => {
+      const off = quiet(), say = { example: 'These are example numbers. Type your own.', mine: 'These are your numbers from last time.', typed: off ? 'Your numbers are not being saved.' : 'Your numbers are saved on this device only.', search: 'These numbers come from your search. Anything you did not say is an example.', part: 'We filled in only the parts we were sure about. Please check every box.', shared: 'These numbers came with the link. Your own are not changed.' }[from];
+      const html = `<span>${say}</span>${lent() && !off ? '<button type="button" data-own>Save as mine</button>' : ''}${lent() ? '<button type="button" data-back>Go back to mine</button>' : ''}<button type="button" data-quiet aria-pressed="${off}">${off ? 'Start saving again' : 'Do not save'}</button>`;
+      if (line.innerHTML !== html) line.innerHTML = html;
+    };
+    line.onclick = (e) => {
+      const d = e.target.dataset;
+      if ('own' in d) { from = 'typed'; keep(t, A); history.replaceState({ ...history.state, calc: null }, ''); }
+      else if ('back' in d) { history.replaceState({ ...history.state, calc: null }, ''); Object.assign(A, saved(t)); sides[1] = null; two = false; from = Object.keys(store.get('in.' + (t.of || t.id), {})).length ? 'mine' : 'example'; show(); }
+      else if ('quiet' in d) { const on = !quiet(); store.set('nosave', on); if (from === 'typed' && !on) keep(t, A); toast(on ? 'New numbers will not be saved. To delete old ones, use the Privacy page.' : 'Your numbers will be saved on this device again.'); }
+      else return;
+      tell(); $('button', line)?.focus();
+    };
+    // Every change goes here: borrowed numbers stay borrowed, your own are saved.
+    const store1 = () => { if (lent()) brief(); else { from = 'typed'; keep(t, A); } tell(); };
     const nameOf = (f, st) => (f.lk && t.labelBy ? f.lk[st[t.labelBy]] : f.l);
     const shown = (f, x) => (f.opts ? f.opts[x] : x === '' ? 'empty' : f.u === Y ? F.inr(+x) : f.u === '%' ? F.pct(+x) : f.u ? `${x} ${f.u}` : x);
     // One box. s: 0 for option A, 1 for option B.
@@ -143,8 +129,8 @@
       return `<div>${f.cols ? `<span class="lab">${esc(f.l)}</span>` : `<label for="${t.id}-${f.k}">${esc(nameOf(f, A))}${opt(f)}</label>`}${control(f, 0)}${help(f)}</div>`;
     };
     const fields = () => {
-      const more = t.f.filter((f) => f.more), was = $('details', formEl), filled = more.some((f) => f.opt && sides.some((st) => st && st[f.k] !== ''));
-      formEl.innerHTML = (two ? `<p class="tell">Type your numbers for both options. The answers are below, side by side.</p><div class="two names"><span></span><b>${AB[0]}</b><b>${AB[1]}</b></div>` : '') + t.f.filter((f) => !f.more).map(field).join('')
+      const on = (f) => sides.some((st) => st && asked(f, st)), more = t.f.filter((f) => f.more && on(f)), was = $('details', formEl), filled = more.some((f) => f.opt && sides.some((st) => st && st[f.k] !== ''));
+      formEl.innerHTML = (two ? `<p class="tell">Type your numbers for both options. The answers are below, side by side.</p><div class="two names"><span></span><b>${AB[0]}</b><b>${AB[1]}</b></div>` : '') + t.f.filter((f) => !f.more && on(f)).map(field).join('')
         + (more.length ? `<details class="more"${(was ? was.open : (t.moreOpen && innerWidth > 860) || filled) ? ' open' : ''}><summary>${esc(t.moreName || 'More options')}</summary>${t.moreNote ? `<p class="hint">${esc(t.moreNote)}</p>` : ''}<div class="form">${more.map(field).join('')}</div></details>` : '');
     };
     // The answer for one set of numbers. Marks the box that needs attention.
@@ -155,6 +141,7 @@
       return { ...r, v: p.v };
     };
     const button = (k, l) => `<button class="b" type="button" data-${k}>${l}</button>`, numbers = (ch, open) => `<details${open ? ' open' : ''}><summary>See the numbers ${ch.xf ? 'as a table' : 'year by year'}</summary><div class="scroll">${table([ch.xl, ...ch.series.map((s) => s.n)], ch.x.map((x, i) => [ch.xf ? F[ch.xf](x) : F.num(x), ...ch.series.map((s) => (s.d[i] === null ? '–' : F.inr(s.d[i])))]))}</div></details>`;
+    const share = () => { const list = t.f.filter((f) => !f.cols && asked(f, A) && A[f.k] !== '').map((f) => `${nameOf(f, A)} ${shown(f, A[f.k])}${two && String(sides[1][f.k]) !== String(A[f.k]) ? ` or ${shown(f, sides[1][f.k])}` : ''}`); return `<div class="share note" hidden><p>The link opens this tool. It does not hold your numbers.</p><label class="tick"><input type="checkbox"> Put my numbers in the link too</label><p class="hint">Anyone with that link can see: ${esc(list.join('; ') || 'every line you typed')}.</p><button class="b main" type="button" data-send>Send the link</button></div>`; };
     let result, text = '';
     const one = () => {
       result = solve(0);
@@ -162,23 +149,23 @@
       const [l, val, f] = result.main, cls = result.tone > 0 ? 'up' : result.tone < 0 ? 'down' : '';
       text = `${t.name}\n${l}: ${F[f](val)}\n${result.rows.map(([a, b, c]) => `${a}: ${F[c](b)}`).join('\n')}\n\n${result.say}`;
       outEl.innerHTML = `<div role="status"><span class="soft">${esc(l)}</span><div class="big ${cls}">${esc(F[f](val))}</div><p class="say">${esc(result.say)}</p></div>${PR.body(t, result, result.v)}<div class="chart"></div>${result.chart ? numbers(result.chart) : ''}`
-        + (result.table ? `<div class="scroll" style="margin-top:18px">${table(result.table.head, result.table.rows)}</div>` : '') + `<div class="row acts">${button('share', 'Share')}${button('copy', 'Copy result')}${button('reset', 'Start again')}</div>`;
+        + (result.table ? `<div class="scroll" style="margin-top:18px">${table(result.table.head, result.table.rows)}</div>` : '') + `<div class="row acts">${button('share aria-expanded="false"', 'Share')}${button('copy', 'Copy result')}${button('reset', 'Start again')}</div>${share()}`;
       if (result.chart) drawChart($('.chart', outEl), result.chart);
     };
     const both = () => {
       const [a, b] = [0, 1].map(solve), wrong = [a, b].map((r, i) => (r.err ? `<p class="err" role="status">${AB[i]}: ${esc(r.err)}</p>` : '')).join('');
-      t.f.forEach((f) => $(`[data-row="${f.k}"]`, formEl).classList.toggle('diff', JSON.stringify(sides[0][f.k]) !== JSON.stringify(sides[1][f.k])));
+      t.f.forEach((f) => $(`[data-row="${f.k}"]`, formEl)?.classList.toggle('diff', JSON.stringify(sides[0][f.k]) !== JSON.stringify(sides[1][f.k])));
       if (wrong) { outEl.innerHTML = wrong; return; }
       const { rows, lead } = PR.versus(a, b), pick = t.f.filter((f) => f.opts && sides[0][f.k] !== sides[1][f.k]), names = AB.map((n, i) => (pick.length === 1 ? `${n}: ${pick[0].opts[sides[i][pick[0].k]]}` : n)), ch = PR.lines(t, a, b, names);
       text = `${t.name}\n${names.join(' | ')}\n${rows.map(([l, x, y]) => `${l}: ${F[x[1]](x[0])} | ${F[y[1]](y[0])}`).join('\n')}\n\n${lead}`;
-      outEl.innerHTML = `<p class="say tell" role="status">${esc(lead)}</p>${note ? `<p class="hint">${esc(note)}</p>` : ''}${PR.sheet(names, rows)}${ch ? `<h2 class="line">${esc(ch.title)}</h2><div class="chart"></div>${numbers(ch)}` : ''}<div class="row acts">${button('share', 'Share')}${button('copy', 'Copy result')}${button('use="0"', 'Keep option A')}${button('use="1"', 'Keep option B')}</div>`;
+      outEl.innerHTML = `<p class="say tell" role="status">${esc(lead)}</p>${note ? `<p class="hint">${esc(note)}</p>` : ''}${PR.sheet(names, rows)}${ch ? `<h2 class="line">${esc(ch.title)}</h2><div class="chart"></div>${numbers(ch)}` : ''}<div class="row acts">${button('share aria-expanded="false"', 'Share')}${button('copy', 'Copy result')}${button('use="0"', 'Keep option A')}${button('use="1"', 'Keep option B')}</div>${share()}`;
       if (ch) drawChart($('.chart', outEl), ch);
     };
     const update = () => { $$('[aria-invalid]', formEl).forEach((e) => e.removeAttribute('aria-invalid')); if (two) both(); else one(); };
     const change = (s, k, x) => { sides[s][k] = x; if (t.preset?.k === k) Object.assign(sides[s], t.preset.map[x]); };
     const show = () => {
       calc.classList.toggle('duel', two); if (mode) $$('button', mode).forEach((x) => x.setAttribute('aria-pressed', (x.dataset.mode === 'two') === two));
-      fields(); update();
+      fields(); update(); tell();
     };
     if (mode) mode.onclick = (e) => {
       const to = e.target.dataset.mode; if (!to || (to === 'two') === two) return;
@@ -195,23 +182,24 @@
       if (f.cols) sides[s][k][+el.dataset.i][+el.dataset.j] = el.value; else change(+s, k, el.value);
       if (f.opts && (t.preset?.k === k || t.labelBy === k)) { fields(); $(`[data-k="${k}"][data-s="${s}"]`, formEl).focus(); }
       else if (el.closest('.in')) el.closest('.in').nextElementSibling.textContent = readable(f, el.value);
-      if (s === '0') keep(t, A); update();
+      if (s === '0' || lent()) store1(); update();
     };
     formEl.onclick = (e) => {
       const { more, del, s, k } = e.target.dataset;
       if (more) { sides[s][more].push(t.f.find((f) => f.k === more).cols.map(() => '')); fields(); $$(`[data-k="${more}"][data-s="${s}"][data-j="0"]`, formEl).at(-1).focus(); }
       else if (del) { sides[s][k].splice(+del, 1); fields(); $(`input[data-s="${s}"]`, formEl).focus(); } else return;
-      if (s === '0') keep(t, A); update();
+      if (s === '0' || lent()) store1(); update();
     };
     outEl.onclick = (e) => {
       const d = e.target.dataset;
       if ('copy' in d) copy(text);
-      if ('use' in d) { Object.assign(A, structuredClone(sides[d.use])); sides[1] = null; keep(t, A); two = false; show(); toast(`${AB[d.use]} is kept`); calc.scrollIntoView({ block: 'center' }); }
-      if ('share' in d) {
-        const url = `${V.url(t.id)}#${pack(t, A, two && sides[1])}`, title = two ? `${t.name}: two options side by side` : `${t.name}: ${F[result.main[2]](result.main[1])}`;
-        if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ title, url }).catch(() => {}); else copy(url, 'Link copied. It opens with your numbers.');
+      if ('use' in d) { Object.assign(A, structuredClone(sides[d.use])); sides[1] = null; two = false; store1(); show(); toast(`${AB[d.use]} is kept`); calc.scrollIntoView({ block: 'center' }); }
+      if ('share' in d) { const p = $('.share', outEl); p.hidden = !p.hidden; e.target.setAttribute('aria-expanded', !p.hidden); if (!p.hidden) $('button', p).focus(); }
+      if ('send' in d) {
+        const mine = $('.share input', outEl).checked, url = V.url(t.id) + (mine ? `#${pack(t, A, two && sides[1])}` : '');
+        if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ title: t.name, url }).catch((x) => { if (x.name !== 'AbortError') copy(url, 'Link copied'); }); else copy(url, mine ? 'Link copied. It opens with your numbers.' : 'Link copied. It does not hold your numbers.');
       }
-      if ('reset' in d) { sides[1] = null; const old = structuredClone(A); Object.assign(A, defaults(t)); keep(t, A); fields(); update(); toast('Back to the example numbers', 'Undo', () => { Object.assign(A, old); keep(t, A); if (formEl.isConnected) { fields(); update(); } }); }
+      if ('reset' in d) { sides[1] = null; const old = structuredClone(A), had = from; Object.assign(A, defaults(t)); if (!lent()) keep(t, A); from = 'example'; history.replaceState({ ...history.state, calc: null }, ''); fields(); update(); tell(); toast('Back to the example numbers', 'Undo', () => { Object.assign(A, old); from = had; if (lent()) brief(); else keep(t, A); if (formEl.isConnected) { fields(); update(); tell(); } }); }
     };
     show();
   }
@@ -225,13 +213,15 @@
 
   /* ---------- home and search ---------- */
   const { find } = window.EE.find;
-  // The answer to a question with numbers, such as “50 lakh home loan for 20 years”: worked out by the same calculator.
-  function answer(a) {
+  // The answer to a question with numbers, worked out by the same calculator, or one short question when something is unclear.
+  function reply(a) {
     if (!a) return '';
-    const t = TOOLS.find((x) => x.id === a.id) || V.states?.[a.id]; if (!t) return '';
-    const state = { ...defaults(t), ...a.put }, p = parse(t, state), r = p.v && t.run(p.v); if (!r || r.err || (r.main[2] !== 'x' && !Number.isFinite(r.main[1]))) return '';
-    const used = t.f.filter((f) => f.k in a.put || (f.u === '%' && !f.more) || (f.u === 'years' && !f.more)).filter((f) => !f.opts).map((f) => `${f.lk && t.labelBy ? f.lk[state[t.labelBy]] : f.l}: ${f.u === Y ? F.inr(+state[f.k]) : f.u === '%' ? F.num(+state[f.k]) + '%' : `${F.num(+state[f.k])}${f.u ? ' ' + f.u : ''}`}`);
-    return `<a class="ans" href="${V.url(t.id)}#from=search&${pack(t, state)}"><span>${esc(t.name)}: ${esc(r.main[0].charAt(0).toLowerCase() + r.main[0].slice(1))}</span><b>${esc(F[r.main[2]](r.main[1]))}</b><span>${esc(used.join(' · '))}. Open to change the numbers.</span></a>`;
+    const w = window.EE.find.answer(a), t = w.t, open = (sure) => `${V.url(t.id)}#from=${sure ? 'search' : 'part'}&${pack(t, w.state, w.stateB)}`, list = (l, n) => (l.length ? `<span>${n}: ${esc(l.map(([k, x]) => `${k} ${x}`).join(' · '))}</span>` : '');
+    const notes = a.notes.length ? `<span>${esc(a.notes.join(' '))}</span>` : '';
+    if (a.ask) return `<div class="ans" role="group" aria-label="${esc(a.ask.q)}"><strong>${esc(a.ask.q)}</strong><div class="row">${a.ask.choices.map(([l, x]) => `<button class="b" type="button" data-pick="${a.ask.key}" data-v="${x}">${esc(l)}</button>`).join('')}</div>${list(w.read, 'We read')}</div>`;
+    if (a.stop || !w.r) return `<a class="ans" href="${open(false)}"><strong>${esc(a.stop || w.err)}</strong>${list(w.read, 'We read')}<span>Open ${esc(t.name)} to check the numbers.</span></a>`;
+    const fig = (r) => esc(F[r.main[2]](r.main[1])), names = w.rB ? [0, 1].map((i) => esc(Object.keys(a.putB).map((k) => { const f = t.f.find((x) => x.k === k), x = (i ? w.stateB : w.state)[k]; return f.opts ? f.opts[x] : f.u === Y ? F.inr(+x) : f.u === '%' ? `${F.num(+x)}%` : `${F.num(+x)} ${f.u || ''}`; }).join(', '))) : [];
+    return `<a class="ans" href="${open(true)}">${list(w.read, 'We read')}${list(w.guess, 'We assumed')}${notes}<span>${esc(t.name)}: ${esc(w.r.main[0].charAt(0).toLowerCase() + w.r.main[0].slice(1))}</span>${w.rB ? `<b>${names[0]}: ${fig(w.r)}</b><b>${names[1]}: ${fig(w.rB)}</b>` : `<b>${fig(w.r)}</b>`}${w.lines.map(([n, x, f]) => `<span>${esc(n)}: ${esc(F[f](x))}</span>`).join('')}<span>Open to change the numbers.</span></a>`;
   }
   let cat = 'all';
   /* ---------- countries ---------- */
@@ -253,7 +243,8 @@
     const cards = V.cards();
     const tabs = { all: 'All', fav: 'Favourites', ...CATS, learn: 'Learn' };
     main.innerHTML = `<section class="band home">${V.homeTop}${suggest()}
-      <div class="find"><input id="q" type="search" autocomplete="off" aria-label="Search tools and market words" placeholder="Search: ${CO.find}…"><div class="hits" id="hits"></div></div>
+      <div class="find"><label for="q">Ask a money question, or find a tool</label><input id="q" type="search" autocomplete="off" autocapitalize="off" aria-describedby="q-how" aria-controls="hits" placeholder="Search: ${CO.find}…"><div class="hits" id="hits" role="region" aria-label="Search results"></div></div><p class="hint sr" id="q-how">Results appear as you type. Use the down arrow to reach them, and Escape to clear.</p><p class="sr" id="q-say" role="status"></p>
+      <p class="tries"><span>Try:</span> ${CO.tries.map((x) => `<button type="button" data-try>${esc(x)}</button>`).join(' ')}</p>
       <div class="tabs" role="group" aria-label="Filter tools">${Object.entries(tabs).map(([k, n]) => `<button type="button" data-cat="${k}">${esc(n)}</button>`).join('')}</div>
       <div id="list"></div></section>${V.trust}`;
     const list = $('#list');
@@ -267,15 +258,24 @@
     $('.tabs').onclick = (e) => { if (e.target.dataset.cat) { cat = e.target.dataset.cat; show(); } };
     show();
     const q = $('#q'), hits = $('#hits');
-    q.oninput = () => {
-      const { ask, list: r } = find(q.value);
-      const ans = answer(ask); hits.innerHTML = ans + (ans ? r.slice(1) : r).map((e) => `<a href="${V.url(e.id)}">${esc(e.n)}<span>${esc(e.d)}</span></a>`).join('') || (q.value.trim().length > 1 ? '<p>Nothing found. Try one word, such as “loan” or “tax”.</p>' : '');
+    let picks = {}, wait;
+    const draw = () => {
+      const { ask: a, list: r } = find(q.value, picks), ans = reply(a);
+      hits.innerHTML = ans + (ans ? r.slice(1) : r).map((e) => `<a href="${V.url(e.id)}">${esc(e.n)}<span>${esc(e.d)}</span></a>`).join('') || (q.value.trim().length > 1 ? `<p>Nothing found. Try one word, such as “loan” or “tax”.</p><a href="${ROOT}learn/">Look through the guides</a><a href="${ROOT}contact/">Ask us to add a tool</a>` : '');
+      // Kept with this page only, so that going back shows the same results.
+      history.replaceState({ ...history.state, q: q.value, picks }, '');
+      clearTimeout(wait); wait = setTimeout(() => { const el = $('.ans', hits), n = $$('a', hits).length; if ($('#q-say')) $('#q-say').textContent = !q.value.trim() ? '' : el ? el.innerText.replace(/\n+/g, '. ') : n ? `${n} results` : 'Nothing found'; }, 700);
     };
-    q.onkeydown = (e) => { if (e.key === 'Enter') { const a = $('a', hits); if (a) a.click(); } if (e.key === 'Escape') { q.value = ''; hits.innerHTML = ''; } if (e.key === 'ArrowDown') { const a = $('a', hits); if (a) { e.preventDefault(); a.focus(); } } };
+    const clear = () => { q.value = ''; picks = {}; draw(); q.focus(); };
+    q.oninput = () => { picks = {}; draw(); };
+    $('.tries').onclick = (e) => { if ('try' in e.target.dataset) { q.value = e.target.textContent; picks = {}; draw(); q.focus(); } };
+    q.onkeydown = (e) => { if (e.key === 'Enter') { const a = $('a, button', hits); if (a) { e.preventDefault(); if (a.matches('button')) a.focus(); else a.click(); } } if (e.key === 'Escape') clear(); if (e.key === 'ArrowDown') { const a = $('a, button', hits); if (a) { e.preventDefault(); a.focus(); } } };
+    hits.onclick = (e) => { const { pick, v } = e.target.dataset; if (!pick) return; picks = { ...picks, [pick]: v }; draw(); $('a, button', hits)?.focus(); };
     hits.onkeydown = (e) => {
-      const l = $$('a', hits), i = l.indexOf(document.activeElement);
-      if (e.key === 'ArrowDown') { e.preventDefault(); l[Math.min(i + 1, l.length - 1)].focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); (l[i - 1] || q).focus(); } else if (e.key === 'Escape') { q.value = ''; hits.innerHTML = ''; q.focus(); }
+      const l = $$('a, button', hits), i = l.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); l[Math.min(i + 1, l.length - 1)].focus(); } else if (e.key === 'ArrowUp') { e.preventDefault(); (l[i - 1] || q).focus(); } else if (e.key === 'Escape') clear();
     };
+    if (history.state?.q) { q.value = history.state.q; picks = history.state.picks || {}; draw(); }
   }
 
   /* ---------- portfolio ---------- */

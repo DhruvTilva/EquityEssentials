@@ -1,4 +1,4 @@
-/* The search on each country's home page: which tool or guide fits the words, and the answer when the words hold numbers.
+/* The search on each country's home page: which tool or guide fits the words. ask.js reads questions that hold numbers.
    Everything runs in the browser and nothing is sent. No DOM access, so tests/find.test.js can run it. */
 (function () {
   const EE = window.EE, { TOOLS, CO, F } = EE, V = EE.V, T = window.EE_TEXT, IN = CO.id === 'in', LEARN = window.EE_LEARN || [];
@@ -16,7 +16,7 @@
     ['income tax|tax on salary|tax slab|tax regime|tax calculator|tax', first('income-tax', 'take-home')],
     ['monthly investment|monthly invest|invest monthly|invest every month|investing monthly|regular investment|mutual fund|mutual fund return', first('sip')],
     ['retire early|early retirement|financial independence|financial freedom', first('fire', 'retirement')], ['retire|retirement', first('retirement')],
-    ['compound interest|one time investment|lump sum', first('lumpsum')], ['simple interest', first('simple-interest', 'lumpsum')],
+    ['compound interest|one time investment|lump sum|lumpsum|lumpsum investment', first('lumpsum')], ['simple interest', first('simple-interest', 'lumpsum')],
     ['how much house|house afford|afford house|afford home|home afford|how much can i borrow|borrowing power|loan eligibility|home loan eligibility', first('affordability', 'loan-limit')],
     ['job offer|compare job offers|two job offers|job switch|new job', first('job-offer')], ['prepay or invest|pay off mortgage or invest|overpay or invest|loan or invest|sip or prepay', first('pay-or-invest')], ['how long to save|when will i reach|time to reach goal|become a millionaire|become crorepati', first('goal-date')], ['car cost|cost of a car|car running cost|cab or car|own car', first('car-cost')], ['freelancer|freelancer tax|freelance|self employed|self employed tax|self employment tax|self employment|sole trader|1099|1099 tax|1099 taxes|side hustle|44ada|presumptive tax', first('self-employed')], ['lease or buy|lease vs buy|lease or finance|lease car|car lease', first('lease-or-buy')], ['emergency fund|rainy day fund', first('emergency')],
     ['sell house|sell property|property tax on sale|tax on property|indexation', first('property-sale')], ['education loan', first('education-loan', 'student-loan', 'loan')], ['college savings|save for college|529', first('college', 'resp')], ['maternity|maternity pay|maternity leave|smp', first('maternity', 'ei')], ['state pension', first('state-pension')], ['employment insurance|unemployment', first('ei')], ['negative gearing|rental property|investment property', first('rental')], ['hecs|hecs debt|help debt', first('help-debt')],
@@ -58,7 +58,7 @@
     }
     return one[b.length];
   }
-  const known = [...WORDS.keys()];
+  const known = [...WORDS.keys()], learn = (ws) => ws.forEach((w) => { if (!WORDS.has(w)) { WORDS.set(w, 5); known.push(w); } });
   function spell(w) {
     if (w.length < 4 || /\d/.test(w) || WORDS.has(w) || known.some((k) => k.startsWith(w))) return w;
     const max = w.length > 6 ? 2 : 1; let best = w, low = max + 1, top = 0;
@@ -87,49 +87,5 @@
     return [...there, ...r.filter((x) => x[1] >= top * 0.2).map((x) => x[0]).filter((e, i, l) => e.id === 'glossary' || l.findIndex((x) => x.id === e.id) === i)].slice(0, most);
   }
 
-  /* ---------- a question with numbers in it ---------- */
-  // Where the amount, the years and the percent go. per: the amount is for a month or a year.
-  const TAKES = {
-    'self-employed': { m: 'earn', per: 'year' }, 'goal-date': { m: 'goal', r: 'r' }, 'education-loan': { m: 'p', n: 'years', r: 'r' }, maternity: { m: 'pay', per: 'year' }, ei: { m: 'pay', per: 'year' }, 'help-debt': { m: 'debt' }, rrif: { m: 'balance' },
-    sip: { m: 'm', n: 'n', r: 'r', per: 'month' }, 'step-up-sip': { m: 'm', n: 'n', r: 'r', per: 'month' }, lumpsum: { m: 'p', n: 'n', r: 'r' }, emi: { m: 'p', n: 'n', r: 'r' }, loan: { m: 'p', n: 'n', r: 'r' }, mortgage: { m: 'price', n: 'n', r: 'r' }, goal: { m: 'goal', n: 'n', r: 'r' },
-    fd: { m: 'p', months: 'n', r: 'r' }, rd: { m: 'm', months: 'n', r: 'r', per: 'month' }, ppf: { m: 'y', n: 'n', r: 'r', per: 'year' }, swp: { m: 'c', n: 'n', r: 'r' }, inflation: { m: 'p', n: 'n', r: 'inf' }, 'simple-interest': { m: 'p', r: 'r' },
-    'income-tax': { m: 'income', per: 'year' }, salary: { m: 'ctc', per: 'year' }, 'take-home': { m: 'salary', per: 'year' }, affordability: { m: 'income', per: 'year' }, retirement: { m: 'expense', per: 'month' }, fire: { m: 'expense', per: 'month' }, 'pay-rise': { m: 'pay', r: 'x', per: 'year' }, 'stamp-duty': { m: 'price' }, 'land-transfer-tax': { m: 'price' }, gst: { m: 'a' }, vat: { m: 'a' }, 'sales-tax': { m: 'a', r: 'r' }, 'gst-hst': { m: 'a' }, card: { m: 'bal', r: 'rate' }, 'pay-rate': { m: 'amount' },
-  };
-  const SIZE = { k: 1e3, thousand: 1e3, l: 1e5, lac: 1e5, lacs: 1e5, lakh: 1e5, lakhs: 1e5, lpa: 1e5, cr: 1e7, crore: 1e7, crores: 1e7, m: 1e6, mn: 1e6, million: 1e6 };
-  // Takes the numbers out of a sentence. Returns the words that are left and { m, n, months, r }.
-  function read(q) {
-    const v = {}; let s = ` ${q.toLowerCase().replace(/(\d),(?=\d)/g, '$1')} `;
-    s = s.replace(/401\s*\(?k\)?/g, ' 401k ').replace(/(\d+(?:\.\d+)?)\s*(?:%|percent\b|per cent\b)/, (_, x) => { v.r = +x; return ' '; });
-    s = s.replace(/(\d+)\s*-?\s*(?:years?|yrs?|yr)\b/, (_, x) => { v.n = +x; return ' '; }).replace(/(\d+)\s*-?\s*months?\b/, (_, x) => { v.months = +x; return ' '; });
-    s = s.replace(/[₹$£]?\s*\b(?:rs\.?\s*)?(\d+(?:\.\d+)?)\s*(k|thousand|lacs?|lakhs?|lpa|l|crores?|cr|million|mn|m)?(?![a-z0-9])/g, (all, x, u) => { if (v.m !== undefined || (!u && /^(19|20)\d\d$/.test(x) && !/[₹$£]/.test(all))) return all; v.m = +x * (SIZE[u] || 1); if (u === 'lpa') v.lpa = true; return u === 'lpa' ? ' salary ' : ' '; });
-    v.month = /\b(month|monthly|every month|pm)\b/.test(s); v.year = /\b(year|yearly|annual|annually|pa)\b/.test(s);
-    v.hour = /\b(hour|hourly|hr)\b/.test(s); s = s.replace(/\b(?:per|a|an|every|each)\s+(?:year|month|hour)\b(?!\s*(?:invest|sip))|\b(?:yearly|annual|annually)\b/g, (x) => (/every month/.test(x) ? x : ' '));
-    return { text: s.replace(/^\s*(?:how much|what is|what will|what)\b/, ' ').replace(/\s+/g, ' ').trim(), v, how: /\bhow much\b/.test(s) };
-  }
-  // The tool and the filled-in numbers for a sentence, or null. The caller checks the numbers and works out the answer.
-  function ask(q) {
-    const { text, v, how } = read(q); if (v.m === undefined && (v.r === undefined || v.n === undefined)) return null;
-    const percent = q.toLowerCase().match(/(\d+(?:\.\d+)?)\s*(?:%|percent|per cent)\s*of\s*[₹$£]?\s*([\d,.]+)\s*(k|lakhs?|crores?|million)?\s*$/);
-    if (percent && has('percentage')) return { id: 'percentage', put: { mode: 'of', a: percent[1], b: String(+percent[2].replace(/,/g, '') * (SIZE[percent[3]] || 1)) } };
-    if (!text.replace(/[^a-z]/g, '')) return null;
-    const top = search(text, 1)[0]; if (!top || !(TAKES[top.id] || V.states?.[top.id])) return null;
-    let id = top.id; if (v.hour && has('pay-rate') && v.m !== undefined) return { id: 'pay-rate', put: { amount: String(v.m), per: 'hour' } };
-    // “How much SIP for 1 crore” asks for the monthly amount, not for the result of paying a crore a month.
-    if (id === 'sip' && (how || /\b(need|needed|required|reach|get|make|become|target)\b/.test(text)) && v.m >= (IN ? 5e5 : 2e4)) id = 'goal';
-    const to = TAKES[id] || TAKES['take-home'], put = {};
-    if (v.m !== undefined) { let m = v.m; if (to.per === 'year' && v.month && !v.lpa) m *= 12; if (to.per === 'month' && v.year && !v.month) m /= 12; if ((id === 'salary' || id === 'income-tax') && m < 100 && IN) m *= 1e5; put[to.m] = String(Math.round(m * 100) / 100); }
-    if (id === 'mortgage' && v.m) { const t = TOOLS.find((x) => x.id === id); if (t.f.some((f) => f.k === 'down')) { put.price = String(Math.round(v.m * 1.25)); put.down = String(Math.round(v.m * 0.25)); } } // the amount is the loan, after 20% down
-    if (v.r !== undefined && to.r) put[to.r] = String(v.r);
-    const months = v.months ?? (v.n !== undefined ? v.n * 12 : undefined), n = v.n ?? (v.months % 12 === 0 ? v.months / 12 : undefined);
-    if (to.n && n !== undefined) put[to.n] = String(n); if (to.months && months !== undefined) put[to.months] = String(months);
-    if (id === 'goal') put.inf = '0'; // the amount in the question is the amount wanted on that day
-    return Object.keys(put).length ? { id, put } : null;
-  }
-  // Everything to show for what was typed: the filled-in tool, if the words hold numbers, and the list.
-  function find(q) {
-    const a = ask(q); if (!a) return { ask: null, list: search(q) };
-    const t = TOOLS.find((x) => x.id === a.id) || V.states[a.id], rest = search(read(q).text);
-    return { ask: a, list: [{ id: t.id, n: t.name, d: t.q }, ...rest.filter((e) => e.id !== t.id)].slice(0, 6) };
-  }
-  EE.find = { find, search, ask, read };
+  EE.find = { search, spell, learn, list, WORDS, STOP, EXTRA };
 })();

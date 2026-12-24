@@ -34,7 +34,7 @@
         const a = C.cardPayoff(v.bal, v.rate, v.pay); if (!a) return { err: `This never clears the card. The interest alone is about ${F.inr2((v.bal * v.rate) / 1200)} a month, so you have to pay more than that.` };
         const b = v.more ? C.cardPayoff(v.bal, v.rate, v.pay + v.more) : null, step = Math.ceil(a.months / 60) || 1, pts = a.points.filter((p, i) => i % step === 0 || i === a.points.length - 1);
         return {
-          main: ['Your card is clear in', span(a.months), 'x'], rows: [['Interest you pay', a.interest, 'inr'], ['Total you pay', a.total, 'inr'], ...(b ? [[`Paying ${F.inr(v.pay + v.more)} a month`, span(b.months), 'x'], ['Interest you save', a.interest - b.interest, 'inr']] : [])],
+          main: ['Your card is clear in', span(a.months), 'x'], rows: [['Number of payments', a.months, 'num'], ['Interest you pay', a.interest, 'inr'], ['Total you pay', a.total, 'inr'], ...(b ? [[`Paying ${F.inr(v.pay + v.more)} a month`, span(b.months), 'x'], ['Interest you save', a.interest - b.interest, 'inr']] : [])],
           say: b ? `Paying ${F.inr(v.more)} more each month clears the card ${span(a.months - b.months)} sooner and saves you ${F.inr(a.interest - b.interest)}.` : `For every ${F.inr(100)} you owe now, you pay back ${F.inr((a.total / v.bal) * 100)}.`,
           chart: { x: pts.map((p) => p.month), xl: 'Month', xf: 'num', series: [{ n: 'You still owe', d: pts.map((p) => p.bal) }] },
         };
