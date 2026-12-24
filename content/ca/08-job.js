@@ -12,7 +12,7 @@ module.exports = (x) => {
           ['Check these once', ['Your hours and rate.', 'Vacation pay, at least {{ca-vacation}} in most provinces.', 'Your SIN and address, so that the T4 is right.']],
         ],
         avoid: ['Never looking at it. Mistakes are common.', 'Working for cash without a record. You lose EI and pension.'],
-        tools: ['take-home', 'pay-rate'], next: ['how-tax-works', 'minimum-wage', 'workplace-pension'], src: [['CRA: Payroll', 'https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll.html']],
+        open: { 'take-home': [{ salary: 65000, prov: 'on' }] }, tools: ['take-home', 'pay-rate'], next: ['how-tax-works', 'minimum-wage', 'workplace-pension'], src: [['CRA: Payroll', 'https://www.canada.ca/en/revenue-agency/services/tax/businesses/topics/payroll.html']],
       },
       {
         id: 'minimum-wage', t: 'What is the minimum wage in my province?', d: 'It usually changes every year.', find: 'minimum wage ontario bc alberta quebec manitoba nova scotia 2026 2027 student tips federal',

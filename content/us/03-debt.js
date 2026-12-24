@@ -13,7 +13,7 @@ module.exports = (x) => {
           ['Ask for a lower rate', 'Call and ask. If you have paid on time for a year, the answer is often yes.'],
         ],
         avoid: ['Paying only the minimum.', 'Paying late once. You may lose a low offer rate and pay a fee.', 'Using a card to take out cash.'],
-        tools: ['card'], next: ['pay-off-card-debt', 'balance-transfer', 'raise-credit-score'], src: [['CFPB: Credit cards', 'https://www.consumerfinance.gov/consumer-tools/credit-cards/']],
+        open: { card: [{ bal: 6000, rate: 22, pay: 200, more: 100 }] }, tools: ['card'], next: ['pay-off-card-debt', 'balance-transfer', 'raise-credit-score'], src: [['CFPB: Credit cards', 'https://www.consumerfinance.gov/consumer-tools/credit-cards/']],
       },
       {
         id: 'pay-off-card-debt', t: 'What is the fastest way to pay off credit cards?', d: 'Snowball or avalanche: pick one and keep going.', find: 'snowball avalanche method credit card debt payoff plan get out of debt',

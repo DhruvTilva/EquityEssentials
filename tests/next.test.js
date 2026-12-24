@@ -63,3 +63,14 @@ test('a calendar reminder is a valid file without any numbers', () => {
 test('every script in the site can be read by a browser', () => {
   const fs = require('fs'), vm = require('node:vm'); for (const d of ['assets', 'big-boss']) for (const f of fs.readdirSync(d).filter((f) => f.endsWith('.js'))) new vm.Script(fs.readFileSync(`${d}/${f}`, 'utf8'), { filename: f });
 });
+
+test('a guide opens the calculator at its own example', () => {
+  const read2 = (p) => require('node:fs').readFileSync(require('node:path').join(__dirname, '..', p), 'utf8'); let n = 0;
+  for (const [c, topic, id, two] of [['in', 'ctc-and-in-hand', 'salary'], ['us', 'smaller-paycheck', 'take-home'], ['uk', 'payslip', 'take-home'], ['uk', 'repay-student-loan', 'take-home', 1], ['ca', 'read-pay-stub', 'take-home'], ['au', 'study-loan-tax', 'take-home', 1]]) {
+    const at = { in: 'india', us: 'united-states', uk: 'united-kingdom', ca: 'canada', au: 'australia' }[c], dir = require('node:fs').readdirSync(require('node:path').join(__dirname, '../learn')).find((d) => d === at || d === c), page = read2(`learn/${dir}/${topic}/index.html`);
+    const m = page.match(new RegExp(`/${id}/#from=guide([^"]*)"`)); assert.ok(m, `${c}/${topic}`);
+    const E = ALL.find((x) => x[0] === c)[1], t = tool(E, id), h = 'from=guide' + m[1].replace(/&amp;|&#38;/g, '&'), a = E.form.unpack(t, h), b = E.form.unpack(t, h, 'b.');
+    assert.ok(E.form.solve(t, { ...E.form.defaults(t), ...a }).r); assert.equal(Boolean(b), Boolean(two), `${c}/${topic}`); n++;
+  }
+  assert.equal(n, 6);
+});

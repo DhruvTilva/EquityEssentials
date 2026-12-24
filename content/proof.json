@@ -130,7 +130,8 @@
   "https://www.ofgem.gov.uk/energy-price-cap",
   "https://www.gov.uk/the-warm-home-discount-scheme",
   "https://www.gov.uk/winter-fuel-payment/eligibility",
-  "https://www.gov.uk/winter-fuel-payment"
+  "https://www.gov.uk/winter-fuel-payment",
+  "https://www.ofgem.gov.uk/your-energy-supply/your-energy-bill/energy-price-cap-unit-rates-and-standing-charges"
  ],
  "learn-uk-fees": [
   "https://www.gov.uk/applying-for-probate/fees",
@@ -334,5 +335,14 @@
  ],
  "us-wage": [
   "https://www.irs.gov/taxtopics/tc751"
+ ],
+ "learn-au-bank": [
+  "https://www.apra.gov.au/financial-claims-scheme-0"
+ ],
+ "ca-land": [
+  "https://www.ontario.ca/document/land-transfer-tax/calculating-land-transfer-tax"
+ ],
+ "learn-uk-news": [
+  "https://www.gov.uk/early-retirement-pension/personal-and-workplace-pensions"
  ]
 }

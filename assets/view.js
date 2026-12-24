@@ -69,7 +69,7 @@
 <p>Nothing. You don’t sign up, and there is no paid version hiding behind a button.</p>
 <h2>Where the numbers come from</h2>
 <p>We take tax rates and limits from official websites where we can, and link to them so you can look for yourself. Some rates update on their own. The rest we change by hand.</p>
-<p>Rates change a lot, and we will sometimes miss one. Treat every answer as a good estimate. Before a big decision, check the official website or talk to someone qualified.</p>
+<p>Rates change a lot, and we will sometimes miss one. We round only the final answer, so adding up the lines on a page can be out by one. When a page says “Rates matched with the official website”, the date is the day we really found those numbers there. No date means we haven’t matched all of them yet. Treat every answer as a good estimate. Before a big decision, check the official website or talk to someone qualified.</p>
 <h2>What we don’t do</h2>
 <p>We don’t tell you which share, fund or bank to choose. We show you the sums, and the choice stays yours.</p>
 <h2>Your numbers stay with you</h2>

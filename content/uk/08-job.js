@@ -12,7 +12,7 @@ module.exports = (x) => {
           ['Papers to keep', 'The P60 comes by 31 May and shows the whole year. The P45 comes when you leave. Keep them for at least two years, or longer if you do tax returns.'],
         ],
         avoid: ['Waiting months to report a mistake. Tell payroll in writing the same week.', 'Working with no payslip. You have a legal right to one.'],
-        tools: ['pay-rise', 'take-home', 'pay-rate'], next: ['tax-code', 'national-insurance', 'wages-not-paid'], src: [['GOV.UK: Payslips', 'https://www.gov.uk/payslips']],
+        open: { 'take-home': [{ salary: 30000, pension: 5, loan: '0' }] }, tools: ['pay-rise', 'take-home', 'pay-rate'], next: ['tax-code', 'national-insurance', 'wages-not-paid'], src: [['GOV.UK: Payslips', 'https://www.gov.uk/payslips']],
       },
       {
         id: 'national-insurance', t: 'What is National Insurance for?', d: 'It builds your State Pension, year by year.', find: 'national insurance number contributions what does it pay for rate 8% how much lost ni number',

@@ -25,7 +25,7 @@ module.exports = (x) => {
           ['Does it hurt my credit score?', 'No, it is not on your credit report. A mortgage lender does look at the monthly payment.'],
         ],
         avoid: ['Being afraid of the big total. Look at the monthly payment.', 'Moving abroad without telling the Student Loans Company.'],
-        tools: ['student-loan', 'take-home'], next: ['pay-off-student-loan', 'payslip', 'student-finance'], src: [['GOV.UK: Repaying your loan', 'https://www.gov.uk/repaying-your-student-loan']],
+        open: { 'take-home': [{ salary: 32000, loan: '5' }, { salary: 32000, loan: '0' }] }, tools: ['student-loan', 'take-home'], next: ['pay-off-student-loan', 'payslip', 'student-finance'], src: [['GOV.UK: Repaying your loan', 'https://www.gov.uk/repaying-your-student-loan']],
       },
       {
         id: 'pay-off-student-loan', t: 'Should I pay off my student loan early?', d: 'For most people, no.', find: 'overpay student loan early worth it interest written off lump sum mortgage deposit instead',
