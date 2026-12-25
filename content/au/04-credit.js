@@ -9,14 +9,14 @@ module.exports = (x) => {
         fig: x.scale([['Low', 'Below about 500', 'Lenders may say no'], ['Good', 'About 660', 'Most loans are open to you'], ['Excellent', 'Above about 850', 'The best rates']], 'A rough guide on the Equifax scale'),
         body: [
           ['Where to ask', 'There are three companies: Equifax, Experian and illion. Ask one, and tick the box so that it asks the others too.'],
-          ['What is in it', ['Loans and cards you have.', 'Whether you paid on time in the last two years.', 'Each time you asked for credit.', 'Defaults and court judgments.']],
+          ['What is in it', ['Loans and cards you have.', 'Whether you paid on time in the last {{au-late-years}} years.', 'Each time you asked for credit.', 'Defaults and court judgments.']],
         ],
         avoid: ['Paying for a report. The free one has everything.', 'Asking five lenders in one week. Each one leaves a mark.'],
         tools: [], next: ['improve-credit-score', 'credit-report-mistake', 'personal-loans'], src: [['Moneysmart: Credit scores and credit reports', M + 'managing-debt/credit-scores-and-credit-reports']],
       },
       {
         id: 'improve-credit-score', t: 'How can I improve my credit score?', d: 'Pay on time, and ask for less.', find: 'raise credit score fast bad credit australia fix default how long stay repayment history',
-        short: 'Pay every loan and card on time, lower your card limits, and stop asking for new credit for a while. Late payments stay for two years and defaults for five, but they matter less as time passes.',
+        short: 'Pay every loan and card on time, lower your card limits, and stop asking for new credit for a while. Late payments stay for {{au-late-years}} years and defaults for five, but they matter less as time passes.',
         fig: x.flow([['Pay on time', 'Set up automatic payments'], ['Lower limits', 'Even on unused cards'], ['Wait', 'No new applications'], ['Check', 'In three months']], 'What works'),
         body: [
           ['Behind now?', 'Ask for a [[/hardship-request|hardship arrangement]] before you miss a payment. It is better than a missed payment on your report.'],
@@ -30,7 +30,7 @@ module.exports = (x) => {
         short: 'Write to the credit company or the lender, say what is wrong, and add proof. They must answer within 30 days. If they say no, the free ombudsman, AFCA, can look at it.',
         fig: x.flow([['Get the report', 'From all three'], ['Write', 'What is wrong, with proof'], ['30 days', 'They must answer'], ['AFCA', 'If they say no']], 'How to fix it'),
         body: [
-          ['A default you did not know about', 'They must have written to you first, and the debt must be at least {{au-listed}} and 60 days late. If they did not, ask them to remove it.'],
+          ['A default you did not know about', 'They must have written to you first, and the debt must be at least {{au-listed}} and {{au-default-days}} days late. If they did not, ask them to remove it.'],
           ['Not your loan?', 'Someone may have used your name. Ask for a free [[/identity-theft|credit ban]] today.'],
         ],
         avoid: ['Paying a company to remove a listing that is correct. They cannot.', 'Fixing it at only one of the three.'],

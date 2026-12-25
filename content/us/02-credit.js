@@ -44,7 +44,7 @@ module.exports = (x) => {
         fig: x.flow([['Open the site', 'AnnualCreditReport.com'], ['Answer questions', 'To prove it is you'], ['Save each report', 'All three bureaus'], ['Check four parts', 'Name, accounts, lates, inquiries']], 'It takes about 15 minutes'),
         body: [
           ['What to look for', ['Accounts you never opened.', 'A late payment that was on time.', 'A paid debt that still shows as unpaid.', 'A wrong name or address, which can mean your file is mixed with another person’s.']],
-          ['How long do bad marks stay?', 'Most stay for 7 years. A Chapter 7 bankruptcy can stay for 10. Their effect gets smaller with time.'],
+          ['How long do bad marks stay?', 'Most stay for {{us-report-years}} years. A Chapter 7 bankruptcy can stay for 10. Their effect gets smaller with time.'],
           ['The report does not show your score', 'That is normal. Look for the score in your bank or card app.'],
         ],
         avoid: ['Look-alike sites that ask for a card for a “free” trial.', 'Checking only one bureau. A mistake may be on just one of them.', 'Answering an email that says it comes from the report site. It does not ask for your details by email.'],

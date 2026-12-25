@@ -21,7 +21,7 @@ module.exports = (x) => {
         body: [
           ['No credit history?', 'Use a credit card for one small shop a month and clear it in full by direct debit. Paying your phone contract on time can also help. Some services add your rent to your file.'],
           ['Cannot register to vote?', 'People from some countries cannot. Send proof of address to the three companies and ask them to add a note.'],
-          ['Old problems', 'Most bad marks, such as a default or a CCJ, leave your report after six years.'],
+          ['Old problems', 'Most bad marks, such as a default or a CCJ, leave your report after {{uk-report-years}} years.'],
         ],
         avoid: ['Paying a “credit repair” company.', 'Applying for many cards in one month.', 'Keeping a joint account with an ex. Ask for a “financial disassociation”.'],
         tools: ['card'], next: ['credit-score', 'refused-credit', 'get-mortgage-ready'], src: [['GOV.UK: Register to vote', 'https://www.gov.uk/register-to-vote']],

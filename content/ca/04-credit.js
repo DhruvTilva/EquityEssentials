@@ -20,7 +20,7 @@ module.exports = (x) => {
         fig: x.split([['Paying on time', 35], ['How much you use', 30], ['Length of history', 15], ['Kinds of credit', 10], ['New requests', 10]], 'About how much each part counts'),
         body: [
           ['This month', ['Pay the card before the statement date, not only before the due date.', 'Ask for a higher limit, and do not use it.', 'Keep your oldest card open if it is free.']],
-          ['Bad marks go away', 'Late payments and collections usually disappear six years after they happened.'],
+          ['Bad marks go away', 'Late payments and collections usually disappear {{ca-report-years}} years after they happened.'],
         ],
         avoid: ['Companies that promise to “fix” your credit. Nobody can remove true facts.', 'Applying for many cards in one month.'],
         tools: ['card'], next: ['credit-score', 'credit-report-mistake', 'build-credit'], src: [['FCAC: Improving your credit score', F + 'credit-reports-score/improve-credit-score.html']],

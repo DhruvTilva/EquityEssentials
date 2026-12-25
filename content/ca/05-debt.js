@@ -76,7 +76,7 @@ module.exports = (x) => {
         short: 'You still owe it, but after a time they usually cannot win in court: two years in Ontario, BC and Alberta, three in Quebec, and up to six in other places. A payment or a written promise can start the clock again.',
         fig: x.scale([['2 years', 'Ontario, BC, Alberta and others', 'Since your last payment'], ['3 years', 'Quebec', ''], ['Up to 6 years', 'Some other provinces', '']], 'About how long they can sue you'),
         body: [
-          ['Two different clocks', 'The time for court is one. Your credit report is the other: most bad marks go away after six years.'],
+          ['Two different clocks', 'The time for court is one. Your credit report is the other: most bad marks go away after {{ca-report-years}} years.'],
           ['It is different for the government', 'Tax debts and student loans can be collected for much longer. The CRA often has ten years.'],
           ['You get court papers?', 'Always answer, even if the debt is old. You must tell the court that it is too late.'],
         ],
