@@ -13,17 +13,81 @@
   };
 
   /* ---------- two job offers ---------- */
-  // What one offer is worth: cash after tax, and money that goes to your retirement.
+  // What one offer pays, from the same pay calculation as the salary page. All amounts are for a year.
+  // reg: pay after tax without the bonus. bonus: what the bonus adds after tax. mine: your own money that goes to retirement. boss: what the employer adds there. full: the whole package before tax.
+  const twice = (at, o) => { const x = at(o.pay), y = o.extra ? at(o.pay + o.extra) : x; return [x, y]; };
   const worth = {
-    in: (o) => { const r = I.salary({ ctc: o.pay, basic: 50, pf: 'limit', grat: true, pt: 2400, regime: 'new', bonus: o.put }); return { net: r.net, own: r.pf * 2, monthly: r.monthly }; },
-    us: (o) => ({ net: M.usPay({ year: NOW, status: 'single', salary: o.pay, state: o.at }).net, own: o.pay * o.put / 100 }),
-    uk: (o) => ({ net: W.takeHome({ salary: o.pay, pension: 0, how: 'net', loan: 0, pg: false, scot: false }).net, own: o.pay * o.put / 100 }),
-    ca: (o) => ({ net: M.caPay({ year: NOW, salary: o.pay, prov: o.at }).net, own: o.pay * o.put / 100 }),
-    au: (o) => { const r = M.auPay({ salary: o.pay, inside: false, debt: false }); return { net: r.net, own: o.pay * o.put / 100 }; },
+    in: (o, v) => { const got = o.put * o.sure, r = I.salary({ ctc: o.pay, basic: o.basic, pf: o.pf, grat: o.grat === 'yes', pt: o.pt, regime: v.regime, bonus: o.put, cuts: o.cuts, got }); return { err: r.monthly <= 0 || o.put >= r.gross + o.put - got, reg: r.net - r.bonus, bonus: r.bonus, mine: r.pf, boss: r.pf, full: o.pay - o.put + got }; },
+    us: (o, v) => { const [x, y] = twice((salary) => M.usPay({ year: v.year, status: v.status, salary, give: o.give, roth: o.roth === 'yes', health: o.health, state: o.at, local: o.local }), o); return { reg: x.net, bonus: y.net - x.net, mine: y.put401 }; },
+    uk: (o, v) => { const [x, y] = twice((salary) => W.takeHome({ salary, pension: o.give, how: o.how, loan: +v.loan, pg: v.pg === 'yes', scot: o.scot === 'yes' }), o); return { reg: x.net, bonus: y.net - x.net, mine: y.pension }; },
+    ca: (o, v) => { const [x, y] = twice((salary) => M.caPay({ year: v.year, salary, prov: o.at, give: o.give }), o); return { reg: x.net, bonus: y.net - x.net, mine: y.rrsp }; },
+    au: (o, v) => { const base = o.in === 'yes' ? o.pay / (1 + o.put / 100) : o.pay, [x, y] = twice((salary) => M.auPay({ salary, inside: false, debt: v.debt === 'yes' }), { ...o, pay: base }); return { reg: x.net, bonus: y.net - x.net, mine: 0, base }; },
   }[c];
-  const OFFER = only({ in: [[1200000, 100000, 6000, 45, 30], [1500000, 200000, 26000, 50, 25]], us: [[75000, 4, 150, 40, 25], [85000, 3, 450, 47, 20]], uk: [[38000, 5, 100, 37.5, 33], [43000, 3, 320, 42, 30]], ca: [[70000, 4, 150, 40, 25], [80000, 3, 400, 46, 22]], au: [[90000, 12, 150, 38, 30], [100000, 12, 420, 44, 30]] });
-  const PUT = only({ in: 'bonus and other pay that is not monthly', us: 'employer’s 401(k) money', uk: 'employer’s pension money', ca: 'employer’s RRSP or pension money', au: 'employer’s super' });
-  const side = (n, i) => { const o = OFFER[i], k = 'ab'[i]; return [money(`${k}Pay`, `${n}: ${IN ? 'yearly CTC' : 'yearly pay'}`, o[0]), ...(states ? [pick(`${k}At`, `${n}: ${PLACE}`, states, { d: HERE })] : []), IN ? money(`${k}Put`, `${n}: ${PUT}`, o[1], { zero: true }) : perc(`${k}Put`, `${n}: ${PUT}, part of pay`, o[1], { zero: true, max: 40 }), money(`${k}Cost`, `${n}: ${IN ? 'rent and travel' : 'travel, parking and childcare'}, per month`, o[2], { zero: true }), count(`${k}Hours`, `${n}: hours a week, with travel`, o[3], { max: 110 }), whole(`${k}Off`, `${n}: paid days off a year, with holidays`, o[4], { zero: true, max: 150 })]; };
+  const YN = { yes: 'Yes', no: 'No' }, NY = { no: 'No', yes: 'Yes' }, zero = { zero: true };
+  const OFFER = only({ in: [[1200000, 100000, 6000], [1500000, 200000, 26000]], us: [[75000, 4, 150], [85000, 3, 450]], uk: [[38000, 5, 100], [43000, 3, 320]], ca: [[70000, 4, 150], [80000, 3, 400]], au: [[90000, 12, 150], [100000, 12, 420]] }), TIME = only({ in: [48, 30], us: [42, 25], uk: [40, 33], ca: [42, 25], au: [40, 30] });
+  const PUT = only({ in: 'bonus or variable pay inside the CTC, per year', us: 'employer’s 401(k) money, part of pay', uk: 'employer’s pension money, part of pay', ca: 'employer’s RRSP or pension money, part of pay', au: 'employer’s super, part of pay' });
+  const BONUS = ['Sure', 'part of the bonus you expect to get', 100], HOUR = ['Hours', 'Off'], TIMED = 'Hours and time off', REST = 'Tax, retirement and bonus';
+  const side = (n, i) => {
+    const o = OFFER[i], k = 'ab'[i], at = (key, l) => [k + key, `${n}: ${l}`], pc = (key, l, d = 0, max = 100) => perc(...at(key, l), d, { ...zero, max }), cash = (key, l, d = 0, q = {}) => money(...at(key, l), d, { ...zero, ...q });
+    return [
+      money(...at('Pay', IN ? 'yearly CTC' : 'yearly pay, without a bonus'), o[0]), ...(states ? [pick(...at('At', PLACE), states, { d: HERE })] : []), ...(c === 'uk' ? [pick(...at('Scot', 'where you live'), { no: 'England, Wales or Northern Ireland', yes: 'Scotland' })] : []), ...(c === 'au' ? [pick(...at('In', 'is super inside that pay?'), { no: 'No, it is paid on top', yes: 'Yes, it is a total package' })] : []),
+      IN ? cash('Put', PUT, o[1]) : pc('Put', PUT, o[1], 40), cash('Cost', `${IN ? 'rent and travel' : 'travel, parking and childcare'}, per month`, o[2]),
+      ...(IN ? [] : [cash('Bon', 'bonus on top, per year before tax')]), pc(BONUS[0], BONUS[1], BONUS[2]),
+      ...only({
+        in: () => [perc(...at('Basic', 'basic pay, part of CTC'), 50, { max: 100 }), pick(...at('Pf', 'PF is cut on'), { full: 'Full basic pay', limit: `Up to ${F.inr(R.epf.limit)} a month`, none: 'No PF' }, { d: 'limit' }), pick(...at('Grat', 'is gratuity part of the CTC?'), YN), cash('Pt', 'professional tax, per year', 2400, { max: 2500 }), cash('Cuts', 'other cuts from the pay, per year')],
+        us: () => [pc('Give', 'you put in a 401(k)'), pick(...at('Roth', 'is it a Roth 401(k)?'), { no: 'No, traditional (before tax)', yes: 'Yes, Roth (after tax)' }), cash('Health', 'health insurance taken from pay, per month'), pc('Local', 'city or county income tax', 0, 10)],
+        uk: () => [pc('Give', 'you pay into the work pension', 0, 60), pick(...at('How', 'how your pension is paid'), { net: 'Before tax (most common)', sac: 'Salary sacrifice', ras: 'After tax, 20% is added' })],
+        ca: () => [pc('Give', 'you put in an RRSP at work', 0, 60)], au: () => [],
+      })(),
+      count(...at('Hours', 'hours a week, with travel'), TIME[0], { max: 110, opt: true }), whole(...at('Off', 'paid days off a year, with holidays'), TIME[1], { zero: true, max: 150 }),
+    ];
+  };
+  // About you, so the same for both offers.
+  const EVERY = { 12: 'Every month', 24: 'Twice a month', 26: 'Every 2 weeks', 52: 'Every week' }, WHEN = { 12: 'each month', 24: 'twice a month', 26: 'every 2 weeks', 52: 'each week' };
+  const YOU = only({
+    in: () => [pick('regime', 'Your tax regime', { new: 'New', old: 'Old' })], us: () => [pick('status', 'You file taxes as', R.status), pick('per', 'Show pay for', EVERY, { d: '26' }), year()], uk: () => [pick('loan', 'Your student loan', { 0: 'None', 1: 'Plan 1', 2: 'Plan 2', 4: 'Plan 4 (Scotland)', 5: 'Plan 5' }), pick('pg', 'Postgraduate loan', NY)],
+    ca: () => [pick('per', 'Show pay for', EVERY, { d: '26' }), year()], au: () => [pick('debt', 'HELP or HECS debt', NY), pick('per', 'Show pay for', { 12: EVERY[12], 26: EVERY[26], 52: EVERY[52] }, { d: '26' })],
+  })();
+  const OF = ['a', 'b'], NAME = ['Offer A', 'Offer B'], bare = (l) => { const x = l.replace(/^Offer [AB]: /, ''); return x[0].toUpperCase() + x.slice(1); };
+  // Which offer wins on one measure: 1 for B, -1 for A, 0 when the numbers people see are the same, null when it is not known.
+  const wins = (x, y, f = 'inr') => (!Number.isFinite(x) || !Number.isFinite(y) ? null : F[f](x) === F[f](y) || F[f](Math.abs(y - x)) === F[f](0) ? 0 : y > x ? 1 : -1);
+  // The one place that decides who wins. The heading, the sentence, the badge, the table, the copied text and the picture all come from here.
+  function verdict(a, b, same) {
+    const all = wins(a.all, b.all), hour = wins(a.hour, b.hour, 'inr2'), cash = wins(a.left, b.left), who = (w) => NAME[w > 0 ? 1 : 0], gap = Math.abs(b.all - a.all), per = Math.abs(b.hour - a.hour), top = all > 0 ? b : a;
+    const faster = hour ? ` because ${(hour > 0 ? b : a).hours < (hour > 0 ? a : b).hours ? 'it takes fewer hours' : 'the money is more for the time it takes'}` : '';
+    let say = same ? 'Both offers are the same now. Change what is different in offer B.'
+      : !all ? (hour ? `Annual value is equal. ${who(hour)} pays ${F.inr2(per)} more per hour${faster}.` : `Annual value is equal${hour === 0 ? ', and so is the pay per hour' : ''}.`)
+        : hour === null ? `${who(all)} is worth more in a year.` : hour === 0 ? `${who(all)} is worth more in a year. Per hour, both pay the same.` : hour === all ? `${who(all)} is worth more in a year, and for each hour too.` : `${who(all)} gives you more money, but ${who(hour)} pays more for each hour of your life. Decide which one matters more to you now.`;
+    if (!same && cash && all && cash !== all) say += ` ${who(cash)} puts more in your bank in a normal month.`;
+    if (hour === null) say += ' Add the hours of both jobs to compare the pay per hour.';
+    return { all, hour, cash, main: [all ? `${who(all)} is worth more by, per year` : 'Both are worth the same', all ? gap : 0, 'inr'], best: all ? (all > 0 ? 1 : 0) : -1, say, top };
+  }
+  function offers(v) {
+    const val = (k, i) => {
+      const o = Object.fromEntries(['pay', 'at', 'put', 'cost', 'give', 'roth', 'health', 'local', 'how', 'scot', 'in', 'basic', 'pf', 'grat', 'pt', 'cuts', 'hours', 'off'].map((x) => [x, v[k + x[0].toUpperCase() + x.slice(1)]])); o.sure = v[`${k}Sure`] / 100; o.extra = IN ? 0 : v[`${k}Bon`] * o.sure;
+      if (IN && o.put >= o.pay) return { err: 'The bonus has to be smaller than the CTC.' };
+      const r = worth(o, v); if (r.err) return { err: `${NAME[i]}: the cuts and the bonus are bigger than the pay. Check these numbers.` };
+      const boss = r.boss ?? (r.base ?? o.pay) * o.put / 100, full = r.full ?? (r.base ?? o.pay) + o.extra + boss, cost = o.cost * 12, net = r.reg + r.bonus, all = net + r.mine + boss - cost, hours = o.hours ? o.hours * (52 - Math.min(51, o.off / 5)) : NaN;
+      return { ...r, net, boss, full, cost, all, left: (r.reg - cost) / 12, hours, hour: all / hours };
+    };
+    const a = val('a', 0), b = val('b', 1); if (a.err || b.err) return { err: a.err || b.err };
+    const diff = SIDES[0].filter((f) => v[f.k] !== v['b' + f.k.slice(1)]).map((f) => bare(f.l)), z = verdict(a, b, !diff.length), P = +v.per || 12, both = (x) => [x(a), x(b)], any = ([x, y]) => x || y;
+    const lines = [['What it is worth in a year', ...both((o) => o.all)], [`Regular pay after tax, ${WHEN[P]}`, ...both((o) => o.reg / P), P === 12 && IN ? 'inr' : 'inr2'], ...(any(both((o) => o.bonus)) ? [['Bonus after tax, once a year', ...both((o) => o.bonus)]] : []), ['Money after tax in the whole year', ...both((o) => o.net)],
+      ...(any(both((o) => o.mine)) ? [[IN ? 'Your PF, from your pay' : 'Your own retirement money, from your pay', ...both((o) => o.mine)]] : []), ...(any(both((o) => o.boss)) ? [[only({ in: 'Employer’s PF', us: 'Employer’s 401(k) money', uk: 'Employer’s pension money', ca: 'Employer’s retirement money', au: 'Employer’s super' }), ...both((o) => o.boss)]] : []),
+      ...(any(both((o) => o.cost)) ? [['Costs of the job', ...both((o) => -o.cost)]] : []), ['Cash left in a normal month', ...both((o) => o.left)], ['Whole package before tax', ...both((o) => o.full)]];
+    if (z.hour !== null) lines.push(['Real pay per hour', a.hour, b.hour, 'inr2'], ['Hours you give in a year', Math.round(a.hours), Math.round(b.hours), 'num']);
+    // Why the two are different, in money.
+    const why = [['regular pay after tax', b.reg - a.reg], ['bonus after tax', b.bonus - a.bonus], [IN ? 'of your own PF' : 'of your own retirement money', b.mine - a.mine], ['from the employer for retirement', b.boss - a.boss], ['in costs of the job', b.cost - a.cost]].filter(([, x]) => F.inr(Math.abs(x)) !== F.inr(0)).map(([l, x]) => `${F.inr(Math.abs(x))} ${x > 0 ? 'more' : 'less'} ${l}`);
+    const more = diff.length ? `<p class="hint">You changed: ${EE.V.esc(diff.join('; '))}.${why.length ? ` In a year, offer B means ${EE.V.esc(why.join(', '))}.` : ''}</p>` : '', rows = lines.flatMap(([n, x, y, f = 'inr']) => NAME.map((q, i) => [`${n}, ${q[0].toLowerCase()}${q.slice(1)}`, (i ? y : x) || 0, f]));
+    return { gap: b.all - a.all, main: z.main, rows: [...rows, ...(z.all ? [['Extra monthly cost that would cancel this', z.main[1] / 12, 'inr']] : [])], say: z.say, side: { names: NAME, best: z.best, tag: 'Worth more', used: new Set(rows.map((r) => r[0])), rows: lines.map(([n, x, y, f = 'inr']) => [n, [x || 0, f], [y || 0, f]]), more } };
+  }
+  const SIDES = [side(NAME[0], 0), side(NAME[1], 1)];
+  // The salary page's numbers for both offers, so that offer B starts as a true copy. Nothing else is guessed: job costs start at zero and the hours are left open.
+  const SAME = only({ in: { ctc: 'Pay', basic: 'Basic', pf: 'Pf', grat: 'Grat', bonus: 'Put', pt: 'Pt', cuts: 'Cuts' }, us: { salary: 'Pay', state: 'At', give: 'Give', roth: 'Roth', health: 'Health', local: 'Local' }, uk: { salary: 'Pay', pension: 'Give', how: 'How', scot: 'Scot' }, ca: { salary: 'Pay', prov: 'At', give: 'Give' }, au: { salary: 'Pay', inside: 'In' } });
+  function fromPay(s) {
+    const put = {}; for (const k of OF) { Object.assign(put, { [`${k}Put`]: c === 'au' ? String(R.sg) : '0', [`${k}Cost`]: '0', [`${k}Hours`]: '', [`${k}Sure`]: '100' }); if (!IN) put[`${k}Bon`] = '0'; for (const [x, y] of Object.entries(SAME)) if (s[x] !== undefined) put[k + y] = String(s[x]); }
+    for (const f of YOU) if (s[f.k] !== undefined) put[f.k] = String(s[f.k]); return put;
+  }
 
   /* ---------- working for yourself ---------- */
   const SELF = {
@@ -100,24 +164,10 @@
   add([
     {
       id: 'job-offer', cat: 'tax', name: 'Job offer comparison', d: 'See which offer really pays you more.', icon: ICON.offer, q: 'Which of these two jobs leaves me better off?',
-      f: [...side('Offer A', 0), ...side('Offer B', 1)],
-      run(v) {
-        const val = (k) => { const o = { pay: v[`${k}Pay`], put: v[`${k}Put`], at: v[`${k}At`] }, r = worth(o), cost = v[`${k}Cost`] * 12, all = r.net + r.own - cost, hours = v[`${k}Hours`] * (52 - Math.min(51, v[`${k}Off`] / 5)); return { ...r, cost, all, left: r.net - cost, hour: all / hours, hours }; };
-        if (IN && ['a', 'b'].some((k) => v[`${k}Put`] >= v[`${k}Pay`])) return { err: 'The bonus has to be smaller than the CTC.' };
-        const a = val('a'), b = val('b'), gap = b.all - a.all, best = gap >= 0 ? 'Offer B' : 'Offer A', perHour = b.hour >= a.hour ? 'Offer B' : 'Offer A';
-        return {
-          main: [Math.abs(gap) < 1 ? 'Both are worth the same' : `${best} is worth more by, per year`, Math.abs(gap), 'inr'],
-          rows: [['Cash left each month, offer A', a.left / 12, 'inr'], ['Cash left each month, offer B', b.left / 12, 'inr'], ['Real pay per hour, offer A', a.hour, 'inr2'], ['Real pay per hour, offer B', b.hour, 'inr2'], ...(Math.abs(gap) < 1 ? [] : [['Extra monthly cost that would cancel this', Math.abs(gap) / 12, 'inr']])],
-          side: {
-            names: ['Offer A', 'Offer B'], best: Math.abs(gap) < 1 ? -1 : gap > 0 ? 1 : 0, tag: 'Worth more', used: new Set(['Cash left each month, offer A', 'Cash left each month, offer B', 'Real pay per hour, offer A', 'Real pay per hour, offer B']),
-            rows: [['What it is worth in a year', a.all, b.all], ['Pay after tax', a.net, b.net], [only({ in: 'PF, your part and the employer’s', us: 'Employer’s 401(k) money', uk: 'Employer’s pension money', ca: 'Employer’s retirement money', au: 'Employer’s super' }), a.own, b.own], ['Costs of the job', -a.cost, -b.cost], ['Cash left each month', a.left / 12, b.left / 12], ['Real pay per hour', a.hour, b.hour, 'inr2'], ['Hours you give in a year', Math.round(a.hours), Math.round(b.hours), 'num']].map(([n, x, y, f = 'inr']) => [n, [x || 0, f], [y || 0, f]]),
-          },
-          say: perHour !== best && Math.abs(gap) >= 1 ? `${best} gives you more money, but ${perHour} pays more for each hour of your life. Decide which one matters more to you now.` : `${best} is ahead on money and for each hour too. Now compare what money cannot show: the people, the work and what you will learn.`,
-        };
-      },
+      f: [...SIDES[0], ...SIDES[1], ...YOU], twin: { names: NAME, bare }, groups: (f) => (HOUR.includes(f.k.slice(1)) ? TIMED : REST), run: offers,
       about: `A bigger ${IN ? 'CTC' : 'salary'} is not always a better offer. Tax, ${IN ? 'PF, rent in a new city' : 'travel costs'} and longer hours can eat the difference. This compares both offers after all of that, down to your real pay for each hour.`,
-      how: `Value of an offer = pay after tax + ${IN ? 'PF from you and the employer' : 'the employer’s retirement money'} − the costs you enter. Real pay per hour = that value ÷ the hours you give in a year. ${only({ in: 'Tax uses the new regime. Basic pay is taken as half of the CTC, and PF is on the monthly pay limit.', us: 'Tax is for a single person with the standard deduction.', uk: 'Tax uses the rates in England, Wales and Northern Ireland, without a student loan.', ca: 'Tax, CPP and EI are for the province you choose.', au: 'Tax uses resident rates, without a study loan.' })}`,
-      watch: `Moving to another city? Put the new rent and travel in that offer’s monthly costs. ${only({ in: 'Ask how much of the bonus people really got last year. A joining bonus often has to be paid back if you leave early.', us: 'Health insurance can differ by thousands of dollars a year, so add what you would pay to the monthly costs.', uk: 'Ask if you have to pay in to get the full pension money. A bonus is usually not guaranteed.', ca: 'Ask about the health and dental plan too. A bonus is usually not guaranteed.', au: 'Check if the pay is “plus super” or includes it. This tool takes super as extra.' })} A safe job with a normal boss is worth money too.`, rel: IN ? ['salary', 'pay-rise', 'budget'] : ['take-home', 'pay-rise', 'budget'],
+      how: `Value of an offer = money after tax + retirement money from you and the employer − the costs you enter. Real pay per hour = that value ÷ the hours you give in a year. Tax and pay cuts are worked out as on the ${IN ? 'in-hand salary' : 'take-home pay'} page, with the answers you give here. ${only({ in: 'Gratuity is not counted, because you get it only after some years.', us: 'The employer’s money is a part of the pay without the bonus.', uk: 'The employer’s money is a part of the pay without the bonus.', ca: 'The employer’s money is a part of the pay without the bonus.', au: 'Super is a part of the pay without the bonus.' })}`,
+      watch: `Moving to another city? Put the new rent and travel in that offer’s monthly costs. ${only({ in: 'Ask how much of the bonus people really got last year. A joining bonus often has to be paid back if you leave early.', us: 'Health insurance can differ by thousands of dollars a year, so add it under the tax details.', uk: 'Ask if you have to pay in to get the full pension money. A bonus is usually not guaranteed.', ca: 'Ask about the health and dental plan too. A bonus is usually not guaranteed.', au: 'Check if the pay is “plus super” or includes it.' })} A safe job with a normal boss is worth money too.`, rel: IN ? ['salary', 'pay-rise', 'budget'] : ['take-home', 'pay-rise', 'budget'],
     },
     {
       id: 'self-employed', cat: 'tax', d: 'See your tax and what to put aside each month.', icon: ICON.self, ...self,
@@ -218,8 +268,8 @@
         watch: `Keep it where you can get it within a day and it cannot fall in value. ${only({ us: 'A high-yield savings account with FDIC insurance is a good place.', uk: 'An easy access savings account is a good place. Do not use a fixed-term account.', ca: 'A savings account inside or outside a TFSA is a good place. Do not lock it in a GIC.', au: 'A high interest savings account or your home loan’s offset account is a good place.' })}`, rel: ['budget', 'delay', 'card'],
       },
     ]),
-  ], { 'job-offer': ['aHours', 'aOff', 'bHours', 'bOff'], 'self-employed': SELFMORE, 'pay-or-invest': ['tax'], 'goal-date': ['step', 'inf'], 'car-cost': ['down', 'rate', 'term', 'eff', 'price2', 'cab'], 'lease-or-buy': ['rate', 'term', 'worth', 'end'], fire: ['r', 'inf', 'take'] });
+  ], { 'job-offer': [...SIDES[0], ...SIDES[1], ...YOU].map((f) => f.k).filter((k) => !/^[ab](Pay|At|Scot|In|Put|Cost)$/.test(k)), 'self-employed': SELFMORE, 'pay-or-invest': ['tax'], 'goal-date': ['step', 'inf'], 'car-cost': ['down', 'rate', 'term', 'eff', 'price2', 'cab'], 'lease-or-buy': ['rate', 'term', 'worth', 'end'], fire: ['r', 'inf', 'take'] });
   // The older tools lead on to these. answers.js adds the links once every tool is there.
   const lead = { [IN ? 'salary' : 'take-home']: 'job-offer', 'pay-rise': 'job-offer', [IN ? 'prepay' : 'mortgage']: 'pay-or-invest', goal: 'goal-date', sip: 'goal-date', [IN ? 'emi' : 'loan']: 'car-cost', [IN ? 'income-tax' : 'pay-rate']: 'self-employed', ...(IN ? {} : { budget: 'emergency', retirement: 'fire' }) };
-  EE.lead = Object.entries(lead);
+  EE.lead = Object.entries(lead); EE.offer = { fromPay, verdict };
 })();

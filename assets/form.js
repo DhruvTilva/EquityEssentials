@@ -15,7 +15,7 @@
       if (f.opts) v[f.k] = x;
       else if (f.type === 'date') { if (!Date.parse(x)) return bad(f.k, `Enter a date for “${name}”.`); v[f.k] = x; }
       else if (f.cols) {
-        const rows = x.filter((r) => r.some((c) => c !== ''));
+        const rows = x.filter((r) => r.some((c) => c !== '')); if (f.opt && !rows.length) { v[f.k] = []; continue; }
         v[f.k] = rows.map((r) => Object.fromEntries(f.cols.map(([k], i) => [k, k === 'date' ? r[i] : num(r[i])])));
         if (!rows.length || v[f.k].some((r) => f.cols.some(([k,, o]) => (typeof r[k] === 'number' ? !(o?.zero ? r[k] >= 0 : r[k] > 0) : !Date.parse(r[k]))))) return bad(f.k, `Fill in every line under “${name}”, or remove the empty one.`);
       } else {

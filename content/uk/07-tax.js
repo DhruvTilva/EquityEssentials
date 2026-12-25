@@ -24,7 +24,7 @@ module.exports = (x) => {
           ['New job and high tax?', 'This is very common. Give your employer the P45, or fill in the starter checklist. It is usually right within a month or two.'],
         ],
         avoid: ['Asking your employer to change it. Only HMRC can.', 'Being happy about a code that is too high. You will have to pay it back.'],
-        tools: ['take-home'], next: ['tax-refund', 'payslip', 'how-income-tax-works'], src: [['GOV.UK: Tax codes', 'https://www.gov.uk/tax-codes'], ['GOV.UK: Check your Income Tax', 'https://www.gov.uk/check-income-tax-current-year']],
+        tools: ['payslip', 'take-home'], next: ['tax-refund', 'payslip', 'how-income-tax-works'], src: [['GOV.UK: Tax codes', 'https://www.gov.uk/tax-codes'], ['GOV.UK: Check your Income Tax', 'https://www.gov.uk/check-income-tax-current-year']],
       },
       {
         id: 'tax-refund', t: 'Has HMRC taken too much tax? How do I get it back?', d: 'Free, online, and usually paid within weeks.', find: 'tax rebate refund p800 claim back overpaid tax work from home uniform expenses mileage four years',

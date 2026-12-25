@@ -310,14 +310,14 @@
       id: 'prepay', cat: 'daily', name: 'Loan prepayment', d: 'See what paying extra saves on your loan.',
       icon: '<path d="M4 6l6 6 4-4 6 9"/><path d="M20 12v5h-5"/>',
       q: 'How much do I save if I pay extra on my loan?',
-      f: [money('p', 'Loan left to pay', 3000000), perc('r', 'Interest rate', 8.5, { max: 40 }), years('n', 'Years left', 20, { max: 40 }), money('extra', 'Extra every month', 5000, { zero: true }), money('once', 'One extra payment now', 0, { zero: true })],
+      f: [money('p', 'Loan left to pay', 3000000), perc('r', 'Interest rate', 8.5, { max: 40 }), years('n', 'Years left', 20, { max: 40 }), money('extra', 'Extra every month', 5000, { zero: true }), money('once', 'One extra payment now', 0, { zero: true }), money('yearly', 'Extra once every year, such as a bonus', 0, { zero: true }), H.whole('from', 'First yearly payment after, in months', 12, { min: 1, max: 60 })],
       run(v) {
         if (v.once >= v.p) return { err: 'The extra payment is as big as the loan, so it would close the loan today.' };
         const x = I.prepay(v), cut = x.a.months - x.b.months, len = Math.max(x.a.at.length, x.b.at.length), years_ = [...Array(len).keys()];
-        return { main: ['Interest you save', x.saved, 'inr'], rows: [['EMI you pay now', x.pay, 'inr'], ['Loan ends in', span(x.b.months), 'x'], ['Sooner by', cut ? span(cut) : 'No change', 'x'], ['Interest without extra', x.a.interest, 'inr'], ['Interest with extra', x.b.interest, 'inr']], say: cut ? `You finish ${span(cut)} sooner and save ${words(x.saved)} in interest.` : 'Add an extra payment to see what you save.', chart: { x: years_, xl: 'Year', series: [{ n: 'Without extra', d: years_.map((i) => x.a.at[i] || 0) }, { n: 'With extra', d: years_.map((i) => x.b.at[i] || 0) }] } };
+        return { main: ['Interest you save', x.saved, 'inr'], rows: [['EMI you pay now', x.pay, 'inr'], ['Loan ends in', span(x.b.months), 'x'], ['Sooner by', cut ? span(cut) : 'No change', 'x'], ['Interest without extra', x.a.interest, 'inr'], ['Interest with extra', x.b.interest, 'inr'], ...(cut ? [['Extra you pay in total', Math.max(0, x.b.interest + v.p - x.pay * x.b.months), 'inr']] : [])], ...(v.once || v.yearly ? { table: { head: ['What the bank changes', 'Loan ends in', 'Interest you save', 'EMI at the end'], rows: [['Fewer months, same EMI', span(x.b.months), F.inr(x.saved), F.inr(x.pay)], ['Smaller EMI, same end date', span(x.c.months), F.inr(x.a.interest - x.c.interest), F.inr(x.c.pay)]] } } : {}), say: cut ? `You finish ${span(cut)} sooner and save ${words(x.saved)} in interest.` : 'Add an extra payment to see what you save.', chart: { x: years_, xl: 'Year', series: [{ n: 'Without extra', d: years_.map((i) => x.a.at[i] || 0) }, { n: 'With extra', d: years_.map((i) => x.b.at[i] || 0) }] } };
       },
       about: 'Paying a little extra on a loan goes straight to the loan amount, so all the later interest is smaller. Even a small extra amount can cut years from a home loan.',
-      how: 'Your EMI stays the same. Every extra rupee lowers the loan left, and the loan ends sooner.',
+      how: 'Your EMI stays the same. Every extra rupee lowers the loan left, and the loan ends sooner. After a big extra payment, a bank can lower the EMI instead. The table compares both choices.',
       watch: 'Floating-rate home loans to people usually have no prepayment charge, but fixed-rate loans may. Keep your emergency fund before you pay extra.',
       rel: ['emi', 'loan-limit', 'emergency'],
     },
@@ -380,7 +380,7 @@
     },
   ], {
     epf: ['on', 'rise', 'rate'], nps: ['saved', 'ann', 'ar'], fd: ['tax'], ssy: ['r'], 'post-office': ['who', 'r'], 'income-tax': ['c80', 'hra', 'home', 'health', 'nps', 'less', 'age'], salary: ['grat', 'regime', 'bonus', 'cuts', 'pt'], gratuity: ['months', 'covered'], leave: ['used'], 'advance-tax': ['old'], tds: ['pan'],
-    fire: ['r', 'inf', 'take'], prepay: ['once'], 'loan-limit': ['share'], mtf: ['brokerPct', 'brokerCap'],
+    fire: ['r', 'inf', 'take'], prepay: ['once', 'yearly', 'from'], 'loan-limit': ['share'], mtf: ['brokerPct', 'brokerCap'],
   });
   window.EE.TOOLS.find((t) => t.id === 'ppf').cat = 'save';
 

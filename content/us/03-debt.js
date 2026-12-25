@@ -119,7 +119,7 @@ module.exports = (x) => {
           ['Already stuck?', 'Ask for an extended payment plan before the due date. Many states require lenders to offer one.'],
         ],
         avoid: ['Rolling the loan over.', 'Using your car title. You could lose the car.', 'Online lenders that are not licensed in your state.'],
-        tools: ['loan', 'budget'], next: ['paycheck-to-paycheck', 'find-help', 'emergency-fund'], src: [['CFPB: Payday loans', 'https://www.consumerfinance.gov/consumer-tools/payday-loans/']],
+        tools: ['payday', 'loan', 'budget'], next: ['paycheck-to-paycheck', 'find-help', 'emergency-fund'], src: [['CFPB: Payday loans', 'https://www.consumerfinance.gov/consumer-tools/payday-loans/']],
       },
       {
         id: 'buy-now-pay-later', t: 'Is buy now, pay later a good idea?', d: 'Fine for one thing you planned. Risky as a habit.', find: 'klarna affirm afterpay bnpl pay in 4 installments late fee credit score',

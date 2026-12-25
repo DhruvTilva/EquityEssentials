@@ -30,6 +30,7 @@ function local(EE, topics, at) {
 // What a calculator starts with, as numbers.
 const start = (t) => Object.fromEntries(t.f.map((f) => [f.k, f.cols ? f.d.map((r) => Object.fromEntries(f.cols.map(([k], i) => [k, k === 'date' ? r[i] : +r[i]]))) : f.opts || f.type === 'date' ? f.d : +f.d || 0]));
 function example(EE, t) {
+  if (t.sample) return t.sample();
   const { F, V: { esc }, CO } = EE, v = start(t), r = t.run(v); if (r.err || (r.main[2] !== 'x' && !Number.isFinite(r.main[1]))) return '';
   const cur = t.f.find((f) => f.u && F.inr(1).includes(f.u))?.u, one = (f, x) => (f.opts ? f.opts[x] : f.u && f.u === cur ? F.inr(x) : f.u === '%' ? F.pct(x) : f.u ? `${x} ${f.u}` : x);
   const given = t.f.filter((f) => !f.opt || v[f.k]).map((f) => (f.cols ? `${f.l}: ${v[f.k].map((row) => f.cols.map(([k, l]) => `${l.toLowerCase()} ${row[k]}`).join(', ')).join('; ')}` : `${f.lk && t.labelBy ? f.lk[v[t.labelBy]] : f.l}: ${one(f, v[f.k])}`)).join('. ');

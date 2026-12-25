@@ -14,7 +14,7 @@ module.exports = (x) => {
           ['It suddenly changed?', 'Look for a new insurance price, a new Form W-4, or a missing shift. Ask payroll soon, because small mistakes are easy to correct early.'],
         ],
         avoid: ['Planning rent or a car from your gross pay.', 'Never opening the stub. Mistakes can run for months.'],
-        open: { 'take-home': [{ salary: 60000, state: 'IL', status: 'single' }] }, tools: ['take-home', 'pay-rate', 'budget'], next: ['form-w4', 'tax-brackets', 'make-a-budget'],
+        open: { 'take-home': [{ salary: 60000, state: 'IL', status: 'single' }] }, tools: ['payslip', 'take-home', 'pay-rate', 'budget'], next: ['form-w4', 'tax-brackets', 'make-a-budget'],
       },
       {
         id: '401k-match', t: 'What is a 401(k) match?', d: 'The best return most people will ever get.', find: '401k employer match vesting free money contribution limit how much should i put in 403b',

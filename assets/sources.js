@@ -48,5 +48,7 @@
   };
   const E = window.EE; E.SRC = ALL[E.CO.id] || {};
   // One more line, where a part of the answer is not set by an official body.
+  // The payslip check uses the rules of the pay tool.
+  if (E.SRC) E.SRC.payslip = E.SRC[E.CO.id === 'in' ? 'salary' : 'take-home'];
   E.SRC_NOTE = E.CO.id === 'in' ? { brokerage: 'Your broker decides its own brokerage, so check its price page too.', mtf: 'Your broker decides the interest rate, so check its price page too.' } : {};
 })();

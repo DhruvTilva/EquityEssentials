@@ -39,7 +39,7 @@ test('the next tool gets only numbers that it accepts, and they stay the same mo
   let n = 0;
   for (const [c, E] of ALL) for (const t of E.TOOLS.filter((t) => t.run)) {
     const s = E.form.defaults(t), r = E.form.solve(t, s).r; if (!r) continue;
-    for (const x of E.next.steps(t, s, r)) { n++; const to = tool(E, x.id); assert.ok(to && x.say, `${c}/${t.id}`); assert.ok(E.form.solve(to, { ...E.form.defaults(to), ...x.put }).r, `${c}/${t.id} to ${x.id}`); assert.deepEqual(E.form.unpack(to, 'from=step&' + new URLSearchParams(Object.entries(x.put).map(([k, v]) => [k, Array.isArray(v) ? JSON.stringify(v) : v])).toString()) && Object.keys(x.put).sort(), Object.keys(x.put).sort()); }
+    for (const x of E.next.steps(t, s, r)) { n++; const to = tool(E, x.id); assert.ok(to && x.say, `${c}/${t.id}`); const got = E.form.solve(to, { ...E.form.defaults(to), ...x.put }); assert.ok(x.id === 'payslip' ? /^Type the money that reached your bank/.test(got.err) : got.r, `${c}/${t.id} to ${x.id}`); assert.deepEqual(E.form.unpack(to, 'from=step&' + new URLSearchParams(Object.entries(x.put).map(([k, v]) => [k, Array.isArray(v) ? JSON.stringify(v) : v])).toString()) && Object.keys(x.put).sort(), Object.keys(x.put).sort()); }
   }
   assert.ok(n > 60, n + ' steps');
   const E = ALL[0][1], t = tool(E, 'salary'), s = E.form.defaults(t), r = E.form.solve(t, s).r; assert.equal(E.next.steps(t, s, r)[0].put.pay, String(Math.round(r.main[1])));
@@ -85,4 +85,8 @@ test('no calculator says NaN, undefined or Infinity in its words, whatever is ch
       }
     }
   }
+});
+test('a pay rise leads to the old and the new pay side by side, after tax', () => {
+  for (const [c, E] of ALL) { const t = tool(E, 'pay-rise'), s = E.form.defaults(t), r = E.form.solve(t, s).r, x = E.next.steps(t, s, r)[0], to = tool(E, x.id), k = c === 'in' ? 'ctc' : 'salary'; assert.equal(+x.put[k], +s.pay, c); assert.equal(+x.putB[k], Math.round(r.main[1]), c);
+    const d = E.form.defaults(to), a = E.form.solve(to, { ...d, ...x.put }).r.main[1], b = E.form.solve(to, { ...d, ...x.putB }).r.main[1]; assert.ok(b > a, c); }
 });

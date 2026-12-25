@@ -41,10 +41,12 @@
   }
   function file(blob, name) { const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 5000); }
   // One all-day entry, in the format every calendar app reads. when: 1m for every month, or a number of months from today.
+  // when can also be a date, such as 2027-01-31.
   function ics(name, url, when, now = new Date()) {
+    const fixed = /^\d{4}-\d\d-\d\d$/.test(when) ? when.split('-').map(Number) : null; if (fixed) when = '0';
     const each = String(when).endsWith('m'), m = parseInt(when, 10), two = (x) => String(x).padStart(2, '0'), ymd = (d) => `${d.getFullYear()}${two(d.getMonth() + 1)}${two(d.getDate())}`;
     // The 31st becomes the last day of a shorter month.
-    const last = new Date(now.getFullYear(), now.getMonth() + m + 1, 0).getDate(), d = new Date(now.getFullYear(), now.getMonth() + m, Math.min(now.getDate(), last)), end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
+    const last = new Date(now.getFullYear(), now.getMonth() + m + 1, 0).getDate(), d = new Date(now.getFullYear(), now.getMonth() + m, Math.min(now.getDate(), last)); if (fixed) d.setFullYear(fixed[0], fixed[1] - 1, fixed[2]); const end = new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1);
     const safe = (x) => x.replace(/[\\;,]/g, (c) => '\\' + c).replace(/[\r\n]+/g, ' '), fold = (l) => { const out = []; let cur = '', size = 0; for (const ch of l) { const b = new TextEncoder().encode(ch).length; if (size + b > 73) { out.push(cur); cur = ' '; size = 1; } cur += ch; size += b; } return [...out, cur].join('\r\n'); };
     return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Friendly Penny//Plans//EN', 'BEGIN:VEVENT', `UID:${now.getTime()}-${Math.random().toString(36).slice(2, 8)}@friendly-penny`, `DTSTAMP:${now.toISOString().replace(/[-:]|\.\d+/g, '')}`, `DTSTART;VALUE=DATE:${ymd(d)}`, `DTEND;VALUE=DATE:${ymd(end)}`, ...(each ? [`RRULE:FREQ=MONTHLY;${m > 1 ? `INTERVAL=${m};` : ''}BYMONTHDAY=${Math.min(now.getDate(), 28)}`] : []), `SUMMARY:${safe('Money check: ' + name)}`, `DESCRIPTION:${safe('Open this page and update your numbers: ' + url)}`, `URL:${url}`, 'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:Money check', 'TRIGGER:PT9H', 'END:VALARM', 'END:VEVENT', 'END:VCALENDAR', ''].map(fold).join('\r\n');
   }

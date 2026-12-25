@@ -100,18 +100,19 @@
     const was = history.state?.calc, brief = () => history.replaceState({ ...history.state, calc: { id: t.id, from, plan, a: A, b: two ? sides[1] : null } }, '');
     const lent = () => ['search', 'part', 'offer', 'shared', 'step', 'plan', 'guide'].includes(from), next = window.EE.next, then = $('.then', main); let plan = null, had = false;
     if (!sent && was?.id === t.id) { from = was.from; plan = was.plan; Object.assign(A, defaults(t), was.a); if (was.b && mode) { sides[1] = { ...defaults(t), ...was.b }; two = true; } }
-    if (sent) { from = hash.startsWith('from=search&') ? 'search' : /^from=(part|offer|step|plan|guide)&/.test(hash) ? hash.slice(5).split('&')[0] : 'shared'; if (from === 'plan') plan = new URLSearchParams(hash).get('plan'); had = from === 'step' && Object.keys(store.get('in.' + (t.of || t.id), {})).length > 0; Object.assign(A, had ? saved(t) : defaults(t), sent); if (sentB && mode) { sides[1] = { ...defaults(t), ...sentB }; two = true; } history.replaceState(history.state, '', location.pathname + location.search); brief(); }
+    if (sent) { from = hash.startsWith('from=search&') ? 'search' : /^from=(part|offer|step|plan|guide)&/.test(hash) ? hash.slice(5).split('&')[0] : 'shared'; if (from === 'plan') plan = new URLSearchParams(hash).get('plan'); had = from === 'step' && Object.keys(store.get('in.' + (t.of || t.id), {})).length > 0; Object.assign(A, had ? saved(t) : defaults(t), sent); if (sentB && mode) { sides[1] = { ...(from === 'step' ? A : defaults(t)), ...sentB }; two = true; } history.replaceState(history.state, '', location.pathname + location.search); brief(); }
     // Says where the numbers in the boxes come from.
     const line = document.createElement('div'); line.className = 'from'; line.setAttribute('role', 'status'); calc.before(line);
     const tell = () => {
-      const off = quiet(), say = { example: 'These are example numbers. Type your own.', mine: 'These are your numbers from last time.', typed: off ? 'Your numbers are not being saved.' : 'Your numbers are saved on this device only.', search: 'These numbers come from your search. Anything you did not say is an example.', offer: 'Your pay is filled in for both offers. Now change offer B.', part: 'We filled in only the parts we were sure about. Please check every box.', guide: 'This is the example from the guide. Type your own numbers.', shared: 'These numbers came with the link. Your own are not changed.', step: had ? 'We carried over your numbers from the last tool. The other boxes hold what you typed here before.' : 'We carried over your numbers from the last tool. Please check the other boxes, which are examples.', plan: 'These numbers are from your saved plan. Press “Update plan” to keep a change.' }[from];
-      const html = `<span>${say}</span>${lent() && !off ? '<button type="button" data-own>Save as mine</button>' : ''}${lent() ? `<button type="button" data-back>${Object.keys(store.get('in.' + (t.of || t.id), {})).length ? 'Go back to mine' : 'Show the example'}</button>` : ''}<button type="button" data-quiet aria-pressed="${off}">${off ? 'Start saving again' : 'Do not save'}</button>`;
+      const off = quiet(), say = { example: 'These are example numbers. Type your own.', mine: 'These are your numbers from last time.', typed: off ? 'Your numbers are not being saved.' : 'Your numbers are saved on this device only.', search: 'These numbers come from your search. Anything you did not say is an example.', offer: `Offer A is from your ${IN ? 'salary' : 'take-home pay'} calculation, and offer B starts as a copy. Change what is different in offer B.${IN ? '' : ' Add the employer’s retirement money and the job costs if you know them.'}`, part: 'We filled in only the parts we were sure about. Please check every box.', guide: 'This is the example from the guide. Type your own numbers.', shared: 'These numbers came with the link. Your own are not changed.', step: t.stepSay || (had ? 'We carried over your numbers from the last tool. The other boxes hold what you typed here before.' : 'We carried over your numbers from the last tool. Please check the other boxes, which are examples.'), plan: 'These numbers are from your saved plan. Press “Update plan” to keep a change.' }[from];
+      const html = `<span>${say}</span>${lent() && !off ? '<button type="button" data-own>Save as mine</button>' : ''}${t.wipe && from !== 'step' ? '<button type="button" data-wipe>Clear the boxes</button>' : ''}${lent() ? `<button type="button" data-back>${Object.keys(store.get('in.' + (t.of || t.id), {})).length ? 'Go back to mine' : 'Show the example'}</button>` : ''}<button type="button" data-quiet aria-pressed="${off}">${off ? 'Start saving again' : 'Do not save'}</button>`;
       if (line.innerHTML !== html) line.innerHTML = html;
     };
     line.onclick = (e) => {
       const d = e.target.dataset;
       if ('own' in d) { from = 'typed'; keep(t, A); history.replaceState({ ...history.state, calc: null }, ''); }
       else if ('back' in d) { history.replaceState({ ...history.state, calc: null }, ''); Object.assign(A, saved(t)); sides[1] = null; two = false; from = Object.keys(store.get('in.' + (t.of || t.id), {})).length ? 'mine' : 'example'; show(); }
+      else if ('wipe' in d) { const old = structuredClone(A), had = from; Object.assign(A, t.wipe()); store1(); fields(); update(); $('input', formEl)?.focus(); return toast('The boxes are empty', 'Undo', () => { Object.assign(A, old); from = had; if (lent()) brief(); else keep(t, A); if (formEl.isConnected) { fields(); update(); tell(); } }); }
       else if ('quiet' in d) { const on = !quiet(); store.set('nosave', on); if (from === 'typed' && !on) keep(t, A); toast(on ? 'New numbers will not be saved. To delete old ones, use the Privacy page.' : 'Your numbers will be saved on this device again.'); }
       else return;
       tell(); $('button', line)?.focus();
@@ -123,18 +124,29 @@
     // One box. s: 0 for option A, 1 for option B.
     const control = (f, s) => {
       const st = sides[s], id = `${t.id}-${f.k}${s ? '-b' : ''}`, at = `data-k="${f.k}" data-s="${s}"`, say = two ? ` aria-label="${esc(`${AB[s]}: ${nameOf(f, st)}`)}"` : '';
-      if (f.cols) return `<div class="lines n${f.cols.length}"><div class="soft hint" aria-hidden="true">${f.cols.map(([, l]) => `<span>${esc(l)}</span>`).join('')}</div>${st[f.k].map((r, i) => `<div>${f.cols.map(([k, l], j) => `<input id="${id}-${i}-${k}" ${at} data-i="${i}" data-j="${j}" type="${k === 'date' ? 'date' : 'number'}" step="any" inputmode="decimal" placeholder="${esc(l)}" aria-label="${two ? AB[s] + ': ' : ''}${esc(l)}, line ${i + 1}" value="${esc(r[j])}">`).join('')}<button class="x" type="button" data-del="${i}" ${at} aria-label="Remove line ${i + 1}"${st[f.k].length < 2 ? ' hidden' : ''}>×</button></div>`).join('')}</div><button class="b" type="button" data-more="${f.k}" data-s="${s}" style="margin-top:10px">Add a line</button>`;
+      if (f.cols) return `<div class="lines n${f.cols.length}"><div class="soft hint" aria-hidden="true">${f.cols.map(([, l]) => `<span>${esc(l)}</span>`).join('')}</div>${st[f.k].map((r, i) => `<div>${f.cols.map(([k, l], j) => `<input id="${id}-${i}-${k}" ${at} data-i="${i}" data-j="${j}" type="${k === 'date' ? 'date' : 'number'}" step="any" inputmode="decimal" placeholder="${esc(l)}" aria-label="${two ? AB[s] + ': ' : ''}${esc(l)}, line ${i + 1}" value="${esc(r[j])}">`).join('')}<button class="x" type="button" data-del="${i}" ${at} aria-label="Remove line ${i + 1}"${st[f.k].length < 2 ? ' hidden' : ''}>×</button></div>`).join('')}</div><button class="b" type="button" data-more="${f.k}" data-s="${s}" style="margin-top:10px">Add a line</button>${f.paid && !two ? ` <button class="b" type="button" data-paid="${f.k}" style="margin-top:10px"${st[f.k].some((r) => +r[1] > 0) ? '' : ' hidden'}>I paid the next one</button>` : ''}`;
       if (f.opts) return `<select id="${id}" ${at}${say}>${Object.entries(f.opts).map(([k, l]) => `<option value="${k}"${String(st[f.k]) === k ? ' selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
       if (f.type === 'date') return `<input type="date" id="${id}" ${at}${say} value="${esc(st[f.k])}">`;
       return `<div class="in${f.u === Y ? ' pre' : ''}"><input type="number" step="any" inputmode="decimal" id="${id}" ${at}${say} value="${esc(st[f.k])}">${f.u ? `<i>${f.u}</i>` : ''}</div><div class="hint near">${esc(readable(f, st[f.k]))}</div>`;
     };
-    const opt = (f) => (f.opt ? ' <span class="soft">(optional)</span>' : ''), help = (f) => { const h = PR.hint(f); return h ? `<div class="hint">${esc(h)}</div>` : ''; };
+    const opt = (f) => (f.opt && !f.must ? ' <span class="soft">(optional)</span>' : ''), help = (f) => { const h = PR.hint(f); return h ? `<div class="hint">${esc(h)}</div>` : ''; };
     const field = (f) => {
       if (two) return `<div class="two${f.cols ? ' full' : ''}" data-row="${f.k}"><div><span class="lab">${esc([...new Set(sides.map((st) => nameOf(f, st)))].join(' / '))}${opt(f)}</span>${help(f)}</div>${[0, 1].map((s) => `<div>${f.cols ? `<b class="only">${AB[s]}</b>` : ''}${control(f, s)}</div>`).join('')}</div>`;
       return `<div>${f.cols ? `<span class="lab">${esc(f.l)}</span>` : `<label for="${t.id}-${f.k}">${esc(nameOf(f, A))}${opt(f)}</label>`}${control(f, 0)}${help(f)}</div>`;
     };
+    // A form about two things at once, such as two job offers: one line for each question, with a box for A and one for B.
+    const twins = (more, was) => {
+      const seen = $$('details', formEl).map((d) => d.open), base = (f) => /^[ab][A-Z]/.test(f.k);
+      const pair = (f) => { if (!base(f)) return field(f); if (f.k[0] === 'b') return ''; const q = t.f.find((x) => x.k === 'b' + f.k.slice(1)); return `<div class="two"><div><span class="lab">${esc(t.twin.bare(f.l))}${opt(f)}</span>${help(f)}</div>${[f, q].map((x) => `<div>${control(x, 0).replace(' data-s="0"', ` data-s="0" aria-label="${esc(x.l)}"`)}</div>`).join('')}</div>`; };
+      const names = `<div class="two names"><span></span>${t.twin.names.map((n) => `<b>${n}</b>`).join('')}</div>`, sets = {}; for (const f of more) (sets[t.groups(f)] ??= []).push(f);
+      formEl.innerHTML = names + t.f.filter((f) => !f.more).map(pair).join('') + Object.entries(sets).map(([n, l], i) => `<details class="more"${was && seen[i] ? ' open' : ''}><summary>${esc(n)}</summary><div class="form">${l.map(pair).join('')}</div></details>`).join('');
+      $$('[data-k]', formEl).forEach(mark);
+    };
+    // A line that is not the same for both offers gets a coloured edge.
+    const mark = (el) => { if (!t.twin || !/^[ab][A-Z]/.test(el.dataset.k)) return; const k = el.dataset.k.slice(1); el.closest('.two')?.classList.toggle('diff', String(A['a' + k]) !== String(A['b' + k])); };
     const fields = () => {
-      const on = (f) => sides.some((st) => st && asked(f, st)), more = t.f.filter((f) => f.more && on(f)), was = $('details', formEl), filled = more.some((f) => f.opt && sides.some((st) => st && st[f.k] !== ''));
+      const on = (f) => !f.hide && sides.some((st) => st && asked(f, st)), more = t.f.filter((f) => f.more && on(f)), was = $('details', formEl), filled = more.some((f) => f.opt && sides.some((st) => st && (f.cols ? st[f.k].some((r) => r.some((x) => x !== '')) : st[f.k] !== '')));
+      if (t.twin) { twins(more, was); return; }
       formEl.innerHTML = (two ? `<p class="tell">Type your numbers for both options. The answers are below, side by side.</p><div class="two names"><span></span><b>${AB[0]}</b><b>${AB[1]}</b></div>` : '') + t.f.filter((f) => !f.more && on(f)).map(field).join('')
         + (more.length ? `<details class="more"${(was ? was.open : (t.moreOpen && innerWidth > 860) || filled) ? ' open' : ''}><summary>${esc(t.moreName || 'More options')}</summary>${t.moreNote ? `<p class="hint">${esc(t.moreNote)}</p>` : ''}<div class="form">${more.map(field).join('')}</div></details>` : '');
     };
@@ -147,19 +159,25 @@
     };
     const button = (k, l) => `<button class="b" type="button" data-${k}>${l}</button>`, numbers = (ch, open) => `<details${open ? ' open' : ''}><summary>See the numbers ${ch.xf ? 'as a table' : 'year by year'}</summary><div class="scroll">${table([ch.xl, ...ch.series.map((s) => s.n)], ch.x.map((x, i) => [ch.xf ? F[ch.xf](x) : F.num(x), ...ch.series.map((s) => (s.d[i] === null ? '–' : F.inr(s.d[i])))]))}</div></details>`;
     // What was typed, in words: “Loan amount ₹30,00,000”. With two options, both values.
-    const typed = (all = true) => t.f.filter((f) => !f.cols && asked(f, A) && A[f.k] !== '' && (all || !f.more || +A[f.k] !== 0 || (two && +sides[1][f.k] !== 0))).map((f) => `${nameOf(f, A)} ${shown(f, A[f.k])}${two && String(sides[1][f.k]) !== String(A[f.k]) ? ` or ${shown(f, sides[1][f.k])}` : ''}`);
-    const share = () => { const list = typed(); return `<div class="share note" hidden><p>The link opens this tool, without your numbers.</p><label class="tick"><input type="checkbox"> Put my numbers in the link too</label><p class="hint">Then anyone who gets the link can see: ${esc(list.join('; ') || 'every line you typed')}.</p><button class="b main" type="button" data-send>Send the link</button> <button class="b" type="button" data-pic>Make a picture</button><div class="pic"></div></div>`; };
+    const typed = (all = true) => t.f.filter((f) => !f.cols && !f.hide && asked(f, A) && A[f.k] !== '' && (all || !f.more || +A[f.k] !== 0 || (two && +sides[1][f.k] !== 0))).map((f) => `${nameOf(f, A)} ${shown(f, A[f.k])}${two && String(sides[1][f.k]) !== String(A[f.k]) ? ` or ${shown(f, sides[1][f.k])}` : ''}`);
+    const share = () => { const list = [...typed(), ...t.f.filter((f) => f.cols && A[f.k].some((r) => r.some((x) => x !== ''))).map((f) => `every line under “${f.l}”`)]; return `<div class="share note" hidden><p>The link opens this tool, without your numbers.</p><label class="tick"><input type="checkbox"> Put my numbers in the link too</label><p class="hint">Then anyone who gets the link can see: ${esc(list.join('; ') || 'every line you typed')}.</p><button class="b main" type="button" data-send>Send the link</button> <button class="b" type="button" data-pic>Make a picture</button><div class="pic"></div></div>`; };
     // Carries the pay to the job offer tool, only when someone chooses to.
-    const offer = () => { const pay = A.ctc ?? A.salary, j = ['salary', 'take-home'].includes(t.of || t.id) && byId('job-offer'); if (!j) return ''; const at = A.state || A.prov, q = { aPay: pay, bPay: pay, aPut: 0, bPut: 0, aCost: 0, bCost: 0, ...(at && j.f.some((f) => f.k === 'aAt') ? { aAt: at, bAt: at } : {}) }; return `<p class="carry"><a href="${V.url('job-offer')}#from=offer&${new URLSearchParams(q)}">Compare this pay with another offer</a></p>`; };
-    let result, text = '', pairs = [];
+    const offer = () => { if (!['salary', 'take-home'].includes(t.of || t.id) || !byId('job-offer')) return ''; const q = window.EE.offer.fromPay({ ...A, ...(t.code ? { state: t.code } : {}) }); return `<p class="carry"><a href="${V.url('job-offer')}#from=offer&${new URLSearchParams(q)}">Compare this pay with another offer</a></p>`; };
+    const check = () => {
+      if (!window.EE.SRC?.[t.of || t.id]) return ''; const d = defaults(t), list = t.f.filter((f) => !f.cols && !f.hide && asked(f, A)), row = (f) => `<li>${esc(nameOf(f, A).replace(/\?$/, ''))}: <b>${esc(shown(f, A[f.k]))}</b></li>`, own = list.filter((f) => String(A[f.k]) !== String(d[f.k])), rest = list.filter((f) => !own.includes(f) && A[f.k] !== '');
+      const ver = ($('script[src*="view.js"]')?.src.match(/v=(\w+)/) || [])[1] || '', mail = `mailto:gencore.ai.labs@gmail.com?subject=${encodeURIComponent(`Please check: ${t.name}, ${CO.name}`)}&body=${encodeURIComponent(`Page: ${V.url(t.id)}\nVersion: ${ver}\n\nWhat looks wrong:\n`)}`;
+      return `<details class="check"><summary>Check this answer</summary>${own.length ? `<p><b>You typed</b></p><ul>${own.map(row).join('')}</ul>` : ''}${rest.length ? `<p><b>Not changed by you</b></p><ul>${rest.map(row).join('')}</ul>` : ''}<p>What is not counted is under “Watch out” below. The official source is linked under the calculator.</p><p><a href="${mail}">Report a wrong answer</a></p><p class="hint">This opens an email that you can read first. It holds the page and its version, not your numbers.</p></details>`;
+    };
+    let result, text = '', pairs = [], checking = false;
     const one = () => {
       result = solve(0);
-      if (result.err) { outEl.innerHTML = `<p class="err" role="status">${esc(result.err)}</p>`; return; }
+      if (result.err) { outEl.innerHTML = `<p class="err" role="status">${esc(result.err)}</p>${result.fix ? `<button class="b" type="button" data-set="${esc(JSON.stringify(result.fix[1]))}">${esc(result.fix[0])}</button>` : ''}`; return; }
       const [l, val, f] = result.main, cls = result.tone > 0 ? 'up' : result.tone < 0 ? 'down' : '';
       text = `${t.name}\n${l}: ${F[f](val)}\n${result.rows.map(([a, b, c]) => `${a}: ${F[c](b)}`).join('\n')}\n\n${result.say}`;
-      outEl.innerHTML = `<div role="status"><span class="soft">${esc(l)}</span><div class="big ${cls}">${esc(F[f](val))}</div><p class="say">${esc(result.say)}</p></div>${PR.body(t, result, result.v)}<div class="chart"></div>${result.chart ? numbers(result.chart) : ''}`
-        + (result.table ? `<div class="scroll" style="margin-top:18px">${table(result.table.head, result.table.rows)}</div>` : '') + `<div class="row acts">${button('share aria-expanded="false"', 'Share')}${button('copy', 'Copy result')}${button('save', plan ? 'Update plan' : 'Save')}${button('reset', 'Start again')}</div>${share()}`;
+      outEl.innerHTML = `<div role="status"><span class="soft">${esc(l)}</span><div class="big ${cls}">${esc(F[f](val))}</div><p class="say">${esc(result.say)}</p></div>${result.html || ''}${PR.body(t, result, result.v)}<div class="chart"></div>${result.chart ? numbers(result.chart) : ''}`
+        + (result.table ? `<div class="scroll" style="margin-top:18px">${table(result.table.head, result.table.rows)}</div>` : '') + check() + `<div class="row acts">${button('share aria-expanded="false"', 'Share')}${button('copy', 'Copy result')}${button('save', plan ? 'Update plan' : 'Save')}${button('reset', 'Start again')}${t.remindOn ? button('remindon', t.remindOn[1]) : ''}</div>${share()}`;
       if (result.chart) drawChart($('.chart', outEl), result.chart);
+      const more = $('.check', outEl); if (more) { more.open = checking; more.ontoggle = () => { checking = more.open; }; }
     };
     const both = () => {
       const [a, b] = [0, 1].map(solve), wrong = [a, b].map((r, i) => (r.err ? `<p class="err" role="status">${AB[i]}: ${esc(r.err)}</p>` : '')).join('');
@@ -184,7 +202,7 @@
       if (!then.firstChild) then.innerHTML = `<div class="if"></div><div>${B ? `<details class="back"><summary>${esc(B.title)}</summary><label for="${t.id}-goal">${esc(B.ask)}</label>${B.months ? `<select id="${t.id}-goal" data-goal>${until().map(([k, n]) => `<option value="${k}">${n} (${k === 1 ? '1 payment' : k + ' payments'})</option>`).join('')}</select>` : `<div class="in${B.whole ? '' : ' pre'}"><input id="${t.id}-goal" data-goal type="number" inputmode="decimal" min="0" step="any"><i>${B.whole ? 'years' : Y}</i></div>`}<div class="found" data-found role="status"></div><p class="hint">The other boxes above stay as you typed them.</p></details>` : ''}<div class="go"></div></div>`;
       const list = next.whatIf(t, A), box = $('.if', then), more = next.steps(t, A, result), last = offer();
       box.innerHTML = list.length ? `<h2>What if?</h2><table><thead class="sr"><tr><th>Change</th><th>New answer</th></tr></thead><tbody>${list.map((w, i) => `<tr><td><button type="button" data-if="${i}">${esc(w.say)}</button></td><td class="n"><b>${esc(w.main)}</b>${w.note ? `<span>${esc(w.note)}</span>` : ''}</td></tr>`).join('')}</tbody></table><p class="hint">Press a line to see it side by side with your numbers.</p>` : '';
-      $('.go', then).innerHTML = more.length || last ? `<h2>Next step</h2>${more.map((x) => `<p class="carry"><a href="${V.url(x.id)}#from=step&${pack({ f: byId(x.id).f.filter((f) => f.k in x.put) }, x.put)}">${esc(x.say)}</a></p>`).join('')}${last}<p class="hint">Your numbers are filled in for you.</p>` : '';
+      $('.go', then).innerHTML = more.length || last ? `<h2>Next step</h2>${more.map((x) => `<p class="carry"><a href="${V.url(x.id)}#from=step&${pack({ f: byId(x.id).f.filter((f) => f.k in x.put) }, x.put)}${x.putB ? '&' + pack({ f: byId(x.id).f.filter((f) => f.k in x.putB) }, x.putB).replace(/(^|&)/g, '$1b.') : ''}">${esc(x.say)}</a></p>`).join('')}${last}<p class="hint">Your numbers are filled in for you.</p>` : '';
       then.hidden = !list.length && !B && !more.length && !last; then.list = list;
       if ($('.back', then)?.open) answer();
     }
@@ -198,9 +216,9 @@
       };
     }
     const update = () => { $$('[aria-invalid]', formEl).forEach((e) => e.removeAttribute('aria-invalid')); if (two) both(); else one(); after(); };
-    const change = (s, k, x) => { sides[s][k] = x; if (t.preset?.k === k) Object.assign(sides[s], t.preset.map[x]); };
+    const change = (s, k, x) => { sides[s][k] = x; if (t.stamp?.[k]) sides[s][t.stamp[k]] = window.EE.payday.today(); if (t.preset?.k === k) Object.assign(sides[s], t.preset.map[x]); };
     const show = () => {
-      calc.classList.toggle('duel', two); if (mode) $$('button', mode).forEach((x) => x.setAttribute('aria-pressed', (x.dataset.mode === 'two') === two));
+      calc.classList.toggle('duel', two || !!t.twin); if (mode) $$('button', mode).forEach((x) => x.setAttribute('aria-pressed', (x.dataset.mode === 'two') === two));
       fields(); update(); tell();
     };
     if (mode) mode.onclick = (e) => {
@@ -215,13 +233,19 @@
     formEl.oninput = (e) => {
       const el = e.target, { k, s } = el.dataset; if (!k) return;
       const f = t.f.find((q) => q.k === k); note = '';
-      if (f.cols) sides[s][k][+el.dataset.i][+el.dataset.j] = el.value; else change(+s, k, el.value);
+      if (f.cols) { sides[s][k][+el.dataset.i][+el.dataset.j] = el.value; const paid = $(`[data-paid="${k}"]`, formEl); if (paid) paid.hidden = !A[k].some((r) => +r[1] > 0); } else change(+s, k, el.value);
       if (f.opts && (t.preset?.k === k || t.labelBy === k)) { fields(); $(`[data-k="${k}"][data-s="${s}"]`, formEl).focus(); }
       else if (el.closest('.in')) el.closest('.in').nextElementSibling.textContent = readable(f, el.value);
-      if (s === '0' || lent()) store1(); update();
+      mark(el); if (s === '0' || lent()) store1(); update();
     };
     formEl.onclick = (e) => {
-      const { more, del, s, k } = e.target.dataset;
+      const { more, del, paid, s, k } = e.target.dataset;
+      // A paid bill leaves the list and the money at the same time, so the answer does not change.
+      if (paid) {
+        const rows = A[paid].filter((r) => r[1] !== '' && +r[1] > 0).sort((x, y) => (x[0] < y[0] ? -1 : 1)), was = structuredClone(A); if (!rows.length) { toast('Add a bill with its date and amount first.'); return; }
+        A[paid].splice(A[paid].indexOf(rows[0]), 1); if (!A[paid].length) A[paid].push(['', '']); change(0, 'cash', String(Math.round((+A.cash - +rows[0][1]) * 100) / 100)); fields(); store1(); update(); $(`[data-paid]`, formEl)?.focus();
+        toast(`${F.inr(+rows[0][1])} is off the list and off your money.`, 'Undo', () => { Object.assign(A, was); fields(); store1(); update(); }); return;
+      }
       if (more) { sides[s][more].push(t.f.find((f) => f.k === more).cols.map(() => '')); fields(); $$(`[data-k="${more}"][data-s="${s}"][data-j="0"]`, formEl).at(-1).focus(); }
       else if (del) { sides[s][k].splice(+del, 1); fields(); $(`input[data-s="${s}"]`, formEl).focus(); } else return;
       if (s === '0' || lent()) store1(); update();
@@ -229,6 +253,8 @@
     outEl.onclick = (e) => {
       const d = e.target.dataset;
       if ('copy' in d) copy(text);
+      if (d.set) { Object.assign(A, JSON.parse(d.set)); store1(); fields(); update(); calc.scrollIntoView({ block: 'nearest' }); const k = Object.keys(JSON.parse(d.set))[0], el = $(`[data-k="${k}"]`, formEl) || $('[data-k]', formEl); el.focus({ preventScroll: true }); }
+      if ('remindon' in d) plansFile().then((P) => P.remind(t.name, V.url(t.id), A[t.remindOn[0]])).catch(offline);
       if ('save' in d) {
         if (quiet()) { toast('Saving is off. Press “Start saving again” above first.'); return; }
         const list = store.get('plans', []), old = plan && list.find((p) => p.i === plan), now = new Date(), T = { card: 'bal', prepay: 'p' }[t.id], r = two ? null : result;
@@ -238,7 +264,7 @@
         toast(old ? 'Plan updated' : 'Saved on this device', 'My plans', () => { history.pushState({ from: location.href }, '', V.url('plans')); go(); });
       }
       if ('pic' in d) {
-        const paste = !!(window.ClipboardItem && navigator.clipboard?.write) && !matchMedia('(pointer:coarse)').matches, back = e.target.type === 'checkbox', spot = $('.pic', outEl), old = $('input', spot), mine = !old || old.checked, url = V.url(t.id), diff = two && t.f.filter((f) => f.opts && A[f.k] !== sides[1][f.k]);
+        const paste = !!(window.ClipboardItem && navigator.clipboard?.write) && !matchMedia('(pointer:coarse)').matches, back = e.target.type === 'checkbox', spot = $('.pic', outEl), old = $('input', spot), mine = old ? old.checked : !t.blankPicture, url = V.url(t.id), diff = two && t.f.filter((f) => f.opts && A[f.k] !== sides[1][f.k]);
         const what = { tool: V.h1(t), q: t.q, asks: t.f.filter((f) => !f.more && !f.cols && asked(f, A)).map((f) => nameOf(f, A)), ...(mine ? { typed: typed(false), ...(two ? { names: diff.length === 1 ? [A, sides[1]].map((s) => diff[0].opts[s[diff[0].k]]) : AB, rows: pairs } : { main: [result.main[0], F[result.main[2]](result.main[1])], rows: result.rows.map(([l, x, f]) => [l, String(F[f](x))]) }) } : {}) };
         e.target.disabled = true; spot.dataset.at = +(spot.dataset.at || 0) + 1; const turn = spot.dataset.at;
         plansFile().then(async (P) => {

@@ -25,7 +25,7 @@ module.exports = (x) => {
           ['Rent takes more than half?', 'That is common in Toronto and Vancouver. Cut the other groups, and check [[/missing-benefits|what help you can get]].'],
         ],
         avoid: ['Forgetting costs that come once a year.', 'Making it so strict that you stop after a week.'],
-        tools: ['budget', 'take-home'], next: ['save-each-month', 'cut-grocery-bill', 'emergency-savings'], src: [['FCAC: Budget Planner', 'https://itools-ioutils.fcac-acfc.gc.ca/BP-PB/budget-planner']],
+        tools: ['payday', 'budget', 'take-home'], next: ['save-each-month', 'cut-grocery-bill', 'emergency-savings'], src: [['FCAC: Budget Planner', 'https://itools-ioutils.fcac-acfc.gc.ca/BP-PB/budget-planner']],
       },
       {
         id: 'emergency-savings', t: 'How much should I have in emergency savings?', d: 'Start with one month, then grow it.', find: 'emergency fund how many months where to keep savings account rainy day',
@@ -57,7 +57,7 @@ module.exports = (x) => {
           ['Social assistance', 'Each province has its own name for it, such as Ontario Works. Most also have emergency help that is decided quickly.'],
         ],
         avoid: ['A payday loan. It can cost more than 300% a year.', 'Paying the card before rent and food.'],
-        tools: ['budget'], next: ['payday-loans', 'cannot-pay-power-bill', 'missing-benefits'], src: [['211 Canada', 'https://211.ca/']],
+        tools: ['payday', 'budget'], next: ['payday-loans', 'cannot-pay-power-bill', 'missing-benefits'], src: [['211 Canada', 'https://211.ca/']],
       },
       {
         id: 'open-bank-account', t: 'Can a bank refuse to open an account for me?', d: 'You have a legal right to one.', find: 'open bank account no job bad credit id newcomer right to bank account refused chequing',

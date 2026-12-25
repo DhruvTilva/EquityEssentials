@@ -35,6 +35,7 @@
     'rent-or-buy': [up('years', 5, 'You stay 5 years longer'), low('grow', 2, 'Home prices grow 2% a year less'), rise('rent', 1.1, 'The rent is 10% higher')],
     'pay-or-invest': [low('earn', 3, 'Your investment earns 3% a year less'), up('rate', 1, 'The loan rate is 1% higher')],
     'fd-or-fund': [low('mf', 3, 'The fund earns 3% a year less'), up('n', 3, 'You wait 3 years longer')],
+    payday: [(s) => { const d = Date.parse(s.payday + 'T00:00Z'); return d ? ['Your pay comes 3 days late', { payday: new Date(d + 3 * 864e5).toISOString().slice(0, 10) }] : null; }, (s) => (n(s.bills) > 0 ? ['Your bills are 20% higher', { bills: str(Math.round(n(s.bills) * 1.2)) }] : null), (s) => (n(s.buy) > 0 ? ['You find it for half the price', { buy: str(Math.round(n(s.buy) / 2)) }] : null)],
     'car-cost': [up('keep', 3, 'You keep it 3 years longer'), rise('price', 0.8, 'You buy a car that costs 20% less'), rise('dist', 0.7, 'You drive 30% less')],
   };
   // A second line that matters as much as the answer.
@@ -52,7 +53,7 @@
       if (Number.isFinite(r.n) && Number.isFinite(was.n)) { const d = r.n - was.n; if (d) notes.push(`${span(Math.abs(d))} ${(LASTS.has(t.id) ? ['longer', 'less'] : ['later', 'sooner'])[d > 0 ? 0 : 1]}`); }
       else if (same && f !== 'x') notes.push(gap(was.main[1], x, f));
       if (also) notes.push(gap(row(was, also), row(r, also), 'inr', also));
-      return { say, put, main: same || f === 'x' ? F[f](x) : `${l} ${F[f](x)}`, note: notes.filter(Boolean).join(' · ') };
+      return { say, put, main: (same && !(r.tone < 0)) || f === 'x' ? F[f](x) : `${l} ${F[f](x)}`, note: notes.filter(Boolean).join(' · ') };
     }).filter((w) => w && (w.note || w.main !== F[was.main[2]](was.main[1]))); // a change that changes nothing says nothing
   }
 
@@ -72,6 +73,8 @@
     fire: { ask: 'Age when you want to stop working', whole: true, k: 'invest', want: 'min', get: (r, s) => -(n(s.age) + r.n / 12), sign: -1, wish: (r, g, s) => Math.max(n(s.age) + 1, Math.ceil(n(s.age) + r.n / 12) - 5), say: 'Invest this much every month, about', title: 'What must I invest to stop at a chosen age?' },
     swp: { ask: 'Years you want the money to last', whole: true, k: 'w', want: 'max', put: (x) => ({ n: String(x) }), ok: (r) => row(r, 'Balance at the end') > 0, wish: (r, g, s) => n(s.n), say: 'Take out this much every month, about', title: 'How much can I take out safely?' },
   };
+  // With two offers, the wish is a better deal, and the answer is what to ask for.
+  BACK['job-offer'] = { ask: 'Offer B should be better by, per year', k: 'bPay', want: 'min', get: (r) => r.gap, wish: (r, g, s) => step(n(s.aPay), 0.05), say: `Ask for ${IN ? 'a yearly CTC' : 'yearly pay'} of about`, title: 'What pay should I ask for in offer B?' };
   const spec = (t) => BACK[t.of || t.id];
   const value = (t, state, k, x, B) => { const s = { ...state, [k]: String(x), ...(B.set || {}) }, a = form.solve(t, s); return a.r ? { r: a.r, s } : null; };
   // The wish to start with, for the numbers in the boxes.
@@ -102,7 +105,10 @@
   /* ---------- the next tool ---------- */
   const r0 = (x) => String(Math.round(x)), years = (s) => str(n(s.n) + n(s.mo) / 12);
   // [tool, words, numbers to carry]. Only numbers that mean the same thing in both tools are carried.
+  const SLIP = (s, t) => ['payslip', 'My payslip says something else. Find out why', { ...s, ...(t.code ? { state: t.code } : {}), ...EE.payslip?.blank }];
   const STEP = {
+    // The old and the new pay side by side, after tax.
+    'pay-rise': (s, r) => { const k = IN ? 'ctc' : 'salary'; return [[IN ? 'salary' : 'take-home', 'See how much of the rise reaches your bank', { [k]: s.pay }, { [k]: r0(r.main[1]) }]]; },
     salary: (s, r) => [['budget', 'Plan your month with this pay', { pay: r0(r.main[1]) }]], 'take-home': (s, r) => [['budget', 'Plan your month with this pay', { pay: r0(row(r, 'Take-home pay each year') / 12) }]],
     budget: (s, r) => { const need = ['home', 'bills', 'food', 'move', 'must'].reduce((a, k) => a + n(s[k]), 0), left = r.main[1]; return [need > 0 && ['emergency', 'Build an emergency fund first', { need: r0(need), ...(left > 0 ? { m: r0(left) } : {}) }], left > 0 && ['sip', 'See what you get if you invest what is left', { m: r0(left) }]]; },
     emergency: (s) => [n(s.m) > 0 && ['goal-date', 'Next, save the same amount for a goal', { m: s.m }]],
@@ -117,9 +123,9 @@
   };
   // → [{ id, say, put }] with numbers that the next tool accepts.
   function steps(t, state, r) {
-    return (STEP[t.of || t.id]?.(state, r) || []).filter(Boolean).map(([id, say, put]) => {
-      const to = byId(id); if (!to) return null; const ok = Object.fromEntries(Object.entries(put).filter(([k, x]) => to.f.some((f) => f.k === k) && x !== undefined && x !== ''));
-      return Object.keys(ok).length && !form.parse(to, { ...form.defaults(to), ...ok }).err ? { id, say, put: ok } : null;
+    return [...(STEP[t.of || t.id]?.(state, r) || []), ...(['salary', 'take-home'].includes(t.of || t.id) ? [SLIP(state, t)] : [])].filter(Boolean).map(([id, say, put, putB]) => {
+      const to = byId(id); if (!to) return null; const ok = Object.fromEntries(Object.entries(put).filter(([k, x]) => to.f.some((f) => f.k === k) && x !== undefined && (x !== '' || id === 'payslip')));
+      return Object.keys(ok).length && !form.parse(to, { ...form.defaults(to), ...ok }).err ? { id, say, put: ok, ...(putB ? { putB } : {}) } : null;
     }).filter(Boolean);
   }
   EE.next = { whatIf, backwards, wish, steps, spec, step, IF, BACK };

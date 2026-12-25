@@ -25,7 +25,7 @@ module.exports = (x) => ({
         ['How to stick to it', ['Keep savings in a different account from the one you spend from.', 'Look at your bank statement once a month, not every day.', 'Set aside money each month for yearly costs such as insurance and festivals.']],
       ],
       avoid: ['Making a budget so strict that you stop after two weeks.', 'Forgetting costs that come once a year.', 'Counting money you put on a credit card as money you have.'],
-      tools: ['budget', 'percentage', 'emergency'], next: ['emergency-fund', 'first-salary', 'credit-card-minimum-due'],
+      tools: ['payday', 'budget', 'percentage', 'emergency'], next: ['emergency-fund', 'first-salary', 'credit-card-minimum-due'],
     },
     {
       id: 'emergency-fund', t: 'What is an emergency fund?', d: 'How much to keep aside, where to keep it, and when to use it.', find: 'rainy day savings job loss six months expenses',

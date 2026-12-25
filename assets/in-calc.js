@@ -108,11 +108,15 @@
   }
 
   /* ---------- loans and trading ---------- */
-  function prepay({ p, r, n, extra, once }) {
+  // yearly: a lump sum every 12 months, the first one after `from` months. c: the bank lowers the EMI after each lump sum and the end date stays.
+  function prepay({ p, r, n, extra, once, yearly = 0, from = 12 }) {
     const pay = C.emi(p, r, n * 12).pay, i = pct(r) / 12;
-    const run = (start, add) => { let bal = start, interest = 0, m = 0; const at = [p]; while (bal > 0.5 && m < 600) { const c = bal * i; interest += c; bal = Math.max(0, bal + c - pay - add); m++; if (m % 12 === 0) at.push(bal); } return { interest, months: m, at }; };
-    const a = run(p, 0), b = run(Math.max(0, p - once), extra);
-    return { pay, a, b, saved: a.interest - b.interest };
+    const lump = (m) => (yearly && m >= from && (m - from) % 12 === 0 ? yearly : 0);
+    const run = (start, add, more = true) => { let bal = start, interest = 0, m = 0; const at = [p]; while (bal > 0.5 && m < 600) { const c = bal * i; interest += c; m++; bal = Math.max(0, bal + c - pay - add - (more ? lump(m) : 0)); if (m % 12 === 0) at.push(bal); } return { interest, months: m, at }; };
+    const a = run(p, 0, false), b = run(Math.max(0, p - once), extra), all = n * 12;
+    let bal = Math.max(0, p - once), now = bal > 0 ? C.emi(bal, r, all).pay : 0, interest = 0, m = 0, last = now;
+    while (bal > 0.5 && m < all) { const x = bal * i; interest += x; m++; bal = Math.max(0, bal + x - now - extra); last = now; const l = lump(m); if (l && bal > 0) { bal = Math.max(0, bal - l); if (bal > 0.5 && m < all) now = C.emi(bal, r, all - m).pay; } }
+    return { pay, a, b, saved: a.interest - b.interest, c: { interest, months: m, pay: last } };
   }
   // The yearly rate on the shrinking balance that gives the same instalment as a flat rate.
   function flatRate(p, flat, years) {

@@ -134,14 +134,14 @@
     const taxed = Math.max(0, income - off);
     return Math.max(0, bandTax(bands, taxed) - credit) + (s.rule === 'ca' ? Math.max(0, taxed - 1e6) * 0.01 : 0);
   }
-  function usPay({ year, status, salary, give = 0, health = 0, state, local = 0 }) {
-    const U = WORLD.us, base = U.wageBase[year] || Math.max(...Object.values(U.wageBase)), put401 = Math.min(salary * pct(give), W.k401Limit(year, 30)), care = Math.min(health * 12, salary - put401), wages = salary - care, income = wages - put401;
+  function usPay({ year, status, salary, give = 0, health = 0, state, local = 0, roth = false }) {
+    const U = WORLD.us, base = U.wageBase[year] || Math.max(...Object.values(U.wageBase)), put401 = Math.min(salary * pct(give), W.k401Limit(year, 30)), care = Math.min(health * 12, salary - put401), wages = salary - care, income = wages - (roth ? 0 : put401); // Roth money is taxed first
     const fed = bandTax(usBands(year, status), Math.max(0, income - U.years[year].deduction[status]));
     const ss = Math.min(wages, base) * pct(U.fica.ss), medicare = wages * pct(U.fica.medicare) + Math.max(0, wages - U.niit[status]) * pct(U.fica.extra);
     // Pennsylvania also taxes the money that goes into a 401(k).
     const st = stateTax(state, status, state === 'PA' ? wages : income, fed, year), city = income * pct(local);
     const insure = insurance(state, year).reduce((sum, [, rate, cap]) => sum + Math.min(wages, cap === 'ss' ? base : cap || X) * pct(rate), 0);
-    return { fed, ss, medicare, state: st, city, insure, put401, care, net: income - fed - ss - medicare - st - city - insure };
+    return { fed, ss, medicare, state: st, city, insure, put401, care, net: wages - put401 - fed - ss - medicare - st - city - insure };
   }
   // Part of the full monthly amount for each age, for people born in 1960 or later.
   const ssShare = (age) => (age < 67 ? 100 - Math.min(36, (67 - age) * 12) * (5 / 9) - Math.max(0, (67 - age) * 12 - 36) * (5 / 12) : 100 + Math.min(3, age - 67) * 8);
@@ -272,12 +272,13 @@
   function auRedundancy(years, week) { const K = WORLD.au.leave, weeks = years < 1 ? 0 : years >= 10 ? 12 : [4, 6, 7, 8, 10, 11, 13, 14, 16][years - 1], total = weeks * week, free = years < 1 ? 0 : K.base + K.year * years; return { weeks, total, free, taxed: Math.max(0, total - free) }; }
 
   // A home loan, payment by payment. The rate can change once, as after a fixed deal. half: pay half the monthly amount every 2 weeks.
-  function homeLoan({ loan, rate, years, extra = 0, half = false, offset = 0, fixed = 0, later = 0 }) {
-    const P = half ? 26 : 12, per = (r) => (1 + r / 1200) ** (12 / P) - 1, change = fixed && fixed < years ? fixed * P : Infinity; let bal = loan, i = per(rate), base = monthly(loan, rate, years * 12), next = 0, interest = 0, k = 0, atChange = null;
+  // half: half of the monthly payment every 2 weeks (accelerated). reg: 12 monthly payments spread over 26 (regular).
+  function homeLoan({ loan, rate, years, extra = 0, half = false, reg = false, offset = 0, fixed = 0, later = 0 }) {
+    const P = half || reg ? 26 : 12, per = (r) => (1 + r / 1200) ** (12 / P) - 1, change = fixed && fixed < years ? fixed * P : Infinity; let bal = loan, i = per(rate), base = monthly(loan, rate, years * 12), next = 0, interest = 0, k = 0, atChange = null;
     const list = [], points = [{ year: 0, left: loan, interest: 0 }];
     while (bal > 0.005 && k < years * P + P) {
       if (k === change) { atChange = { left: bal, interest }; next = base = monthly(bal, later, (years - fixed) * 12); i = per(later); }
-      const add = Math.max(0, bal - offset) * i, pay = Math.min(bal + add, (half ? base / 2 : base) + (extra * 12) / P); interest += add; bal += add - pay; k++; list.push(bal);
+      const add = Math.max(0, bal - offset) * i, pay = Math.min(bal + add, (half ? base / 2 : reg ? (base * 12) / 26 : base) + (extra * 12) / P); interest += add; bal += add - pay; k++; list.push(bal);
       if (k % P === 0 || bal <= 0.005) points.push({ year: Math.ceil(k / P), left: Math.max(0, bal), interest });
     }
     return { pay: monthly(loan, rate, years * 12), next, interest, atChange, months: Math.ceil((k / P) * 12 - 1e-9), points, monthAt: (target) => (list.findIndex((b) => b <= target) + 1) * (12 / P) };

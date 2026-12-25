@@ -23,7 +23,7 @@ module.exports = (x) => {
           ['The numbers do not fit?', 'Rent and bills can take far more than half, above all in big cities. Start with what you can change, then [[/what-benefits-can-i-get|check what help you can get]].'],
         ],
         avoid: ['Planning with your salary before tax.', 'Forgetting birthdays, travel and repairs.', 'Making it so strict that you give up in a week.'],
-        tools: ['budget', 'take-home'], next: ['emergency-savings', 'no-money-before-payday', 'cancel-subscriptions'], src: [['MoneyHelper: Budget planner', 'https://www.moneyhelper.org.uk/en/everyday-money/budgeting/budget-planner']],
+        tools: ['payday', 'budget', 'take-home'], next: ['emergency-savings', 'no-money-before-payday', 'cancel-subscriptions'], src: [['MoneyHelper: Budget planner', 'https://www.moneyhelper.org.uk/en/everyday-money/budgeting/budget-planner']],
       },
       {
         id: 'emergency-savings', t: 'How much should I have in emergency savings?', d: 'Start with £500, then aim for three months.', find: 'rainy day fund how much savings should i have easy access account',
@@ -114,7 +114,7 @@ module.exports = (x) => {
           ['Is it every month?', 'Then it is not bad luck, but a gap between your income and your bills. A [[/free-debt-help|free debt adviser]] looks at both.'],
         ],
         avoid: ['Loans from someone who comes to your door or finds you on social media. See loan sharks.', 'Skipping rent to pay a credit card.'],
-        tools: ['budget'], next: ['crisis-fund', 'payday-loans-and-loan-sharks', 'cannot-pay-energy-bill'], src: [['Trussell: Find a food bank', 'https://www.trussell.org.uk/emergency-food/find-a-foodbank'], ['Turn2us: Grants', 'https://www.turn2us.org.uk/']],
+        tools: ['payday', 'budget'], next: ['crisis-fund', 'payday-loans-and-loan-sharks', 'cannot-pay-energy-bill'], src: [['Trussell: Find a food bank', 'https://www.trussell.org.uk/emergency-food/find-a-foodbank'], ['Turn2us: Grants', 'https://www.turn2us.org.uk/']],
       },
     ],
   };

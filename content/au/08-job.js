@@ -24,7 +24,7 @@ module.exports = (x) => {
           ['No payslip?', 'It is against the law. Write down your hours each day, and ask for it in writing.'],
         ],
         avoid: ['Looking only at the money in the bank.', 'Deleting old payslips. Save them outside your work email.'],
-        tools: ['take-home', 'pay-rate'], next: ['super-not-paid', 'underpaid', 'how-tax-works'], src: [['Fair Work Ombudsman: Pay slips', F + 'pay-and-wages/paying-wages/pay-slips']],
+        tools: ['payslip', 'take-home', 'pay-rate'], next: ['super-not-paid', 'underpaid', 'how-tax-works'], src: [['Fair Work Ombudsman: Pay slips', F + 'pay-and-wages/paying-wages/pay-slips']],
       },
       {
         id: 'underpaid', t: 'My boss pays me too little. What can I do?', d: 'You can claim the last six years.', find: 'wage theft underpayment fair work ombudsman complain small claims boss owes me money cash in hand evidence',

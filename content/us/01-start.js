@@ -25,7 +25,7 @@ module.exports = (x) => {
           ['Remember the bills that are not monthly', 'Car repairs, gifts and yearly insurance break most budgets. Add them up for the year, divide by 12, and save that much each month.'],
         ],
         avoid: ['Tracking twenty categories. Most people give up within weeks.', 'Planning with your salary instead of the pay you really receive.', 'Quitting after one bad month.'],
-        tools: ['budget', 'take-home', 'pay-rate'], next: ['emergency-fund', 'paycheck-to-paycheck', 'pay-off-card-debt'],
+        tools: ['payday', 'budget', 'take-home', 'pay-rate'], next: ['emergency-fund', 'paycheck-to-paycheck', 'pay-off-card-debt'],
       },
       {
         id: 'emergency-fund', t: 'How much should I keep for emergencies?', d: 'Start with $1,000, then build three to six months of bills.', find: 'rainy day fund how much savings 3 6 months cushion',

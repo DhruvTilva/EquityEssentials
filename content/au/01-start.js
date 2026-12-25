@@ -37,7 +37,7 @@ module.exports = (x) => {
           ['Big bills', 'Add up car registration, insurance and rates for the year, divide by 26, and put that aside each pay. Then they are not a shock.'],
         ],
         avoid: ['Making it too strict. Leave some money for fun.', 'Forgetting bills that come once a year.'],
-        tools: ['budget'], next: ['save-when-nothing-left', 'cheaper-groceries', 'emergency-savings'], src: [['Moneysmart: Budget planner', M + 'budgeting/budget-planner']],
+        tools: ['payday', 'budget'], next: ['save-when-nothing-left', 'cheaper-groceries', 'emergency-savings'], src: [['Moneysmart: Budget planner', M + 'budgeting/budget-planner']],
       },
       {
         id: 'emergency-savings', t: 'How much should I keep for emergencies?', d: 'Start with one car repair.', find: 'emergency fund rainy day money three months expenses how much offset',
@@ -70,7 +70,7 @@ module.exports = (x) => {
           ['Something broke?', 'Good Shepherd’s [[/no-interest-loans|No Interest Loans]] can pay for a fridge or a car repair, with no fees.'],
         ],
         avoid: ['A pay advance app every week. The fees add up quickly.', 'Skipping food to pay a credit card.'],
-        tools: ['budget'], next: ['no-interest-loans', 'payday-loans', 'cannot-pay-bills'], src: [['Ask Izzy', 'https://askizzy.org.au/']],
+        tools: ['payday', 'budget'], next: ['no-interest-loans', 'payday-loans', 'cannot-pay-bills'], src: [['Ask Izzy', 'https://askizzy.org.au/']],
       },
       {
         id: 'how-money-grows', t: 'How does money grow over time?', d: 'Growth on growth does the work.', find: 'compound interest explained how investing grows 200 a month 30 years',
