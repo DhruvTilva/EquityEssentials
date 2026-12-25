@@ -18,7 +18,9 @@
     presume: { pro: 50, online: 6, cash: 8, proTop: 7500000, bizTop: 30000000 }, land: { flat: 12.5, indexed: 20 },
     cii: Object.fromEntries([100, 105, 109, 113, 117, 122, 129, 137, 148, 167, 184, 200, 220, 240, 254, 264, 272, 280, 289, 301, 317, 331, 348, 363, 376, 384].map((n, i) => [2001 + i, n])), // cost inflation index, by the year in which April falls
     // Limits that are used in texts. npsKeep: percent. npsAll and npsMid: savings. bond: 54EC bonds. late: percent a month.
-    rule: { npsKeep: 20, npsAll: 800000, npsMid: 1200000, rentPan: 100000, gstFrom: 2000000, gstLow: 1000000, bond: 5000000, late: 1, insured: 500000, npsGov: 40, margin: 20, apyLow: 1000, apyHigh: 5000 },
+    rule: { npsKeep: 20, npsAll: 800000, npsMid: 1200000, rentPan: 100000, gstFrom: 2000000, gstLow: 1000000, bond: 5000000, late: 1, insured: 500000, npsGov: 40, margin: 20, apyLow: 1000, apyHigh: 5000, ssyLow: 250, ssyHigh: 150000 },
+    // hra: percent of basic pay taken off the rent, and the free part in big and other cities. grat: days of pay for a year, and working days in a month.
+    hra: { less: 10, big: 50, other: 40 }, grat: { days: 15, month: 26, plain: 30 }, leaveRule: { months: 10, days: 30 }, gstRates: { list: [5, 18, 40], gold: 3 },
     noPan: 20, oneBill: 30000, advanceMin: 10000, gratuity: 2000000, leave: 2500000, advance: [[15, 'June'], [45, 'September'], [75, 'December'], [100, 'March']],
     // [name, rate, limit, what the limit counts, rate without PAN]
     tdsOn: {
@@ -74,19 +76,19 @@
   // bonus: a part of the CTC that is not paid every month. cuts: other yearly deductions from pay. got: the part of the bonus that is really paid.
   function salary({ ctc, basic, pf, grat, pt, regime, bonus = 0, cuts = 0, got = bonus }) {
     const pay = ctc * pct(basic), on = pf === 'none' ? 0 : pf === 'limit' ? Math.min(pay, R.epf.limit * 12) : pay, share = on * pct(R.epf.share);
-    const gratuity = grat ? (pay * 15) / 26 / 12 : 0, gross = Math.max(0, ctc - share - gratuity - (bonus - got));
+    const gratuity = grat ? (pay * R.grat.days) / R.grat.month / 12 : 0, gross = Math.max(0, ctc - share - gratuity - (bonus - got));
     const taxOn = (g) => incomeTax(Math.max(0, regime === 'new' ? g - R.tax.std : g - R.old.std - pt - Math.min(R.old.c80, share)), regime).total;
     const tax = taxOn(gross), extra = Math.max(0, got - (tax - taxOn(Math.max(0, gross - got)))), net = gross - share - pt - tax - cuts;
     return { gross, pf: share, gratuity, tax, net, bonus: extra, monthly: (net - extra) / 12 };
   }
-  const hra = ({ basic, got, rent, city }) => { const parts = [got, Math.max(0, rent - basic * 0.1), basic * (city === 'big' ? 0.5 : 0.4)], free = Math.min(...parts); return { free, taxed: got - free, by: parts.indexOf(free) }; };
+  const hra = ({ basic, got, rent, city }) => { const parts = [got, Math.max(0, rent - basic * pct(R.hra.less)), basic * pct(city === 'big' ? R.hra.big : R.hra.other)], free = Math.min(...parts); return { free, taxed: got - free, by: parts.indexOf(free) }; };
   function gratuity({ basic, total, years, months, covered }) {
     // Labour codes: allowances above half of the total pay count as wages.
-    const wages = Math.max(basic, total / 2), n = covered ? years + (months > 6 ? 1 : 0) : years, amount = (wages * 15 * n) / (covered ? 26 : 30);
+    const wages = Math.max(basic, total / 2), n = covered ? years + (months > 6 ? 1 : 0) : years, amount = (wages * R.grat.days * n) / (covered ? R.grat.month : R.grat.plain);
     return { wages, n, amount, free: Math.min(amount, R.gratuity) };
   }
   function leavePay({ basic, days, years, used }) {
-    const got = (basic / 30) * days, free = Math.min(got, basic * 10, (basic / 30) * Math.min(days, 30 * years), Math.max(0, R.leave - used));
+    const got = (basic / 30) * days, free = Math.min(got, basic * R.leaveRule.months, (basic / 30) * Math.min(days, R.leaveRule.days * years), Math.max(0, R.leave - used));
     return { got, free, taxed: got - free };
   }
 

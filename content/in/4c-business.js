@@ -46,7 +46,7 @@ module.exports = (x) => {
       {
         id: 'make-an-invoice', t: 'What must you write on a bill or invoice?', d: 'A simple list, with and without GST.', find: 'invoice format gst bill hsn sac code number freelancer proforma receipt template',
         short: 'Your name, the customer’s name, a number, the date, what you sold and the amount. With a GST number, you also add the GST number, a code for the item and the tax.',
-        fig: x.bars([['Your price', 20000, x.inr(20000)], ['GST at 18%', bill.rows.GST, x.inr(bill.rows.GST)], ['The customer pays', bill.main, x.inr(bill.main)]], 'A bill with GST'),
+        fig: x.bars([['Your price', 20000, x.inr(20000)], ['GST at {{in.gst}}', bill.rows.GST, x.inr(bill.rows.GST)], ['The customer pays', bill.main, x.inr(bill.main)]], 'A bill with GST'),
         body: [
           ['On every bill', ['Your name, address and phone or email.', 'The customer’s name and address.', 'A bill number that goes up by one each time, and the date.', 'What you sold, how many, and the price.', 'The total, the last date to pay, and your bank or UPI details.']],
           ['If you have a GST number, add', ['Your GST number, and the customer’s if they have one.', 'The HSN code for goods, or SAC code for services.', 'The rate, and the tax as CGST and SGST in your state, or IGST for another state.', 'The state where the customer is.']],

@@ -82,7 +82,7 @@ module.exports = (x) => {
       },
       {
         id: 'payday-loans', t: 'What does a payday loan really cost?', d: 'A small fee that is a huge rate.', find: 'payday loan cost $14 per $100 money mart alternatives cancel two business days loop',
-        short: 'The limit is {{ca-payday}} for each $100 you borrow. For two weeks, that is about 365% a year. Borrow $300, and you pay back $342 on your next payday, when you need that money again.',
+        short: `The limit is {{ca-payday}} for each $100 you borrow. For two weeks, that is about ${Math.round((x.fact('ca-payday') * 365) / 14)}% a year. Borrow $300, and you pay back ${m(300 + 3 * x.fact('ca-payday'))} on your next payday, when you need that money again.`,
         fig: x.bars([['Payday loan', 42, '$42'], ['Card cash advance', 7.65, '$7.65'], ['Line of credit', 5.92, '$5.92']], 'Cost of $300 for 14 days, by the FCAC'),
         body: [
           ['Try these first', ['An advance from your employer.', 'A small loan from a credit union.', 'More time from your landlord or power company.', '[[/no-money-before-payday|Free local help]] through 211.']],

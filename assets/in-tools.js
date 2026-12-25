@@ -32,7 +32,7 @@
       id: 'nps', cat: 'save', name: 'NPS', d: 'See your NPS savings and monthly pension.',
       icon: '<circle cx="12" cy="8" r="4"/><path d="M5 20c0-4 3-6 7-6s7 2 7 6z"/>',
       q: 'What pension will NPS give me?',
-      f: [money('m', 'You put in every month', 5000), whole('age', 'Your age', 30, { min: 18, max: 59 }), perc('r', 'Expected yearly return', 10, { max: 20 }), money('saved', 'NPS balance now', 0, { zero: true }), perc('ann', 'Part used to buy a pension', 40, { min: 20, max: 100 }), perc('ar', 'Pension rate, per year', 6, { max: 12 })],
+      f: [money('m', 'You put in every month', 5000), whole('age', 'Your age', 30, { min: 18, max: 59 }), perc('r', 'Expected yearly return', 10, { max: 20 }), money('saved', 'NPS balance now', 0, { zero: true }), perc('ann', 'Part used to buy a pension', 40, { min: R.rule.npsKeep, max: 100 }), perc('ar', 'Pension rate, per year', 6, { max: 12 })],
       run(v) {
         const s = C.sip(v.m, v.r, 60 - v.age, 0, v.saved), pen = (s.value * v.ann) / 100, cash = s.value - pen, taxed = Math.max(0, cash - s.value * 0.6);
         return {
@@ -74,7 +74,7 @@
       id: 'ssy', cat: 'save', name: 'Sukanya Samriddhi (SSY)', d: 'Plan savings for your daughter.',
       icon: '<circle cx="12" cy="7" r="3.500"/><path d="M12 10.500L6 20h12z"/>',
       q: 'What will my daughter’s Sukanya account become?',
-      f: [money('y', 'Every year', 150000, { min: 250, max: 150000 }), whole('age', 'Her age now', 3, { zero: true, max: 10 }), perc('r', 'Interest rate', P.ssy, { max: 15 })],
+      f: [money('y', 'Every year', R.rule.ssyHigh, { min: R.rule.ssyLow, max: R.rule.ssyHigh }), whole('age', 'Her age now', 3, { zero: true, max: 10 }), perc('r', 'Interest rate', P.ssy, { max: 15 })],
       run(v) { const s = I.ssy(v.y, v.r); return { main: [`When she is ${v.age + 21}`, s.value, 'inr'], rows: [['You put in, over 15 years', s.invested, 'inr'], ['Interest, tax-free', s.value - s.invested, 'inr']], say: `You pay for 15 years and the money keeps growing for 6 more. She can take out up to half for her studies once she is 18.`, chart: growth(s.points) }; },
       about: 'Sukanya Samriddhi is a government savings account for a girl. You open it before she turns 10, pay in for 15 years, and it closes 21 years after you opened it. All the interest is tax-free.',
       how: `${P.ssy}% is the government rate for ${P.quarter}. Interest is added once a year. This assumes you pay in at the start of each year.`,
@@ -181,11 +181,11 @@
       q: 'How much of my HRA is tax-free?',
       f: [money('basic', 'Basic pay and DA, per month', 50000), money('got', 'HRA you get, per month', 25000), money('rent', 'Rent you pay, per month', 20000, { zero: true }), pick('city', 'Where you live', { big: 'Delhi, Mumbai, Kolkata, Chennai, Bengaluru, Hyderabad, Pune or Ahmedabad', other: 'Another place' })],
       run(v) {
-        const h = I.hra(v), why = ['you get no more HRA than this', 'it is your rent minus 10% of your basic pay', `it is ${v.city === 'big' ? 50 : 40}% of your basic pay`][h.by];
-        return { main: ['Tax-free HRA, per year', h.free * 12, 'inr'], rows: [['Tax-free, per month', h.free, 'inr'], ['Taxed, per month', h.taxed, 'inr'], ['Taxed, per year', h.taxed * 12, 'inr']], say: h.free ? `${F.inr(h.free)} a month is tax-free, because ${why}.` : 'Your rent is 10% of your basic pay or less, so all of your HRA is taxed.' };
+        const h = I.hra(v), why = ['you get no more HRA than this', `it is your rent minus ${R.hra.less}% of your basic pay`, `it is ${v.city === 'big' ? R.hra.big : R.hra.other}% of your basic pay`][h.by];
+        return { main: ['Tax-free HRA, per year', h.free * 12, 'inr'], rows: [['Tax-free, per month', h.free, 'inr'], ['Taxed, per month', h.taxed, 'inr'], ['Taxed, per year', h.taxed * 12, 'inr']], say: h.free ? `${F.inr(h.free)} a month is tax-free, because ${why}.` : `Your rent is ${R.hra.less}% of your basic pay or less, so all of your HRA is taxed.` };
       },
       about: 'HRA is the part of your salary meant for rent. If you live in a rented home and choose the old tax regime, some of it is tax-free.',
-      how: 'The tax-free part is the smallest of three amounts: the HRA you get, your rent minus 10% of basic pay, and 50% of basic pay in the eight big cities or 40% elsewhere. Four of these cities were added from 1 April 2026.',
+      how: `The tax-free part is the smallest of three amounts: the HRA you get, your rent minus ${R.hra.less}% of basic pay, and ${R.hra.big}% of basic pay in the eight big cities or ${R.hra.other}% elsewhere. Four of these cities were added from 1 April 2026.`,
       watch: 'This works only in the old tax regime. Keep rent receipts. You also need your landlord’s PAN if the rent is above ' + words(R.rule.rentPan) + ' a year.',
       rel: ['income-tax', 'salary', 'tds'],
     },
@@ -254,11 +254,11 @@
       id: 'gst', cat: 'tax', name: 'GST', d: 'Add GST to a price, or take it out.',
       icon: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 14l6-6"/><circle cx="9.500" cy="8.500" r="1"/><circle cx="14.500" cy="13.500" r="1"/>',
       q: 'What is the price with GST, or without it?',
-      f: [pick('mode', 'What do you want?', { add: 'Add GST to a price', out: 'Take GST out of a price' }), money('a', 'Amount', 1000), pick('rate', 'GST rate', { 18: '18%', 5: '5%', 40: '40%', 3: '3% (gold and silver)' }, { d: '18' })],
+      f: [pick('mode', 'What do you want?', { add: 'Add GST to a price', out: 'Take GST out of a price' }), money('a', 'Amount', 1000), pick('rate', 'GST rate', { ...Object.fromEntries(R.gstRates.list.map((r) => [r, r + '%'])), [R.gstRates.gold]: R.gstRates.gold + '% (gold and silver)' }, { d: String(R.gstRates.list[1]) })],
       run(v) { const r = +v.rate, net = v.mode === 'add' ? v.a : v.a / (1 + r / 100), g = (net * r) / 100; return { main: [v.mode === 'add' ? 'Price with GST' : 'Price without GST', v.mode === 'add' ? net + g : net, 'inr2'], rows: [['GST', g, 'inr2'], ['CGST', g / 2, 'inr2'], ['SGST', g / 2, 'inr2']], say: `${F.inr2(g)} of the final ${F.inr2(net + g)} is GST. If the buyer is in another state, it is charged as one IGST amount.` }; },
       about: 'GST is the tax added to most things you buy. This tells you the final price, or how much GST is hidden inside a price you already paid.',
       how: 'Adding: price × rate. Taking out: price ÷ (1 + rate). Within one state, half goes to the centre (CGST) and half to the state (SGST).',
-      watch: 'To take out 18% GST, do not take 18% off the final price. ₹1,180 has ₹180 of GST inside it, not ₹212.',
+      watch: `To take out ${R.gstRates.list[1]}% GST, do not take ${R.gstRates.list[1]}% off the final price. ${F.inr(1000 + R.gstRates.list[1] * 10)} has ${F.inr(R.gstRates.list[1] * 10)} of GST inside it, not ${F.inr((1000 + R.gstRates.list[1] * 10) * R.gstRates.list[1] / 100)}.`,
       rel: ['percentage', 'tds', 'income-tax'],
     },
 
@@ -368,7 +368,7 @@
       id: 'margin', cat: 'stocks', name: 'Intraday margin', d: 'See the money needed for a same-day trade.',
       icon: '<path d="M4 16a8 8 0 0 1 16 0z"/><path d="M12 16l4-5"/>',
       q: 'How much money do I need for an intraday trade?',
-      f: [money('price', 'Share price', 500), whole('qty', 'Quantity', 200), perc('need', 'Margin your broker asks for', 20, { min: 20, max: 100 }), money('cash', 'Money in your trading account', 25000)],
+      f: [money('price', 'Share price', 500), whole('qty', 'Quantity', 200), perc('need', 'Margin your broker asks for', R.rule.margin, { min: R.rule.margin, max: 100 }), money('cash', 'Money in your trading account', 25000)],
       run(v) {
         const value = v.price * v.qty, need = (value * v.need) / 100, most = Math.floor(v.cash / ((v.price * v.need) / 100));
         return { main: ['Money you need', need, 'inr'], rows: [['Value of the trade', value, 'inr'], ['Your trade is bigger than your money by', `${F.num(100 / v.need)} times`, 'x'], ['Most shares you can buy', most, 'num'], ['You lose if the price falls 2%', value * 0.02, 'inr'], ['That is this much of your margin', 200 / v.need, 'pct']], say: `${need > v.cash ? `You are ${F.inr(need - v.cash)} short for this trade. ` : ''}Every 1% move in the price changes your money by ${F.pct(100 / v.need)}.` };

@@ -26,7 +26,7 @@ module.exports = (x) => {
         tools: ['budget', 'take-home'], next: ['child-tax-credit', 'having-a-baby', 'find-help'], src: [['ChildCare.gov', 'https://childcare.gov/'], ['IRS: Child care credit', 'https://www.irs.gov/credits-deductions/individuals/child-and-dependent-care-credit-information']],
       },
       {
-        id: 'trump-accounts', t: 'What is a Trump Account for children?', d: 'A new investment account, with $1,000 for many newborns.', find: 'trump account 1000 baby form 4547 app newborn 2025 2028 530a invest kids claim',
+        id: 'trump-accounts', t: 'What is a Trump Account for children?', d: 'A new investment account, with {{newborn-deposit}} for many newborns.', find: 'trump account 1000 baby form 4547 app newborn 2025 2028 530a invest kids claim',
         short: 'It is an investment account for a child under 18. Children who are US citizens and born from 2025 to 2028 can get {{newborn-deposit}} from the government, but a parent must ask for it.',
         fig: x.bars([['The deposit', 1000, '{{newborn-deposit}}'], ['At 18, with 6% a year', x.run('lumpsum', { p: 1000, r: 6, n: 18, f: '1' }).main, m(x.run('lumpsum', { p: 1000, r: 6, n: 18, f: '1' }).main)], ['At 60, with 6% a year', x.run('lumpsum', { p: 1000, r: 6, n: 60, f: '1' }).main, m(x.run('lumpsum', { p: 1000, r: 6, n: 60, f: '1' }).main)]], 'If nothing more is added (example)'),
         body: [

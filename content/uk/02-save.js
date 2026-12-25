@@ -1,5 +1,5 @@
 module.exports = (x) => {
-  const m = x.inr, U = x.P, lisa = x.run('lisa', { a: 4000, n: 5, r: 3 }), pb = x.run('premium-bonds', { amount: 5000, rate: 4.5 }), tx = x.run('savings-tax', { amount: 30000, rate: 4.5, income: 35000 });
+  const m = x.inr, U = x.P, lisa = x.run('lisa', { a: U.lisa.max, n: 5, r: 3 }), pb = x.run('premium-bonds', { amount: 5000, rate: 4.5 }), tx = x.run('savings-tax', { amount: 30000, rate: 4.5, income: 35000 });
   return {
     id: 'save', name: 'Savings and ISAs', text: 'Where to keep your savings, and how to pay less tax on them.',
     topics: [
@@ -39,9 +39,9 @@ module.exports = (x) => {
         tools: ['isa', 'sip'], next: ['start-investing', 'index-funds', 'isa-explained'], src: [['MoneyHelper: Stocks and shares ISAs', 'https://www.moneyhelper.org.uk/en/savings/investing/stocks-and-shares-isas']],
       },
       {
-        id: 'lifetime-isa', t: 'Is a Lifetime ISA good for buying my first home?', d: 'A 25% bonus, with strict rules.', find: 'lisa first time buyer bonus 25% 450000 withdrawal charge penalty 18 to 39 help to buy isa',
+        id: 'lifetime-isa', t: 'Is a Lifetime ISA good for buying my first home?', d: 'A {{uk.lisa.bonus}} bonus, with strict rules.', find: 'lisa first time buyer bonus 25% 450000 withdrawal charge penalty 18 to 39 help to buy isa',
         short: `Often, yes. You put in up to ${m(U.lisa.max)} a year, and the government adds ${U.lisa.bonus}%. The home must cost ${m(U.lisaHome)} or less, and you must open the account between 18 and 39.`,
-        fig: x.bars([['You put in', lisa.rows['You put in'], m(lisa.rows['You put in'])], ['Government bonus', lisa.rows['Government bonus'], m(lisa.rows['Government bonus'])], ['With 3% interest, you have', lisa.main, m(lisa.main)]], `${m(4000)} a year for 5 years`),
+        fig: x.bars([['You put in', lisa.rows['You put in'], m(lisa.rows['You put in'])], ['Government bonus', lisa.rows['Government bonus'], m(lisa.rows['Government bonus'])], ['With 3% interest, you have', lisa.main, m(lisa.main)]], `${m(U.lisa.max)} a year for 5 years`),
         body: [
           ['The rules', ['Your first payment must be at least 12 months before you buy.', 'You need a mortgage, and it must be your first home.', 'Two first-time buyers can each use their own.', 'You can also take it out after 60 for any reason.']],
           ['If you break them', `Take it out for another reason and you pay ${U.lisa.exit}%, so you get back less than you put in. If your first home costs more than ${m(U.lisaHome)}, the charge is ${U.lisaOver}%.`],
@@ -65,9 +65,9 @@ module.exports = (x) => {
       {
         id: 'tax-on-savings', t: 'Do I pay tax on my savings interest?', d: 'Most people do not, but more people now do.', find: 'personal savings allowance 1000 interest tax hmrc letter tax code savings starter rate',
         short: `A basic-rate taxpayer can earn ${m(U.work.psa[0])} of interest a year tax-free, and a higher-rate taxpayer ${m(U.work.psa[1])}. Interest in an ISA never counts.`,
-        fig: x.bars([['Interest in a year', 1350, m(1350)], ['Tax-free part', 1000, m(1000)], ['Tax to pay', tx.main, m(tx.main)]], `${m(30000)} at 4.5%, on a ${m(35000)} salary (2026 to 2027)`),
+        fig: x.bars([['Interest in a year', 1350, m(1350)], ['Tax-free part', U.work.psa[0], m(U.work.psa[0])], ['Tax to pay', tx.main, m(tx.main)]], `${m(30000)} at 4.5%, on a ${m(35000)} salary (2026 to 2027)`),
         body: [
-          ['Low income?', `If you earn less than £17,570, you can have up to ${m(U.work.starter)} more interest tax-free.`],
+          ['Low income?', `If you earn less than ${m(U.allowance + U.work.starter)}, you can have up to ${m(U.work.starter)} more interest tax-free.`],
           ['How is it paid?', 'Usually by itself. Your bank tells HMRC, and HMRC changes your tax code. You need to tell them only in some cases, such as interest above {{uk-interest-tell}}.'],
           ['From April 2027', `The tax on savings interest goes up to ${U.work.savings.after.join('%, ')}%. The tax-free amounts stay the same.`],
         ],

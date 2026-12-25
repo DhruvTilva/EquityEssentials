@@ -1,5 +1,5 @@
 module.exports = (x) => {
-  const m = x.inr, U = x.P, T = 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/', ys = Object.keys(U.tfsa), y = ys[0], t = x.run('tfsa', { a: U.tfsa[y], n: 10, r: 5, t: 30 }), h = x.run('fhsa', { a: 8000, n: 5, t: 30, r: 4 });
+  const m = x.inr, U = x.P, T = 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/', ys = Object.keys(U.tfsa), y = ys[0], t = x.run('tfsa', { a: U.tfsa[y], n: 10, r: 5, t: 30 }), h = x.run('fhsa', { a: U.fhsa.year, n: 5, t: 30, r: 4 });
   return {
     id: 'save', name: 'Savings, TFSA and FHSA', text: 'Where to keep money, and how to pay no tax on it.',
     topics: [
@@ -50,7 +50,7 @@ module.exports = (x) => {
       {
         id: 'first-home-account', t: 'What is an FHSA, and is it worth opening one?', d: 'Tax saved going in, and no tax coming out.', find: 'fhsa first home savings account how much who can open 8000 40000 withdraw rrsp transfer carry forward',
         short: `It is the best account for a first home. You can put in ${m(U.fhsa.year)} a year, up to ${m(U.fhsa.life)}. It lowers your tax like an RRSP, and you pay no tax when you take it out to buy.`,
-        fig: x.bars([['You put in', h.rows['You put in'], m(h.rows['You put in'])], ['Tax you save', h.rows['Tax you save along the way'], m(h.rows['Tax you save along the way'])], ['For your home', h.main, m(h.main)]], `${m(8000)} a year for 5 years, 30% tax, 4% interest`),
+        fig: x.bars([['You put in', h.rows['You put in'], m(h.rows['You put in'])], ['Tax you save', h.rows['Tax you save along the way'], m(h.rows['Tax you save along the way'])], ['For your home', h.main, m(h.main)]], `${m(U.fhsa.year)} a year for 5 years, 30% tax, 4% interest`),
         body: [
           ['Who can open one?', 'You are at least 18 (19 in some provinces) and under 72, live in Canada, and did not live in a home that you or your partner owned this year or in the last four years.'],
           ['Open it early, even with $1', 'Room only starts when you open it. You can carry forward up to one year’s room.'],

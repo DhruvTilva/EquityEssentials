@@ -37,9 +37,9 @@ module.exports = (x) => {
         tools: ['budget'], next: ['childcare-cost', 'report-income-centrelink', 'single-parent'], src: [['Services Australia: Family Tax Benefit', S + 'family-tax-benefit']],
       },
       {
-        id: 'childcare-cost', t: 'How much childcare will the government pay?', d: 'Up to 90%, straight to the centre.', find: 'child care subsidy ccs percentage income 3 day guarantee second child 95% how much gap fee calculator family day care',
+        id: 'childcare-cost', t: 'How much childcare will the government pay?', d: 'Up to {{au-ccs-most}}, straight to the centre.', find: 'child care subsidy ccs percentage income 3 day guarantee second child 95% how much gap fee calculator family day care',
         short: 'With a family income up to {{au-ccs-full}}, it pays {{au-ccs-most}} of the fee up to a set hourly limit. It goes down slowly as you earn more and ends at {{au-ccs-end}}. Every family that can get it has three days a week.',
-        fig: x.bars([88520, 150000, 200000, 300000].map((v) => { const r = Math.max(0, 90 - Math.ceil(Math.max(0, v - x.fact('au-ccs-full')) / 5000)); return [m(v), r, 'about ' + r + '%']; }), 'What is paid, by family income'),
+        fig: x.bars([x.fact('au-ccs-full'), 150000, 200000, 300000].map((v) => { const r = Math.max(0, x.fact('au-ccs-most') - Math.ceil(Math.max(0, v - x.fact('au-ccs-full')) / 5000)); return [m(v), r, 'about ' + r + '%']; }), 'What is paid, by family income'),
         body: [
           ['An example', `The fee is ${m(140)} a day and you get 75%. You pay ${m(35)}, plus anything above the hourly limit.`],
           ['Two small children?', 'The younger ones can get up to 30% more, up to {{au-ccs-second}}.'],

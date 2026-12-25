@@ -106,7 +106,7 @@ module.exports = (x) => {
       {
         id: 'advance-tax-dates', t: 'What is advance tax, and do you have to pay it?', d: 'The four dates, and who does not need to worry.', find: 'advance tax due dates 15 june september december march interest 234b 234c installments freelancer shares profit salary',
         short: 'It is income tax paid in parts during the year. You need it only if you will still owe {{advance-min}} or more after TDS. Most people with only a salary do not, because the employer cuts the tax.',
-        fig: x.bars([['By 15 June', 15, '15%'], ['By 15 September', 45, '45%'], ['By 15 December', 75, '75%'], ['By 15 March', 100, '100%']], 'How much of the year’s tax must be paid by each date'),
+        fig: x.bars(['June', 'September', 'December', 'March'].map((n, i) => [`By 15 ${n}`, x.P.advance[i][0], `${x.P.advance[i][0]}%`]), 'How much of the year’s tax must be paid by each date'),
         body: [
           ['Who should check?', ['People who work for themselves.', 'Anyone who earns rent, or a lot of bank interest.', 'Anyone who sold shares, gold or a house at a profit.', 'People who changed jobs during the year.']],
           ['Who does not have to pay it?', 'People aged 60 or over without business income. They can pay any tax when they file. Small businesses and professionals on the simple tax method can pay it all at once by 15 March.'],

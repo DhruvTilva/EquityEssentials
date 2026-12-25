@@ -31,6 +31,8 @@ Then open http://localhost:8000.
 | `big-boss/found.json` | New values that `tools/watch.js` found on official pages. The owner puts them live with one button |
 | `content/checks.json` | The numbers used in the Learn pages (`{{gst-goods}}` in the text), and which rules to check, when and where. `from` means that a calculator holds the number |
 | `big-boss/values.js` | **The one list of every value that can change**, with its country, section, official page and check months. The admin page, the reminders, the save action and the watcher use it. A test fails if a calculator holds a number that is not listed, so add new ones here |
+| `docs/official-numbers.md` | **How official numbers work:** how to change one, add one, add a year or a country, use one in a guide, and undo a mistake |
+| `tools/impact.js`, `tools/typed.js` | The first shows what a new number would change before you save it. The second finds official numbers that somebody typed into a sentence |
 | `big-boss/events.js` | Yearly events, such as a Budget or a new tax year, and the values each may change |
 | `big-boss/used.json` | Which calculators and Learn pages use each value. `tools/used.js` finds this by itself |
 | `big-boss/found.json`, `planned.json`, `checked.json`, `history.json` | New values found, changes waiting for their start date, when each group was checked, and what changed |

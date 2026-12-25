@@ -75,8 +75,8 @@ module.exports = (x) => {
       },
       {
         id: 'rrif-explained', t: 'What happens to my RRSP at 71?', d: 'It becomes an income.', find: 'rrif convert rrsp 71 minimum withdrawal 5.28% annuity withholding tax age spouse pension income splitting',
-        short: 'By the end of the year you turn 71, you must close your RRSP. Most people move it to a RRIF, and nothing is taxed that day. From the next year, you must take out a minimum, about 5.3% at 71, and a bit more each year.',
-        fig: x.bars([['Age 71', 5.28, '5.28%'], ['Age 75', 5.82, '5.82%'], ['Age 80', 6.82, '6.82%'], ['Age 90', 11.92, '11.92%']], 'The least you must take out each year'),
+        short: 'By the end of the year you turn 71, you must close your RRSP. Most people move it to a RRIF, and nothing is taxed that day. From the next year, you must take out a minimum, about {{ca.rrif.0}} at 71, and a bit more each year.',
+        fig: x.bars([71, 75, 80, 90].map((n) => [`Age ${n}`, x.P.rrif[n - 71], `${x.P.rrif[n - 71]}%`]), 'The least you must take out each year'),
         body: [
           ['Good to know', ['Use the age of a younger partner for a lower minimum.', 'You can put what you do not need into a TFSA.', 'From 65, up to half of RRIF income can be split with a partner for tax.']],
           ['Take some out earlier?', 'If your income is low between 60 and 71, taking a little each year can lower your tax later.'],

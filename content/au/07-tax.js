@@ -113,7 +113,7 @@ module.exports = (x) => {
           ['What counts', 'Only hospital cover, not extras for teeth or glasses. The excess must be {{au-excess}} or less for one person.'],
           ['You must have it all year', 'If you join in January, you pay the extra tax for the days before that.'],
         ],
-        avoid: ['Mixing it up with the normal 2% Medicare levy.', 'Buying very cheap cover and thinking that it pays for much in a hospital.'],
+        avoid: ['Mixing it up with the normal {{au.medicare}} Medicare levy.', 'Buying very cheap cover and thinking that it pays for much in a hospital.'],
         tools: ['percentage', 'take-home'], next: ['private-health-worth-it', 'tax-bill', 'how-tax-works'], src: [['ATO: Medicare levy surcharge', T + 'medicare-and-private-health-insurance/medicare-levy-surcharge']],
       },
       {

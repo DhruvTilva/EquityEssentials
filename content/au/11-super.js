@@ -61,7 +61,7 @@ module.exports = (x) => {
       {
         id: 'low-income-super', t: 'Does the government add money to my super?', d: 'Yes, if you earn less.', find: 'government co contribution 500 low income super tax offset spouse contribution part time stay at home super',
         short: `If you earn a low or middle income and put in ${m(1000)} of your own money, the government can add up to {{au-co-pay}}. If you earn under {{au-low-super}}, it also pays back up to {{au-co-pay}} of the tax on your super.`,
-        fig: x.flow([['You add', m(1000) + ' after tax'], ['Tax return', 'Send it as normal'], ['Government adds', 'Up to ' + m(500)]], 'The co-contribution'),
+        fig: x.flow([['You add', m(1000) + ' after tax'], ['Tax return', 'Send it as normal'], ['Government adds', 'Up to {{au-co-pay}}']], 'The co-contribution'),
         body: [
           ['Time off for children or caring?', 'Your partner can put money into your super and may get up to {{au-partner-super}} off their tax. You can also move a part of their yearly super into yours.'],
           ['It is automatic', 'You do not apply. The fund needs your TFN.'],
@@ -116,7 +116,7 @@ module.exports = (x) => {
       {
         id: 'retirement-income', t: 'How do I turn super into an income?', d: 'A pension account pays you each month.', find: 'account based pension minimum drawdown lump sum vs pension annuity transfer balance cap tax free over 60 bucket',
         short: 'Most people move super into a “pension account” that pays them each month. From 60, the payments are usually free of tax, and so are the earnings in that account, up to {{au-transfer-cap}} moved in.',
-        fig: x.bars([['Under 65', 4, '4%'], ['65 to 74', 5, '5%'], ['75 to 79', 6, '6%'], ['80 to 84', 7, '7%'], ['85 to 89', 9, '9%']], 'The least you must take out each year'),
+        fig: x.bars([['Under 65', x.P.rule.drawYoung, '{{au.rule.drawYoung}}'], ['65 to 74', x.P.rule.draw65, '{{au.rule.draw65}}'], ['75 to 79', 6, '6%'], ['80 to 84', 7, '7%'], ['85 to 89', 9, '9%']], 'The least you must take out each year'),
         body: [
           ['Pension account, annuity, or cash?', ['Pension account: you choose how much, but it can run out.', 'Annuity: a set income, perhaps for life, but less freedom.', 'Cash: easy, but the earnings are taxed outside super.']],
           ['Keep a cushion', 'Many people keep one or two years of spending in cash, so they do not have to sell shares in a bad year.'],

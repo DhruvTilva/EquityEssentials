@@ -93,7 +93,7 @@ module.exports = (x) => ({
     {
       id: 'debt-funds', t: 'What is a debt fund? Is it better than an FD?', d: 'Funds that lend money, and what can go wrong.', find: 'liquid fund debt mutual fund vs fixed deposit tax slab safe overnight gilt credit risk bond',
       short: 'A debt fund lends your money to the government, banks and companies, and earns interest. It is steadier than a share fund, but unlike an FD, nothing is promised.',
-      fig: x.vs('Debt fund', ['Return can change', 'Take money out on most days', 'Tax only when you sell', 'No deposit insurance'], 'Fixed deposit', ['Return is fixed', 'Small penalty for early exit', 'Tax on interest every year', `Insured up to ${x.inr(500000)} per bank`]),
+      fig: x.vs('Debt fund', ['Return can change', 'Take money out on most days', 'Tax only when you sell', 'No deposit insurance'], 'Fixed deposit', ['Return is fixed', 'Small penalty for early exit', 'Tax on interest every year', `Insured up to ${x.inr(x.P.rule.insured)} per bank`]),
       body: [
         ['How is it taxed?', 'For units bought since April 2023, the profit is added to your income and taxed at your normal rate, however long you keep it. So the old tax advantage over an FD is gone. You only pay later, when you sell.'],
         ['What can go wrong?', ['<b>Interest rates rise:</b> funds with long loans can fall for some time.', '<b>A company does not repay:</b> the fund’s price can drop in one day.']],

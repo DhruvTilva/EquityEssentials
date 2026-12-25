@@ -16,8 +16,8 @@ module.exports = (x) => {
       },
       {
         id: 'deposit-needed', t: 'How big a deposit do I need?', d: '20% is best, but 5% can be enough.', find: 'house deposit 5% 10% 20% lmi lenders mortgage insurance save deposit how long genuine savings',
-        short: 'With 20%, you pay no lenders mortgage insurance (LMI). With less, LMI can cost many thousands, and it protects the bank, not you. First home buyers can often skip it with the government’s 5% scheme.',
-        fig: x.bars([['5%', 35000, m(35000)], ['10%', 70000, m(70000)], ['20%', 140000, m(140000)]], 'Deposit for a home of ' + m(700000)),
+        short: 'With 20%, you pay no lenders mortgage insurance (LMI). With less, LMI can cost many thousands, and it protects the bank, not you. First home buyers can often skip it with the government’s {{au-scheme-one}} scheme.',
+        fig: x.bars([['{{au-scheme-one}}', 7000 * x.fact('au-scheme-one'), m(7000 * x.fact('au-scheme-one'))], ['10%', 70000, m(70000)], ['20%', 140000, m(140000)]], 'Deposit for a home of ' + m(700000)),
         body: [
           ['Add the other costs', 'You also need money for [[/buying-costs|stamp duty, a lawyer, checks and moving]].'],
           ['Ways to get there', ['Save on payday, before you spend.', 'Use [[/first-home-super-saver|super to save for a first home]].', 'Ask if family can help. Read [[/guarantor-loan|what a guarantor risks]] first.']],
@@ -31,7 +31,7 @@ module.exports = (x) => {
         fig: x.bars([['Sydney', x.fact('au-cap-sydney'), '{{au-cap-sydney}}'], ['Brisbane', x.fact('au-cap-brisbane'), '{{au-cap-brisbane}}'], ['Melbourne', x.fact('au-cap-melbourne'), '{{au-cap-melbourne}}']], 'Highest price in three cities'),
         body: [
           ['How to apply', 'You ask a bank or a broker that takes part, not the government. You must live in the home.'],
-          ['The other side', `You borrow more, so you pay more interest. On a home of ${m(700000)}, a 5% deposit means a loan of ${m(665000)}. If prices fall, you may owe more than the home is worth.`],
+          ['The other side', `You borrow more, so you pay more interest. On a home of ${m(700000)}, a {{au-scheme-one}} deposit means a loan of ${m(7000 * (100 - x.fact('au-scheme-one')))}. If prices fall, you may owe more than the home is worth.`],
         ],
         avoid: ['Thinking that the government pays a part. You owe the whole loan.', 'Buying at your limit with no money left for repairs.'],
         tools: ['affordability', 'mortgage'], next: ['help-to-buy', 'first-home-help', 'how-much-home'], src: [['First Home Buyers: 5% Deposit Scheme', 'https://firsthomebuyers.gov.au/']],
@@ -39,10 +39,10 @@ module.exports = (x) => {
       {
         id: 'help-to-buy', t: 'What is Help to Buy?', d: 'The government owns a part of your home.', find: 'help to buy shared equity 40% new 30% existing income limit 2% deposit government own part',
         short: 'The government pays up to {{au-htb-new}} of a new home or up to {{au-htb-old}} of an older one, and owns that part. You need a {{au-htb-deposit}} deposit. Your income must be under {{au-htb-single}} alone, or {{au-htb-couple}} together.',
-        fig: x.flow([['58%', 'Your loan'], ['40%', 'The government owns this part'], ['2%', 'Your deposit']], 'A new home with the most help'),
+        fig: x.flow([[`${100 - x.fact('au-htb-new') - x.fact('au-htb-deposit')}%`, 'Your loan'], ['{{au-htb-new}}', 'The government owns this part'], ['{{au-htb-deposit}}', 'Your deposit']], 'A new home with the most help'),
         body: [
           ['What it means later', 'When you sell, the government gets its share, and of the profit too. You can buy its part back step by step.'],
-          ['Is it for you?', 'It makes the loan much smaller, which helps with a low income. Compare it with the [[/five-percent-deposit|5% scheme]], where you keep the whole home.'],
+          ['Is it for you?', 'It makes the loan much smaller, which helps with a low income. Compare it with the [[/five-percent-deposit|{{au-scheme-one}} scheme]], where you keep the whole home.'],
         ],
         avoid: ['Building a large extension before you ask about the rules.', 'Forgetting to tell them if your income goes up a lot.'],
         tools: ['mortgage', 'affordability'], next: ['five-percent-deposit', 'first-home-help', 'deposit-needed'], src: [['First Home Buyers: Help to Buy', 'https://firsthomebuyers.gov.au/']],

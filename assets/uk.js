@@ -62,16 +62,16 @@
       id: 'premium-bonds', cat: 'invest', name: 'Premium Bonds', d: 'See your real chance of winning a prize.',
       icon: '<path d="M4 8h16v4a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M12 10.500l1 2 2 .3-1.500 1.500.4 2.200-1.900-1-1.900 1 .4-2.200L9 12.800l2-.3z"/>',
       q: 'Are Premium Bonds better than a savings account?',
-      f: [money('amount', 'Your Premium Bonds', 5000, { max: 50000 }), perc('rate', 'Savings account rate, to compare', 4.5, { zero: true, max: 30 })],
+      f: [money('amount', 'Your Premium Bonds', 5000, { max: R.rule.bondMost }), perc('rate', 'Savings account rate, to compare', 4.5, { zero: true, max: 30 })],
       run(v) {
-        if (v.amount < 25) return { err: 'The smallest amount you can hold is £25.' };
+        if (v.amount < R.rule.bondLeast) return { err: `The smallest amount you can hold is ${F.inr(R.rule.bondLeast)}.` };
         const b = W.premiumBonds(v.amount), s = (v.amount * v.rate) / 100;
         return {
           main: ['Chance to win at least once in a year', b.year, 'pct'], rows: [['Chance in any one month', b.month, 'pct'], ['Average prizes in a year', b.prizes, 'num'], ['Average winnings in a year', b.average, 'inr'], ['Savings account, in a year', s, 'inr']],
           say: `${b.year < 50 ? 'You are more likely to win nothing this year than to win a prize. ' : ''}The average of ${F.inr(b.average)} includes a few very big prizes, so most people win less. A savings account at ${v.rate}% pays ${F.inr(s)} for sure${s > R.work.psa[1] ? ', before any tax' : ''}.`,
         };
       },
-      about: `With Premium Bonds you get no interest. Each £1 is a ticket in a monthly draw for tax-free prizes, from £25 to £1 million. Your money is safe with the government and you can take it out at any time.`,
+      about: `With Premium Bonds you get no interest. Each £1 is a ticket in a monthly draw for tax-free prizes, from ${F.inr(R.rule.bondLeast)} to £1 million. Your money is safe with the government and you can take it out at any time.`,
       how: `Each £1 bond has a 1 in ${F.num(K.bonds.odds)} chance in each monthly draw. All the prizes together are worth ${K.bonds.rate}% of the bonds a year. NS&I can change both. This site is not connected with NS&I.`,
       watch: 'Prices rise every year, so if you win nothing your money slowly buys less. Prizes are tax-free, which helps most if you already pay tax on your savings.',
       rel: ['savings-tax', 'isa', 'inflation'],

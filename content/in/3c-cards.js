@@ -47,7 +47,7 @@ module.exports = (x) => {
         fig: x.vs('Pay at once', [`Phone price ${x.inr(60000)}`, `Discount ${x.inr(3000)}`, `You pay ${x.inr(57000)}`], 'No-cost EMI', [`Phone price ${x.inr(60000)}`, 'No discount', `Fee and tax about ${x.inr(600)}`, `You pay about ${x.inr(60600)}`]),
         body: [
           ['How does it work?', 'The bank does charge interest. The shop gives you a discount of the same amount, so the two cancel out. The numbers above are an example.'],
-          ['What you still pay', ['<b>A processing fee,</b> often a few hundred rupees.', '<b>GST at 18%</b> on that fee and on the interest.', '<b>The lost discount,</b> which is often the biggest part.']],
+          ['What you still pay', ['<b>A processing fee,</b> often a few hundred rupees.', '<b>GST at {{in.gst}}</b> on that fee and on the interest.', '<b>The lost discount,</b> which is often the biggest part.']],
           ['Other effects', 'The full amount is blocked from your card limit and comes back slowly. If you miss a payment, you pay late fees and high interest.'],
           ['When is it fine?', 'When there is no discount for paying at once, the fee is small, and you already have the money. Then you can keep your cash for some months.'],
         ],

@@ -17,7 +17,7 @@ module.exports = (x) => {
       {
         id: 'national-insurance', t: 'What is National Insurance for?', d: 'It builds your State Pension, year by year.', find: 'national insurance number contributions what does it pay for rate 8% how much lost ni number',
         short: `It is taken from your pay, and it builds your right to the State Pension and some benefits. Employees pay ${U.work.ni[2]}% on pay between ${m(U.work.ni[0])} and ${m(U.work.ni[1])}, and ${U.work.ni[3]}% above that.`,
-        fig: x.scale([[`Up to ${m(12570)}`, '0%', 'Nothing to pay'], [`To ${m(50270)}`, '8%', 'The main rate'], ['Above', '2%', 'On that part only']], 'For most employees in a year'),
+        fig: x.scale([[`Up to ${m(U.work.ni[0])}`, '0%', 'Nothing to pay'], [`To ${m(U.work.ni[1])}`, '{{uk.work.ni.2}}', 'The main rate'], ['Above', '{{uk.work.ni.3}}', 'On that part only']], 'For most employees in a year'),
         body: [
           ['Lost your number?', 'Look at a payslip, a P60 or the HMRC app. You can add it to your phone’s wallet. You do not need a card.'],
           ['When do you stop?', 'At State Pension age, even if you go on working. Tell your employer if it is still taken.'],

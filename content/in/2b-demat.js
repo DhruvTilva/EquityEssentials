@@ -30,7 +30,7 @@ module.exports = (x) => ({
     {
       id: 'demat-charges', t: 'Why is my demat account charging me?', d: 'AMC, DP charges and other small cuts, and how to lower them.', find: 'amc dp charges annual maintenance bsda basic demat hidden charges brokerage negative balance',
       short: 'Two charges surprise most people. AMC is a yearly fee for keeping the account. The DP charge is taken each time you sell shares from it, even if you sell only one.',
-      fig: x.bars([['Basic, up to ₹4 lakh', 0.01, 'Free'], ['Basic, ₹4 to ₹10 lakh', 100, `{{bsda-fee}} a year`], ['Normal account', 300, `Often ${x.inr(300)} or more`]], 'Yearly fee: a basic account (BSDA) by the value of your shares, and a normal account'),
+      fig: x.bars([[`Basic, up to ${x.words(x.fact('bsda-free'))}`, 0.01, 'Free'], [`Basic, ${x.words(x.fact('bsda-free'))} to ${x.words(x.fact('bsda-limit'))}`, x.fact('bsda-fee'), `{{bsda-fee}} a year`], ['Normal account', 300, `Often ${x.inr(300)} or more`]], 'Yearly fee: a basic account (BSDA) by the value of your shares, and a normal account'),
       body: [
         ['Ask for a basic account', `If this is your only demat account and it holds up to {{bsda-limit}}, you can have a Basic Services Demat Account (BSDA). It costs nothing up to {{bsda-free}}, and {{bsda-fee}} a year above that. GST is extra. Ask your broker whether yours is already one.`],
         ['Other cuts you may see', ['<b>DP charge:</b> a fixed amount for each company you sell in a day.', '<b>Government taxes:</b> STT, stamp duty and GST. Every broker takes the same.', '<b>Call and trade:</b> extra, if you order by phone.', '<b>Late payment interest:</b> when your balance goes below zero.']],

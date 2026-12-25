@@ -38,9 +38,9 @@ module.exports = (x) => {
         tools: ['percentage'], next: ['travel-insurance', 'flight-delay', 'send-money-abroad'],
       },
       {
-        id: 'flight-delay', t: 'My flight was late or cancelled. What can I get?', d: 'Sometimes up to $1,000.', find: 'flight delay compensation canada appr air canada westjet 3 hours 6 hours 9 hours claim one year cta refund baggage',
+        id: 'flight-delay', t: 'My flight was late or cancelled. What can I get?', d: 'Sometimes up to {{ca-flight-most}}.', find: 'flight delay compensation canada appr air canada westjet 3 hours 6 hours 9 hours claim one year cta refund baggage',
         short: 'If it was the airline’s fault and not about safety, a large airline must pay {{ca-flight-least}} to {{ca-flight-most}}, depending on how late you arrive. You have one year to ask. For any long delay, they must give you food and drink.',
-        fig: x.bars([['3 to 6 hours', 400, '$400'], ['6 to 9 hours', 700, '$700'], ['9 hours or more', 1000, '{{ca-flight-most}}']], 'Large airline, its own fault. Small airlines pay less'),
+        fig: x.bars([['3 to 6 hours', x.fact('ca-flight-least'), '{{ca-flight-least}}'], ['6 to 9 hours', 700, '$700'], ['9 hours or more', x.fact('ca-flight-most'), '{{ca-flight-most}}']], 'Large airline, its own fault. Small airlines pay less'),
         body: [
           ['How to ask', 'Use the form on the airline’s site, with your ticket and times. They have 30 days to answer.'],
           ['Refused?', 'Complain to the Canadian Transportation Agency. It is free, but there is a long queue. New rules are planned, so check the site.'],

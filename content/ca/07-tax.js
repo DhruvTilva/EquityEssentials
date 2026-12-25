@@ -98,7 +98,7 @@ module.exports = (x) => {
       {
         id: 'medical-expenses-tax', t: 'Can I claim medical expenses?', d: 'More things count than you think.', find: 'claim medical expenses 3% net income dental glasses prescriptions travel insurance premium line 33099 spouse',
         short: 'Yes, for the part above {{ca-medical-floor}} of your net income (or a fixed limit, if that is lower). Add up the dentist, glasses, prescriptions, therapy and health insurance you paid yourself, for the whole family.',
-        fig: x.bars([['You paid', 3000, m(3000)], ['3% of ' + m(40000), 1200, '– ' + m(1200)], ['You can claim', 1800, m(1800)]], 'An example. You get back a part of the last number'),
+        fig: x.bars([['You paid', 3000, m(3000)], ['{{ca-medical-floor}} of ' + m(40000), 400 * x.fact('ca-medical-floor'), '– ' + m(400 * x.fact('ca-medical-floor'))], ['You can claim', 3000 - 400 * x.fact('ca-medical-floor'), m(3000 - 400 * x.fact('ca-medical-floor'))]], 'An example. You get back a part of the last number'),
         body: [
           ['Tricks that are allowed', ['Claim on the return of the partner with the lower income.', 'Choose any 12 months that end in the tax year.', 'Add travel if you go 40 km or more for care that is not near you.']],
           ['What does not count?', 'Vitamins, gym, and whatever your insurance paid back.'],

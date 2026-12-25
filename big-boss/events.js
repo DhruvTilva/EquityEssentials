@@ -24,7 +24,7 @@
     ['uk', 'New tax year', ['04-06'], ['uk-income', 'uk-income-rates', 'uk-scot', 'uk-ni', 'uk-loans', 'uk-loan-share', 'uk-gains', 'uk-isa', 'uk-lisa-over', 'uk-lisa-home', 'uk-savings', 'uk-savings-tax', 'uk-pension', 'uk-home', 'uk-family', 'uk-leave', 'uk-baby', 'uk-state-pension', 'uk-self', 'uk-formulas', 'learn-uk-benefits', 'learn-uk-state-pension', 'learn-uk-tax', 'learn-uk-fees', 'learn-uk-protect', 'learn-uk-students']],
     ['uk', 'New student year', ['08-01'], ['learn-uk-students', 'uk-loans']],
     ['uk', 'Autumn Budget', ['11-25'], ['uk-income-rates', 'uk-savings-tax', 'uk-pension', 'uk-home', 'uk-scotland', 'uk-wales', 'learn-uk-tax', 'learn-uk-fees'], true],
-    ['ca', 'New year: tax, CPP, EI, TFSA and RRSP', ['01-01'], ['ca-tax-year', 'ca-rules', 'ca-pay-year', 'ca-provinces', 'ca-cpp-rule', 'ca-ei-pay', 'ca-resp', 'ca-formulas', 'learn-ca-cpp', 'learn-ca-ei', 'learn-ca-tfsa', 'learn-ca-rent', 'learn-ca-tax']],
+    ['ca', 'New year: tax, CPP, EI, TFSA and RRSP', ['01-01'], ['ca-tax-year', 'ca-rules', 'ca-pay-year', 'ca-provinces', 'ca-cpp-rule', 'ca-ei-pay', 'ca-resp', 'ca-formulas', 'ca-deed', 'learn-ca-cpp', 'learn-ca-ei', 'learn-ca-tfsa', 'learn-ca-rent', 'learn-ca-tax']],
     ['ca', 'New OAS and GIS amounts', ['01-01', '04-01', '07-01', '10-01'], ['learn-ca-oas']],
     ['ca', 'New minimum wage in some places', ['04-01', '06-01', '10-01'], ['learn-ca-wage']],
     ['ca', 'Last day for most tax returns', ['04-30'], ['learn-ca-tax']],
@@ -37,7 +37,7 @@
     ['au', 'New pension, JobSeeker and rent help amounts', ['03-20', '09-20'], ['learn-au-pension', 'learn-au-jobseeker', 'learn-au-cards', 'learn-au-care', 'learn-au-bankrupt']],
     ['au', 'New medicine, student and carer amounts', ['01-01'], ['learn-au-medicine', 'learn-au-students', 'learn-au-carer', 'learn-au-dental']],
     ['au', 'Last day to do your own tax return', ['10-31'], ['learn-au-tax']],
-    ['au', 'New financial year starts', ['07-01'], ['au-small', 'au-income', 'au-gains', 'au-super', 'au-help', 'au-leave', 'au-duty', 'au-buffer', 'au-formulas', 'au-reform', 'learn-au-wage', 'learn-au-family', 'learn-au-leave', 'learn-au-tax', 'learn-au-surcharge', 'learn-au-home', 'learn-au-super', 'learn-au-violence', 'learn-au-fairwork', 'learn-au-energy']],
+    ['au', 'New financial year starts', ['07-01'], ['au-small', 'au-income', 'au-gains', 'au-super', 'au-help', 'au-leave', 'au-duty', 'au-buffer', 'au-formulas', 'au-offset', 'au-redundancy', 'au-reform', 'learn-au-wage', 'learn-au-family', 'learn-au-leave', 'learn-au-tax', 'learn-au-surcharge', 'learn-au-home', 'learn-au-super', 'learn-au-violence', 'learn-au-fairwork', 'learn-au-energy']],
   ].map(([c, n, when, g, near = false]) => ({ c, n, when, g, near }));
   // The next day that an event comes. A date that is only expected is kept for a week, because it can be late.
   function nextDay(e, now = new Date()) {

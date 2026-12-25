@@ -94,7 +94,7 @@ module.exports = (x) => {
       {
         id: 'sukanya-samriddhi', t: 'What is Sukanya Samriddhi, and is it good?', d: 'A safe account for a daughter under 10, in plain words.', find: 'ssy girl child scheme beti daughter post office account withdrawal marriage education interest rate',
         short: `It is a government savings account for a girl under 10. It pays ${ssyRate}% a year now, tax-free. You pay in for 15 years, and it ends 21 years after opening.`,
-        fig: x.bars([[`${x.inr(12000)} a year`, girl(12000).main, x.inr(girl(12000).main)], [`${x.inr(60000)} a year`, girl(60000).main, x.inr(girl(60000).main)], [`${x.inr(150000)} a year`, girl(150000).main, x.inr(girl(150000).main)]], `What it could become after 21 years, if the rate stays at ${ssyRate}%`),
+        fig: x.bars([[`${x.inr(12000)} a year`, girl(12000).main, x.inr(girl(12000).main)], [`${x.inr(60000)} a year`, girl(60000).main, x.inr(girl(60000).main)], [`${x.inr(x.fact('ssy-most'))} a year`, girl(x.fact('ssy-most')).main, x.inr(girl(x.fact('ssy-most')).main)]], `What it could become after 21 years, if the rate stays at ${ssyRate}%`),
         body: [
           ['The main rules', [`Pay from {{ssy-least}} to {{ssy-most}} each year.`, 'One account for each girl, and usually two girls in a family.', 'Open it at a post office or a bank.', 'The government reviews the rate every three months, so it can change.']],
           ['When can money come out?', 'After she turns 18 or passes class 10, up to half of the balance can be used for her studies. The account can be closed for her marriage after she is 18.'],
@@ -106,10 +106,10 @@ module.exports = (x) => {
       {
         id: 'senior-citizen-savings', t: 'Senior Citizens Savings Scheme explained', d: 'Safe income every three months for people aged 60 or more.', find: 'scss post office senior citizen monthly income retirement 8.2 quarterly interest 30 lakh',
         short: `People aged 60 or more can put in up to {{scss-most}} and get interest every three months. New accounts get ${scss}% a year now, and that rate stays the same for five years.`,
-        fig: x.bars([[x.inr(10 * L), sc.main, `${x.inr(sc.main)} every 3 months`], [x.inr(30 * L), sc.main * 3, `${x.inr(sc.main * 3)} every 3 months`]], `Income before tax at ${scss}%`),
+        fig: x.bars([[x.inr(10 * L), sc.main, `${x.inr(sc.main)} every 3 months`], ((k) => [x.inr(x.fact('scss-most')), sc.main * k, `${x.inr(sc.main * k)} every 3 months`])(x.fact('scss-most') / (10 * L))], `Income before tax at ${scss}%`),
         body: [
           ['The main rules', ['It lasts five years, and you can continue in blocks of three years.', 'Some people who retire between 55 and 60 can also join, soon after they get their retirement money.', 'Husband and wife can each have their own.', 'Open it at a post office or a bank.']],
-          ['What about tax?', `The interest is added to your income and taxed. TDS starts when it goes above the yearly limit, now ${x.inr(L)} for seniors. If your income is too low for tax, give Form 121 so that no TDS is cut.`],
+          ['What about tax?', `The interest is added to your income and taxed. TDS starts when it goes above the yearly limit, now ${x.inr(x.P.tdsOn.senior[2])} for seniors. If your income is too low for tax, give Form 121 so that no TDS is cut.`],
           ['If you need the money early', 'You can close it, but you lose something: {{scss-early}} of the deposit in the second year, and {{scss-late}} after that. In the first year, the interest already paid is taken back.'],
         ],
         avoid: ['Putting in all your money. Keep some in a savings account for emergencies.', 'Forgetting that prices rise but this income stays the same.', 'Not adding a nominee.'],

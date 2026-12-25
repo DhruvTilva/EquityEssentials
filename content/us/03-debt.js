@@ -112,7 +112,7 @@ module.exports = (x) => {
       {
         id: 'payday-loans', t: 'Why are payday loans so expensive?', d: 'A $15 fee sounds small. It is about 390% a year.', find: 'payday loan cash advance app title loan quick cash alternative 400% earnin dave',
         short: 'A typical loan costs $15 for each $100, for two weeks. That is about 390% a year. Most people cannot repay it all at once, so they pay the fee again and again.',
-        fig: x.bars([['Payday loan', 390, 'about 390%'], ['Credit card', 22, 'about 22%'], ['Credit union small loan', 28, 'up to 28%']], 'Yearly cost of borrowing'),
+        fig: x.bars([['Payday loan', 390, 'about 390%'], ['Credit card', 22, 'about 22%'], ['Credit union small loan', x.fact('us-union-rate'), 'up to {{us-union-rate}}']], 'Yearly cost of borrowing'),
         body: [
           ['Try these first', ['Ask your employer for an advance.', 'Ask the company you owe for more time.', 'Ask a credit union about a “payday alternative loan”. Federal credit unions can charge at most {{us-union-rate}}.', 'Call 211 for help with rent, food or power.']],
           ['What about cash advance apps?', 'Fees for quick transfer and “tips” can add up to a very high rate too. Use one only for a real emergency, and turn off automatic borrowing.'],

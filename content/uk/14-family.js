@@ -57,7 +57,7 @@ module.exports = (x) => {
         fig: x.split([['Place, food and drink', 50], ['Clothes and rings', 15], ['Photos and music', 15], ['Everything else', 20]], 'One way to divide the money'),
         body: [
           ['Three ways to pay less', ['Choose a weekday or a winter month.', 'Marry at the register office and have the party another day.', 'Invite 50 people for the day and more for the evening.']],
-          ['Protect what you pay', 'Pay at least part of each deposit by credit card when it costs over £100. Look at wedding insurance early.'],
+          ['Protect what you pay', 'Pay at least part of each deposit by credit card when it costs over {{uk-card-from}}. Look at wedding insurance early.'],
         ],
         avoid: ['Starting your marriage with a loan for one day.', 'Paying the whole price a year ahead.'],
         tools: ['goal', 'budget'], next: ['marriage-allowance', 'section-75-chargeback', 'couple-money'], src: [['GOV.UK: Marriages', 'https://www.gov.uk/marriages-civil-partnerships']],

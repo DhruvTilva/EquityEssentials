@@ -27,8 +27,8 @@ module.exports = (x) => {
         tools: ['affordability', 'mortgage'], next: ['save-down-payment', 'get-a-mortgage', 'fixed-or-variable'], src: [['FCAC: Preparing for a mortgage', F + 'preparing-mortgage.html']],
       },
       {
-        id: 'save-down-payment', t: 'How much down payment do I need?', d: 'From 5%, but more costs less.', find: 'minimum down payment canada 5% 10% 20% first home cmhc insurance 1.5 million gift from parents',
-        short: `At least 5% of the first ${m(lo)}, and 10% of the part above it. Homes of ${m(U.down.high)} or more need 20%. If you put in less than 20%, you also pay for mortgage insurance.`,
+        id: 'save-down-payment', t: 'How much down payment do I need?', d: 'From {{ca.down.first}}, but more costs less.', find: 'minimum down payment canada 5% 10% 20% first home cmhc insurance 1.5 million gift from parents',
+        short: `At least {{ca.down.first}} of the first ${m(lo)}, and {{ca.down.next}} of the part above it. Homes of ${m(U.down.high)} or more need {{ca.down.full}}. If you put in less than {{ca.down.full}}, you also pay for mortgage insurance.`,
         fig: x.bars([[m(400000), 20000, m(20000)], [m(600000), 35000, m(35000)], [m(900000), 65000, m(65000)]], 'The least you need, by price of the home'),
         body: [
           ['Best place to save', ['First the [[/first-home-account|FHSA]].', 'Then the [[/rrsp-home-buyers-plan|RRSP plan for a first home]].', 'Then your TFSA.']],
@@ -100,7 +100,7 @@ module.exports = (x) => {
         fig: x.bars([['25 years', mo(25).rows['Total interest'], m(mo(25).rows['Total interest'])], ['30 years', mo(30).rows['Total interest'], m(mo(30).rows['Total interest'])]], `Total interest on ${m(400000)} at 4.5%`),
         body: [
           ['The monthly payment', `It is about ${m(mo(25).main)} with 25 years and ${m(mo(30).main)} with 30.`],
-          ['Who can get 30 years with less than 20% down?', 'First-time buyers, and buyers of a new home.'],
+          ['Who can get 30 years with less than {{ca.down.full}} down?', 'First-time buyers, and buyers of a new home.'],
           ['A small trick', 'Pay every two weeks with the “accelerated” option. It is like one extra month each year.'],
         ],
         avoid: ['Looking only at the monthly payment.', 'Making it longer at every renewal.'],

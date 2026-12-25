@@ -149,6 +149,8 @@ function build(today = new Date().toISOString().slice(0, 10), ads = JSON.parse(r
 if (require.main === module) {
   const out = build(), check = process.argv.includes('--check'), wrong = Object.keys(out).filter((f) => read(f) !== out[f]);
   const extra = [...Object.keys(LANG), 'learn'].flatMap((c) => fs.readdirSync(path.join(DIR, c), { withFileTypes: true, recursive: true }).filter((d) => d.isDirectory()).map((d) => path.relative(DIR, path.join(d.parentPath || d.path, d.name))).filter((d) => !out[`${d}/index.html`] && !Object.keys(out).some((f) => f.startsWith(d + '/'))).map((d) => d + '/'));
+  // A missing official number must never reach a visitor.
+  for (const [f, text] of Object.entries(out)) { const bad = text.replace(/<script(?! type="application)[\s\S]*?<\/script>/g, '').match(/.{0,60}(?:\{\{[\w.-]+\}\}|\bundefined\b|\bNaN\b|\[object Object\]).{0,40}/); if (bad) throw new Error(`${f} shows a number that is missing: ${bad[0]}`); }
   if (!check) for (const f of wrong) { fs.mkdirSync(path.dirname(path.join(DIR, f)), { recursive: true }); fs.writeFileSync(path.join(DIR, f), out[f]); }
   console.log(`${Object.keys(out).filter((f) => f.endsWith('.html')).length} pages, ${wrong.length} ${check ? 'out of date' : 'written'}`);
   if (extra.length) console.log('No longer used, please delete: ' + extra.join(' '));

@@ -6,7 +6,7 @@ module.exports = (x) => {
       {
         id: 'how-income-tax-works', t: 'How does income tax work in the UK?', d: 'You never pay the higher rate on all of your money.', find: 'tax bands 20% 40% personal allowance 12570 higher rate how much tax do i pay explained pay rise',
         short: `The first ${m(U.allowance)} is usually tax-free. You pay ${U.income[0]}% on the next part, up to ${m(U.allowance + U.basic)}, and ${U.income[1]}% only on what is above that. A pay rise never leaves you with less because of the tax bands.`,
-        fig: x.scale([[`Up to ${m(12570)}`, '0%', 'Your Personal Allowance'], [`To ${m(50270)}`, '20%', 'Basic rate'], [`To ${m(125140)}`, '40%', 'Higher rate'], ['Above', '45%', 'Additional rate']], 'England, Wales and Northern Ireland'),
+        fig: x.scale([[`Up to ${m(U.allowance)}`, '0%', 'Your Personal Allowance'], [`To ${m(U.allowance + U.basic)}`, '{{uk.income.0}}', 'Basic rate'], [`To ${m(U.additional)}`, '{{uk.income.1}}', 'Higher rate'], ['Above', '{{uk.income.2}}', 'Additional rate']], 'England, Wales and Northern Ireland'),
         body: [
           ['An example', `You earn ${m(60000)}. You pay 40% only on ${m(60000 - 50270)}, not on it all. The income tax is about ${m(hi.rows['Income tax, per year'])}, and National Insurance is separate.`],
           ['Scotland', 'Has more bands and its own rates for pay and pensions. Your tax code starts with S.'],
@@ -17,7 +17,7 @@ module.exports = (x) => {
       },
       {
         id: 'tax-code', t: 'What does my tax code mean?', d: '1257L is normal. Here are the others.', find: '1257l br 0t m1 w1 emergency tax code k code d0 wrong tax code change hmrc',
-        short: `The number is your tax-free pay without its last digit: 1257 means ${m(12570)}. The letter says why. Check it yourself, because nobody else will.`,
+        short: `The number is your tax-free pay without its last digit: ${U.allowance / 10} means ${m(U.allowance)}. The letter says why. Check it yourself, because nobody else will.`,
         fig: x.vs('Usually fine', ['1257L: one job, normal allowance', 'S or C first: Scotland or Wales', 'BR on a second job'], 'Look closer', ['M1, W1 or X at the end: emergency code', '0T: no allowance given', 'BR on your only job', 'K: you owe tax on other income']),
         body: [
           ['Is it wrong?', ['Open the HMRC app or “Check your Income Tax” on GOV.UK.', 'Look at the jobs and benefits it lists. Remove an old job.', 'Correct your expected pay.', 'Your employer gets the new code, and any tax you overpaid comes back in your pay.']],
@@ -42,7 +42,7 @@ module.exports = (x) => {
         short: `If one of you earns less than ${m(U.allowance)} and the other pays basic-rate tax, you can move part of the tax-free amount and save up to {{uk-marriage-saves}} a year. You can go back four years.`,
         fig: x.flow([['Lower earner applies', 'On GOV.UK'], ['{{uk-marriage-moves}} moves', 'To the other partner'], ['Their tax falls', 'By up to {{uk-marriage-saves}}'], ['It continues', 'Until you stop it']], 'How it works'),
         body: [
-          ['Who can use it?', 'You are married or in a civil partnership. Living together is not enough. The higher earner must not pay 40% tax. In Scotland the limit is lower.'],
+          ['Who can use it?', 'You are married or in a civil partnership. Living together is not enough. The higher earner must not pay {{uk.income.1}} tax. In Scotland the limit is lower.'],
           ['Past years', 'If you could have had it for four years, that can be about £1,000 in one payment.'],
         ],
         avoid: ['Using a website that takes a fee. It is free on GOV.UK.', 'Letting the higher earner apply. The lower earner must do it.'],
@@ -50,7 +50,7 @@ module.exports = (x) => {
       },
       {
         id: 'do-i-need-a-tax-return', t: 'Do I need to send a tax return?', d: 'Most employees do not. Here is who does.', find: 'self assessment who needs to register utr deadline 5 october 31 january side income landlord',
-        short: 'You usually need one if you earned more than £1,000 from your own business, get rent, or have other income that is not taxed. Register by 5 October. Send it and pay by 31 January.',
+        short: 'You usually need one if you earned more than {{uk-trade}} from your own business, get rent, or have other income that is not taxed. Register by 5 October. Send it and pay by 31 January.',
         fig: x.flow([['5 April', 'The tax year ends'], ['5 October', 'Register, if you are new'], ['31 October', 'Paper returns'], ['31 January', 'Online returns, and pay']], 'Dates each year'),
         body: [
           ['How to do it', ['Register on GOV.UK. Your tax number (UTR) comes by post, so start early.', 'Collect your P60, bank interest, income and costs.', 'Fill it in online. You can save it and come back.', 'Check the bill before you send it.']],
@@ -63,7 +63,7 @@ module.exports = (x) => {
       {
         id: 'late-tax-return', t: 'I missed the tax return deadline. What will it cost?', d: 'Send it today. Each delay costs more.', find: 'late self assessment penalty 100 fine appeal reasonable excuse 31 january missed',
         short: 'You get a {{uk-late-first}} penalty, even if you owe no tax. After three months, it grows by {{uk-late-day}} a day. Send the return as soon as you can, even if you cannot pay yet.',
-        fig: x.bars([['1 day late', 100, '£100'], ['After 3 months, up to', 1000, '£1,000'], ['After 6 months, at least', 1300, '£1,300'], ['After 12 months, at least', 1600, '£1,600']], 'Penalties for sending it late'),
+        fig: x.bars([['1 day late', x.fact('uk-late-first'), '{{uk-late-first}}'], ['After 3 months, up to', 1000, '£1,000'], ['After 6 months, at least', 1300, '£1,300'], ['After 12 months, at least', 1600, '£1,600']], 'Penalties for sending it late'),
         body: [
           ['Paying late is separate', 'You pay interest from 1 February, and an extra {{uk-late-share}} of the tax after 30 days, and again after 6 and 12 months. People in Making Tax Digital have a different points system.'],
           ['Good reason?', 'Serious illness, a death in the family, a fire, or HMRC’s own system failing can count. Appeal within 30 days.'],
@@ -109,7 +109,7 @@ module.exports = (x) => {
       {
         id: 'hundred-thousand-trap', t: 'Why do people say £100,000 is a tax trap?', d: 'For a while, you keep only 38p of each extra pound.', find: '100k tax trap 60% tax personal allowance taper childcare lost pension salary sacrifice bonus',
         short: `Above ${m(U.taper)}, you lose £1 of your tax-free amount for each £2 you earn, until it is gone at ${m(U.additional)}. With National Insurance, you keep about 38p of each extra pound. Parents also lose free childcare hours.`,
-        fig: x.bars([['£50,271 to £100,000', 58, '58p'], ['£100,000 to £125,140', 38, '38p'], ['Above £125,140', 53, '53p']], 'What you keep of each extra £1 (not Scotland)'),
+        fig: x.bars([[`£50,271 to ${m(U.taper)}`, 58, '58p'], [`${m(U.taper)} to ${m(U.additional)}`, 38, '38p'], [`Above ${m(U.additional)}`, 53, '53p']], 'What you keep of each extra £1 (not Scotland)'),
         body: [
           ['What people do', `They pay the part above ${m(U.taper)} into a pension. A bonus of ${m(10000)} would leave you about ${m(3800)}. In a pension, all ${m(10000)} is saved, and you are back at ${m(U.taper)}.`],
           ['Children under school age', 'If one parent goes one pound over, you lose Tax-Free Childcare and the extra free hours for that time. See [[/childcare-help|help with childcare]].'],

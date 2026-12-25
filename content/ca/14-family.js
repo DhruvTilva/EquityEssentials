@@ -26,9 +26,9 @@ module.exports = (x) => {
         tools: ['budget', 'child-benefit'], next: ['having-a-baby', 'child-benefit-explained', 'lower-my-tax'], src: [['CRA: Childcare expenses', 'https://www.canada.ca/en/revenue-agency/services/tax/individuals/topics/about-your-tax-return/tax-return/completing-a-tax-return/deductions-credits-expenses/line-21400-child-care-expenses.html']],
       },
       {
-        id: 'education-savings', t: 'What is an RESP, and what free money does it get?', d: 'The government adds 20%.', find: 'resp cesg 20% grant 500 per year 7200 learning bond low income clb open account child university max',
-        short: `For each dollar you save for a child’s studies, the government adds 20 cents, on up to {{ca-resp-saved}} a year. That is up to {{ca-resp-year}} a year, and {{ca-resp-life}} in total. With a low income, a child can get up to $2,000 even if you put in nothing.`,
-        fig: x.bars([['You put in', 2500, m(2500)], ['Grant', 500, m(500)]], 'In one year'),
+        id: 'education-savings', t: 'What is an RESP, and what free money does it get?', d: 'The government adds {{ca.resp.share}}.', find: 'resp cesg 20% grant 500 per year 7200 learning bond low income clb open account child university max',
+        short: `For each dollar you save for a child’s studies, the government adds ${x.P.resp.share} cents, on up to {{ca-resp-saved}} a year. That is up to {{ca-resp-year}} a year, and {{ca-resp-life}} in total. With a low income, a child can get up to $2,000 even if you put in nothing.`,
+        fig: x.bars([['You put in', x.fact('ca-resp-saved'), '{{ca-resp-saved}}'], ['Grant', x.P.resp.year, '{{ca-resp-year}}']], 'In one year'),
         body: [
           ['The Canada Learning Bond', 'It is for children born in 2004 or later in families with a low income. You only have to open the account. They can also ask for it themselves from 18 until the day before 21.'],
           ['Started late?', 'You can catch up one missed year at a time, so up to $1,000 of grant in a year.'],

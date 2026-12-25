@@ -74,7 +74,7 @@ module.exports = (x) => {
         tools: ['mortgage'], next: ['closing-costs', 'home-insurance', 'ready-to-buy-a-home'],
       },
       {
-        id: 'mortgage-insurance', t: 'How do I get rid of PMI?', d: 'Ask at 80%. Do not wait for it to stop by itself.', find: 'private mortgage insurance remove pmi 20% equity fha mip cancel request',
+        id: 'mortgage-insurance', t: 'How do I get rid of PMI?', d: 'Ask at {{us-pmi-ask}}. Do not wait for it to stop by itself.', find: 'private mortgage insurance remove pmi 20% equity fha mip cancel request',
         short: 'On a conventional loan, ask in writing when you owe {{us-pmi-ask}} of the home’s original price. It should end by itself at {{us-pmi-end}}. If your home has gained value, a new appraisal may let you stop sooner.',
         fig: x.scale([['Above {{us-pmi-ask}}', 'You pay PMI', `About ${m((a.rows['You borrow'] * 0.006) / 12)} a month in our example`], ['At {{us-pmi-ask}}', 'Ask to cancel', 'In writing, with on-time payments'], ['At {{us-pmi-end}}', 'It must end', 'If your payments are up to date']], 'How much of the original price you still owe'),
         body: [

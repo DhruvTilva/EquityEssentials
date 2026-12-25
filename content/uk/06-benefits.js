@@ -20,7 +20,7 @@ module.exports = (x) => {
         fig: x.bars([['Single, under 25', f('uk-uc-young'), '{{uk-uc-young}}'], ['Single, 25 or over', f('uk-uc-single'), '{{uk-uc-single}}'], ['Couple, one 25 or over', f('uk-uc-couple'), '{{uk-uc-couple}}'], ['Extra for each child', f('uk-uc-child'), '{{uk-uc-child}}']], 'Basic amounts each month'),
         body: [
           ['If you work', 'You lose {{uk-uc-taper}}p for each £1 of take-home pay. If you have a child or cannot work much because of your health, you can first earn {{uk-work-low}} a month (or {{uk-work-high}} with no help for rent) before it goes down.'],
-          ['An example', 'You have no children and take home £400 this month. 55% of £400 is £220, so your payment is £220 lower. You are still £180 better off than without the work.'],
+          ['An example', `You have no children and take home £400 this month. {{uk-uc-taper}}% of £400 is ${m(4 * x.fact('uk-uc-taper'))}, so your payment is ${m(4 * x.fact('uk-uc-taper'))} lower. You are still ${m(400 - 4 * x.fact('uk-uc-taper'))} better off than without the work.`],
           ['More children', 'Since April 2026, there is no two-child limit. You can get the child amount for each child.'],
           ['What can go wrong', 'Paid twice in one month, for example before Christmas? Your next payment may be very low. Ask your work coach what to do.'],
         ],
@@ -40,11 +40,11 @@ module.exports = (x) => {
         tools: ['budget'], next: ['universal-credit', 'crisis-fund', 'behind-on-rent'], src: [['GOV.UK: Universal Credit', 'https://www.gov.uk/universal-credit/how-youre-paid']],
       },
       {
-        id: 'savings-and-benefits', t: 'Can I have savings and still get benefits?', d: '£6,000 and £16,000 are the numbers to know.', find: 'savings limit universal credit 16000 6000 capital rules inheritance lump sum redundancy',
+        id: 'savings-and-benefits', t: 'Can I have savings and still get benefits?', d: '{{uk-save-low}} and {{uk-save-high}} are the numbers to know.', find: 'savings limit universal credit 16000 6000 capital rules inheritance lump sum redundancy',
         short: 'For Universal Credit, savings under {{uk-save-low}} change nothing. From {{uk-save-low}} to {{uk-save-high}} you get a little less. Above {{uk-save-high}} you usually get nothing. A couple’s savings count together.',
         fig: x.scale([['Up to {{uk-save-low}}', 'No change', 'Your payment is the same'], ['{{uk-save-low}} to {{uk-save-high}}', 'A little less', '{{uk-save-step}} for each £250'], ['Over {{uk-save-high}}', 'Usually nothing', 'Some benefits still pay']], 'Savings and Universal Credit'),
         body: [
-          ['An example', 'With £7,000, you are £1,000 over. That is four lots of £250, so you get £17.40 less a month.'],
+          ['An example', `With ${m(x.fact('uk-save-low') + 1000)}, you are £1,000 over. That is four lots of £250, so you get £${(4 * x.fact('uk-save-step')).toFixed(2)} less a month.`],
           ['Does not count', 'The home you live in, your things, and a pension pot you have not touched before State Pension age.'],
           ['Savings do not matter at all for', 'Child Benefit, PIP, Attendance Allowance, Carer’s Allowance and the State Pension.'],
         ],
@@ -100,7 +100,7 @@ module.exports = (x) => {
         tools: [], next: ['pension-credit', 'carers', 'care-home-costs'], src: [['GOV.UK: Attendance Allowance', 'https://www.gov.uk/attendance-allowance'], ['Age UK', 'https://www.ageuk.org.uk/']],
       },
       {
-        id: 'child-benefit-explained', t: 'Should I claim Child Benefit if I earn over £60,000?', d: 'Yes, claim it, even if you choose no payments.', find: 'high income child benefit charge 60000 80000 claim national insurance credits newborn back date',
+        id: 'child-benefit-explained', t: `Should I claim Child Benefit if I earn over ${m(x.P.child.from)}?`, d: 'Yes, claim it, even if you choose no payments.', find: 'high income child benefit charge 60000 80000 claim national insurance credits newborn back date',
         short: `Yes. You lose part of the money when one parent earns over ${m(U.child.from)}, and all of it at ${m(U.child.to)}. But the claim also protects your State Pension if you stay at home.`,
         fig: x.bars([['One child', U.child.first * 52, m(U.child.first * 52)], ['Two children', (U.child.first + U.child.next) * 52, m((U.child.first + U.child.next) * 52)], ['Three children', (U.child.first + U.child.next * 2) * 52, m((U.child.first + U.child.next * 2) * 52)]], 'In a year, before any charge'),
         body: [

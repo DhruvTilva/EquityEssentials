@@ -26,7 +26,7 @@ module.exports = (x) => {
         short: 'Money from close relatives is tax-free, whatever the amount. From friends and others, it is tax-free only up to {{gift-free}} in a year. Above that, the whole amount is taxed.',
         fig: x.vs('No tax', ['From parents, spouse or children', 'From a brother or sister', 'Wedding gifts from anyone', 'Under a will'], 'Tax above {{gift-free}} a year', ['From friends', 'From cousins', 'From colleagues', 'From people you do not know well']),
         body: [
-          ['The trap: it is all or nothing', `If friends give you ${x.inr(50000)} in a year, you pay no tax. If they give you ${x.inr(51000)}, tax is counted on the full ${x.inr(51000)}, not only on the extra ${x.inr(1000)}.`],
+          ['The trap: it is all or nothing', `If friends give you ${x.inr(x.fact('gift-free'))} in a year, you pay no tax. If they give you ${x.inr(x.fact('gift-free') + 1000)}, tax is counted on the full ${x.inr(x.fact('gift-free') + 1000)}, not only on the extra ${x.inr(1000)}.`],
           ['Sending money to your wife or husband', 'The gift itself is tax-free. But if they invest it, the income from it is normally added to <b>your</b> income. Money for running the house is not a problem.'],
           ['Cash', `Do not take {{cash-ban}} or more in cash from one person in a day, or for one event. It can bring a penalty as large as the amount. Use a bank transfer.`],
           ['For a big gift', 'Write a simple gift letter with both names, the relation, the date and the amount. Keep the bank statement with it. It helps if the tax department asks later.'],
@@ -77,7 +77,7 @@ module.exports = (x) => {
         short: 'For the home you live in, only in the old tax regime. You can take up to {{home-interest}} of interest a year off your income, and the principal inside the {{tax-saving}} limit. In the new regime you get nothing for it.',
         fig: x.vs('Old regime', ['Interest: up to {{home-interest}} a year', 'Principal: inside the {{tax-saving}} limit', 'Joint owners can each claim'], 'New regime', ['Your own home: nothing', 'Rented-out home: interest can reduce the rent that is taxed', 'It cannot reduce your salary']),
         body: [
-          ['What it really saves', `If you pay tax at 30%, ${x.inr(200000)} of interest saves about ${x.inr(62400)} a year. You still paid the ${x.inr(200000)}. A loan is never cheaper than no loan.`],
+          ['What it really saves', `If you pay tax at 30%, ${x.inr(x.P.old.home)} of interest saves about ${x.inr(x.P.old.home * 0.3 * (1 + x.P.cess / 100))} a year. You still paid the ${x.inr(x.P.old.home)}. A loan is never cheaper than no loan.`],
           ['Two owners, two claims', 'If a husband and wife both own the home and both repay the loan, each can claim up to the limit, for the share that they pay. A person who only signed the loan but does not own the home cannot.'],
           ['The home is not ready yet', 'You cannot claim interest until it is complete. Then you can claim the earlier interest in five equal yearly parts, within the same limit.'],
           ['Papers to keep', ['The yearly interest certificate from the lender.', 'The completion or possession letter.', 'Proof of who paid each EMI, for a joint loan.']],
@@ -88,7 +88,7 @@ module.exports = (x) => {
       {
         id: 'tax-on-shares', t: 'How much tax do you pay on shares and mutual funds?', d: 'The one-year rule, with an example you can follow.', find: 'ltcg stcg capital gains tax shares equity mutual fund sip one year 12.5% 20% dividend intraday tax',
         short: `You pay only when you sell at a profit. If you kept them for more than 12 months, the tax is ${lg}% on yearly profit above ${x.inr(free)}. If you sold sooner, it is ${sg}% on all of the profit.`,
-        fig: x.bars([['Kept over 12 months', cgL.rows['Tax'], x.inr(cgL.rows['Tax'])], ['Sold sooner', cgS.rows['Tax'], x.inr(cgS.rows['Tax'])]], `Tax on a profit of ${x.inr(3 * L)} in one year, before 4% cess`),
+        fig: x.bars([['Kept over 12 months', cgL.rows['Tax'], x.inr(cgL.rows['Tax'])], ['Sold sooner', cgS.rows['Tax'], x.inr(cgS.rows['Tax'])]], `Tax on a profit of ${x.inr(3 * L)} in one year, before ${x.P.cess}% cess`),
         body: [
           ['Three things to know', [`The ${x.inr(free)} is for the whole year, for all shares and equity funds together.`, 'In a SIP, every instalment has its own 12 months. The oldest units are sold first.', 'If you have not sold, you owe nothing, even if the value went up a lot.']],
           ['What about dividends?', 'They are added to your income and taxed at your normal rate. The company may cut TDS first.'],
@@ -113,9 +113,9 @@ module.exports = (x) => {
       {
         id: 'tax-on-fd-interest', t: 'Do you pay tax on FD and savings interest?', d: 'What the bank cuts, and what you still owe.', find: 'fixed deposit interest tax tds savings account interest 80tta 80ttb slab form 121 rd post office',
         short: 'Yes. Interest is added to your income and taxed at your normal rate. The bank cuts only part of it as TDS, so people in higher tax bands still owe more.',
-        fig: x.bars([['Interest from the FD', 70000, x.inr(70000)], ['Left, if you pay 10%', 62720, x.inr(62720)], ['Left, if you pay 20%', 55440, x.inr(55440)], ['Left, if you pay 30%', 48160, x.inr(48160)]], `${x.inr(10 * L)} at 7% for one year, after tax and cess`),
+        fig: x.bars([['Interest from the FD', 70000, x.inr(70000)], ...[10, 20, 30].map((r) => { const left = Math.round(70000 * (1 - (r / 100) * (1 + x.P.cess / 100))); return [`Left, if you pay ${r}%`, left, x.inr(left)]; })], `${x.inr(10 * L)} at 7% for one year, after tax and cess`),
         body: [
-          ['When does the bank cut TDS?', [`At 10%, when your yearly interest at that bank is above ${x.run('tds', { on: 'bank' }).rows['Limit before TDS starts'].replace(' a year', '')}.`, `From age 60, only above ${x.run('tds', { on: 'senior' }).rows['Limit before TDS starts'].replace(' a year', '')}.`, 'At {{tds-no-pan}}, if you did not give your PAN.', 'If your income is too low for tax, give the bank Form 121 each year.']],
+          ['When does the bank cut TDS?', [`At ${x.P.tdsOn.bank[1]}%, when your yearly interest at that bank is above ${x.run('tds', { on: 'bank' }).rows['Limit before TDS starts'].replace(' a year', '')}.`, `From age 60, only above ${x.run('tds', { on: 'senior' }).rows['Limit before TDS starts'].replace(' a year', '')}.`, 'At {{tds-no-pan}}, if you did not give your PAN.', 'If your income is too low for tax, give the bank Form 121 each year.']],
           ['A common surprise', 'In a long FD, you pay tax on the interest each year, even if the bank gives you the money only at the end.'],
           ['Is any interest tax-free?', ['PPF and Sukanya Samriddhi interest is tax-free.', 'In the old regime, up to {{save-interest}} of savings account interest is deducted.', 'In the old regime, people aged 60 or over deduct up to {{save-interest-old}}, with FDs included.']],
         ],
@@ -123,7 +123,7 @@ module.exports = (x) => {
         tools: ['fd', 'tds', 'fd-or-fund'], next: ['fixed-deposit', 'what-is-tds', 'tax-for-seniors'], src: [['Income Tax Department', 'https://www.incometax.gov.in/']],
       },
       {
-        id: 'tax-on-rent-income', t: 'How is rent from your house taxed?', d: 'Why 30% is tax-free, and what the tenant must cut.', find: 'rental income tax house property standard deduction 30% municipal tax tenant tds landlord second house vacant',
+        id: 'tax-on-rent-income', t: 'How is rent from your house taxed?', d: 'Why {{rent-cut}} is tax-free, and what the tenant must cut.', find: 'rental income tax house property standard deduction 30% municipal tax tenant tds landlord second house vacant',
         short: 'You do not pay tax on the full rent. First subtract the property tax that you paid, then {{rent-cut}} of what is left. You do not need any bills for the {{rent-cut}}. The rest is added to your income.',
         fig: x.bars([['Rent for the year', 300000, x.inr(300000)], ['Property tax', -10000, x.inr(-10000)], ['{{rent-cut}} off', -87000, x.inr(-87000)], ['Added to your income', 203000, x.inr(203000)]], `A flat rented at ${x.inr(25000)} a month, without a loan`),
         body: [
@@ -137,7 +137,7 @@ module.exports = (x) => {
       {
         id: 'tax-on-gold', t: 'Do you pay tax when you sell gold?', d: 'Jewellery, coins, gold funds and gold bonds compared.', find: 'gold sale tax jewellery coin digital gold etf sovereign gold bond sgb 24 months 12.5% inherited gold bill silver',
         short: 'Yes, on the profit. If you kept gold for more than 24 months, the tax is {{gold-long}}. If you sell sooner, the profit is added to your income and taxed at your normal rate.',
-        fig: x.bars([['Sold for', 5 * L, x.inr(5 * L)], ['Profit', 2 * L, x.inr(2 * L)], ['Tax', 2 * L * x.fact('gold-long') / 100, x.inr(2 * L * x.fact('gold-long') / 100)]], `Gold bought for ${x.inr(3 * L)} and sold after three years, before 4% cess`),
+        fig: x.bars([['Sold for', 5 * L, x.inr(5 * L)], ['Profit', 2 * L, x.inr(2 * L)], ['Tax', 2 * L * x.fact('gold-long') / 100, x.inr(2 * L * x.fact('gold-long') / 100)]], `Gold bought for ${x.inr(3 * L)} and sold after three years, before ${x.P.cess}% cess`),
         body: [
           ['It depends on the kind of gold', ['<b>Jewellery, coins, bars, digital gold:</b> the 24-month rule.', '<b>Gold ETF:</b> long-term after 12 months.', '<b>Gold bonds (SGB):</b> tax-free only if you bought them from RBI at the start and keep them to the end. The interest is taxed.']],
           ['Gold from your parents', 'Getting it is tax-free. When you sell, the profit is counted from the price that they paid, and their years count too. For gold bought before April 2001, you can use its value on that date.'],
@@ -150,7 +150,7 @@ module.exports = (x) => {
       {
         id: 'crypto-tax', t: 'How is crypto taxed in India?', d: 'A high tax on every profit, and no help with losses.', find: 'bitcoin crypto tax 30% 1% tds vda schedule loss set off usdt exchange report airdrop nft',
         short: 'The tax is {{crypto-tax}} on every profit, plus cess. It does not matter how long you kept it or how little you earn. A loss on one coin cannot reduce the tax on another.',
-        fig: x.bars([['Profit on coin A', 50000, x.inr(50000)], ['Loss on coin B', -50000, x.inr(-50000)], ['Tax you still pay', 50000 * x.fact('crypto-tax') / 100, x.inr(50000 * x.fact('crypto-tax') / 100)]], 'You earned nothing in total, but you still pay tax (before 4% cess)'),
+        fig: x.bars([['Profit on coin A', 50000, x.inr(50000)], ['Loss on coin B', -50000, x.inr(-50000)], ['Tax you still pay', 50000 * x.fact('crypto-tax') / 100, x.inr(50000 * x.fact('crypto-tax') / 100)]], `You earned nothing in total, but you still pay tax (before ${x.P.cess}% cess)`),
         body: [
           ['The rules in short', ['You can subtract only the price that you paid, not fees or internet costs.', 'Changing one coin for another also counts as a sale.', 'When you sell, {{crypto-tds}} TDS may be cut. You can use it when you file.', 'You must fill in a special table in your return, in ITR-2 or ITR-3.']],
           ['Can the department find out?', 'Yes. Indian exchanges report sales, and countries have started to share crypto data. Coins on a foreign exchange must be reported too.'],
@@ -162,7 +162,7 @@ module.exports = (x) => {
       {
         id: 'tax-for-seniors', t: 'What tax help do people over 60 get?', d: 'Higher limits, no advance tax, and when no return is needed.', find: 'senior citizen income tax 75 years no itr 80ttb fd interest pension form 121 super senior exemption 3 lakh 5 lakh',
         short: 'Banks cut TDS later, there is no advance tax without a business, and the old regime has extra deductions. In the new regime, the tax bands are the same as for everyone.',
-        fig: x.scale([['Age 60', 'More room', 'No advance tax, higher TDS limit'], ['Age 75', 'Maybe no return', 'If one bank pays pension and interest'], ['Age 80', 'A bigger tax-free part', '₹5 lakh, in the old regime']], 'What changes with age'),
+        fig: x.scale([['Age 60', 'More room', 'No advance tax, higher TDS limit'], ['Age 75', 'Maybe no return', 'If one bank pays pension and interest'], ['Age 80', 'A bigger tax-free part', `${x.words(x.P.old.nil.c)}, in the old regime`]], 'What changes with age'),
         body: [
           ['Extra help in the old regime', ['The first {{senior-free}} is tax-free from age 60, and {{senior-free-old}} from age 80.', 'Up to {{save-interest-old}} of bank and post office interest is deducted.', 'Health insurance or medical costs up to {{health-old}}.']],
           ['Is the new regime still better?', 'Often, yes. Pension also gets the standard deduction, and tax starts much later. Try both in our [[income-tax|income tax calculator]], and choose the right age there.'],

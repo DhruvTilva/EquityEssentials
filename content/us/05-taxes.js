@@ -58,7 +58,7 @@ module.exports = (x) => {
         short: 'Only the part above the line is taxed at the higher rate. The rest stays as it was. So a raise still leaves you with more money.',
         fig: x.bars([['On the first part', tops[0], `10% on ${m(tops[0])}`], ['On the rest', left - tops[0], `12% on ${m(left - tops[0])}`]], `${m(pay)} salary, single, after the ${m(one)} standard deduction (${y})`),
         body: [
-          ['The sum', `${m(pay)} minus ${m(one)} leaves ${m(left)} that is taxed. The federal income tax is about ${m(tax(left))}, which is ${x.num(Math.round((tax(left) / pay) * 1000) / 10)}% of the salary, even though the top rate is 12%.`],
+          ['The sum', `${m(pay)} minus ${m(one)} leaves ${m(left)} that is taxed. The federal income tax is about ${m(tax(left))}, which is ${x.num(Math.round((tax(left) / pay) * 1000) / 10)}% of the salary, even though the top rate is ${x.P.rates[T.income.single.findIndex((to) => left <= to)] ?? x.P.rates.at(-1)}%.`],
           ['What about bonuses?', 'Your employer may take a flat {{us-bonus}} out of a bonus. If that is too much, you get it back when you file.'],
           ['When earning more can cost you', 'Brackets do not do this, but some benefits do. SNAP, Medicaid and help with health insurance can stop at an income line.'],
         ],

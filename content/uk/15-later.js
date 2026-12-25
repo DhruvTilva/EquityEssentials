@@ -30,7 +30,7 @@ module.exports = (x) => {
       },
       {
         id: 'inheritance-tax-explained', t: 'Will my family pay inheritance tax?', d: 'Most families pay nothing.', find: 'inheritance tax threshold 325000 500000 1 million 7 year rule gifts house children married couple pension 2027',
-        short: `Usually not. The first ${m(U.estate.free)} is free, or ${m(U.estate.free + U.estate.home)} if your home goes to your children. A married couple can often pass on up to £1 million. Above that, the tax is ${U.estate.rate}%.`,
+        short: `Usually not. The first ${m(U.estate.free)} is free, or ${m(U.estate.free + U.estate.home)} if your home goes to your children. A married couple can often pass on up to ${((n) => (n % 1e6 ? m(n) : `£${n / 1e6} million`))(2 * (U.estate.free + U.estate.home))}. Above that, the tax is ${U.estate.rate}%.`,
         fig: x.bars([['One person', e.main, m(e.main)], ['Second of a married couple', c.main, m(c.main)]], `Tax on an estate of ${m(600000)}, with the home left to children`),
         body: [
           ['What is free', ['Everything you leave to your husband, wife or civil partner, or to charity. Special rules apply if they come from abroad.', 'Up to {{uk-gifts}} of gifts a year, and small gifts of {{uk-gift-small}}.', 'Larger gifts, if you live seven more years.', 'Regular gifts from income that you do not need.']],
@@ -81,7 +81,7 @@ module.exports = (x) => {
         fig: x.bars([['With children', 9800, '£9,800'], ['Without children', 4300, '£4,300']], 'The total over 18 months'),
         body: [
           ['Who can get it?', 'You were married or in a civil partnership, or you lived together and had children. You must be under State Pension age. It is tax-free and does not depend on your income.'],
-          ['Also look for', ['Money from their job: “death in service”.', 'Their pensions, old ones too.', 'Life cover linked to the mortgage or a bank account.', '25% off council tax if you now live alone.']],
+          ['Also look for', ['Money from their job: “death in service”.', 'Their pensions, old ones too.', 'Life cover linked to the mortgage or a bank account.', '{{uk-one-adult}} off council tax if you now live alone.']],
         ],
         avoid: ['Waiting until you “feel ready”. Ask a friend to make the call with you.', 'Calls that say you inherited money and must pay a fee.'],
         tools: ['budget'], next: ['when-someone-dies', 'find-lost-pension', 'lower-council-tax'], src: [['GOV.UK: Bereavement Support Payment', 'https://www.gov.uk/bereavement-support-payment']],

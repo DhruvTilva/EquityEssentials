@@ -2,8 +2,8 @@ module.exports = (x) => {
   const { need, run, m, P, yr } = x, pay = (salary, prov) => run('take-home', { salary, prov, give: 0 }).rows['Take-home pay each year'];
   return {
     mortgage: [
-      ['What is the smallest down payment in Canada?', `5% of the first ${m(P.down.low)} and 10% of the rest. From ${m(P.down.high)} it is 20%.`],
-      ['When do I need mortgage insurance?', 'When you put down less than 20%. The cost is normally added to your loan. It protects the lender, not you.'],
+      ['What is the smallest down payment in Canada?', `${P.down.first}% of the first ${m(P.down.low)} and ${P.down.next}% of the rest. From ${m(P.down.high)} it is ${P.down.full}%.`],
+      ['When do I need mortgage insurance?', `When you put down less than ${P.down.full}%. The cost is normally added to your loan. It protects the lender, not you.`],
       ['What is the difference between term and amortization?', 'The term is how long your rate and contract last, often five years. Amortization is how long it takes to pay the whole loan, often 25 years.'],
     ],
     'take-home': [
@@ -15,7 +15,7 @@ module.exports = (x) => {
     affordability: [
       ['What is the mortgage stress test?', `The bank checks if you could still pay at a higher rate: your rate plus ${P.stress.add}%, or ${P.stress.floor}%, whichever is higher.`],
       ['Which debts count?', 'Car loans, student loans, credit cards and lines of credit. Every monthly payment lowers what you can borrow.'],
-      ['Does a bigger down payment help?', 'Yes. You borrow less, and from 20% you do not pay mortgage insurance.'],
+      ['Does a bigger down payment help?', `Yes. You borrow less, and from ${P.down.full}% you do not pay mortgage insurance.`],
     ],
     'land-transfer-tax': [
       ['Do first-time buyers pay land transfer tax?', `Often less. Ontario gives back up to ${m(P.first.on)} and Toronto up to ${m(P.first.toronto)} more. BC also has a saving below a price limit.`],
@@ -38,7 +38,7 @@ module.exports = (x) => {
       ['Can my partner and I each open one?', 'Yes, if each of you meets the rules. Together that is twice the limit.'],
     ],
     'gst-hst': [
-      ['What is the difference between GST, HST and PST?', 'GST is the 5% federal tax. PST is a province’s own tax. HST is both in one, used in Ontario and the Atlantic provinces.'],
+      ['What is the difference between GST, HST and PST?', `GST is the ${P.sales.ab}% federal tax. PST is a province’s own tax. HST is both in one, used in Ontario and the Atlantic provinces.`],
       ['Which province has the lowest sales tax?', `Alberta, with only the ${P.sales.ab}% GST. The three territories are the same.`],
       ['What has no GST?', 'Basic groceries, prescription medicine, most rent, and most health and dental care.'],
     ],

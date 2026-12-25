@@ -86,7 +86,7 @@ module.exports = (x) => {
         fig: x.bars([['Sale price', 80 * L, x.inr(80 * L)], ['Profit', 20 * L, x.inr(20 * L)], ['Tax on the full price', 10 * L, x.inr(10 * L)], ['Tax really due', 2.5 * L, x.inr(2.5 * L)]], 'At {{land-flat}}, for a house kept over two years, before surcharge and cess. The certificate avoids the gap'),
         body: [
           ['Do this in order', ['Collect the old purchase papers and work out your profit.', 'Apply online for a lower tax certificate, before you take the final payment. It can take some weeks.', 'Give the certificate to the buyer, who then cuts only that amount.', 'File your return and claim back anything extra.']],
-          ['What the buyer must do', 'Since October 2026, a person living in India who buys from an NRI can pay this tax with PAN and does not need a special number called TAN. The rule for small sales up to ₹50 lakh does not apply to NRI sellers.'],
+          ['What the buyer must do', 'Since October 2026, a person living in India who buys from an NRI can pay this tax with PAN and does not need a special number called TAN. The rule for small sales up to {{in.tdsOn.home.2}} does not apply to NRI sellers.'],
           ['Taking the money abroad', 'The money usually goes into your NRO account. You can send up to {{nro-year}} a year from there, with an accountant’s certificate and a form on the tax website.'],
           ['Can you pay less?', 'The same choices as for others can help, such as buying another home in India. See [[/tax-on-selling-house|tax on selling a house]].'],
         ],

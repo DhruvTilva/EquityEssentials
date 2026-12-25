@@ -40,7 +40,7 @@ module.exports = (x) => {
       {
         id: 'small-claims', t: 'Someone owes me money. How does small claims work?', d: 'You can do it online, without a lawyer.', find: 'small claims court online money claim cost fee letter before action how much unpaid invoice builder landlord scotland simple procedure',
         short: 'In England and Wales, you can claim up to {{uk-claim-most}} online. First send a letter and give them time to pay. The fee starts at {{uk-claim-fee}}, and you get it back if you win and they pay.',
-        fig: x.bars([['Claim up to £300', 35, '£35'], ['£501 to £1,000', 70, '£70'], ['£1,501 to £3,000', 115, '£115'], ['£3,001 to {{uk-claim-scot}}', 205, '£205']], 'Fee to start a claim'),
+        fig: x.bars([['Claim up to £300', x.fact('uk-claim-fee'), '{{uk-claim-fee}}'], ['£501 to £1,000', 70, '£70'], ['£1,501 to £3,000', 115, '£115'], ['£3,001 to {{uk-claim-scot}}', 205, '£205']], 'Fee to start a claim'),
         body: [
           ['Before you start', ['Send a “letter before claim” and give 14 days (30 if you are a business and they are a person).', 'Think: do they have money? Winning does not always mean that you get paid.', 'Offer mediation. For small claims, it is free and now part of the process.']],
           ['Scotland and Northern Ireland', 'Scotland has “simple procedure” up to {{uk-claim-scot}}. Northern Ireland has its own small claims court.'],
@@ -51,7 +51,7 @@ module.exports = (x) => {
       {
         id: 'flight-delay', t: 'My flight or train was late. Can I get money?', d: 'Often yes, and you can ask for it yourself.', find: 'flight delay compensation three hours 220 350 520 cancelled train delay repay how to claim airline refuses',
         short: 'If you arrive three hours late or more and it was the airline’s fault, you can get {{uk-flight-least}} to {{uk-flight-most}}. For trains, many companies pay back part of the ticket from 15 or 30 minutes.',
-        fig: x.bars([['Up to 1,500 km', 220, '£220'], ['Up to 3,500 km', 350, '£350'], ['Longer, 4 hours or more late', 520, '£520']], 'For each person on a late flight'),
+        fig: x.bars([['Up to 1,500 km', x.fact('uk-flight-least'), '{{uk-flight-least}}'], ['Up to 3,500 km', 350, '£350'], ['Longer, 4 hours or more late', x.fact('uk-flight-most'), '{{uk-flight-most}}']], 'For each person on a late flight'),
         body: [
           ['Which flights?', 'Flights that leave the UK, and flights to the UK with a UK or EU airline. Bad weather and airport strikes usually do not count, but a broken plane does.'],
           ['While you wait', 'The airline must give you food, and a hotel if you wait overnight. If it does not, keep the receipts.'],

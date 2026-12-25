@@ -77,6 +77,10 @@ pic.line = (inr, short) => (names, rows, text) => {
 
 // Numbers in the words of a topic, such as {{gst-goods}}, come from content/checks.json. The admin page changes them there.
 const { facts: FACTS, checks: CHECKS } = require('../content/checks.json');
+// What kind of number each path in big-boss/values.js is.
+let kinds; const KIND = () => (kinds ??= Object.fromEntries(require('./site.js').site().G.flatMap((g) => g.v.map((v) => [v.p, v.k]))));
+const cash = (v, c) => (c === 'in' ? '₹' : c === 'uk' ? '£' : '$') + v.toLocaleString({ in: 'en-IN', uk: 'en-GB' }[c] || 'en-US', { minimumFractionDigits: v % 1 ? 2 : 0 });
+const KINDS = { pct: (v) => v + '%', num: (v) => String(v), money: cash };
 const changed = (c) => new Set(CHECKS.filter((k) => k.changed && (k.c || 'in') === c).flatMap((k) => k.topics));
 
 const ICON = {
@@ -117,7 +121,9 @@ function groups(EE) {
   // A number that a calculator also uses is kept only there. `from` is its path in big-boss/values.js.
   const fact = (id) => { const f = FACTS[id]; if (!f) throw new Error('No number ' + id); return f.from ? f.from.split('.').reduce((o, k) => o[k], P) : f.value; };
   const shown = (id) => { const v = fact(id), k = FACTS[id].kind; return k === 'pct' ? v + '%' : k === 'usd' ? (c === 'us' ? '$' : 'US$') + v.toLocaleString('en-US', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'cad' ? '$' + v.toLocaleString('en-CA', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'gbp' ? '£' + v.toLocaleString('en-GB', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'aud' ? '$' + v.toLocaleString('en-AU', { minimumFractionDigits: v % 1 ? 2 : 0 }) : k === 'num' ? String(v) : v >= 1e5 && !FACTS[id].full ? words(v) : F.inr(v); };
-  const fill = (o, uses) => (typeof o === 'string' ? o.replace(/\{\{([a-z-]+)\}\}/g, (_, id) => { uses.add(id); return shown(id); }) : Array.isArray(o) ? o.map((v) => fill(v, uses)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fill(v, uses)])) : o);
+  // {{uk.isa}} shows any value of the list in big-boss/values.js, by its path. tools/used.js then finds this page by itself.
+  const listed = (p) => { const kind = KIND()[p], v = p.split('.').reduce((o, k) => o?.[k], P); if (!kind || typeof v !== 'number') throw new Error('No official value called ' + p); return kind === 'money' && p.startsWith('in.') && v >= 1e5 ? words(v) : KINDS[kind](v, p.slice(0, 2)); };
+  const fill = (o, uses) => (typeof o === 'string' ? o.replace(/\{\{([\w.-]+)\}\}/g, (_, id) => { if (id.includes('.')) return listed(id); uses.add(id); return shown(id); }) : Array.isArray(o) ? o.map((v) => fill(v, uses)) : o && typeof o === 'object' ? Object.fromEntries(Object.entries(o).map(([k, v]) => [k, fill(v, uses)])) : o);
   const topic = (t) => { if (/\{\{/.test(t.t + t.find)) throw new Error('No numbers from the list in the title of ' + t.id); const uses = new Set(); return { ...fill(t, uses), uses: [...uses] }; };
   const x = { ...pic, fact, now, words, inr: F.inr, num: F.num, run, P: P[c], line: pic.line(F.inr, (v) => words(v)) };
   const dir = path.join(DIR, 'content', c);

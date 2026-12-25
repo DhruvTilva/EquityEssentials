@@ -77,11 +77,20 @@
   const MORE = {
     us: {
       rule: { seBase: 92.35, estimated: 1000, early: 10, homeOne: 250000, homeTwo: 500000, sipc: 500000, remit: 1, aid529: 5.64, ssTax: 85, pmiAsk: 80, pmiEnd: 78, missed: 25 },
-      states, insure: INSURE, wageBase: { 2026: 184500, 2027: 192300 }, fica: { ss: 6.2, medicare: 1.45, extra: 0.9 }, qbi: 20 },
+      // Rules of single states. A list of three is for single, married and head of household. from: income where it starts to shrink. fall: how fast.
+      special: {
+        al: { most: [500, 3500, 2700], from: 25500, each: 500, step: [25, 175, 135] }, ar: { from: 94700, low: 4700, rate: 2 }, ca: { from: 1000000, rate: 1 }, ct: { most: [15000, 24000, 19000] },
+        mo: { most: 5000, share: B('25000:35 50000:25 100000:15 125000:5 :0') }, oh: { to: [40000, 80000, 500000], off: [2400, 2150, 1900], free: 26050, base: 332 },
+        or: { most: 8750, from: 125000, width: 20000, credit: 256, creditTo: 100000 }, ri: { from: 261000, width: 29800 }, sc: { most: [15000, 30000, 22500], from: [40000, 80000, 60000], width: [55000, 110000, 82500] },
+        ut: { share: 6, from: [18696, 37392, 28045], fall: 1.3 }, wi: { most: [13960, 25840, 18030], from: [20120, 29040, 20120], fall: [12, 19.778, 22.515], person: 700 },
+      },
+      states, insure: INSURE, wageBase: { 2026: 184500, 2027: 192300 }, fica: { ss: 6.2, medicare: 1.45, extra: 0.9 }, qbi: 20, qbiWidth: { one: 75000, joint: 150000 }, selfFrom: 400 },
     ca: {
       rule: { gstFrom: 30000, over: 1, apr: 35, report: 10000, vacation: 4, house: 39, debts: 44, cppEarly: 36, cppLate: 42 },
       rrif: [5.28, 5.4, 5.53, 5.67, 5.82, 5.98, 6.17, 6.36, 6.58, 6.82, 7.08, 7.38, 7.71, 8.08, 8.51, 8.99, 9.55, 10.21, 10.99, 11.92, 13.06, 14.49, 16.34, 18.79, 20], // from age 71 to 95
-      child: { under: 8157, over: 6883, from: 38237, to: 82847 },
+      child: { under: 8157, over: 6883, from: 38237, to: 82847, low: [7, 13.5, 19, 23], high: [3.2, 5.7, 8, 9.5] }, // low and high: percent lost for 1, 2, 3 and 4 or more children
+      // Extras of single provinces. health: Ontario health premium, by income. cut: percent off the federal tax. work: deduction for workers.
+      extra: { on: { surtax: [20, 36], health: { from: [20000, 36000, 48000, 72000, 200000], rate: [6, 6, 25, 25, 25], most: [300, 450, 600, 750, 900] } }, qc: { cut: 16.5, work: 1450, workShare: 6, own: 1.777 }, bc: { cut: 690, from: 25570, fall: 3.56 }, mb: { from: 200000, width: 200000 } }, deed: { ab: 50, nl: 98 },
       names: Object.fromEntries(Object.entries(PROV).map(([k, p]) => [k, p[0]])),
       pay: {
         2026: { free: [16452, 14829], job: 1501, cpp: [5.95, 74600, 85000], qpp: 6.3, ei: [1.63, 68900], eiQc: 1.3, qpip: [0.43, 103000], surtax: [5818, 7446], cut: 300, prov: provinces(0) },
@@ -90,18 +99,20 @@
       sales: { ab: 5, bc: 12, mb: 12, nb: 15, nl: 15, ns: 14, nt: 5, nu: 5, on: 13, pe: 15, qc: 14.975, sk: 11, yt: 5 },
       land: { toronto: B('55000:0.5 250000:1 400000:1.5 2000000:2 3000000:2.5 4000000:4.4 5000000:5.45 10000000:6.5 20000000:7.55 :8.6'), on: B('55000:0.5 250000:1 400000:1.5 2000000:2 :2.5'), bc: B('200000:1 2000000:2 3000000:3 :5'), mb: B('30000:0 90000:0.5 150000:1 200000:1.5 :2'), qc: B('64400:0.5 322600:1 :1.5'), montreal: B('64400:0.5 322600:1 552300:1.5 1104700:2 2136500:2.5 3113000:3.5 :4'), nb: B(':1'), ns: B(':1.5'), pe: B(':1'), nl: B(':0.4'), sk: B(':0.4'), ab: B(':0.1') },
       eiPay: { share: 55, long: 33 }, resp: { share: 20, year: 500, life: 7200, most: 50000, low: 58523, high: 117045 },
-      stress: { floor: 5.25, add: 2 }, cppRule: { free: 3500, second: 4 }, down: { low: 500000, high: 1500000, first: 5, next: 10, full: 20, long: 0.2, years: 30 },
+      stress: { floor: 5.25, add: 2 }, cppRule: { free: 3500, second: 4, more: 1 }, down: { low: 500000, high: 1500000, first: 5, next: 10, full: 20, long: 0.2, years: 30 },
       first: { on: 4000, toronto: 4475, bc: 8000, bcFrom: 835000, bcTo: 860000, newFrom: 1100000, newTo: 1150000 }, premium: [[80, 0], [85, 2.8], [90, 3.1], [95, 4]],
     },
     uk: {
       rule: { trade: 1000, onAccount: 1000, levyFrom: 10000, bondLeast: 25, bondMost: 50000, abroad: 2, charity: 36 },
-      home: { england: B('125000:0 250000:2 925000:5 1500000:10 :12'), first: B('300000:0 500000:5'), more: 5, scotland: B('145000:0 250000:2 325000:5 750000:10 :12'), scotFirst: 175000, scotMore: 8, wales: B('225000:0 400000:6 750000:7.5 1500000:10 :12'), walesMore: B('180000:5 250000:8.5 400000:10 750000:12.5 1500000:15 :17') },
+      home: { england: B('125000:0 250000:2 925000:5 1500000:10 :12'), first: B('300000:0 500000:5'), more: 5, moreFrom: 40000, scotland: B('145000:0 250000:2 325000:5 750000:10 :12'), scotFirst: 175000, scotMore: 8, wales: B('225000:0 400000:6 750000:7.5 1500000:10 :12'), walesMore: B('180000:5 250000:8.5 400000:10 750000:12.5 1500000:15 :17') },
       child: { first: 27.05, next: 17.9, from: 60000, to: 80000 }, estate: { free: 325000, home: 175000, rate: 40, taper: 2000000 },
-      leave: { week: 751, years: 20 }, self: [6, 2], baby: { week: 194.32, least: 129, share: 90, allowance: 30 }, statePension: { week: 241.3, years: 35, least: 10, buy: 18.4 }, vat: { main: 20, low: 5 },
+      leave: { week: 751, years: 20, old: 41, mid: 22, weeks: [1.5, 1, 0.5] }, self: [6, 2], baby: { week: 194.32, least: 129, share: 90, allowance: 30, high: 6, weeks: 39 }, statePension: { week: 241.3, years: 35, least: 10, buy: 18.4 }, vat: { main: 20, low: 5 },
     },
     au: {
       rule: { gstFrom: 75000, casual: 25, firstBuy: 500, listed: 150, superHigh: 250000, superIn: 15, drawYoung: 4, draw65: 5 },
-      small: { share: 16, max: 1000 }, helpGrow: 2.8, help: { from: 69528, mid: 129717, top: 186050 }, offset: { max: 700, from: 37500, mid: 45000 }, helpRate: [15, 17, 10], gst: 10, buffer: 3, first: { nsw: [800000, 1000000], vic: [600000, 750000], qld: [700000, 800000], qldOff: 17350, wa: [600000, 800000], waRate: 16.15 }, leave: { base: 13598, year: 6801 },
+      small: { share: 16, max: 1000 }, helpGrow: 2.8, help: { from: 69528, mid: 129717, top: 186050 }, offset: { max: 700, from: 37500, mid: 45000, fall: [5, 1.5] }, helpRate: [15, 17, 10], gst: 10, buffer: 3, first: { nsw: [800000, 1000000], vic: [600000, 750000], qld: [700000, 800000], qldOff: 17350, wa: [600000, 800000], waRate: 16.15 }, leave: { base: 13598, year: 6801, weeks: [4, 6, 7, 8, 10, 11, 13, 14, 16, 12] }, // weeks: redundancy pay after 1 to 9 years, then 10 or more
+      // Duty that does not follow plain bands. nt: rate for the whole price up to each limit, and a formula below `formula`.
+      dutyRule: { nt: { formula: 525000, a: 0.06571441, b: 15, rates: B('3000000:4.95 5000000:5.75 :5.95') }, vic: { from: 960000, to: 2000000, rate: 5.5, base: 110000, home: 550000 }, tas: { least: 50, less: 2.5 }, act: { from: 1455000, rate: 4.54 } },
       duty: {
         nsw: B('18000:1.25 38000:1.5 103000:1.75 387000:3.5 1290000:4.5 3870000:5.5 :7'), vic: B('25000:1.4 130000:2.4 960000:6 :6.5'), vicHome: B('25000:1.4 130000:2.4 440000:5 :6'),
         qld: B('5000:0 75000:1.5 540000:3.5 1000000:4.5 :5.75'), qldHome: B('350000:1 540000:3.5 1000000:4.5 :5.75'), wa: B('120000:1.9 150000:2.85 360000:3.8 725000:4.75 :5.15'),
@@ -118,21 +129,21 @@
 
   /* ---------- United States ---------- */
   function stateTax(code, status, income, fed, year) {
-    const now = WORLD.us.states[code], s = +year < 2027 && now.before ? { ...now, ...now.before } : now, i = { single: 0, joint: 1, head: 2 }[status], std = WORLD.us.years[year].deduction[status], at = (o) => (o === FED ? std : o ? o[i] : 0), two = i === 1 ? 2 : 1;
+    const now = WORLD.us.states[code], s = +year < 2027 && now.before ? { ...now, ...now.before } : now, i = { single: 0, joint: 1, head: 2 }[status], Z = WORLD.us.special[s.rule], std = WORLD.us.years[year].deduction[status], at = (o) => (o === FED ? std : o ? o[i] : 0), two = i === 1 ? 2 : 1;
     let off = at(s.off), credit = at(s.credit), bands = s[status];
     const fade = (from, width) => 1 - Math.min(1, Math.max(0, (income - from) / width));
-    if (s.rule === 'al') off += fed - Math.min([500, 3500, 2700][i], Math.max(0, Math.ceil((income - 25500) / 500)) * [25, 175, 135][i]);
-    if (s.rule === 'ar' && income - off > 94700) bands = [[4700, 2], [X, 3.7]];
-    if (s.rule === 'ct') { const max = [15000, 24000, 19000][i]; off = Math.max(0, max - Math.max(0, income - max * 2)); }
-    if (s.rule === 'mo') off += Math.min(5000 * two, fed * pct(income <= 25000 ? 35 : income <= 50000 ? 25 : income <= 100000 ? 15 : income <= 125000 ? 5 : 0));
-    if (s.rule === 'or') { off += Math.min(fed, 8750 * fade(125000 * (i ? 2 : 1), 20000 * (i ? 2 : 1))); credit = income > 100000 * (i ? 2 : 1) ? 0 : 256 * two; }
-    if (s.rule === 'ri') off *= fade(261000, 29800);
-    if (s.rule === 'sc') off = [15000, 30000, 22500][i] * fade([40000, 80000, 60000][i], [55000, 110000, 82500][i]);
-    if (s.rule === 'ut') credit = Math.max(0, std * 0.06 - Math.max(0, income - [18696, 37392, 28045][i]) * 0.013);
-    if (s.rule === 'wi') { const one = Math.max(0, 13960 - Math.max(0, income - 20120) * 0.12); off = 700 * two + (i === 1 ? Math.max(0, 25840 - Math.max(0, income - 29040) * 0.19778) : i === 2 ? Math.max(one, 18030 - Math.max(0, income - 20120) * 0.22515) : one); }
-    if (s.rule === 'oh') { const t = income - two * (income <= 40000 ? 2400 : income <= 80000 ? 2150 : income <= 500000 ? 1900 : 0); return t <= 26050 ? 0 : 332 + (t - 26050) * pct(bands[0][1]); }
+    if (s.rule === 'al') off += fed - Math.min(Z.most[i], Math.max(0, Math.ceil((income - Z.from) / Z.each)) * Z.step[i]);
+    if (s.rule === 'ar' && income - off > Z.from) bands = [[Z.low, Z.rate], bands.at(-1)];
+    if (s.rule === 'ct') { const max = Z.most[i]; off = Math.max(0, max - Math.max(0, income - max * 2)); }
+    if (s.rule === 'mo') off += Math.min(Z.most * two, fed * pct(Z.share.find(([to]) => income <= to)[1]));
+    if (s.rule === 'or') { off += Math.min(fed, Z.most * fade(Z.from * (i ? 2 : 1), Z.width * (i ? 2 : 1))); credit = income > Z.creditTo * (i ? 2 : 1) ? 0 : Z.credit * two; }
+    if (s.rule === 'ri') off *= fade(Z.from, Z.width);
+    if (s.rule === 'sc') off = Z.most[i] * fade(Z.from[i], Z.width[i]);
+    if (s.rule === 'ut') credit = Math.max(0, std * pct(Z.share) - Math.max(0, income - Z.from[i]) * pct(Z.fall));
+    if (s.rule === 'wi') { const of = (k) => Math.max(0, Z.most[k] - Math.max(0, income - Z.from[k]) * pct(Z.fall[k])); off = Z.person * two + (i === 2 ? Math.max(of(0), of(2)) : of(i)); }
+    if (s.rule === 'oh') { const t = income - two * (Z.off[Z.to.findIndex((to) => income <= to)] || 0); return t <= Z.free ? 0 : Z.base + (t - Z.free) * pct(bands[0][1]); }
     const taxed = Math.max(0, income - off);
-    return Math.max(0, bandTax(bands, taxed) - credit) + (s.rule === 'ca' ? Math.max(0, taxed - 1e6) * 0.01 : 0);
+    return Math.max(0, bandTax(bands, taxed) - credit) + (s.rule === 'ca' ? Math.max(0, taxed - Z.from) * pct(Z.rate) : 0);
   }
   function usPay({ year, status, salary, give = 0, health = 0, state, local = 0, roth = false }) {
     const U = WORLD.us, base = U.wageBase[year] || Math.max(...Object.values(U.wageBase)), put401 = Math.min(salary * pct(give), W.k401Limit(year, 30)), care = Math.min(health * 12, salary - put401), wages = salary - care, income = wages - (roth ? 0 : put401); // Roth money is taxed first
@@ -162,23 +173,23 @@
   /* ---------- Canada ---------- */
   // own: self-employed, so both halves of CPP are due, half of it is deducted, and there is no EI.
   function caPay({ year, salary, prov, give = 0, own = false }) {
-    const P = WORLD.ca.pay[year], Q = prov === 'qc', F = WORLD.ca.income[year], rrsp = Math.min(salary * pct(give), WORLD.ca.rrsp[year]);
+    const P = WORLD.ca.pay[year], E = WORLD.ca.extra, Q = prov === 'qc', F = WORLD.ca.income[year], rrsp = Math.min(salary * pct(give), WORLD.ca.rrsp[year]);
     const [rate, first, second] = P.cpp, all = Q ? P.qpp : rate, earn = Math.max(0, Math.min(salary, first) - WORLD.ca.cppRule.free), extra2 = Math.max(0, Math.min(salary, second) - first) * pct(WORLD.ca.cppRule.second);
-    const cpp = earn * pct(all) + extra2, core = earn * pct(all - 1), more = earn * 0.01 + extra2;
-    const ei = own ? 0 : Math.min(salary, P.ei[1]) * pct(Q ? P.eiQc : P.ei[0]), parent = Q ? Math.min(salary, P.qpip[1]) * pct(P.qpip[0]) * (own ? 1.777 : 1) : 0, job = own ? 0 : P.job;
+    const cpp = earn * pct(all) + extra2, add1 = WORLD.ca.cppRule.more, core = earn * pct(all - add1), more = earn * pct(add1) + extra2;
+    const ei = own ? 0 : Math.min(salary, P.ei[1]) * pct(Q ? P.eiQc : P.ei[0]), parent = Q ? Math.min(salary, P.qpip[1]) * pct(P.qpip[0]) * (own ? E.qc.own : 1) : 0, job = own ? 0 : P.job;
     const income = Math.max(0, salary - rrsp - more - (own ? core + more : 0)), slide = Math.min(1, Math.max(0, (income - F[2][0]) / (F[3][0] - F[2][0]))), free = P.free[0] - (P.free[0] - P.free[1]) * slide;
     let fed = Math.max(0, bandTax(F, income) - pct(F[0][1]) * (free + core + ei + parent + Math.min(job, salary)));
-    if (Q) fed *= 0.835;
+    if (Q) fed *= 1 - pct(E.qc.cut);
     const R = P.prov[prov], low = pct(R.bands[0][1]);
-    let off = prov === 'yt' ? free + job : prov === 'mb' ? R.free * (1 - Math.min(1, Math.max(0, (income - 200000) / 200000))) : R.free;
-    let tax = Math.max(0, bandTax(R.bands, Q ? Math.max(0, income - Math.min(1450, salary * 0.06)) : income) - low * (off + (Q ? 0 : core + ei)));
+    let off = prov === 'yt' ? free + job : prov === 'mb' ? R.free * (1 - Math.min(1, Math.max(0, (income - E.mb.from) / E.mb.width))) : R.free;
+    let tax = Math.max(0, bandTax(R.bands, Q ? Math.max(0, income - Math.min(E.qc.work, salary * pct(E.qc.workShare))) : income) - low * (off + (Q ? 0 : core + ei)));
     if (prov === 'on') {
-      tax += Math.max(0, tax - P.surtax[0]) * 0.2 + Math.max(0, tax - P.surtax[1]) * 0.36;
+      tax += Math.max(0, tax - P.surtax[0]) * pct(E.on.surtax[0]) + Math.max(0, tax - P.surtax[1]) * pct(E.on.surtax[1]);
       tax -= Math.min(tax, Math.max(0, P.cut * 2 - tax));
-      const A = income, step = (from, base, top, r) => Math.min(top, base + (A - from) * r);
-      tax += A <= 20000 ? 0 : A <= 36000 ? step(20000, 0, 300, 0.06) : A <= 48000 ? step(36000, 300, 450, 0.06) : A <= 72000 ? step(48000, 450, 600, 0.25) : A <= 200000 ? step(72000, 600, 750, 0.25) : step(200000, 750, 900, 0.25);
+      const H = E.on.health, n = H.from.findLastIndex((from) => income > from);
+      if (n >= 0) tax += Math.min(H.most[n], (H.most[n - 1] || 0) + (income - H.from[n]) * pct(H.rate[n]));
     }
-    if (prov === 'bc') tax -= Math.min(tax, Math.max(0, 690 - Math.max(0, income - 25570) * 0.0356));
+    if (prov === 'bc') tax -= Math.min(tax, Math.max(0, E.bc.cut - Math.max(0, income - E.bc.from) * pct(E.bc.fall)));
     return { fed, prov: tax, cpp: cpp * (own ? 2 : 1), ei: ei + parent, rrsp, net: salary - rrsp - fed - tax - cpp * (own ? 2 : 1) - ei - parent };
   }
   function landTax({ place, price, first, fresh }) {
@@ -187,7 +198,7 @@
     if (first && on === 'on') off = Math.min(tax, H.on) + (city ? Math.min(city, H.toronto) : 0);
     if (first && place === 'pe') off = tax;
     if (place === 'bc') { const fade = (from, to) => Math.min(1, Math.max(0, (to - price) / (to - from))); off = Math.max(first ? Math.min(tax, H.bc) * fade(H.bcFrom, H.bcTo) : 0, fresh ? tax * fade(H.newFrom, H.newTo) : 0); }
-    const fee = place === 'ab' ? 50 : place === 'nl' ? 98 : 0;
+    const fee = WORLD.ca.deed[place] || 0;
     return { tax: tax + fee, city, off, total: tax + fee + city - off };
   }
   // CMHC premium. A mortgage longer than 25 years costs 0.2% more.
@@ -203,7 +214,7 @@
 
   /* ---------- United Kingdom ---------- */
   function homeTax({ place, buyer, price }) {
-    const H = WORLD.uk.home, add = (b, n) => b.map(([t, r]) => [t, r + n]), more = buyer === 'more' && price >= 40000;
+    const H = WORLD.uk.home, add = (b, n) => b.map(([t, r]) => [t, r + n]), more = buyer === 'more' && price >= H.moreFrom;
     if (place === 'scotland') return bandTax(buyer === 'first' ? [[H.scotFirst, 0], ...H.scotland.slice(1)] : H.scotland, price) + (more ? price * pct(H.scotMore) : 0);
     if (place === 'wales') return bandTax(more ? H.walesMore : H.wales, price);
     if (buyer === 'first' && price <= H.first[1][0]) return bandTax(H.first, price);
@@ -212,28 +223,28 @@
   function redundancy({ age, years, week }) {
     const L = WORLD.uk.leave, n = Math.min(L.years, years), pay = Math.min(week, L.week); let weeks = 0;
     // Counts back from today. Each full year is worth more at a higher age.
-    for (let i = 0; i < n; i++) { const start = age - i - 1; weeks += start >= 41 ? 1.5 : start >= 22 ? 1 : 0.5; }
+    for (let i = 0; i < n; i++) { const start = age - i - 1; weeks += L.weeks[start >= L.old ? 0 : start >= L.mid ? 1 : 2]; }
     return { weeks, pay, total: weeks * pay, counted: n };
   }
 
   /* ---------- Australia ---------- */
   function auPay({ salary, inside, debt }) {
-    const A = WORLD.au, pay = inside ? salary / (1 + pct(A.sg)) : salary, O = A.offset, back = pay <= O.from ? O.max : pay <= O.mid ? O.max - (pay - O.from) * 0.05 : Math.max(0, O.max - (O.mid - O.from) * 0.05 - (pay - O.mid) * 0.015);
+    const A = WORLD.au, pay = inside ? salary / (1 + pct(A.sg)) : salary, O = A.offset, back = pay <= O.from ? O.max : pay <= O.mid ? O.max - (pay - O.from) * pct(O.fall[0]) : Math.max(0, O.max - (O.mid - O.from) * pct(O.fall[0]) - (pay - O.mid) * pct(O.fall[1]));
     const medicare = Math.min(pay * pct(A.medicare), Math.max(0, pay - A.medicareFrom) * pct(A.medicareStep)), tax = Math.max(0, bandTax(A.income, pay) - back), K = A.help, [low, high, cap] = A.helpRate;
     const loan = !debt || pay <= K.from ? 0 : pay > K.top ? pay * pct(cap) : Math.min(pay * pct(cap), bandTax([[K.from, 0], [K.mid, low], [X, high]], pay));
     return { pay, tax, medicare, loan, super: pay * pct(A.sg), net: pay - tax - medicare - loan };
   }
   function auDuty({ state, buyer, price, fresh }) {
-    const D = WORLD.au.duty, E = WORLD.au.first, p = state === 'nt' || state === 'vic' ? price : Math.ceil(price / 100) * 100, own = buyer !== 'invest', first = buyer === 'first', cut = (v, from, to) => (price <= from ? 0 : price < to ? v : null);
+    const D = WORLD.au.duty, Z = WORLD.au.dutyRule, E = WORLD.au.first, p = state === 'nt' || state === 'vic' ? price : Math.ceil(price / 100) * 100, own = buyer !== 'invest', first = buyer === 'first', cut = (v, from, to) => (price <= from ? 0 : price < to ? v : null);
     let full, tax;
-    if (state === 'nt') { const v = p / 1000; full = p <= 525000 ? 0.06571441 * v * v + 15 * v : p * pct(p < 3e6 ? 4.95 : p < 5e6 ? 5.75 : 5.95); tax = full; }
+    if (state === 'nt') { const v = p / 1000; full = p <= Z.nt.formula ? Z.nt.a * v * v + Z.nt.b * v : p * pct(Z.nt.rates.find(([to]) => p < to)[1]); tax = full; }
     if (state === 'nsw') { full = bandTax(D.nsw, p); tax = first ? cut((bandTax(D.nsw, E.nsw[1]) * (price - E.nsw[0])) / (E.nsw[1] - E.nsw[0]), ...E.nsw) ?? full : full; }
-    if (state === 'vic') { full = p > 960000 && p <= 2e6 ? p * 0.055 : p > 2e6 ? 110000 + (p - 2e6) * pct(D.vic[3][1]) : bandTax(D.vic, p); tax = own && p <= 550000 ? bandTax(D.vicHome, p) : full; if (first) tax = cut((full * (price - E.vic[0])) / (E.vic[1] - E.vic[0]), ...E.vic) ?? full; }
+    if (state === 'vic') { full = p > Z.vic.from && p <= Z.vic.to ? p * pct(Z.vic.rate) : p > Z.vic.to ? Z.vic.base + (p - Z.vic.to) * pct(D.vic[3][1]) : bandTax(D.vic, p); tax = own && p <= Z.vic.home ? bandTax(D.vicHome, p) : full; if (first) tax = cut((full * (price - E.vic[0])) / (E.vic[1] - E.vic[0]), ...E.vic) ?? full; }
     if (state === 'qld') { full = bandTax(D.qld, p); const home = bandTax(D.qldHome, p); tax = !own ? full : !first ? home : fresh ? 0 : Math.max(0, home - (price < E.qld[1] ? E.qldOff * (1 - Math.max(0, Math.floor((price - E.qld[0]) / 10000)) * (10000 / (E.qld[1] - E.qld[0]))) : 0)); }
     if (state === 'wa') { full = bandTax(D.wa, p); tax = first ? cut((p - E.wa[0]) * pct(E.waRate), ...E.wa) ?? full : full; }
     if (state === 'sa') { full = bandTax(D.sa, p); tax = first && fresh ? 0 : full; }
-    if (state === 'tas') { full = Math.max(50, bandTax(D.tas, p) - 2.5); tax = full; }
-    if (state === 'act') { const flat = p * 0.0454; full = p > 1455000 ? flat : bandTax(D.act, p); tax = !own ? full : first ? 0 : p > 1455000 ? flat : bandTax(D.actHome, p); }
+    if (state === 'tas') { full = Math.max(Z.tas.least, bandTax(D.tas, p) - Z.tas.less); tax = full; }
+    if (state === 'act') { const flat = p * pct(Z.act.rate); full = p > Z.act.from ? flat : bandTax(D.act, p); tax = !own ? full : first ? 0 : p > Z.act.from ? flat : bandTax(D.actHome, p); }
     return { tax, full, saved: full - tax };
   }
   function auAfford({ income, spend, debts, down, rate, years }) {
@@ -254,7 +265,7 @@
   /* ---------- family, retirement and job loss ---------- */
   const childUk = (kids, income) => { const K = WORLD.uk.child, year = (K.first + K.next * (kids - 1)) * 52, step = (K.to - K.from) / 100, share = Math.min(100, Math.max(0, Math.floor((income - K.from) / step))), back = Math.floor(year * pct(share)); return { year, share, back, net: year - back }; };
   function childCa(under, over, income) {
-    const K = WORLD.ca.child, n = Math.min(4, under + over) - 1, most = under * K.under + over * K.over, low = [7, 13.5, 19, 23][n], high = [3.2, 5.7, 8, 9.5][n];
+    const K = WORLD.ca.child, n = Math.min(4, under + over) - 1, most = under * K.under + over * K.over, low = K.low[n], high = K.high[n];
     const cut = income <= K.from ? 0 : income <= K.to ? (income - K.from) * pct(low) : Math.round((K.to - K.from) * pct(low)) + (income - K.to) * pct(high);
     return { most, cut: Math.min(most, cut), year: Math.max(0, most - cut) };
   }
@@ -269,7 +280,7 @@
     for (let a = age; a < age + years && a <= 120; a++) { const life = LIFE[a - 72], take = left / life; left = (left - take) * (1 + pct(grow)); list.push({ age: a, life, take, left }); }
     return list;
   }
-  function auRedundancy(years, week) { const K = WORLD.au.leave, weeks = years < 1 ? 0 : years >= 10 ? 12 : [4, 6, 7, 8, 10, 11, 13, 14, 16][years - 1], total = weeks * week, free = years < 1 ? 0 : K.base + K.year * years; return { weeks, total, free, taxed: Math.max(0, total - free) }; }
+  function auRedundancy(years, week) { const K = WORLD.au.leave, weeks = years < 1 ? 0 : K.weeks[Math.min(10, Math.floor(years)) - 1], total = weeks * week, free = years < 1 ? 0 : K.base + K.year * years; return { weeks, total, free, taxed: Math.max(0, total - free) }; }
 
   // A home loan, payment by payment. The rate can change once, as after a fixed deal. half: pay half the monthly amount every 2 weeks.
   // half: half of the monthly payment every 2 weeks (accelerated). reg: 12 monthly payments spread over 26 (regular).
@@ -286,10 +297,10 @@
 
   /* ---------- working for yourself ---------- */
   function usSelf({ year, status, profit, state }) {
-    const U = WORLD.us, Y = U.years[year], base = profit * pct(U.rule.seBase), wage = U.wageBase[year] || Math.max(...Object.values(U.wageBase)), on = base >= 400 ? 1 : 0;
+    const U = WORLD.us, Y = U.years[year], base = profit * pct(U.rule.seBase), wage = U.wageBase[year] || Math.max(...Object.values(U.wageBase)), on = base >= U.selfFrom ? 1 : 0;
     const ss = on * Math.min(base, wage) * pct(U.fica.ss * 2), care = on * base * pct(U.fica.medicare * 2), half = (ss + care) / 2, extra = Math.max(0, base - U.niit[status]) * pct(U.fica.extra);
     // The 20% business deduction shrinks above the limit where the 32% band starts.
-    const income = profit - half, left = Math.max(0, income - Y.deduction[status]), top = Y.income[status][3], qbi = pct(U.qbi) * Math.min(income, left) * (1 - Math.min(1, Math.max(0, (left - top) / (status === 'joint' ? 150000 : 75000))));
+    const income = profit - half, left = Math.max(0, income - Y.deduction[status]), top = Y.income[status][3], qbi = pct(U.qbi) * Math.min(income, left) * (1 - Math.min(1, Math.max(0, (left - top) / (status === 'joint' ? U.qbiWidth.joint : U.qbiWidth.one))));
     const fed = bandTax(usBands(year, status), left - qbi), st = stateTax(state, status, income, fed, year), self = ss + care + extra;
     return { self, fed, state: st, qbi, tax: self + fed + st, net: profit - self - fed - st };
   }
@@ -305,7 +316,7 @@
   /* ---------- family and later life ---------- */
   function babyPay({ pay, how }) {
     const B = WORLD.uk.baby, week = pay / 52, most = week * pct(B.share), flat = Math.min(B.week, most);
-    return { week, first: how === 'smp' ? most : flat, flat, total: how === 'smp' ? 6 * most + 33 * flat : 39 * flat, usual: week * 52 };
+    return { week, first: how === 'smp' ? most : flat, flat, total: how === 'smp' ? B.high * most + (B.weeks - B.high) * flat : B.weeks * flat, usual: week * 52 };
   }
   function statePension({ have, more }) {
     const S = WORLD.uk.statePension, at = (n) => (n < S.least ? 0 : (S.week * Math.min(n, S.years)) / S.years), all = have + more;

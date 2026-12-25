@@ -20,7 +20,7 @@
       },
       about: 'A 401(k) is a retirement account from your job. Money goes in from your pay before tax, and many employers add extra money, called a match. For example, a 50% match on 6% of a $70,000 salary is $2,100 a year.',
       how: `Limits for ${now}: ${F.inr(L.k401)}, plus ${F.inr(L.k401at50)} from age 50, or plus ${F.inr(L.k401at60)} at ages 60 to 63. The limits stay the same here, though they usually rise over time.`,
-      watch: 'You pay income tax when you take the money out. Before age 59½ there is usually an extra 10% tax. Some employers let you keep their match only after a few years.',
+      watch: `You pay income tax when you take the money out. Before age 59½ there is usually an extra ${R.rule.early}% tax. Some employers let you keep their match only after a few years.`,
       rel: ['ira', 'retirement', 'sip'],
     },
     {

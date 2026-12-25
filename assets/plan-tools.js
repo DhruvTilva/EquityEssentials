@@ -24,7 +24,7 @@
     au: (o, v) => { const base = o.in === 'yes' ? o.pay / (1 + o.put / 100) : o.pay, [x, y] = twice((salary) => M.auPay({ salary, inside: false, debt: v.debt === 'yes' }), { ...o, pay: base }); return { reg: x.net, bonus: y.net - x.net, mine: 0, base }; },
   }[c];
   const YN = { yes: 'Yes', no: 'No' }, NY = { no: 'No', yes: 'Yes' }, zero = { zero: true };
-  const OFFER = only({ in: [[1200000, 100000, 6000], [1500000, 200000, 26000]], us: [[75000, 4, 150], [85000, 3, 450]], uk: [[38000, 5, 100], [43000, 3, 320]], ca: [[70000, 4, 150], [80000, 3, 400]], au: [[90000, 12, 150], [100000, 12, 420]] }), TIME = only({ in: [48, 30], us: [42, 25], uk: [40, 33], ca: [42, 25], au: [40, 30] });
+  const OFFER = only({ in: [[1200000, 100000, 6000], [1500000, 200000, 26000]], us: [[75000, 4, 150], [85000, 3, 450]], uk: [[38000, 5, 100], [43000, 3, 320]], ca: [[70000, 4, 150], [80000, 3, 400]], au: [[90000, R.sg, 150], [100000, R.sg, 420]] }), TIME = only({ in: [48, 30], us: [42, 25], uk: [40, 33], ca: [42, 25], au: [40, 30] });
   const PUT = only({ in: 'bonus or variable pay inside the CTC, per year', us: 'employer’s 401(k) money, part of pay', uk: 'employer’s pension money, part of pay', ca: 'employer’s RRSP or pension money, part of pay', au: 'employer’s super, part of pay' });
   const BONUS = ['Sure', 'part of the bonus you expect to get', 100], HOUR = ['Hours', 'Off'], TIMED = 'Hours and time off', REST = 'Tax, retirement and bonus';
   const side = (n, i) => {
