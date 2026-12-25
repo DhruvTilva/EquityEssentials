@@ -10,7 +10,7 @@
   const V = window.Values, Ev = window.Events, panel = $('#panel'), C = V.COUNTRY, FLAG = { in: 'India', us: 'US', uk: 'UK', ca: 'Canada', au: 'Australia' };
   // What the owner has typed or pressed but not saved yet.
   const draft = { set: new Map(), ok: new Set(), changed: new Set() }, year = {}, open_ = new Set();
-  let key = '', D = null, P, G, tab = 'home', country = 'all', how = '', kind = 'all', find = '', jobs = null, one = null, urls = null, walk = null, edited = null;
+  let key = '', D = null, P, G, tab = 'home', country = 'all', how = '', home_ = 'in', kind = 'all', find = '', jobs = null, sel = null, urls = null, walk = null, edited = null;
 
   /* The key, locked with the password */
   const b64 = (u) => btoa(String.fromCharCode(...new Uint8Array(u))), raw = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
@@ -48,10 +48,10 @@
   async function open() {
     try {
       const [learn, checked, found, planned, history, used, book] = await Promise.all(['../content/checks.json', 'checked.json', 'found.json', 'planned.json', 'history.json', 'used.json', '../content/seen.json'].map(file));
-      D = { learn, checked, found, planned, history, used, book }; list();
+      D = { learn, checked, found, planned, history, used, book }; list(); await sitemap().catch(() => {});
     } catch { D = null; }
     document.querySelectorAll('#door input[type=password]').forEach((i) => { i.value = ''; });
-    $('#door').hidden = true; panel.hidden = false; $('#out').hidden = false; draw();
+    $('#door').hidden = true; panel.hidden = false; $('#out').hidden = false; draw(); history.replaceState(now_(), '');
   }
   // The groups, from the numbers on the site and what was saved in this visit.
   function list() { P = V.numbers(window, D.learn); G = V.groups(P, D.learn); for (const g of G) g.last ??= D.checked[g.id]; }
@@ -59,7 +59,7 @@
   /* ---------- small parts ---------- */
   const button = (textContent, onclick, cls = '', label = '') => { const b = make('button', { className: 'b ' + cls, type: 'button', textContent, onclick }); if (label) b.setAttribute('aria-label', label); return b; };
   const fine = (t) => make('p', { className: 'fine', textContent: t });
-  const HOW = { auto: ['Automatic', 'good'], watch: ['You confirm', 'good'], hand: ['By hand', ''], code: ['By hand, needs new code', 'soft'] };
+  const HOW = { auto: ['By itself', 'green'], watch: ['You approve', 'blue'], hand: ['You check', 'amber'], code: ['You check, Claude changes it', 'amber'] };
   const cell = (label, ...kids) => { const td = make('td', {}, ...kids); td.dataset.l = label; return td; };
   const table = (heads, rows) => make('table', { className: 'grid plain' }, make('thead', {}, make('tr', {}, ...heads.map((textContent) => make('th', { textContent })))), make('tbody', {}, ...rows.map((r) => make('tr', {}, ...r.map((x, i) => cell(heads[i], ...[x].flat()))))));
   const yearOf = (g) => (g.years ? year[g.id] ??= V.newYear(P, g) || V.yearsOf(P, g).at(-1) : '');
@@ -84,53 +84,54 @@
     const t = [...u.t.map((id) => link(`../${g.c}/${id}/`, N[g.c][id] || id)), ...(g.id === 'us-state-tax' ? [link('../us/take-home/', '51 state pages')] : [])], l = u.l.map((id) => link(`../learn/${g.c === 'in' ? 'india' : g.c}/${id}/`, N['learn-' + g.c][id] || id));
     const line = (x) => make('span', { className: 'used' }, ...x.flatMap((a, i) => (i ? [', ', a] : [a]))), more = (x, n) => make('details', {}, make('summary', { textContent: n }), line(x));
     if (!t.length && !l.length) return ['Rates page only'];
-    return [...(t.length ? [line(t.slice(0, 3))] : []), ...(t.length > 3 ? [more(t.slice(3), `${t.length - 3} more`)] : []), ...(l.length ? [more(l, plural(l.length, 'Learn page'))] : [])];
+    return [...(t.length ? [line(t.slice(0, 3))] : []), ...(t.length > 3 ? [more(t.slice(3), `${t.length - 3} more`)] : []), ...(l.length ? [more(l, plural(l.length, 'Learn guide'))] : [])];
   }
-  function nextOf(g) {
-    const [t, cls] = HOW[g.how], tag = make('span', { className: 'tag ' + cls, textContent: t });
-    if (g.changed) return [make('strong', { className: 'bad', textContent: 'Words need rewriting' }), copyFor(g)];
-    if (g.how === 'auto') return [tag];
+  const tagOf = (g) => { const [t, cls] = HOW[g.how]; return make('span', { className: 'badge ' + cls, textContent: t }); };
+  function whenOf(g) {
+    if (g.changed) return [make('strong', { className: 'bad', textContent: 'Words need a rewrite' })];
+    if (g.how === 'auto') return ['No work for you'];
     const y = V.newYear(P, g), d = V.nextCheck(g);
-    if (g.how === 'watch') return [tag, ...(V.isDue(P, g) ? [make('strong', { className: 'bad', textContent: `Add ${y}` })] : [])];
-    return [make('strong', { className: V.isDue(P, g) ? 'bad' : '', textContent: y ? `Add ${y} now` : d <= new Date() ? 'Check now' : day(d) }), tag];
+    if (V.isDue(P, g)) return [make('strong', { className: 'bad', textContent: y ? `Add ${y} now` : 'Check now' })];
+    return [g.how === 'watch' ? 'GitHub looks every working day' : d ? `Next check: ${day(d)}` : ''];
   }
 
-  /* ---------- the grid: one line for each value, with its topic beside it ---------- */
-  const HEADS = ['Topic', 'Value', 'On the site', 'New value', 'Next check', 'Used in'];
-  function grid(groups, only) {
-    const t = make('table', { className: 'grid' }, make('thead', {}, make('tr', {}, ...HEADS.map((textContent) => make('th', { textContent })))));
-    for (const g of groups) t.append(block(g, only));
-    return t;
-  }
-  function block(g, only) {
-    const body = make('tbody', {}), again = (focus) => { const n = block(g, only); body.replaceWith(n); if (focus) n.querySelector(focus)?.focus(); bar(); };
-    const whole = !find || hits(g.n + ' ' + g.s), rows = g.v.filter((v) => whole || hits(v.n)), small = g.v.length <= 14 || open_.has(g.id) || !whole || rows.some((v) => draft.set.has(pathOf(g, v))), y = yearOf(g);
-    const lines = !g.v.length ? [make('tr', {}, Object.assign(make('td', { colSpan: 3, className: 'fine', textContent: 'Only words, no numbers' })))]
-      : !small ? [make('tr', {}, Object.assign(make('td', { colSpan: 3 }, button(`Show ${g.v.length} values`, () => { open_.add(g.id); again('input,td button'); }))))] : rows.map((v) => row(g, v, again));
-    const name = make('th', { scope: 'rowgroup', rowSpan: lines.length }, make('strong', { textContent: g.n }), ' ', link(g.page, 'Official page'), make('span', { className: 'hint', textContent: [only || country === 'all' ? C[g.c] : '', g.learn ? '' : g.s].filter(Boolean).join(' · ') }), ...(g.ask ? [make('span', { className: 'hint', textContent: g.ask })] : []));
+  /* ---------- one card for each topic: its numbers now, a box for the new ones, and one button when all is correct ---------- */
+  const grid = (groups) => make('div', { className: 'numcards' }, ...groups.map(block));
+  function block(g) {
+    const card = make('section', { className: 'numcard' }), again = (focus) => { const n = block(g); card.replaceWith(n); if (focus) n.querySelector(focus)?.focus(); bar(); };
+    const small = g.v.length <= 14 || open_.has(g.id) || g.v.some((v) => draft.set.has(pathOf(g, v))), y = yearOf(g);
+    const top_ = make('div', { className: 'topictop' }, make('div', {}, make('h3', { textContent: g.n }), make('p', { className: 'hint' }, `${C[g.c]} · `, link(g.page, 'Open the official page ↗'))), make('div', { className: 'who' }, tagOf(g), make('span', { className: 'hint' }, ...whenOf(g))));
+    card.append(top_);
     if (g.years) {
       const known = V.yearsOf(P, g), next = String(+known.at(-1) + 1), all = [...known, ...(g.how === 'auto' || g.after ? [] : [next])], s = make('select', { onchange: () => { year[g.id] = s.value; again('select'); } }, ...all.map((x) => make('option', { value: x, textContent: known.includes(x) ? x : `Add ${x}`, selected: x === y })));
-      s.setAttribute('aria-label', `Year for ${g.n}`); name.append(s);
+      card.append(make('label', { className: 'yr' }, 'Year ', s));
     }
-    const check = make('td', { className: 'act', rowSpan: lines.length }, ...nextOf(g), ...metLine(g)); check.dataset.l = 'Next check';
-    const press = (cls, text, mine, other) => { const on = mine.has(g.id), b = button(on ? '✓ ' + text : text, () => { on ? mine.delete(g.id) : (mine.add(g.id), other.delete(g.id)); again('.' + cls); }, cls, `${g.n}: ${text.toLowerCase()}`); b.setAttribute('aria-pressed', on); check.append(b); };
-    if ((g.how === 'hand' || g.how === 'code') && !isNew(g)) press('right', 'Nothing changed', draft.ok, draft.changed);
-    if (g.learn) press('changed', 'A rule changed', draft.changed, draft.ok);
-    const used = cell('Used in', ...usedIn(g)); used.rowSpan = lines.length; used.className = 'in';
-    lines[0].prepend(name); lines[0].append(check, used); body.append(...lines);
-    return body;
+    if (g.ask) card.append(make('p', { className: 'asknote', textContent: g.ask }));
+    if (!g.v.length) card.append(make('p', { className: 'asknote', textContent: 'This topic has only words, no numbers.' }));
+    else if (!small) card.append(button(`Show ${g.v.length} numbers`, () => { open_.add(g.id); again('input,td button'); }));
+    else card.append(boxes(g, again));
+    const foot = make('div', { className: 'topicfoot' }), press = (cls, text, mine, other) => { const on = mine.has(g.id), b = button(on ? '✓ ' + text : text, () => { on ? mine.delete(g.id) : (mine.add(g.id), other.delete(g.id)); again('.' + cls); }, cls, `${g.n}: ${text.toLowerCase()}`); b.setAttribute('aria-pressed', on); foot.append(b); };
+    if (small && (g.how === 'hand' || g.how === 'code') && !isNew(g)) press('right', 'All correct', draft.ok, draft.changed);
+    if (g.learn) press('changed', 'The words need a rewrite', draft.changed, draft.ok);
+    if (g.how === 'code' || g.changed) foot.append(copyFor(g));
+    if (foot.children.length) card.append(foot);
+    card.append(make('details', { className: 'uses' }, make('summary', { textContent: 'Pages that change with it' }), make('p', {}, ...usedIn(g))));
+    return card;
+  }
+  function boxes(g, again) {
+    return make('table', { className: 'grid nums' }, make('thead', {}, make('tr', {}, ...['Number', 'On your site now', g.how === 'auto' ? '' : 'New number'].map((textContent) => make('th', { textContent })))), make('tbody', {}, ...g.v.map((v) => row(g, v, again))));
   }
   function row(g, v, again) {
     const p = pathOf(g, v), now = nowOf(g, v), tr = make('tr', { className: draft.set.has(p) ? 'edited' : '' }), put = make('td');
-    put.dataset.l = 'New value';
+    put.dataset.l = 'New number';
     const old = make('span', { textContent: V.text(v, now) }), hint = make('span', { className: 'hint', id: 'h-' + p }); hint.setAttribute('role', 'status');
-    if (g.how === 'auto') put.append(make('span', { className: 'fine', textContent: '–' }));
+    if (g.how === 'auto') put.append(make('span', { className: 'fine', textContent: 'Updates by itself' }));
     else if (['bands', 'pay', 'days'].includes(v.k)) {
       const again_ = () => again(`[aria-label="Change ${v.n}"]`);
       put.append(button('Change', () => listBox(g, v, again_), '', `Change ${v.n}`));
       if (draft.set.has(p)) put.append(button('Undo', () => { draft.set.delete(p); again_(); }, '', `Undo ${v.n}`), make('strong', { className: 'hint', textContent: V.text(v, draft.set.get(p)) }));
     } else {
-      const i = make('input', { inputMode: 'decimal', autocomplete: 'off', value: draft.set.has(p) ? draft.set.get(p) : '', placeholder: isNew(g) ? 'needed' : '' }); i.setAttribute('aria-label', `${v.n}, new value`); i.setAttribute('aria-describedby', hint.id);
+      const i = make('input', { inputMode: 'decimal', autocomplete: 'off', value: draft.set.has(p) ? draft.set.get(p) : '', placeholder: isNew(g) ? 'Needed' : 'Same' }); i.setAttribute('aria-label', `${v.n}, new number`); i.setAttribute('aria-describedby', hint.id);
       const say = () => {
         const t = i.value.trim(), n = plain(t), bad = !t ? '' : Number.isNaN(n) ? 'Type a plain number' : V.wrong({ ...v, p }, n, now), same = t && !bad && n === now && !isNew(g);
         if (!t || bad || same) draft.set.delete(p); else draft.set.set(p, n);
@@ -140,20 +141,20 @@
       i.onkeydown = (e) => { if (e.key === 'Enter') { const all = [...document.querySelectorAll('.grid input')]; all[all.indexOf(i) + (e.shiftKey ? -1 : 1)]?.focus(); } };
       i.oninput = say; put.append(i, hint); if (draft.set.has(p)) hint.textContent = V.text(v, draft.set.get(p));
     }
-    tr.append(cell('Value', v.n), cell('On the site', isNew(g) ? make('span', { className: 'fine', textContent: `${V.yearsOf(P, g).at(-1)}: ${old.textContent}` }) : old), put);
+    tr.append(cell('Number', v.n), cell('On your site now', isNew(g) ? make('span', { className: 'fine', textContent: `${V.yearsOf(P, g).at(-1)}: ${old.textContent}` }) : old), put);
     return tr;
   }
 
   // A small table for values that are lists: tax bands, state insurance and holidays.
   function listBox(g, v, done) {
-    const p = pathOf(g, v), had = draft.set.get(p) ?? JSON.parse(JSON.stringify(nowOf(g, v) ?? [])), lines = make('div', { className: 'lines' }), err = make('p', { className: 'bad' }); err.setAttribute('role', 'alert');
+    const p = pathOf(g, v), had = draft.set.get(p) ?? JSON.parse(JSON.stringify(nowOf(g, v) ?? [])), lines = make('div', { className: 'listrows' }), err = make('p', { className: 'bad' }); err.setAttribute('role', 'alert');
     const input = (value, name, type = 'decimal') => { const i = make('input', { value: value ?? '', inputMode: type, autocomplete: 'off' }); i.setAttribute('aria-label', name); return i; };
     const HEAD = { bands: ['Income or price up to', 'Rate %'], pay: ['What it is for', '% of pay', 'Pay limit'] }[v.k];
-    const add = (r = []) => { const n = lines.children.length + 1, li = make('div', { className: 'line' }, ...(v.k === 'bands' ? [input(r[0] ?? (r.length ? 'no limit' : ''), `Line ${n}: up to`, 'text'), input(r[1], `Line ${n}: rate`)] : [input(r[0], `Line ${n}: what it is for`, 'text'), input(r[1], `Line ${n}: percent`), input(r[2] === 'ss' ? 'ss' : r[2] || (r.length ? 'no limit' : ''), `Line ${n}: limit`, 'text')]), button('Remove', () => li.remove(), '', `Remove line ${n}`)); lines.append(li); return li; };
+    const add = (r = []) => { const n = lines.children.length + 1, li = make('div', { className: 'listrow' }, ...(v.k === 'bands' ? [input(r[0] ?? (r.length ? 'no limit' : ''), `Line ${n}: up to`, 'text'), input(r[1], `Line ${n}: rate`)] : [input(r[0], `Line ${n}: what it is for`, 'text'), input(r[1], `Line ${n}: percent`), input(r[2] === 'ss' ? 'ss' : r[2] || (r.length ? 'no limit' : ''), `Line ${n}: limit`, 'text')]), button('Remove', () => li.remove(), '', `Remove line ${n}`)); lines.append(li); return li; };
     const area = v.k === 'days' && make('textarea', { value: isNew(g) && !draft.set.has(p) ? '' : had.map((d) => `${d[0]} ${d[1]}`).join('\n'), placeholder: `${yearOf(g)}-01-26 Republic Day` }); if (area) area.setAttribute('aria-label', 'One holiday on each line'); else had.forEach(add);
     const limit = (t) => (/^(no limit|none|)$/i.test(t.trim()) ? null : plain(t));
     const form = make('form', {}, make('h2', { textContent: `${g.n}: ${v.n}${g.years ? ' ' + yearOf(g) : ''}` }), make('p', {}, link(g.page, 'Open the official page')),
-      ...(area ? [make('p', { className: 'hint', textContent: 'One weekday holiday on each line: the date, then its name.' }), area] : [make('p', { className: 'hint', textContent: v.k === 'pay' ? 'For the limit, type ss for the Social Security limit, or “no limit”.' : 'From low to high. The last line has “no limit”.' }), make('div', { className: 'line head' }, ...HEAD.map((textContent) => make('span', { textContent }))), lines, button('Add a line', () => add().querySelector('input').focus())]),
+      ...(area ? [make('p', { className: 'hint', textContent: 'One weekday holiday on each line: the date, then its name.' }), area] : [make('p', { className: 'hint', textContent: v.k === 'pay' ? 'For the limit, type ss for the Social Security limit, or “no limit”.' : 'From low to high. The last line has “no limit”.' }), make('div', { className: 'listrow listhead' }, ...HEAD.map((textContent) => make('span', { textContent }))), lines, button('Add a line', () => add().querySelector('input').focus())]),
       err, make('div', { className: 'go' }, make('button', { className: 'b main', textContent: 'Use this' }), close()));
     const box = dialog(form, done);
     form.onsubmit = (e) => {
@@ -166,41 +167,29 @@
   }
 
   /* ---------- pages ---------- */
-  const hits = (t) => t.toLowerCase().includes(find.toLowerCase());
-  const pick = (items, now, set, name) => { const d = make('div', { className: 'pick' }, ...items.map(([id, t]) => { const b = make('button', { type: 'button', textContent: t, onclick: () => { set(id); draw(); $(`.pick[aria-label="${name}"] [aria-pressed=true]`).focus(); } }); b.setAttribute('aria-pressed', id === now); return b; })); d.setAttribute('role', 'group'); d.setAttribute('aria-label', name); return d; };
+  const hits = (t) => find.toLowerCase().split(/\s+/).every((w) => t.toLowerCase().includes(w));
+  const pick = (items, now, set, name) => { const d = make('div', { className: 'pick' }, ...items.map(([id, t]) => { const b = make('button', { type: 'button', textContent: t, onclick: () => { set(id); draw(); $(`.pick[aria-label="${name}"] [aria-pressed=true]`)?.focus(); } }); b.setAttribute('aria-pressed', id === now); return b; })); d.setAttribute('role', 'group'); d.setAttribute('aria-label', name); return d; };
 
-  const TABS = [['home', 'Dashboard'], ['calc', 'Tools'], ['learn', 'Learn'], ['numbers', 'All numbers'], ['next', 'Coming up'], ['pages', 'Pages'], ['past', 'History'], ['jobs', 'GitHub Actions'], ['help', 'Help']];
-  const late = (g) => V.isDue(P, g) && !draft.ok.has(g.id), soon = (d, days = 30) => d - new Date() < days * 864e5;
-  const go = (to, c = 'all', h = '') => { walk = null; tab = to; country = c; how = h; find = ''; draw(); scrollTo(0, 0); };
+  const TABS = [['home', 'To do'], ['numbers', 'Update a number'], ['next', 'Calendar'], ['pages', 'Pages'], ['past', 'History'], ['jobs', 'Automatic jobs'], ['help', 'Help']];
+  const late = (g) => V.isDue(P, g) && !draft.ok.has(g.id);
+  // Every place in the panel is kept in the browser's history, so Back and Forward work as on any site.
+  const put = (s) => { walk = null; tab = s.tab; country = s.country; how = s.how; find = s.find; sel = s.sel; draw(); scrollTo(0, 0); };
+  const now_ = () => ({ tab, country, how, find, sel });
+  const go = (to, more = {}) => { history.replaceState(now_(), ''); put({ tab: to, country: to === 'numbers' ? home_ : 'all', how: '', find: '', sel: null, ...more }); history.pushState(now_(), ''); $('#panel h1')?.focus(); };
+  addEventListener('popstate', (e) => { if (D && e.state) put(e.state); });
   const pending = () => draft.set.size + draft.ok.size + draft.changed.size;
   function draw() {
     edited = null;
-    if (!D) { panel.replaceChildren(make('h1', { textContent: 'Admin panel' }), make('p', { className: 'bad', textContent: 'The list did not load. Reload this page to try again.' })); return; }
-    const n = { calc: G.filter((g) => !g.learn && late(g)).length + news().length, learn: G.filter((g) => g.learn && late(g)).length }, view = make('div', { id: 'view' });
-    $('#tabs').replaceChildren(pick(TABS.map(([id, t]) => [id, n[id] ? `${t} (${n[id]})` : t]), tab, (id) => { tab = id; one = walk = null; country = 'all'; how = ''; find = ''; scrollTo(0, 0); }, 'Section')); panel.replaceChildren(make('h1', { className: 'sr', textContent: TABS.find(([id]) => id === tab)[1] }), view);
-    if (walk) guide(view); else ({ home, calc: values, learn: values, numbers, next, pages, past, jobs: jobsTab, help })[tab](view); bar();
+    if (!D) { panel.replaceChildren(make('h1', { textContent: 'Admin' }), make('p', { className: 'bad', textContent: 'The list did not load. Reload this page to try again.' })); return; }
+    const n = todo(), view = make('div', { id: 'view' });
+    $('#tabs').hidden = false; $('#tabs').replaceChildren(...TABS.map(([id, t]) => { const b = make('button', { type: 'button', onclick: () => go(id) }, t); if (id === 'home' && n) b.append(make('span', { className: 'count', textContent: n })); if (id === tab) b.setAttribute('aria-current', 'page'); return b; }));
+    panel.replaceChildren(make('h1', { tabIndex: -1, textContent: walk ? 'Checks' : TABS.find(([id]) => id === tab)[1] }), view);
+    if (walk) guide(view); else if (sel) detail(view); else ({ home, numbers, next, pages, past, jobs: jobsTab, help })[tab](view); bar();
   }
+  // The number of lines in “To do”.
+  const todo = () => { const l = G.filter(late); return broken().length + news().length + new Set(l.filter((g) => !g.changed).map((g) => g.c)).size + l.filter((g) => g.changed).length; };
+  const lead = (t) => make('p', { className: 'lead', textContent: t });
 
-  /* ---------- all numbers: every value that can change, one line each ---------- */
-  let shown = 100;
-  function numbers(view) {
-    const WAY = { all: () => true, auto: (g) => g.how === 'auto', watch: (g) => g.how === 'watch', hand: (g) => g.how === 'hand' || g.how === 'code', eye: (g) => g.how !== 'auto' && !met(g) }, now = how || 'all', lines = G.flatMap((g) => g.v.map((v) => ({ g, v })));
-    const mine = lines.filter((x) => only(x.g)), count = (c, h) => lines.filter((x) => (c === 'all' || x.g.c === c) && WAY[h](x.g)).length;
-    const press = (n, c, h) => button(String(n), () => { shown = 100; go('numbers', c, h); }, 'plain', `${FLAG[c]}: ${{ all: 'every number', auto: 'automatic', watch: 'you confirm', hand: 'by hand' }[h]}, ${n}`);
-    const total = () => table(['Country', 'Numbers in the list', 'Automatic', 'You confirm', 'By hand'], Object.keys(FLAG).map((c) => [make('strong', { textContent: FLAG[c] }), ...['all', 'auto', 'watch', 'hand'].map((h) => press(count(c, h), c, h))]));
-    const value = ({ g, v }) => { const y = g.years ? V.yearsOf(P, g).at(-1) : ''; return [make('strong', { textContent: V.text(v, V.value(P, v.p, y)) }), ...(y ? [' ', make('span', { className: 'tag', textContent: y })] : [])]; };
-    const line = (x) => { const { g, v } = x, d = g.how !== 'auto' && V.nextCheck(g); return [FLAG[g.c], [g.n, ' ', make('span', { className: 'tag', textContent: g.learn ? 'Learn' : g.s })], v.n, value(x), [make('span', { className: HOW[g.how][1], textContent: HOW[g.how][0] }), ...metLine(g)], g.how === 'auto' ? 'By itself' : V.isDue(P, g) ? make('strong', { className: 'bad', textContent: 'Now' }) : d ? day(d) : '–', usedIn(g), [link(g.page, 'Official page'), ...(g.how === 'auto' ? [] : [' ', button('Change', () => { go(g.learn ? 'learn' : 'calc', g.c, 'all'); find = g.n; draw(); }, '', `Change: ${FLAG[g.c]}, ${g.n}, ${v.n}`)])]]; };
-    const show = () => {
-      const l = mine.filter((x) => WAY[now](x.g) && (!find || hits(`${x.g.n} ${x.g.s} ${x.v.n}`)));
-      return [...(country === 'all' && now === 'all' && !find ? [make('div', { className: 'home' }, total())] : []), fine(plural(l.length, 'number')), ...(l.length ? [table(['Country', 'Topic', 'Value', 'On the site', 'How it changes', 'Next check', 'Used in', ''], l.slice(0, shown).map(line)), ...rest(l.length)] : [fine('Nothing matches.')])];
-    };
-    const again = () => $('#rows').replaceChildren(...show()), rest = (n) => (n > shown ? [make('p', {}, button(`Show all ${n}`, () => { shown = Infinity; again(); }, 'main'))] : []);
-    const i = make('input', { type: 'search', value: find, placeholder: 'Find a number, for example deposit' }); i.setAttribute('aria-label', 'Find a number'); i.oninput = () => { find = i.value.trim(); shown = 100; again(); };
-    const s = pick([['all', `Every number (${count(country, 'all')})`], ['auto', `Automatic (${count(country, 'auto')})`], ['watch', `You confirm (${count(country, 'watch')})`], ['hand', `By hand (${count(country, 'hand')})`], ['eye', `Not found by GitHub (${count(country, 'eye')})`]], now, (h) => { how = h; shown = 100; }, 'How it changes');
-    view.append(make('div', { className: 'tools' }, countries(Object.keys(FLAG)), s, i), make('div', { id: 'rows', className: 'numbers' }, ...show()));
-  }
-
-  /* ---------- the dashboard: what needs the owner today, then what comes next ---------- */
   // A message that the owner can send to Claude, when the words or the code must change.
   function copyFor(g) {
     const u = D.used.used[g.id]?.l || [], names = u.map((id) => D.used.names['learn-' + g.c]?.[id] || id).join('; ');
@@ -209,68 +198,61 @@
   }
   const checks = () => G.filter((g) => (g.how === 'hand' || g.how === 'code') && V.nextCheck(g)), broken = () => (jobs || []).filter((j) => j.last?.conclusion === 'failure' || /disabled/.test(j.state));
   const byCountry = (l) => Object.keys(FLAG).flatMap((c) => l.filter((g) => g.c === c));
-  const things = (n) => plural(n, 'check');
-  function home(view) {
-    find = ''; const due = byCountry(G.filter(late)), fresh = news(), n = due.length + fresh.length, first = checks().map(V.nextCheck).filter((d) => d > new Date()).sort((a, b) => a - b)[0], then = checks().filter((g) => first && +V.nextCheck(g) === +first);
-    const line = make('h2', { className: 'big' }), go_ = make('div', { className: 'go' }), list_ = make('div'), health = make('p', { className: 'health' }); health.setAttribute('role', 'status');
-    const say = (extra) => {
-      const all = n + extra; line.className = 'big ' + (all ? 'bad' : 'good'); line.textContent = all ? `${plural(all, 'thing needs', 'things need')} you today` : 'Nothing needs you today';
-    };
-    say(0);
-    if (due.length) go_.append(button(due.length > 1 ? `Start the ${things(due.length)}` : 'Start the check', () => begin(due), 'main'));
-    else if (then.length) go_.append(make('span', { textContent: `Your next check day is ${day(first)}: ${FLAG[then[0].c]}, ${things(then.length)}.` }), button('Do them early', () => begin(then)));
-    const easy = due.filter(ready);
-    if (easy.length) go_.append(button(`Mark ${easy.length} as “Nothing changed”`, () => { for (const g of easy) draft.ok.add(g.id); review(draft); }, '', `Mark ${plural(easy.length, 'topic')} that GitHub found on the official page as unchanged`));
-    // One line for each thing to do, with its button.
-    const rows = () => [
-      ...fresh.map((f) => { const g = G.find((x) => x.id === f.g); return ['Confirm', [make('strong', { textContent: `${FLAG[g.c]}: ${g.n}` }), ' ', link(f.page, 'Official page')], changes(f), button('Put it live', () => review(asDraft(f)), 'main', `Put it live: ${g.n}`)]; }),
-      ...broken().map((j) => [/disabled/.test(j.state) ? 'Paused' : 'Failed', make('strong', { textContent: JOBS[j.f][0] }), 'The site keeps its last good numbers.', button('Open GitHub Actions', () => go('jobs'))]),
-      ...due.slice(0, 8).map((g) => [g.changed ? 'Rewrite' : 'Check', [make('strong', { textContent: `${FLAG[g.c]}: ${g.n}` }), ...(g.learn ? [' ', make('span', { className: 'tag', textContent: 'Learn' })] : [])], g.changed ? 'You said that a rule changed.' : V.newYear(P, g) ? `Add the numbers for ${V.newYear(P, g)}.` : g.ask || 'Compare the numbers with the official page.', g.changed ? copyFor(g) : button('Check it', () => begin([g]), '', `Check it: ${g.n}`)]),
-    ];
-    const fill = () => { const l = rows(); list_.replaceChildren(...(l.length ? [table(['To do', 'What', 'Why', ''], l), ...(due.length > 8 ? [fine(`And ${things(due.length - 8)} more. “Start” takes you through all of them.`)] : [])] : [])); };
-    fill();
-    const found = make('div', { id: 'found' }), i = make('input', { type: 'search', placeholder: 'Change any value: type PPF, stamp duty, TFSA…' }); i.setAttribute('aria-label', 'Find a value to change');
-    i.oninput = () => { find = i.value.trim(); const l = find.length > 1 ? G.filter(match) : []; found.replaceChildren(...(find.length < 2 ? [] : l.length ? [grid(l.slice(0, 12), true), ...(l.length > 12 ? [fine('Only the first 12 are shown. Type more letters.')] : [])] : [fine('Nothing matches.')])); rest.hidden = find.length > 1; };
-    const rest = make('div', {}, ...lists());
-    view.append(make('div', { className: 'today' }, line, go_, health), list_, make('div', { className: 'ask' }, i), found, rest);
-    loadJobs().then(() => {
-      if (!line.isConnected) return;
-      const bad = broken().length, runs = (jobs || []).filter((j) => /^update-/.test(j.f) && j.last), last = runs.map((j) => j.last.updated_at).sort().at(-1); say(bad); fill();
-      health.textContent = !jobs ? 'GitHub did not answer, so I cannot tell if the automatic updates work.' : bad ? 'Some automatic updates need a look.' : last ? `Automatic updates are working. Last run: ${time(last)}.` : 'Automatic updates are on.';
-    });
-  }
   const changes = (f) => Object.entries(f.set).slice(0, 4).map(([p, x]) => { const w = where(p); return make('span', { className: 'change' }, `${w.v.n}${w.y ? ' ' + w.y : ''}: ${V.text(w.v, V.value(P, w.v.p, w.y))} → `, make('strong', { textContent: V.text(w.v, x) })); }).concat(Object.keys(f.set).length > 4 ? [make('span', { className: 'change', textContent: `and ${Object.keys(f.set).length - 4} more` })] : []);
   const asDraft = (f) => ({ set: new Map(Object.entries(f.set)), ok: new Set(), changed: new Set() });
-  const word = (t, x) => make('p', {}, make('strong', { textContent: t + ': ' }), x);
-  const meanings = () => [word('Automatic', 'GitHub reads the official page and updates your site. You do nothing.'), word('You confirm', 'GitHub finds the new number. You press “Put it live”.'), word('By hand', 'On the check day, you compare the numbers with the official page and press one button.'), word('Found on the official page', 'Every Sunday, GitHub looks for your numbers on the official pages. A green line shows the day it found them all, so those checks are quick.')];
-  // Below the work of today: the next dates, what changed lately, each country, and what the words mean.
-  function lists() {
-    const to = (n, open, name, bad) => button(String(n), open, 'plain' + (bad && n ? ' bad' : ''), name), near = Ev.coming(G, V.nextCheck).slice(0, 5), past_ = D.history.slice(0, 5);
-    const two = make('div', { className: 'two' },
-      make('section', {}, make('h2', { textContent: 'Coming up' }), make('ul', { className: 'plainlist' }, ...near.map((e) => make('li', {}, make('strong', { textContent: (e.near ? 'About ' : '') + day(e.d) }), ` ${FLAG[e.c]}: ${e.n}${e.n === 'Regular check' ? `, ${plural(e.g.length, 'topic')}` : ''}`))), button('See all dates', () => go('next'), 'plain')),
-      make('section', {}, make('h2', { textContent: 'Changed lately' }), past_.length ? make('ul', { className: 'plainlist' }, ...past_.map((h) => make('li', {}, make('strong', { textContent: day(h.d) }), ` ${FLAG[h.c]}: ${h.n}, ${h.was} → ${h.now} `, make('span', { className: 'tag', textContent: WHO[h.how] || h.how })))) : fine('No value has changed yet. Automatic and manual changes will both show here.'), button('See the history', () => go('past'), 'plain')));
-    const lines = table(['Country', 'Needs you now', 'Next check', 'Automatic', 'You confirm', 'By hand', 'Learn checks', 'Tools', 'Learn pages'], Object.keys(FLAG).map((c) => {
-      const mine = G.filter((g) => g.c === c), tools = mine.filter((g) => !g.learn), own = (h) => tools.filter((g) => h.includes(g.how)).length, f = FLAG[c], due = mine.filter(late), w = news().filter((x) => G.find((g) => g.id === x.g).c === c).length, d = mine.filter((g) => checks().includes(g)).map(V.nextCheck).sort((a, b) => a - b)[0];
-      return [make('strong', { textContent: f }), to(due.length + w, () => (due.length ? begin(due) : go('calc', c, 'due')), `${f}: ${due.length + w} need you now`, true), d ? (d <= new Date() ? 'Now' : day(d)) : '–', to(own(['auto']), () => go('calc', c, 'auto'), `${f}: automatic`), to(own(['watch']), () => go('calc', c, 'watch'), `${f}: you confirm`), to(own(['hand', 'code']), () => go('calc', c, 'hand'), `${f}: by hand`), to(mine.length - tools.length, () => go('learn', c, 'all'), `${f}: Learn checks`), String(Object.keys(D.used.names[c]).length), String(D.used.count[c])];
-    })); lines.classList.add('home');
-    return [two, make('h2', { textContent: 'Every country' }), lines, make('div', { className: 'words' }, ...meanings()), button('How this panel works', () => go('help'), 'plain')];
+
+  /* ---------- to do: the work of today, one line and one button each ---------- */
+  function home(view) {
+    const due = byCountry(G.filter(late)), work = due.filter((g) => !g.changed), words = due.filter((g) => g.changed), fresh = news(), easy = work.filter(ready);
+    const first = checks().map(V.nextCheck).filter((d) => d > new Date()).sort((a, b) => a - b)[0], then = checks().filter((g) => first && +V.nextCheck(g) === +first);
+    const line = make('h2', { className: 'big' }), list_ = make('div', { className: 'todo' }), health = make('p', { className: 'health' }); health.setAttribute('role', 'status');
+    const item = (kind_, cls, title, text, ...act) => make('div', { className: 'item' }, make('span', { className: 'kind ' + cls, textContent: kind_ }), make('div', {}, make('strong', { textContent: title }), ...[text].flat().map((x) => (typeof x === 'string' ? make('p', { textContent: x }) : x))), make('div', { className: 'act' }, ...act));
+    const names = (l) => make('details', {}, make('summary', { textContent: 'See the list' }), make('ul', {}, ...l.map((g) => make('li', { textContent: g.n + (V.newYear(P, g) ? `: add ${V.newYear(P, g)}` : '') }))));
+    const items = () => [
+      ...broken().map((j) => item(/disabled/.test(j.state) ? 'Paused' : 'Failed', 'red', JOBS[j.f][0], 'This automatic job needs a look. Your site keeps its last good numbers.', button('Open the job', () => go('jobs'), 'main'))),
+      ...fresh.map((f) => { const g = G.find((x) => x.id === f.g); return item('Approve', 'blue', `${FLAG[g.c]}: ${g.n}`, ['GitHub found a new number on the official page.', ...changes(f), make('p', {}, link(f.page, 'Open the official page ↗'))], button('Put it live', () => review(asDraft(f)), 'main', `Put it live: ${g.n}`)); }),
+      ...Object.keys(FLAG).map((c) => [c, work.filter((g) => g.c === c)]).filter(([, l]) => l.length).map(([c, l]) => item('Check', 'amber', `${FLAG[c]}: ${plural(l.length, 'topic')} to check`, ['Compare our numbers with the official pages. You see one topic at a time.', names(l)], button(l.length > 1 ? `Start ${l.length} checks` : 'Start the check', () => begin(l), 'main', `${FLAG[c]}: start ${plural(l.length, 'check')}`))),
+      ...words.map((g) => item('Rewrite', 'red', `${FLAG[g.c]}: ${g.n}`, 'You said that a rule changed. Send this to Claude, then mark it as correct.', copyFor(g), button('Open it', () => go('numbers', { country: g.c, sel: { topic: g.id } }), '', `Open it: ${g.n}`))),
+    ];
+    const fill = () => {
+      const l = items(); line.className = 'big ' + (l.length ? '' : 'good'); line.textContent = l.length ? plural(l.length, 'thing to do', 'things to do') : '✓ Nothing to do today';
+      list_.replaceChildren(...l, ...(easy.length ? [make('p', {}, button(`Mark ${easy.length} as correct`, () => { for (const g of easy) draft.ok.add(g.id); review(draft); }), ` GitHub found the numbers of ${plural(easy.length, 'topic')} on the official pages, so you can mark them together.`)] : []));
+    };
+    fill();
+    const next_ = !work.length && then.length ? [make('p', { className: 'nextday' }, 'Your next check day is ', make('strong', { textContent: day(first) }), `: ${FLAG[then[0].c]}, ${plural(then.length, 'topic')}. `, button('Do it early', () => begin(then), 'plain'))] : [];
+    const i = make('input', { type: 'search', placeholder: 'For example: PPF, salary calculator, TFSA' }), f = make('form', { className: 'findbox' }, make('label', { htmlFor: 'want', textContent: 'Want to change a number? Type its name, or the name of a tool or guide' }), make('div', {}, i, make('button', { className: 'b main', textContent: 'Find' }))); i.id = 'want'; f.setAttribute('role', 'search');
+    f.onsubmit = (e) => { e.preventDefault(); if (i.value.trim()) go('numbers', { country: 'all', find: i.value.trim() }); };
+    // Who does the work, in three boxes.
+    const count = (...h) => G.filter((g) => h.includes(g.how)).reduce((n, g) => n + g.v.length, 0), who = (n, t, text, h) => { const b = make('button', { type: 'button', className: 'tile', onclick: () => go('numbers', { country: 'all', how: 'all:' + h }) }, make('strong', { textContent: n.toLocaleString('en-US') }), make('span', { className: 'name', textContent: t }), make('span', { textContent: text })); return b; };
+    const near = Ev.coming(G, V.nextCheck).slice(0, 5), past_ = D.history.slice(0, 5);
+    view.append(make('div', { className: 'today' }, line, ...next_, health), list_, f,
+      make('h2', { textContent: 'Who keeps the numbers right' }), make('div', { className: 'tiles' }, who(count('auto'), 'By itself', 'GitHub reads the official page and updates your site.', 'auto'), who(count('watch'), 'You approve', 'GitHub finds the new number. It waits here for one press.', 'watch'), who(count('hand', 'code'), 'You check', 'On a check day, you compare them with the official page.', 'hand')),
+      make('div', { className: 'pair' },
+        make('section', {}, make('h2', { textContent: 'Coming next' }), make('ul', { className: 'plainlist' }, ...near.map((e) => make('li', {}, make('strong', { textContent: (e.near ? 'About ' : '') + day(e.d) }), ` ${FLAG[e.c]}: ${e.n}${e.n === 'Regular check' ? `, ${plural(e.g.length, 'topic')}` : ''}`))), button('Open the calendar', () => go('next'), 'plain')),
+        make('section', {}, make('h2', { textContent: 'Changed lately' }), past_.length ? make('ul', { className: 'plainlist' }, ...past_.map((h) => make('li', {}, make('strong', { textContent: day(h.d) }), ` ${FLAG[h.c]}: ${h.n}, ${h.was} → ${h.now}`))) : fine('No number has changed yet.'), button('Open the history', () => go('past'), 'plain'))));
+    health.textContent = 'Looking at the automatic jobs…';
+    loadJobs().then(() => {
+      if (!line.isConnected) return;
+      const n = todo(), menu = $('#tabs button'), last = (jobs || []).filter((j) => /^update-/.test(j.f) && j.last).map((j) => j.last.updated_at).sort().at(-1); fill(); $('.count', menu)?.remove(); if (n) menu.append(make('span', { className: 'count', textContent: n }));
+      health.textContent = !jobs ? 'GitHub did not answer, so I cannot tell if the automatic jobs work.' : broken().length ? 'An automatic job needs a look.' : last ? `Automatic jobs are working. Last run: ${time(last)}.` : 'Automatic jobs are on.';
+    });
   }
 
   /* ---------- one check at a time ---------- */
-  const begin = (l) => { l = byCountry(l); find = ''; walk = { ids: l.map((g) => g.id), i: 0, skipped: new Set() }; draw(); scrollTo(0, 0); };
+  const begin = (l) => { l = byCountry(l); walk = { ids: l.map((g) => g.id), i: 0, skipped: new Set() }; draw(); scrollTo(0, 0); };
   function guide(view) {
     const { ids, i, skipped } = walk, step = (to) => { walk.i = to; draw(); scrollTo(0, 0); $('#panel h2')?.focus(); }, stop = button('Stop', () => { walk = null; draw(); });
     const head = (t) => { const h = make('h2', { className: 'big', textContent: t, tabIndex: -1 }); return h; };
     if (i >= ids.length) {
-      const n = pending(), part = [draft.ok.size && `${draft.ok.size} with no change`, draft.set.size && plural(draft.set.size, 'new value'), draft.changed.size && plural(draft.changed.size, 'changed rule'), skipped.size && `${skipped.size} skipped`].filter(Boolean).join(', ');
+      const n = pending(), part = [draft.ok.size && `${draft.ok.size} correct`, draft.set.size && plural(draft.set.size, 'new number'), draft.changed.size && `${draft.changed.size} for a rewrite`, skipped.size && `${skipped.size} skipped`].filter(Boolean).join(', ');
       view.append(make('div', { className: 'guide' }, head(n ? 'All done. Save it now' : 'Nothing to save'), make('p', { textContent: part ? part[0].toUpperCase() + part.slice(1) + '.' : '' }), make('div', { className: 'go' }, ...(n ? [button('Review and save', () => review(draft), 'main')] : []), button('Back', () => step(ids.length - 1)), stop))); return;
     }
     const g = G.find((x) => x.id === ids[i]), body = make('div', { className: 'guide' }), typed = () => g.v.some((v) => draft.set.has(pathOf(g, v)));
     const bar_ = make('progress', { max: ids.length, value: i }); bar_.setAttribute('aria-label', 'Checks finished');
     const next = () => step(i + 1), same = button('', () => { if (!typed()) { draft.ok.add(g.id); draft.changed.delete(g.id); } skipped.delete(g.id); next(); }, 'main');
-    const rule = button('A rule changed', () => { draft.changed.add(g.id); draft.ok.delete(g.id); skipped.delete(g.id); next(); }), skip = button('Skip', () => { draft.ok.delete(g.id); draft.changed.delete(g.id); skipped.add(g.id); next(); });
+    const rule = button('The words need a rewrite', () => { draft.changed.add(g.id); draft.ok.delete(g.id); skipped.delete(g.id); next(); }), skip = button('Skip', () => { draft.ok.delete(g.id); draft.changed.delete(g.id); skipped.add(g.id); next(); });
     const values_ = () => {
-      const t = make('table', { className: 'grid plain compare' }, make('thead', {}, make('tr', {}, ...['Value', 'On your site', 'New value, only if different'].map((textContent) => make('th', { textContent }))))), b = make('tbody'); t.append(b);
+      const t = make('table', { className: 'grid plain compare' }, make('thead', {}, make('tr', {}, ...['Number', 'On your site now', 'New number, only if different'].map((textContent) => make('th', { textContent }))))), b = make('tbody'); t.append(b);
       for (const v of g.v) b.append(row(g, v, () => draw())); return t;
     };
     const years = g.years ? [make('p', { textContent: isNew(g) ? `The year ${yearOf(g)} is missing. Fill in every number. If it is not published yet, press “Skip”.` : `These are the numbers for ${yearOf(g)}.` })] : [];
@@ -278,46 +260,64 @@
       make('h3', { textContent: '1. Open the official page' }), ...metLine(g).map((x) => { const p = make('p', { className: x.className.replace('hint', '') }); p.textContent = met(g) ? `GitHub found all these numbers there on ${day(met(g))}. Look only for a new year or a new rule.` : 'GitHub could not find all these numbers by itself, so please compare them.'; return p; }), make('p', {}, Object.assign(link(g.page, 'Open the official page ↗'), { className: 'b' })), ...(g.ask ? [make('p', { textContent: g.ask })] : []),
       make('h3', { textContent: g.v.length ? '2. Compare the numbers' : '2. Compare the words' }), ...years, g.v.length ? values_() : make('p', { textContent: g.how === 'code' ? 'This rule is written in the calculator.' : 'Open the pages below and see if they still say what the official page says.' }), make('p', { className: 'soft' }, 'Used in: ', ...usedIn(g)),
       make('h3', { textContent: '3. Choose what you found' }), make('div', { className: 'go' }, same, ...(g.learn ? [rule] : []), ...(g.how === 'code' || g.changed ? [copyFor(g)] : []), skip, ...(i ? [button('Back', () => step(i - 1))] : []), stop));
-    edited = () => { const t = typed(); same.textContent = t ? 'Use the new values' : g.changed ? 'The words are right now' : 'Nothing changed'; same.disabled = !t && isNew(g); }; edited();
+    edited = () => { const t = typed(); same.textContent = t ? 'Use the new number' : g.changed ? 'The words are right now' : 'All correct'; same.disabled = !t && isNew(g); }; edited();
     if (g.learn) body.querySelectorAll('.soft details').forEach((d) => { d.open = true; });
-    // The year box of the grid is not here, so an old year can only be changed in Tools.
+    // The year box of the grid is not here, so an old year can only be changed in “Update a number”.
     view.append(body);
   }
 
-  // The Tools and Learn tabs: the same grid, first with what needs you.
-  const match = (g) => !find || hits(g.n + ' ' + g.s) || g.v.some((v) => hits(v.n));
   const only = (g) => country === 'all' || g.c === country;
-  const countries = (has) => pick([['all', 'All'], ...has.map((c) => [c, FLAG[c]])], country, (c) => { country = c; }, 'Country');
-  function foundBox() {
-    const l = tab === 'calc' ? news().filter((f) => only(G.find((g) => g.id === f.g))) : []; if (!l.length) return [];
-    return [make('h2', { textContent: 'New values found by GitHub' }), table(['Topic', 'What changed', 'Used in', 'Update'], l.map((f) => {
-      const g = G.find((x) => x.id === f.g), rows = changes(f);
-      return [[make('strong', { textContent: `${FLAG[g.c]}: ${g.n}` }), ' ', link(f.page, 'Official page'), make('span', { className: 'hint', textContent: `Found ${day(f.d)}` })], rows, usedIn(g), button('Put it live', () => review(asDraft(f)), 'main', `Put it live: ${g.n}`)];
-    }))];
-  }
-  function values(view) {
-    const learn = tab === 'learn', all = G.filter((g) => !!g.learn === learn), mine = all.filter(only), KIND = { all: () => true, due: (g) => V.isDue(P, g), hand: (g) => g.how === 'hand' || g.how === 'code', watch: (g) => g.how === 'watch', auto: (g) => g.how === 'auto' }, n = (h) => mine.filter(KIND[h]).length, has = Object.keys(FLAG).filter((c) => all.some((g) => g.c === c));
-    const now = how || (all.some(KIND.due) || (!learn && news().length) ? 'due' : 'all');
-    const show = () => { const l = mine.filter((g) => (find ? match(g) : KIND[now](g))); return [...(find || now === 'hand' || now === 'auto' ? [] : foundBox()), ...(!find && l.some((g) => checks().includes(g)) && now !== 'all' ? [make('p', { className: 'start' }, button('Go through these one by one', () => begin(l.filter((g) => checks().includes(g))), 'main'))] : []), ...(l.length ? [grid(l)] : find ? [fine('Nothing matches.')] : now === 'due' ? [fine(`Nothing needs you now${country === 'all' ? '' : ' in ' + FLAG[country]}. Pick “All” to see every value.`)] : [fine('Nothing here.')])]; };
-    const i = make('input', { type: 'search', value: find, placeholder: learn ? 'Find a check' : 'Find a value, for example PPF' }); i.setAttribute('aria-label', 'Find a value'); i.oninput = () => { find = i.value.trim(); $('#rows').replaceChildren(...show()); };
-    const s = pick([['due', `Needs you (${n('due')})`], ...(learn ? [] : [['hand', `By hand (${n('hand')})`], ['watch', `You confirm (${n('watch')})`], ['auto', `Automatic (${n('auto')})`]]), ['all', `All (${mine.length})`]], now, (h) => { how = h; }, 'What to show');
-    view.append(make('div', { className: 'tools' }, countries(has), s, i), ...(learn ? [make('p', { textContent: 'If a rule changed, press “A rule changed”. Those pages then show visitors a notice until the words are rewritten.' })] : []), make('div', { id: 'rows' }, ...show()));
-  }
+  const countries = (all = true) => pick([...(all ? [['all', 'All']] : []), ...Object.entries(FLAG)], country, (c) => { country = c; if (c !== 'all') home_ = c; }, 'Country');
 
-  // Everything that is on its way: planned changes, yearly events and regular checks.
+  /* ---------- update a number: choose a country, then a tool, a guide or one number ---------- */
+  let shown = 60;
+  const mineOf = (x) => G.filter((g) => x.g.includes(g.id)), WAY = { any: () => true, auto: (g) => g.how === 'auto', watch: (g) => g.how === 'watch', hand: (g) => g.how === 'hand' || g.how === 'code', eye: (g) => g.how !== 'auto' && g.v.length && !met(g) };
+  const dueOf = (l) => { if (l.some(late)) return make('strong', { className: 'bad', textContent: 'Now' }); const d = l.filter((g) => checks().includes(g)).map(V.nextCheck).sort((a, b) => a - b)[0]; return d ? day(d) : 'Not needed'; };
+  const tools = (l) => table(['Page', 'Numbers', 'Next check', ''], l.map((x) => { const m = mineOf(x), n = m.reduce((s, g) => s + g.v.length, 0); return [[make('strong', { textContent: x.name }), ...(country === 'all' ? [make('span', { className: 'hint', textContent: `${FLAG[x.c]}, ${x.kind === 'Tool' ? 'tool' : 'guide'}` })] : [])], n ? String(n) : 'Only words', dueOf(m), button('Open', () => go('numbers', { country, sel: { page: x.at } }), '', `Open the numbers of ${x.name}`)]; }));
+  const lines = (l) => table(['Number', 'On your site now', 'Who updates it', 'Next check', ''], l.map(({ g, v }) => { const y = g.years ? V.yearsOf(P, g).at(-1) : ''; return [[make('strong', { textContent: v.n }), make('span', { className: 'hint', textContent: `${country === 'all' ? FLAG[g.c] + ': ' : ''}${g.n}${y ? ', ' + y : ''}` })], V.text(v, V.value(P, v.p, y)), tagOf(g), g.how === 'auto' ? 'Not needed' : dueOf([g]), button(g.how === 'auto' ? 'Open' : 'Change', () => go('numbers', { country, sel: { topic: g.id } }), '', `${g.how === 'auto' ? 'Open' : 'Change'}: ${FLAG[g.c]}, ${g.n}, ${v.n}`)]; }));
+  function numbers(view) {
+    const [see, way = 'any'] = (how || 'tool').split(':'), box = make('div', { id: 'rows' });
+    const pages_ = (k) => (urls || []).filter((x) => x.kind === k && only(x) && x.g.length).sort((a, b) => mineOf(b).some(late) - mineOf(a).some(late) || a.name.localeCompare(b.name));
+    const every = G.filter(only).flatMap((g) => g.v.map((v) => ({ g, v })));
+    const cut = (l, draw_, none) => (l.length ? [draw_(l.slice(0, shown)), ...(l.length > shown ? [make('p', {}, button(`Show all ${l.length}`, () => { shown = Infinity; show(); }))] : [])] : [fine(none)]);
+    const show = () => {
+      if (find) {
+        const t = [...pages_('Tool'), ...pages_('Learn page')].filter((x) => hits(x.name)), n = every.filter(({ g, v }) => hits(`${v.n} ${g.n} ${g.s}`));
+        box.replaceChildren(...(t.length + n.length ? [...(n.length ? [make('h2', { textContent: `Numbers (${n.length})` }), ...cut(n, lines)] : []), ...(t.length ? [make('h2', { textContent: `Tools and guides (${t.length})` }), ...cut(t, tools)] : [])] : [fine(`Nothing matches “${find}”${country === 'all' ? '' : ` in ${FLAG[country]}. Try “All”`}. A tool that uses no official number is not listed.`)])); return;
+      }
+      if (see === 'all') { const l = every.filter((x) => WAY[way](x.g)); box.replaceChildren(pick([['any', 'All'], ['auto', 'By itself'], ['watch', 'You approve'], ['hand', 'You check'], ['eye', 'Not found by GitHub']], way, (w) => { how = 'all:' + w; shown = 60; }, 'Who updates it'), fine(`${plural(l.length, 'number')}${way === 'eye' ? '. GitHub could not find these on the official pages by itself, so compare them by eye.' : ''}`), ...cut(l, lines, 'Nothing here.')); return; }
+      const k = see === 'tool' ? 'Tool' : 'Learn page', l = pages_(k), rest = (urls || []).filter((x) => x.kind === k && only(x)).length - l.length;
+      box.replaceChildren(...cut(l, tools, 'The list of pages did not load. Reload to try again.'), ...(rest ? [fine(`${plural(rest, 'other ' + (see === 'tool' ? 'tool uses' : 'guide uses'), 'other ' + (see === 'tool' ? 'tools use' : 'guides use'))} no official number, so there is nothing to update.`)] : []));
+    };
+    const i = make('input', { type: 'search', value: find, placeholder: 'Find a number, a tool or a guide' }); i.setAttribute('aria-label', 'Find a number, a tool or a guide'); i.oninput = () => { find = i.value.trim(); shown = 60; show(); };
+    view.append(lead('Open a tool or a guide, type the new number and save. Every page that uses the number changes with it.'), make('div', { className: 'tools' }, countries(), i), make('div', { className: 'tools' }, pick([['tool', 'By tool'], ['guide', 'By Learn guide'], ['all', 'Every number']], see, (h) => { how = h; find = ''; shown = 60; }, 'List')), box); show();
+  }
+  // One tool, one guide or one topic, with all its numbers. Pages opens the same screen.
+  function detail(view) {
+    const back = button(tab === 'pages' ? '← All pages' : '← Back to the list', () => go(tab, { country, how }), 'plain');
+    if (sel.topic) { const g = G.find((x) => x.id === sel.topic); view.append(back, grid([g])); return; }
+    const x = urls.find((u) => u.at === sel.page), u = BASE + x.at, l = mineOf(x), copied = make('span', { className: 'good' }); copied.setAttribute('role', 'status');
+    view.append(back, make('h2', { className: 'big', textContent: x.name }), make('p', { className: 'links' }, link(u, 'Open the page ↗'), link('https://www.google.com/search?q=' + encodeURIComponent('site:' + u), 'Is it in Google? ↗'), button('Copy the link', async () => { try { await navigator.clipboard.writeText(u); copied.textContent = 'Copied'; } catch { copied.textContent = u; } }, 'plain'), copied));
+    if (l.length) view.append(lead(l.every((g) => g.how === 'auto') ? 'These numbers update by themselves.' : 'Type a new number in a box, then press “Review and save” at the bottom. Leave the other boxes empty.'), grid(byDue(l))); else view.append(fine('This page uses no official number, so there is nothing to update.'));
+  }
+  const byDue = (l) => [...l].sort((a, b) => late(b) - late(a) || (a.how === 'auto') - (b.how === 'auto'));
+
+  // The pages that an event or a planned change touches.
   function affects(l) {
     const N = D.used.names, t = new Map(), a = new Map();
     for (const g of l) { const u = D.used.used[g.id] || { t: g.t || [], l: [] }; for (const id of u.t) t.set(id, [`../${g.c}/${id}/`, N[g.c][id] || id]); for (const id of u.l) a.set(id, [`../learn/${g.c === 'in' ? 'india' : g.c}/${id}/`, N['learn-' + g.c]?.[id] || id]); }
     const part = (m, one) => (m.size ? [make('details', {}, make('summary', { textContent: plural(m.size, one) }), make('span', { className: 'used' }, ...[...m.values()].flatMap(([h, x], i) => (i ? [', ', link(h, x)] : [link(h, x)]))))] : []);
-    const out = [...part(t, 'tool'), ...part(a, 'Learn page')]; return out.length ? out : ['Rates page only'];
+    const out = [...part(t, 'tool'), ...part(a, 'guide')]; return out.length ? out : ['Rates page only'];
   }
+  /* ---------- calendar: month by month, what happens and what the owner does ---------- */
   function next(view) {
     const list = Ev.coming(G, V.nextCheck).filter(only), when = (e) => { const n = Math.ceil((e.d - new Date()) / 864e5); return [make('strong', { textContent: (e.near ? 'About ' : '') + day(e.d) }), make('span', { className: 'hint', textContent: n < 0 ? (e.near ? 'Any day now' : 'Check now') : n < 1 ? 'Today' : n === 1 ? 'Tomorrow' : n < 60 ? `In ${n} days` : `In ${Math.round(n / 30.4)} months` })]; };
-    view.append(make('div', { className: 'tools' }, countries(Object.keys(FLAG))));
+    view.append(lead('Dates when an official number may change. “About” means that the exact day is not fixed. You do not need to remember them: they show in “To do” when it is time.'), make('div', { className: 'tools' }, countries()));
     const mine = D.planned.map((x) => ({ x, l: Object.entries(x.set).map(([p, v]) => ({ ...where(p), x: v })).filter((w) => w.g && only(w.g)) })).filter((p) => p.l.length);
-    if (mine.length) view.append(make('h2', { textContent: 'Changes you planned' }), table(['Starts', 'What', 'New value', 'Affects', ''], mine.map(({ x, l }) => [day(x.from), l.map((w) => make('span', { className: 'change', textContent: label(w) })), l.map((w) => make('span', { className: 'change', textContent: V.text(w.v, w.x) })), affects([...new Set(l.map((w) => w.g))]), x.id ? button('Cancel', () => review({ cancel: x }), '', `Cancel the change on ${day(x.from)}`) : make('span', { className: 'fine', textContent: 'Saved. Reload in a few minutes to cancel it.' })])));
-    view.append(...(mine.length ? [make('h2', { textContent: 'Yearly events and regular checks' })] : []), table(['Date', 'Country', 'Event', 'What may change', 'Affects'], list.map((e) => [when(e), FLAG[e.c], make('strong', { textContent: e.n }), e.g.length > 3 ? [e.g.slice(0, 3).map((g) => g.n).join(', '), make('details', {}, make('summary', { textContent: `${e.g.length - 3} more` }), e.g.slice(3).map((g) => g.n).join(', '))] : e.g.map((g) => g.n).join(', '), affects(e.g)])));
-    view.append(make('p', { textContent: '“About” means that the exact day is not fixed. If you already know a new value, type it in Tools and pick its start date. It then goes live by itself.' }));
+    if (mine.length) view.append(make('h2', { textContent: 'Changes you planned' }), table(['Starts', 'What', 'New number', 'Pages', ''], mine.map(({ x, l }) => [day(x.from), l.map((w) => make('span', { className: 'change', textContent: label(w) })), l.map((w) => make('span', { className: 'change', textContent: V.text(w.v, w.x) })), affects([...new Set(l.map((w) => w.g))]), x.id ? button('Cancel', () => review({ cancel: x }), '', `Cancel the change on ${day(x.from)}`) : make('span', { className: 'fine', textContent: 'Saved. Reload in a few minutes to cancel it.' })])));
+    const job = (e) => { const l = e.g.filter((g) => checks().includes(g)), names = (m) => make('details', {}, make('summary', { textContent: 'See the topics' }), make('ul', {}, ...m.map((g) => make('li', { textContent: g.n })))); return [l.length ? `Check ${plural(l.length, 'topic')}` : e.g.every((g) => g.how === 'auto') ? 'Nothing. It updates by itself' : 'Approve the new number when GitHub finds it', names(e.g)]; };
+    const months = new Map(); for (const e of list) { const k = e.d.toLocaleDateString('en-GB', { month: 'long', year: 'numeric', timeZone: 'UTC' }); months.set(k, [...(months.get(k) || []), e]); }
+    for (const [m, l] of months) { const t = table(['Date', 'Country', 'What happens', 'What you do', 'Pages', ''], l.map((e) => { const c = e.g.filter((g) => checks().includes(g)); return [when(e), FLAG[e.c], make('strong', { textContent: e.n }), job(e), affects(e.g), c.length ? button('Check early', () => begin(c), '', `Check early: ${FLAG[e.c]}, ${e.n}, ${day(e.d)}`) : '']; })); t.classList.add('cal'); view.append(make('h2', { textContent: m }), t); }
   }
 
   // Every page of the site. Choosing one shows the numbers behind it, so a mistake that somebody reports is quick to correct.
@@ -328,22 +328,16 @@
     return (urls = [...t.matchAll(/<loc>https:\/\/[^/]+\/(?:EquityEssentials\/)?([^<]*)<\/loc>/g)].map(([, at]) => {
       const w = at.split('/').filter(Boolean), topic = w[0] === 'learn', c = topic ? (w[1] === 'india' ? 'in' : w[1]) : w[0], id = topic ? w[2] : w[1], N = D.used.names, state = at.startsWith('us/take-home/') && w[2];
       const words = (s) => s[0].toUpperCase() + s.slice(1).replace(/-/g, ' '), name = topic ? (id ? N['learn-' + c]?.[id] || words(id) : c ? `Learn ${FLAG[c]}` : 'Learn') : state ? `Paycheck: ${words(state)}` : id ? N[c]?.[id] || words(id) : FLAG[c] ? `${FLAG[c]} home page` : words(w[0] || 'home');
-      return { at, c: FLAG[c] ? c : '', name, kind: topic && id ? 'Learn page' : state ? 'State page' : N[c]?.[id] ? 'Tool' : 'Other', g: id ? G.filter((g) => { const u = D.used.used[g.id]; return g.c === c && ((topic ? u?.l : u?.t)?.includes(id) || (state && ['us-state-tax', 'us-state-pay'].includes(g.id))); }) : [] };
+      return { at, c: FLAG[c] ? c : '', name, kind: topic && id ? 'Learn page' : state ? 'State page' : N[c]?.[id] ? 'Tool' : 'Other', g: id ? G.filter((g) => { const u = D.used.used[g.id]; return g.c === c && ((topic ? u?.l : u?.t)?.includes(id) || (state && ['us-state-tax', 'us-state-pay'].includes(g.id))); }).map((g) => g.id) : [] };
     }));
   }
   function pages(view) {
     const box = make('div', { id: 'rows' }, fine('Loading…'));
-    if (one) {
-      const u = BASE + one.at, copied = make('span', { className: 'good' }); copied.setAttribute('role', 'status');
-      const g = G.filter((x) => one.g.some((y) => y.id === x.id));
-      view.append(button('← All pages', () => { one = null; draw(); }, 'plain'), make('h2', { textContent: one.name }), make('p', {}, link(u, 'Open the page'), ' · ', link('https://www.google.com/search?q=' + encodeURIComponent('site:' + u), 'Is it in Google?'), ' ', button('Copy the link', async () => { try { await navigator.clipboard.writeText(u); copied.textContent = ' Copied'; } catch { copied.textContent = ' ' + u; } }), copied));
-      view.append(g.length ? grid(g) : fine('No changing numbers are listed for this page.')); return;
-    }
     const i = make('input', { type: 'search', value: find, placeholder: 'Find a page, for example gratuity' }), all = button('Check every page', () => checkSite(box, all), 'main'); i.setAttribute('aria-label', 'Find a page');
-    view.append(make('div', { className: 'tools' }, countries(Object.keys(FLAG)), all, i), box);
+    view.append(make('div', { className: 'tools' }, countries(), all, i), box);
     const show = () => {
       const w = find.toLowerCase().split(/\s+/).filter(Boolean), l = urls.filter((x) => (country === 'all' || x.c === country) && w.every((s) => (x.name + ' ' + x.at).toLowerCase().includes(s)));
-      box.replaceChildren(make('p', { className: 'fine', textContent: `${plural(l.length, 'page')}${l.length > 60 ? '. The first 60 are shown.' : ''}` }), l.length ? table(['Page', 'Country', 'Kind', 'Numbers behind it', ''], l.slice(0, 60).map((x) => [link(BASE + x.at, x.name), FLAG[x.c] || 'All', x.kind, x.g.length ? x.g.slice(0, 3).map((g) => g.n).join(', ') + (x.g.length > 3 ? ` and ${x.g.length - 3} more` : '') : '–', x.g.length ? button('See the numbers', () => { one = x; draw(); scrollTo(0, 0); }, '', `See the numbers: ${x.name}`) : ''])) : fine('Nothing matches.'));
+      box.replaceChildren(make('p', { className: 'fine', textContent: `${plural(l.length, 'page')}${l.length > 60 ? '. The first 60 are shown.' : ''}` }), l.length ? table(['Page', 'Country', 'Kind', 'Numbers behind it', ''], l.slice(0, 60).map((x) => [link(BASE + x.at, x.name), FLAG[x.c] || 'All', x.kind, x.g.length ? mineOf(x).slice(0, 3).map((g) => g.n).join(', ') + (x.g.length > 3 ? ` and ${x.g.length - 3} more` : '') : '–', x.g.length ? button('See the numbers', () => go('pages', { country, sel: { page: x.at } }), '', `See the numbers: ${x.name}`) : ''])) : fine('Nothing matches.'));
     };
     i.oninput = () => { find = i.value.trim(); if (urls) show(); };
     sitemap().then(() => { if (box.isConnected) show(); }, () => box.replaceChildren(make('p', { className: 'bad', textContent: 'The list of pages did not load. Reload to try again.' })));
@@ -398,7 +392,7 @@
   // file: name, what it does, when it runs, and the answers it needs when it is started here (null: it is started by saving)
   const JOBS = {
     'update-actions.yml': ['Indian market data', 'Gets dividends, bonuses, splits and market data from BSE.', 'Every day, about 8:23 and 18:23 in India', {}],
-    'update-world.yml': ['Rates and new values', 'Reads the official UK, US and exchange rate pages. Updates what it can and lists the rest as “new values found”.', 'Monday to Friday, about 22:07 in India', {}],
+    'update-world.yml': ['Rates and new values', 'Reads the official UK, US and exchange rate pages. Updates what it can. The rest waits for you in “To do”.', 'Monday to Friday, about 22:07 in India', {}],
     'check-rates.yml': ['Match with official pages', 'Looks for your numbers on the official pages and writes down which ones it found. It never changes a rate. If a number has left its page, it opens a GitHub issue for you.', 'Every Sunday, about 10:53 in India', {}],
     'check-links.yml': ['Official links', 'Opens every official page that the guides and calculators link to. It changes nothing. If a page is gone, it opens a GitHub issue that says which guides use it.', 'On the 9th of each month', {}],
     'planned-values.yml': ['Planned changes', 'Puts your planned changes live on their start date.', '4 times a day', {}],
@@ -416,6 +410,7 @@
     } catch { jobs = null; asked = null; }
   })());
   function jobsTab(view) {
+    view.append(lead('GitHub runs these by itself. You only come here if “To do” says that a job failed, or if you want fresh data now.'));
     const box = make('div', {}, fine('Loading…')), say = make('p', { id: 'job' }); say.setAttribute('role', 'status'); view.append(box, say);
     const tell = (t, cls = '') => { say.className = cls; say.textContent = t; };
     const show = async (again) => {
@@ -423,51 +418,49 @@
       if (!jobs) { box.replaceChildren(make('p', { className: 'bad', textContent: 'GitHub did not send the list. Reload to try again.' })); return; }
       box.replaceChildren(table(['Job', 'What it does', 'Runs by itself', 'Last run', 'Control'], jobs.map((j) => {
         const [name, what, when, inputs] = JOBS[j.f], off = /disabled/.test(j.state), busy = (on) => box.querySelectorAll('button').forEach((b) => { b.disabled = on; });
-        const run = button('Run now', async () => { busy(true); await send(j.f, inputs, (t, c) => tell(`${name}: ${t}`, c), 'Done.' + (j.f === 'reminder.yml' ? ' Open the last run to read the list.' : ' New values show here in a few minutes, after you reload.'), 'The last run says why.'); await show(true); }, 'main', `Run now: ${name}`);
+        const run = button('Run now', async () => { busy(true); await send(j.f, inputs, (t, c) => tell(`${name}: ${t}`, c), 'Done.' + (j.f === 'reminder.yml' ? ' Open the last run to read the list.' : ' Reload this page in a few minutes to see what it found.'), 'The last run says why.'); await show(true); }, 'main', `Run now: ${name}`);
         const turn = button(off ? 'Turn on' : 'Pause', async () => { busy(true); try { await ask(`${API}actions/workflows/${j.f}/${off ? 'enable' : 'disable'}`, { method: 'PUT' }); tell(`${name}: ${off ? 'it runs by itself again.' : 'paused. It does not run until you turn it on.'}`, 'good'); } catch { tell(`${name}: GitHub did not accept this. Please try again.`, 'bad'); } await show(true); }, '', `${off ? 'Turn on' : 'Pause'}: ${name}`);
         run.disabled = off;
         return [make('strong', { textContent: name }), what, off ? make('strong', { className: 'bad', textContent: 'Paused' }) : when, [state(j.last), ...(j.last ? [' ', link(j.last.html_url, time(j.last.updated_at))] : [])], inputs ? [run, turn] : 'Starts by itself'];
       })));
+      $('table', box).classList.add('jobs');
     };
     show();
   }
 
   /* ---------- help: how to run the site from here ---------- */
   function help(view) {
-    const open = (t, to, c, h) => button(t, () => go(to, c, h)), steps = (...l) => make('ol', {}, ...l.map((textContent) => make('li', { textContent })));
+    const open = (t, to, more) => button(t, () => go(to, more)), steps = (...l) => make('ol', {}, ...l.map((textContent) => make('li', { textContent })));
     const ask_ = (q, ...a) => make('details', {}, make('summary', { textContent: q }), ...a.map((x) => (typeof x === 'string' ? make('p', { textContent: x }) : x)));
     const part = (t, ...l) => make('section', {}, make('h2', { textContent: t }), ...l);
     view.append(make('div', { className: 'help' },
-      part('Your routine', make('p', { textContent: 'You do not need to open this page every day. GitHub opens a reminder when a check is due, and emails you if email is on in your GitHub notification settings.' }),
-        steps('Open the Dashboard and read the first line.', 'If it says “Nothing needs you today”, you are finished.', 'If something needs you, press “Start” and do one check at a time.', 'At the end, press “Review and save”, then “Put it live”.'),
-        make('p', { textContent: 'Regular checks come in the first week of a month, one country each day: India on the 2nd, the US on the 3rd, the UK on the 4th, Canada on the 5th and Australia on the 6th. Many months have only a few.' }), open('Open the Dashboard', 'home')),
+      part('The only routine you need', steps('Open “To do”. If it says “Nothing to do today”, you are finished.', 'If something is there, press its button and follow the steps.', 'Press “Review and save”, then “Put it live”.'),
+        make('p', { textContent: 'You do not need to come every day. When a check is due, GitHub opens a reminder, and emails you if email is on in your GitHub settings. Checks come in the first week of a month: India on the 2nd, the US on the 3rd, the UK on the 4th, Canada on the 5th and Australia on the 6th.' }), open('Open “To do”', 'home')),
       part('How do I…',
-        ask_('Do a check?', steps('Press “Start”, or “Check it” beside one topic.', 'Open the official page and find the same numbers.', 'If they are the same, press “Nothing changed”.', 'If one is different, type the new number and press “Use the new values”.', 'If you cannot find it, press “Skip”. It stays on your list.'), open('Open the Dashboard', 'home')),
-        ask_('Change one value right now?', steps('On the Dashboard, type its name in the search box, for example PPF.', 'Type the new number in the “New value” box.', 'Press “Review and save”, then “Put it live”.'), 'Every calculator and Learn page that uses the number changes together, in a few minutes.', open('Open the Dashboard', 'home')),
-        ask_('Save a change that starts later?', 'Type the new value as usual. Before you press the last button, pick the start date. It then goes live by itself on that day. Until then you can cancel it in “Coming up”.', open('Open Coming up', 'next')),
-        ask_('Put a value live that GitHub found?', 'It shows at the top of the Dashboard, with the old and the new number. Open the official page to be sure, then press “Put it live”.', open('See what GitHub watches', 'calc', 'all', 'watch')),
-        ask_('See which numbers GitHub found on the official pages?', 'A topic with a green line was found, with the date. The others need your eye, because many official websites do not let GitHub read them. If a number leaves its page later, GitHub opens an issue for you.', open('See the ones to check by eye', 'numbers', 'all', 'eye')),
-        ask_('Undo a mistake?', 'Open History, find the change and press “Undo”. You check it once more before it goes live.', open('Open History', 'past')),
-        ask_('Add a new tax year?', 'When a new year is due, the check says which year is missing and asks for every number. If the government has not published it yet, press “Skip”.', open('See the next dates', 'next')),
-        ask_('Handle a rule that changed in words?', steps('Press “A rule changed”. Those Learn pages then show visitors a notice.', 'Save.', 'On the Dashboard, press “Copy a message for Claude” and paste it in your chat.', 'When the words are rewritten, open the check again and press “The words are right now”.'), open('Open the Learn checks', 'learn', 'all', 'all')),
-        ask_('Correct a number that a visitor reported?', 'Open Pages, search for the page and press “See the numbers”. You can change them there.', open('Open Pages', 'pages')),
-        ask_('Check that the whole site works?', 'Open Pages and press “Check every page”. It looks for pages that do not open, broken links and missing titles.', open('Open Pages', 'pages'))),
-      part('What each tab is for', table(['Tab', 'Use it to'], [['Dashboard', 'See what needs you today'], ['Tools', 'See and change every number in the calculators'], ['Learn', 'Check the Learn pages and change their numbers'], ['All numbers', 'See every number that can change, for each country, and who changes it'], ['Coming up', 'See future dates and the changes you planned'], ['Pages', 'Find any page, and check the whole site'], ['History', 'See what changed, and undo it'], ['GitHub Actions', 'Run or pause the automatic jobs']])),
-      part('What the words mean', ...meanings()),
+        ask_('Change a number in one tool?', steps('Open “Update a number” and pick the country.', 'Find the tool and press “Open”.', 'Type the new number in the box beside the old one.', 'Press “Review and save”, then “Put it live”.'), 'Every other page that uses the same number changes too.', open('Update a number', 'numbers')),
+        ask_('Know that my change is live?', 'Stay on the box after you press “Put it live”. It shows three steps: checking, saving and live. It turns green when visitors can see the new number.'),
+        ask_('Do a check?', steps('Press “Start” in “To do”.', 'Open the official page.', 'If the numbers are the same, press “All correct”.', 'If one is different, type the new number.', 'If you cannot find it, press “Skip”. It stays on your list.'), open('Open “To do”', 'home')),
+        ask_('Approve a number that GitHub found?', 'It waits in “To do” with the old and the new number. Look at the official page, then press “Put it live”.'),
+        ask_('Save a change that starts later?', 'Type the number as usual. In the last box, pick the start date. It goes live by itself on that day. You can cancel it in the calendar until then.', open('Open the calendar', 'next')),
+        ask_('Add a new tax year?', 'When a year is missing, the check asks for every number of that year. If the government has not published it yet, press “Skip”.'),
+        ask_('Handle a rule that changed in words?', steps('Press “The words need a rewrite” and save. Those guides then show visitors a notice.', 'In “To do”, press “Copy a message for Claude” and paste it in your chat.', 'When the words are right again, open it and press “All correct”.')),
+        ask_('Undo a mistake?', 'Open History, find the change and press “Undo”.', open('Open History', 'past')),
+        ask_('Correct a number that a visitor reported?', 'Open Pages, find the page and press “See the numbers”.', open('Open Pages', 'pages')),
+        ask_('Check that the whole site works?', 'Open Pages and press “Check every page”.', open('Open Pages', 'pages'))),
       part('If something goes wrong',
-        ask_('The site still shows the old number', 'Wait a few minutes, then refresh the page. If it is still old, open GitHub Actions and see if “Save from this panel” worked.', open('Open GitHub Actions', 'jobs')),
-        ask_('It says “This is very different”', 'The number is far from the old one, so nothing is saved. Look for a missing dot or an extra zero.'),
-        ask_('A job failed', 'Your site keeps its last good numbers, so visitors see no error. Press “Run now” to try again. If it fails for two days, an official page has probably changed. Tell Claude in your chat.', open('Open GitHub Actions', 'jobs')),
-        ask_('I forgot my password, or my key stopped working', 'A key lasts about one year. On the sign-in page, press “Forgot the password, or have a new key”, make a new key with the four steps there, and choose a password.'),
+        ask_('The site still shows the old number', 'Wait a few minutes and refresh the page. If it is still old, open “Automatic jobs” and see if “Save from this panel” worked.', open('Open Automatic jobs', 'jobs')),
+        ask_('It says “This is very different”', 'The number is far from the old one, so it is not saved. Look for a missing dot or an extra zero.'),
+        ask_('An automatic job failed', 'Visitors see no error, because the site keeps its last good numbers. Press “Run now” to try again. If it fails for two days, an official page has probably changed. Tell Claude in your chat.', open('Open Automatic jobs', 'jobs')),
+        ask_('I forgot my password, or my key stopped working', 'A key lasts about one year. On the sign-in page, press “Forgot the password, or have a new key” and follow the four steps.'),
         ask_('I use a new phone or computer', 'The key and password are saved in one browser only. Set up the new one the same way as the first time.')),
-      part('Keep it safe', make('p', { textContent: 'Never share your key or password, not even with Claude, and never show them in a screenshot. If you think someone saw your key, delete it on GitHub and make a new one.' }), make('p', {}, link('https://github.com/settings/personal-access-tokens', 'Your keys on GitHub'), ' · ', link('https://github.com/settings/notifications', 'Your email settings on GitHub')))));
+      part('Keep it safe', make('p', { textContent: 'Never share your key or password, not even with Claude, and never show them in a screenshot. If someone saw your key, delete it on GitHub and make a new one.' }), make('p', {}, link('https://github.com/settings/personal-access-tokens', 'Your keys on GitHub'), ' · ', link('https://github.com/settings/notifications', 'Your email settings on GitHub')))));
   }
 
   /* ---------- saving ---------- */
   const plural = (n, a, b = a + 's') => `${n} ${n === 1 ? a : b}`;
   function bar() {
     const n = draft.set.size, m = draft.ok.size + draft.changed.size, b = $('#bar'); edited?.(); b.hidden = !(n || m) || panel.hidden || !!walk;
-    $('span', b).textContent = [n ? plural(n, 'new value') : '', m ? plural(m, 'check') : ''].filter(Boolean).join(' and ') + ' not saved yet';
+    $('span', b).textContent = [n ? plural(n, 'new number') : '', m ? plural(m, 'check') : ''].filter(Boolean).join(' and ') + ' not saved yet';
   }
   function dialog(form, after) { const box = make('dialog', {}, form); box.onclose = () => { box.remove(); after?.(); }; document.body.append(box); box.showModal(); return box; }
   const close = (t = 'Close') => make('button', { className: 'b', type: 'button', textContent: t, onclick: (e) => e.target.closest('dialog').close() });
@@ -482,21 +475,33 @@
       if (bad.length) bad.unshift(`${g.n}: fill in every number for ${n}. Still empty`);
     }
     const rows = [...set].map(([p, x]) => { const w = where(p); return [label(w), V.text(w.v, V.value(P, w.v.p, w.y)), make('strong', { textContent: V.text(w.v, x) })]; }), names = (l) => [...l].map((id) => { const g = G.find((x) => x.id === id); return `${C[g.c]}: ${g.n}`; }).join('; ');
-    const from = make('input', { type: 'date', id: 'from', min: V.today('in') }), state = make('p', { id: 'state' }); state.setAttribute('role', 'status');
+    const from = make('input', { type: 'date', id: 'from', min: V.today('in') }), state = make('p', { id: 'state' }), path = make('ol', { className: 'savesteps', hidden: true }, ...['Check', 'Save', 'Live'].map((textContent) => make('li', { textContent }))); state.setAttribute('role', 'status');
+    const at = (n) => { path.hidden = false; [...path.children].forEach((li, i) => { li.className = i < n ? 'done' : i === n ? 'now' : ''; }); };
     const go = make('button', { className: 'b main', autofocus: true, textContent: d.cancel ? 'Cancel this change' : 'Put it live' }), shut = close();
     const form = make('form', {}, make('h2', { textContent: d.cancel ? 'Cancel this planned change?' : 'Check before you save' }),
       ...(d.cancel ? [make('p', { textContent: `It was going to start on ${day(d.cancel.from)}.` })] : []),
-      ...(rows.length ? [table(['What', 'On the site', 'New value'], rows)] : []), ...(d.ok?.size ? [make('p', {}, make('strong', { textContent: 'Nothing changed: ' }), names(d.ok))] : []), ...(d.changed?.size ? [make('p', {}, make('strong', { textContent: 'A rule changed: ' }), names(d.changed))] : []),
-      ...(rows.length ? [make('label', { htmlFor: 'from', textContent: 'Start date, if it does not start today' }), from] : []), ...(bad.length ? [make('p', { className: 'bad', textContent: `${bad[0]}: ${bad.slice(1, 6).join(', ')}${bad.length > 6 ? ' and more' : ''}.` })] : []), make('div', { className: 'go' }, go, shut), state);
+      ...(rows.length ? [table(['Number', 'On your site now', 'New number'], rows)] : []), ...(d.ok?.size ? [make('p', {}, make('strong', { textContent: 'All correct: ' }), names(d.ok))] : []), ...(d.changed?.size ? [make('p', {}, make('strong', { textContent: 'The words need a rewrite: ' }), names(d.changed))] : []),
+      ...(rows.length ? [make('label', { htmlFor: 'from', textContent: 'Starts on another day? Pick the date' }), from] : []), ...(bad.length ? [make('p', { className: 'bad', textContent: `${bad[0]}: ${bad.slice(1, 6).join(', ')}${bad.length > 6 ? ' and more' : ''}.` })] : []), make('div', { className: 'go' }, go, shut), path, state);
     go.disabled = !!bad.length; from.onchange = () => { go.textContent = from.value > V.today('in') ? 'Save for that day' : 'Put it live'; };
     const box = dialog(form, () => { if (walk && !pending()) walk = null; draw(); }), say = (t, cls = '') => { state.className = cls; state.textContent = t; };
     form.onsubmit = async (e) => {
       e.preventDefault(); go.disabled = from.disabled = true;
       const later = from.value > V.today('in') ? from.value : '', change = d.cancel ? { cancel: d.cancel.id } : { set: Object.fromEntries(set), ok: [...d.ok], changed: [...d.changed], ...(later && { from: later }) };
-      const done = d.cancel ? 'Done. The change is cancelled.' : later ? `Done. It starts by itself on ${day(later)}.` : 'Done. The site shows it in a few minutes.';
-      if (await send('save-values.yml', { change: JSON.stringify(change) }, say, done)) { keepDone(d, change, later); go.hidden = true; } else go.disabled = from.disabled = false;
+      const done = d.cancel ? 'Done. The change is cancelled.' : later ? `Done. It starts by itself on ${day(later)}.` : set.size ? 'Saved. Now it goes to the live site. This takes a few minutes, and you may close this box.' : 'Done. It is saved.';
+      const before = set.size && !later && !d.cancel ? await onSite(set) : null; if (before !== null) at(0);
+      if (await send('save-values.yml', { change: JSON.stringify(change) }, say, done)) {
+        const waits = before !== null && new Map(set); keepDone(d, change, later); go.hidden = true;
+        if (!waits) return;
+        at(2); state.className = '';
+        for (let i = 0; i < 60 && box.isConnected; i++) { await wait(8000); if (await onSite(waits) > before) { at(3); say('It is live. Visitors see the new number now.', 'good'); return; } }
+        if (box.isConnected) say('Saved, but the live site does not show it yet. Look at “Automatic jobs” in a few minutes.', 'bad');
+      } else { path.hidden = true; go.disabled = from.disabled = false; }
     };
     return box;
+  }
+  // How often the live site's own history holds these numbers. After a save it is higher only when the new version is really published.
+  async function onSite(set) {
+    try { const l = await file('history.json?x=' + Date.now()); return [...set].reduce((n, [p, x]) => { const w = where(p), t = V.text(w.v, x), name = `${w.g.n}: ${w.v.n}${w.y ? ', ' + w.y : ''}`; return n + l.filter((h) => h.c === w.g.c && h.n === name && h.now === t).length; }, 0); } catch { return null; }
   }
   // Shows the saved state at once, without waiting for the site to be published.
   function keepDone(d, change, later) {

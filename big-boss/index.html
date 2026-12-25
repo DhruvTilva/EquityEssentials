@@ -15,7 +15,9 @@
 <link rel="stylesheet" href="admin.css">
 </head>
 <body>
-<header class="top"><a class="brand" href="./">Friendly Penny admin</a><nav id="tabs" aria-label="Admin"></nav><button id="out" class="b" type="button" hidden>Sign out</button></header>
+<header class="top"><a class="brand" href="./">Friendly Penny admin</a><button id="out" class="b" type="button" hidden>Sign out</button></header>
+<div id="frame">
+<nav id="tabs" aria-label="Admin" hidden></nav>
 <main id="main">
   <section class="band" id="door">
     <form id="enter" hidden>
@@ -52,6 +54,7 @@
   <section class="band" id="panel" hidden></section>
   <div id="bar" hidden><span role="status"></span><button class="b main" type="button">Review and save</button></div>
 </main>
+</div>
 <script src="../assets/rates-set.js"></script>
 <script src="../assets/world-live.js"></script>
 <script src="../assets/calc.js?v=42830600"></script>
