@@ -112,7 +112,7 @@ module.exports = (x) => ({
         ['Is it your mum, dad or friend?', 'Do not laugh or shout. Ask questions, offer help, and call the bank together.'],
       ],
       avoid: ['Sending private pictures.', 'Receiving money “for them”. That makes you part of a crime.'],
-      tools: [], next: ['i-was-scammed', 'money-mules', 'hi-mum-scam'], src: [['Victim Support: Romance fraud', 'https://www.victimsupport.org.uk/crime-info/types-crime/romance-fraud/']],
+      tools: [], next: ['i-was-scammed', 'money-mules', 'hi-mum-scam'], src: [['Victim Support: Fraud', 'https://www.victimsupport.org.uk/crime-info/types-crime/fraud/']],
     },
     {
       id: 'job-scams', t: 'Is this job offer a scam?', d: 'A real job pays you. You never pay for it.', find: 'fake job whatsapp recruiter like videos tasks crypto pay dbs check fee work from home scam indeed',

@@ -61,7 +61,7 @@ module.exports = (x) => {
           ['Can I go to prison?', 'In England it is very rare, and only if a court decides that you could pay and refused. It cannot happen in Scotland, Wales or Northern Ireland.'],
         ],
         avoid: ['Paying a card before council tax.', 'Hiding from the letters.', 'Agreeing to a plan with bailiffs that you cannot keep.'],
-        tools: ['budget'], next: ['bailiffs', 'lower-council-tax', 'free-debt-help'], src: [['Citizens Advice: Council tax arrears', 'https://www.citizensadvice.org.uk/debt-and-money/help-with-debt/council-tax-arrears/']],
+        tools: ['budget'], next: ['bailiffs', 'lower-council-tax', 'free-debt-help'], src: [['GOV.UK: Council Tax arrears', 'https://www.gov.uk/council-tax-arrears']],
       },
       {
         id: 'water-bill-help', t: 'How do I pay less for water?', d: 'A meter, a social tariff, or both.', find: 'water meter save social tariff watersure cannot pay water bill unmetered',

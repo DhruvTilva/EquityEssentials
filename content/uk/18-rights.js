@@ -104,7 +104,7 @@ module.exports = (x) => {
           ['Low income, no benefits?', 'Ask for the NHS Low Income Scheme with form HC1. It can also help with the dentist, glasses and travel to hospital.'],
         ],
         avoid: ['Ticking “free” on the form when you are not sure. The fine can be up to {{uk-nhs-fine}}. Use the NHS eligibility checker.', 'Paying a private dentist without asking for an NHS price.'],
-        tools: ['budget'], next: ['what-benefits-can-i-get', 'having-a-baby', 'no-money-before-payday'], src: [['NHSBSA: Check if you can get help', 'https://www.nhsbsa.nhs.uk/check-if-you-are-eligible-help'], ['NHSBSA: Prepayment certificates', 'https://www.nhsbsa.nhs.uk/help-nhs-prescription-costs/nhs-prescription-prepayment-certificate-ppc']],
+        tools: ['budget'], next: ['what-benefits-can-i-get', 'having-a-baby', 'no-money-before-payday'], src: [['NHSBSA: Check if you can get help', 'https://www.nhsbsa.nhs.uk/check-if-youre-eligible-help'], ['NHSBSA: Prepayment certificates', 'https://www.nhsbsa.nhs.uk/help-nhs-prescription-costs/nhs-prescription-prepayment-certificate-ppc']],
       },
     ],
   };

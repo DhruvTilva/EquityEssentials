@@ -58,7 +58,7 @@ module.exports = (x) => {
           ['Could you lose your home in 56 days?', 'The council must help you to stop it. Ask for the homelessness team.'],
         ],
         avoid: ['Moving out before you get advice. The council may say that you chose to leave.', 'Paying with a payday loan.'],
-        tools: ['budget'], next: ['eviction-notice', 'crisis-fund', 'priority-debts'], src: [['Shelter: Rent arrears', 'https://england.shelter.org.uk/housing_advice/rent_arrears']],
+        tools: ['budget'], next: ['eviction-notice', 'crisis-fund', 'priority-debts'], src: [['Shelter: Rent arrears', 'https://england.shelter.org.uk/housing_advice/eviction/how_to_deal_with_rent_arrears']],
       },
       {
         id: 'eviction-notice', t: 'I got an eviction notice. What happens now?', d: 'You do not have to leave on the date in the letter.', find: 'eviction section 8 possession order notice to quit how long court bailiffs landlord locks changed illegal eviction',

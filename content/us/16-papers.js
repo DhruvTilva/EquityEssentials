@@ -12,7 +12,7 @@ module.exports = (x) => {
           ['Do not forget', ['Your health insurance card.', 'Transit, work and gym cards.', 'Automatic bills that used the old card.', 'House keys, if your address was with them.']],
         ],
         avoid: ['Waiting a day “in case it turns up”. You can unlock a card again.', 'Carrying your Social Security card.'],
-        tools: [], next: ['lost-social-security-card', 'freeze-your-credit', 'identity-theft'], src: [['FTC: Lost or stolen cards', 'https://consumer.ftc.gov/articles/lost-or-stolen-credit-atm-debit-cards']],
+        tools: [], next: ['lost-social-security-card', 'freeze-your-credit', 'identity-theft'], src: [['FTC: Lost or stolen cards', 'https://consumer.ftc.gov/articles/lost-or-stolen-credit-atm-and-debit-cards']],
       },
       {
         id: 'lost-social-security-card', t: 'How do I replace my Social Security card?', d: 'It is free, and many people can do it online.', find: 'social security card replacement lost ssn card name change free online ssa form ss-5',

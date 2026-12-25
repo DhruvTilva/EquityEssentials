@@ -82,7 +82,7 @@ module.exports = (x) => {
           ['Can they take money from my pay?', 'Only if the law or your contract allows it, or if you agreed in writing. Shops have a limit of 10% of gross pay for missing till money, except in the last pay.'],
         ],
         avoid: ['Waiting for months out of kindness.', 'Leaving without copies of your rota, messages and contract.'],
-        tools: ['pay-rate'], next: ['payslip', 'leaving-a-job', 'minimum-wage'], src: [['Acas: Not paid', 'https://www.acas.org.uk/if-wages-are-not-paid'], ['GOV.UK: Employment tribunals', 'https://www.gov.uk/employment-tribunals']],
+        tools: ['pay-rate'], next: ['payslip', 'leaving-a-job', 'minimum-wage'], src: [['Acas: Not paid', 'https://www.acas.org.uk/if-your-wages-are-not-paid'], ['GOV.UK: Employment tribunals', 'https://www.gov.uk/employment-tribunals']],
       },
       {
         id: 'leaving-a-job', t: 'Leaving or losing a job: what are my rights?', d: 'Notice, last pay and unfair dismissal.', find: 'unfair dismissal six months january 2027 fired sacked notice period resign p45 last pay probation',

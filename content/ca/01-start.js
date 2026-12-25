@@ -78,7 +78,7 @@ module.exports = (x) => {
           ['Change without stress', ['Open the new account first.', 'Move your pay and automatic payments.', 'Keep the old one for two months with a little money in it.', 'Then close it, and ask for it in writing.']],
         ],
         avoid: ['Keeping ' + m(4000) + ' in the account only to save the fee. That money could earn interest.', 'Using machines of other banks.'],
-        tools: ['budget'], next: ['nsf-overdraft', 'high-interest-savings', 'open-bank-account'], src: [['FCAC: Account comparison tool', 'https://itools-ioutils.fcac-acfc.gc.ca/act-ocb/account-compte-eng.aspx'], ['FCAC: Low-cost accounts', F + 'services/banking/bank-accounts/low-cost-no-cost.html']],
+        tools: ['budget'], next: ['nsf-overdraft', 'high-interest-savings', 'open-bank-account'], src: [['FCAC: Account comparison tool', 'https://itools-ioutils.fcac-acfc.gc.ca/ACT-OCC/SearchFilter-eng.aspx'], ['FCAC: Low-cost accounts', F + 'services/banking/bank-accounts/low-cost-no-cost.html']],
       },
       {
         id: 'nsf-overdraft', t: 'What is an NSF fee, and how do I avoid it?', d: 'Banks may now charge much less than before.', find: 'nsf fee non sufficient funds bounced payment overdraft protection $10 cap $48',

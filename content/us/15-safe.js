@@ -83,7 +83,7 @@ module.exports = (x) => {
           ['Money already stuck?', 'Stop paying. No real broker asks for tax before you can take your money. Read [[/scammed-what-to-do|what to do first]].'],
         ],
         avoid: ['Buying crypto at a machine because someone on the phone told you to.', '“Guaranteed” or “risk-free” returns.', 'Keeping it secret from your family.'],
-        tools: [], next: ['scammed-what-to-do', 'start-investing', 'financial-adviser'], src: [['SEC: Avoid fraud', 'https://www.investor.gov/protect-your-investments/fraud']],
+        tools: [], next: ['scammed-what-to-do', 'start-investing', 'financial-adviser'], src: [['SEC: Avoid fraud', 'https://www.investor.gov/protect-your-investments/fraud/protect-your-money']],
       },
       {
         id: 'text-scams', t: 'Unpaid toll or missed package text: is it real?', d: 'Do not press the link. Check on the real website.', find: 'ezpass toll text usps package smishing link text message fedex unpaid toll dmv',

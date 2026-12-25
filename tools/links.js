@@ -14,12 +14,14 @@ function links() {
   }
   return all;
 }
+// These two answer “not found” to GitHub’s computers although the pages are there (seen in December 2026), so they say nothing.
+const SHY = /^https:\/\/(www\.toronto\.ca|tax\.ohio\.gov)\//;
 const gone = (code) => code === 404 || code === 410;
 async function look(u, get = fetch) {
   try { const r = await get(u, { redirect: 'follow', signal: AbortSignal.timeout(12000), headers: { 'user-agent': 'Mozilla/5.0 (compatible; link check)' } }); r.body?.cancel?.(); return r.status; } catch { return 0; }
 }
 async function check(all, get, pause = 4000) {
-  const bad = [], list = [...all], seen = {}; let i = 0;
+  const bad = [], list = [...all].filter(([u]) => !SHY.test(u)), seen = {}; let i = 0;
   await Promise.all(Array.from({ length: 30 }, async () => { while (i < list.length) { const [u, where] = list[i++]; let code = await look(u, get); if (gone(code)) { await new Promise((r) => setTimeout(r, pause)); code = await look(u, get); } seen[code] = (seen[code] || 0) + 1; if (gone(code)) bad.push([u, code, where]); } }));
   return { bad: bad.sort((a, b) => (a[0] < b[0] ? -1 : 1)), seen };
 }

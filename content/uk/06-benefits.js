@@ -61,7 +61,7 @@ module.exports = (x) => {
           ['Over State Pension age?', 'Look at Attendance Allowance.'],
         ],
         avoid: ['Writing “I manage” when it takes pain or help.', 'Missing the date on the form. Call if you need more time.'],
-        tools: [], next: ['benefit-refused', 'carers', 'attendance-allowance'], src: [['GOV.UK: PIP', 'https://www.gov.uk/pip'], ['Citizens Advice: PIP form', 'https://www.citizensadvice.org.uk/benefits/sick-or-disabled-people-and-carers/pip/help-with-your-pip-claim/fill-in-form/']],
+        tools: [], next: ['benefit-refused', 'carers', 'attendance-allowance'], src: [['GOV.UK: PIP', 'https://www.gov.uk/pip'], ['Citizens Advice: PIP form', 'https://www.citizensadvice.org.uk/benefits/sick-or-disabled-people-and-carers/pip/help-with-your-claim/']],
       },
       {
         id: 'benefit-refused', t: 'My benefit was refused. How do I appeal?', d: 'Many people win. It costs nothing.', find: 'mandatory reconsideration appeal tribunal pip refused universal credit sanction decision wrong one month',
