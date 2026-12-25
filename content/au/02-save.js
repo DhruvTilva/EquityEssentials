@@ -12,7 +12,7 @@ module.exports = (x) => {
           ['Then check once a year', 'Banks often give new customers more than old ones. Moving takes a few minutes online.'],
         ],
         avoid: ['Staying after an “introductory” rate ends.', 'Spending money only to get the bonus.'],
-        tools: ['lumpsum', 'goal'], next: ['term-deposits', 'bank-fees', 'is-my-money-safe'], src: [['Moneysmart: Savings accounts', M + 'saving/savings-accounts']],
+        tools: ['lumpsum', 'goal'], next: ['term-deposits', 'bank-fees', 'is-my-money-safe'], src: [['Moneysmart: Savings accounts', M + 'banking/savings-accounts']],
       },
       {
         id: 'term-deposits', t: 'Is a term deposit a good idea?', d: 'A fixed rate for a fixed time.', find: 'term deposit rates explained lock money break early penalty rollover maturity',
@@ -79,7 +79,7 @@ module.exports = (x) => {
           ['A lower-tax way', 'Money in an [[/offset-or-redraw|offset account]] saves home loan interest, and that saving is not taxed.'],
         ],
         avoid: ['Leaving out interest from a second bank.', 'Putting savings in a child’s name to save tax. The rates for children are high.'],
-        tools: ['take-home'], next: ['how-tax-works', 'offset-or-redraw', 'best-savings-account'], src: [['ATO: Interest income', 'https://www.ato.gov.au/individuals-and-families/investments-and-assets/interest']],
+        tools: ['take-home'], next: ['how-tax-works', 'offset-or-redraw', 'best-savings-account'], src: [['ATO: Income you must declare', 'https://www.ato.gov.au/individuals-and-families/income-deductions-offsets-and-records/income-you-must-declare']],
       },
     ],
   };

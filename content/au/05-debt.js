@@ -78,7 +78,7 @@ module.exports = (x) => {
           ['It is already decided?', 'You can still ask the court to let you pay in parts, or to look at it again if you never got the letter.'],
         ],
         avoid: ['Thinking that a call to the lender is enough. The court needs a written answer.', 'Moving money to hide it.'],
-        tools: ['budget'], next: ['debt-collectors', 'free-debt-help', 'bankruptcy'], src: [['Moneysmart: Judgment debt', M + 'managing-debt/judgment-debt']],
+        tools: ['budget'], next: ['debt-collectors', 'free-debt-help', 'bankruptcy'], src: [['Moneysmart: Managing debt', M + 'managing-debt']],
       },
       {
         id: 'debt-agreement', t: 'What is a debt agreement?', d: 'It is not a small thing. It is a kind of insolvency.', find: 'part 9 ix debt agreement cost credit report five years ads one low payment administrator',

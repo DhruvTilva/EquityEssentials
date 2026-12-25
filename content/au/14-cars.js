@@ -100,7 +100,7 @@ module.exports = (x) => {
           ['Be honest about your health', 'If you leave something out, they may refuse the claim years later.'],
         ],
         avoid: ['Cover sold on TV with no questions. It often costs more and pays in fewer cases.', 'Cancelling old cover before the new one starts.'],
-        tools: ['life-cover', 'goal'], next: ['insurance-in-super', 'income-protection', 'make-a-will'], src: [['Moneysmart: Life insurance', M + 'how-life-insurance-works/life-insurance']],
+        tools: ['life-cover', 'goal'], next: ['insurance-in-super', 'income-protection', 'make-a-will'], src: [['Moneysmart: Life insurance', M + 'how-life-insurance-works']],
       },
       {
         id: 'income-protection', t: 'Is income protection worth it?', d: 'It pays you if you are ill for a long time.', find: 'income protection insurance worth it 70% salary waiting period benefit period tax deductible inside super self employed',

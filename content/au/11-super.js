@@ -45,7 +45,7 @@ module.exports = (x) => {
           ['When the market falls', 'Your balance falls too. If you do not need the money for many years, it has had time to come back in the past. If you sell, you lock in the loss.'],
         ],
         avoid: ['Changing often.', 'Leaving everything in high growth one year before you need it.'],
-        tools: ['super'], next: ['choose-super-fund', 'market-falls', 'retirement-income'], src: [['Moneysmart: Super investment options', M + 'how-super-works/super-investment-options']],
+        tools: ['super'], next: ['choose-super-fund', 'market-falls', 'retirement-income'], src: [['Moneysmart: How super works', M + 'how-super-works']],
       },
       {
         id: 'grow-my-super', t: 'How can I grow my super faster?', d: 'Small extra amounts before tax.', find: 'extra super contributions salary sacrifice concessional cap 32500 carry forward voluntary tax deduction how much',

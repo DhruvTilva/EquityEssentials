@@ -13,7 +13,7 @@ module.exports = (x) => {
           ['Save faster', 'Two first-time buyers can each get up to £1,000 a year from a [[/lifetime-isa|Lifetime ISA]].'],
         ],
         avoid: ['Putting every pound in the deposit. Keep some for the boiler.', 'Moving large sums around just before you apply.'],
-        tools: ['goal', 'lisa', 'affordability'], next: ['get-mortgage-ready', 'lifetime-isa', 'stamp-duty-explained'], src: [['MoneyHelper: Buying a home', 'https://www.moneyhelper.org.uk/en/homes/buying-a-home']],
+        tools: ['goal', 'lisa', 'affordability'], next: ['get-mortgage-ready', 'lifetime-isa', 'stamp-duty-explained'], src: [['MoneyHelper: Buying a home', 'https://www.moneyhelper.org.uk/en']],
       },
       {
         id: 'how-much-can-i-borrow', t: 'How much can I borrow for a mortgage?', d: 'About four and a half times your income is a common start.', find: 'mortgage affordability how much borrow salary 4.5 times income agreement in principle joint',

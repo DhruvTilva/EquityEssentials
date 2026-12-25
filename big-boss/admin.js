@@ -400,6 +400,7 @@
     'update-actions.yml': ['Indian market data', 'Gets dividends, bonuses, splits and market data from BSE.', 'Every day, about 8:23 and 18:23 in India', {}],
     'update-world.yml': ['Rates and new values', 'Reads the official UK, US and exchange rate pages. Updates what it can and lists the rest as “new values found”.', 'Monday to Friday, about 22:07 in India', {}],
     'check-rates.yml': ['Match with official pages', 'Looks for your numbers on the official pages and writes down which ones it found. It never changes a rate. If a number has left its page, it opens a GitHub issue for you.', 'Every Sunday, about 10:53 in India', {}],
+    'check-links.yml': ['Official links', 'Opens every official page that the guides and calculators link to. It changes nothing. If a page is gone, it opens a GitHub issue that says which guides use it.', 'On the 9th of each month', {}],
     'planned-values.yml': ['Planned changes', 'Puts your planned changes live on their start date.', '4 times a day', {}],
     'reminder.yml': ['Reminder', 'Opens a GitHub issue with what you should check. Started here, it only shows the list on GitHub.', 'From the 2nd to the 6th of each month, one country a day, and 28 December', { date: V.today('in') }],
     'pages-build-deployment': ['Publish the site', 'Puts every change on the live site.', 'After every change', null],

@@ -106,7 +106,7 @@ module.exports = (x) => {
           ['Plan your own', 'A prepaid funeral or a funeral bond is usually better than funeral insurance. With insurance, many people pay in more than it ever pays out.'],
         ],
         avoid: ['Buying the largest package on the first day.', 'Funeral insurance at 50 without adding up 30 years of payments.'],
-        tools: ['goal'], next: ['someone-died', 'make-a-will', 'early-super'], src: [['Moneysmart: Paying for your funeral', M + 'plan-for-your-retirement/paying-for-your-funeral']],
+        tools: ['goal'], next: ['someone-died', 'make-a-will', 'early-super'], src: [['Moneysmart: Funeral insurance and other ways to pay', M + 'other-types-of-insurance/funeral-insurance']],
       },
     ],
   };

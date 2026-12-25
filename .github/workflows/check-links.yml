@@ -1,0 +1,24 @@
+name: Check official links
+
+on:
+  schedule:
+    # The 9th of every month. It changes nothing on the site. It only opens an issue when an official page is gone
+    - cron: '47 6 9 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  links:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: node tools/links.js --note=links.md | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Tell the owner
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -s links.md ]; then bash tools/open_issue.sh "Official pages that moved: $(date +'%B %Y')" links.md; fi

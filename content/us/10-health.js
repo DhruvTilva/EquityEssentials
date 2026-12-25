@@ -71,7 +71,7 @@ module.exports = (x) => {
           ['The doctor sends a separate bill', 'Ask whether the same help covers it. Sometimes it does not, and you ask that office for a discount.'],
         ],
         avoid: ['Thinking that a job or insurance means no help.', 'Stopping after the first “no”. Ask for the written policy.'],
-        tools: ['budget'], next: ['medical-bill', 'medical-debt', 'find-help'], src: [['CFPB: Medical debt', 'https://www.consumerfinance.gov/consumer-tools/medical-debt/']],
+        tools: ['budget'], next: ['medical-bill', 'medical-debt', 'find-help'], src: [['CFPB: Medical debt', 'https://www.consumerfinance.gov/rules-policy/medical-debt/']],
       },
       {
         id: 'surprise-bill', t: 'I got a surprise bill from an out-of-network doctor', d: 'Federal law often means that you do not have to pay it.', find: 'no surprises act balance billing out of network emergency anesthesiologist ambulance',
@@ -106,7 +106,7 @@ module.exports = (x) => {
           ['Something is wrong on your report?', 'Dispute it, as you would any [[/fix-credit-report|mistake]].'],
         ],
         avoid: ['Moving medical debt to a card, where it loses all of this protection.', 'Paying a collector before you see proof.'],
-        tools: ['budget'], next: ['hospital-financial-help', 'debt-collector', 'fix-credit-report'], src: [['CFPB: Medical debt', 'https://www.consumerfinance.gov/consumer-tools/medical-debt/']],
+        tools: ['budget'], next: ['hospital-financial-help', 'debt-collector', 'fix-credit-report'], src: [['CFPB: Medical debt', 'https://www.consumerfinance.gov/rules-policy/medical-debt/']],
       },
       {
         id: 'hsa-or-fsa', t: 'What is the difference between an HSA and an FSA?', d: 'Both save tax. Only one is yours for life.', find: 'health savings account flexible spending account limit 2027 use it or lose it hdhp triple tax',

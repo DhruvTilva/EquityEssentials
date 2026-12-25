@@ -161,3 +161,10 @@ parking-ticket | Do I have to pay a private parking ticket? UK
 money-abroad | Cheapest way to spend or send money abroad from the UK
 new-to-the-uk | New to the UK? Bank account, NI number and more
 nhs-costs | Free NHS prescriptions, dentists and glasses: who gets them
+quit-without-a-job | Can I Afford to Quit My Job? Count Your Months
+missed-card-payment | Missed a Credit Card Payment? What to Do Today
+moving-costs | Cost of Moving to a New City: How Much to Save
+how-much-rent | How Much Rent Can I Afford on My Salary?
+spending-creeps-up | Earning More but Saving Nothing? Find the Leak
+overpay-or-invest | Pay Off the Mortgage Early or Invest?
+ask-for-raise | How to Ask for a Pay Rise: What to Say

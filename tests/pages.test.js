@@ -34,7 +34,8 @@ test('every US state has its own paycheck page with its own numbers', () => {
 });
 test('the Learn section lists every topic of every country, and each topic has its own page', () => {
   for (const at of ['learn/india/', 'learn/us/', 'learn/uk/', 'learn/ca/', 'learn/au/']) {
-  const list = pages.filter(([f]) => f.startsWith(at) && f !== at + 'index.html'); assert.ok(list.length >= 100);
+  const list = pages.filter(([f]) => f.startsWith(at) && f !== at + 'index.html' && !f.startsWith(at + 'plan/')); assert.ok(list.length >= 100);
+  for (const [f, h] of pages.filter(([f]) => f.startsWith(at + 'plan/'))) assert.ok(out[at + 'index.html'].includes(`href="${f.slice(at.length, -10)}"`) && out['sitemap.xml'].includes(f.slice(0, -10)) && h.includes('class="steps"'), f);
   for (const [f, h] of list) assert.ok(out[at + 'index.html'].includes(`href="${f.slice(at.length, -10)}"`) && out['sitemap.xml'].includes(f.slice(0, -10)) && h.includes('class="fig') && h.includes('Mistakes to avoid'), f);
   }
   for (const c of ['in', 'us', 'uk', 'ca', 'au']) assert.ok(out[c + '/index.html'].includes('href="../learn/"') && out['learn/index.html'].includes(`flags/${c}.svg`), c);

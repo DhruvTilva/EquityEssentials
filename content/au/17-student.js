@@ -80,7 +80,7 @@ module.exports = (x) => {
           ['Do not wait too long', 'After six months, the fund sends the money to the tax office. You can still claim it there.'],
         ],
         avoid: ['Agents who take a large part for a free form.', 'Closing your email or phone before the money comes.'],
-        tools: ['transfer'], next: ['find-lost-super', 'bond-back', 'send-money-overseas'], src: [['ATO: Departing Australia superannuation payment', 'https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/temporary-residents-and-super']],
+        tools: ['transfer'], next: ['find-lost-super', 'bond-back', 'send-money-overseas'], src: [['ATO: Departing Australia superannuation payment', 'https://www.ato.gov.au/individuals-and-families/super-for-individuals-and-families/super/temporary-residents-and-superannuation/departing-australia-superannuation-payment-dasp']],
       },
     ],
   };

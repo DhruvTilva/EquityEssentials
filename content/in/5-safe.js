@@ -12,7 +12,7 @@ module.exports = (x) => ({
         ['Why careful people also get caught', 'The first small withdrawal often works. That is on purpose, so that you trust them and send much more. The other “members” in the group are usually part of the team.'],
       ],
       avoid: ['Sending more money to get the first money back.', 'Trusting a video of a famous person. It can be made by a computer.', 'Paying a “recovery agent”. That is often a second scam.'],
-      tools: ['cagr', 'lumpsum', 'brokerage'], next: ['lost-money-to-fraud', 'upi-safety', 'digital-arrest'], src: [['SEBI Check', 'https://www.sebi.gov.in/sebi_check.html'], ['Cyber crime portal', 'https://cybercrime.gov.in/']],
+      tools: ['cagr', 'lumpsum', 'brokerage'], next: ['lost-money-to-fraud', 'upi-safety', 'digital-arrest'], src: [['SEBI Check', 'https://siportal.sebi.gov.in/intermediary/sebi-check'], ['Cyber crime portal', 'https://cybercrime.gov.in/']],
     },
     {
       id: 'upi-safety', t: 'How to use UPI safely', d: 'One rule that stops most UPI fraud, and the tricks to know.', find: 'upi pin qr code collect request refund wrong transfer gpay phonepe paytm',

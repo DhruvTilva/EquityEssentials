@@ -147,3 +147,8 @@ cancel-subscription | How to cancel a subscription that won’t stop
 bank-without-ssn | Open a bank account without a Social Security number
 credit-for-newcomers | How to build credit as a new immigrant to the US
 send-money-abroad | Cheapest way to send money abroad from the US
+quit-without-a-job | Can I Afford to Quit My Job? Count Your Months
+missed-card-payment | Missed a Credit Card Payment? What to Do Today
+moving-costs | Cost of Moving to a New City: How Much to Save
+wedding-cost | Wedding Budget: How to Pay Without Debt
+ask-for-raise | How to Ask for a Raise: What to Say

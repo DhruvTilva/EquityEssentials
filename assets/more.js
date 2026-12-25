@@ -286,7 +286,7 @@
       const loan = bare ? v.price : v.price - v.down, a = MORT.run(bare ? { ...v, tax: 0, ins: 0, pmi: 0, hoa: 0 } : v, loan, bare); if (a.err) return a;
       const { r, old } = a, less = old.interest - r.interest, sooner = v.n * 12 - r.months;
       return {
-        main: [a.label, a.main, 'inr'], rows: [...(v.own ? [['With the other costs of the home, per month', r.pay + (v.x || 0) + (v.fee || 0) + v.own, 'inr']] : []), ...a.rows, ['You borrow', r.points[0].left, 'inr'], ['Total interest', r.interest, 'inr'], ...(less > 1 ? [['Interest you save', less, 'inr'], ['Finished sooner by', span(sooner), 'x']] : [])], say: a.say, ...(a.table ? { table: a.table } : {}),
+        main: [a.label, a.main, 'inr'], rows: [...(v.own ? [['With the other costs of the home, per month', r.pay + (v.x || 0) + (v.fee || 0) + v.own, 'inr']] : []), ...a.rows, ['You borrow', r.points[0].left, 'inr'], ['Total interest', r.interest, 'inr'], ...(less > 1 ? [['Interest you save', less, 'inr'], ['Finished sooner by', span(sooner), 'x']] : [])], say: (v.x > 0 && less > 1 && !v.offset && v.half !== 'yes' ? `Paying ${F.inr(v.x)} extra every month saves about ${F.inr(less)} in interest and ends the loan ${span(sooner)} sooner. ` : '') + a.say, ...(a.table ? { table: a.table } : {}),
         chart: { x: r.points.map((p) => p.year), xl: 'Year', series: [{ n: 'Loan left', d: r.points.map((p) => p.left) }, { n: 'Interest paid so far', d: r.points.map((p) => p.interest) }] },
       };
     },

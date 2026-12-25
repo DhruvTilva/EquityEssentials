@@ -100,7 +100,7 @@ module.exports = (x) => {
           ['Cannot pay?', 'Tell them before the date. They must have hardship help, and you can complain to AFCA for free.'],
         ],
         avoid: ['Linking it to a credit card. Then you may pay interest too.', 'Shopping because “it is only $25 today”.'],
-        tools: ['budget'], next: ['credit-card-interest', 'hardship-request', 'get-ready-home-loan'], src: [['Moneysmart: Buy now pay later services', M + 'loans/buy-now-pay-later-services']],
+        tools: ['budget'], next: ['credit-card-interest', 'hardship-request', 'get-ready-home-loan'], src: [['Moneysmart: Other ways to borrow', M + 'other-ways-to-borrow']],
       },
     ],
   };

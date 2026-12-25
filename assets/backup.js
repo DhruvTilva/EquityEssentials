@@ -1,14 +1,18 @@
 /* The backup file on the Privacy page: made and read on the device only. The owner's admin key is never included. */
 (function (root) {
   const KIND = 'friendly-penny-backup', VERSION = 1, LANDS = { '': 'India', 'us.': 'United States', 'uk.': 'United Kingdom', 'ca.': 'Canada', 'au.': 'Australia' };
-  const KEY = /^ee\.(?:(country|theme)|((?:us|uk|ca|au)\.)?(folio|plans|stars|recent|in\.[a-z0-9-]{1,40}))$/;
+  const KEY = /^ee\.(?:(country|theme)|((?:us|uk|ca|au)\.)?(folio|plans|stars|recent|learn|in\.[a-z0-9-]{1,40}))$/;
   const str = (x, n) => typeof x === 'string' && x.length <= n, plain = (x) => x && typeof x === 'object' && !Array.isArray(x), id = (x) => str(x, 60) && /^[a-z0-9/-]+$/.test(x);
   // Returns the value in a safe form, or undefined when it is not what this site would have written.
   function check(key, text) {
     const m = KEY.exec(key); if (!m || !str(text, 200000)) return;
     if (m[1]) return (m[1] === 'theme' ? ['light', 'dark'] : ['in', 'us', 'uk', 'ca', 'au']).includes(text) ? text : undefined;
     let v; try { v = JSON.parse(text); } catch { return; }
-    if (m[3] === 'folio') { if (!Array.isArray(v) || v.length > 1000 || !v.every((r) => plain(r) && str(r.name, 60) && r.name && [r.qty, r.avg, r.now].every(Number.isFinite) && r.qty > 0 && r.avg > 0 && r.now >= 0 && (!r.on || /^\d{4}-\d\d-\d\d$/.test(r.on)))) return; v = v.map(({ name, qty, avg, now, on }) => ({ name, qty, avg, now, ...(on ? { on } : {}) })); } else if (m[3] === 'stars' || m[3] === 'recent') { if (!Array.isArray(v) || v.length > 400 || !v.every(id)) return; } else {
+    if (m[3] === 'folio') { if (!Array.isArray(v) || v.length > 1000 || !v.every((r) => plain(r) && str(r.name, 60) && r.name && [r.qty, r.avg, r.now].every(Number.isFinite) && r.qty > 0 && r.avg > 0 && r.now >= 0 && (!r.on || /^\d{4}-\d\d-\d\d$/.test(r.on)))) return; v = v.map(({ name, qty, avg, now, on }) => ({ name, qty, avg, now, ...(on ? { on } : {}) })); } else if (m[3] === 'stars' || m[3] === 'recent') { if (!Array.isArray(v) || v.length > 400 || !v.every(id)) return; } else if (m[3] === 'learn') {
+      // Guides that were opened, saved or understood, and the ticks in the plans.
+      const ids = (l) => (Array.isArray(l) ? l.filter(id).slice(0, 300) : []); if (!plain(v) || (v.ticks !== undefined && !plain(v.ticks))) return;
+      v = { last: ids(v.last), saved: ids(v.saved), done: ids(v.done), ticks: Object.fromEntries(Object.entries(v.ticks || {}).filter(([k, x]) => id(k) && Array.isArray(x) && x.length <= 30 && x.every((n) => Number.isInteger(n) && n >= 0 && n < 30))) };
+    } else {
       const cell = (x) => (typeof x === 'number' && Number.isFinite(x)) || (str(x, 40) && /^[\w .:-]*$/.test(x));
       const typed = (v) => plain(v) && Object.keys(v).length <= 60 && Object.entries(v).every(([k, x]) => /^\w{1,20}$/.test(k) && k !== '__proto__' && (cell(x) || (Array.isArray(x) && x.length <= 200 && x.every((r) => Array.isArray(r) && r.length <= 8 && r.every(cell)))));
       if (m[3] === 'plans') {

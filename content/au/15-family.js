@@ -68,7 +68,7 @@ module.exports = (x) => {
           ['Things changed?', 'A new job, less income or more nights: tell them at once. It usually changes only from the day you tell them.'],
         ],
         avoid: ['Paying in cash without a record.', 'Stopping payments because you cannot see the child. They are two separate things.'],
-        tools: ['budget'], next: ['separation-money', 'single-parent', 'family-tax-benefit'], src: [['Services Australia: Child support', S + 'child-support']],
+        tools: ['budget'], next: ['separation-money', 'single-parent', 'family-tax-benefit'], src: [['Services Australia: Child support', S + 'child-support-assessment']],
       },
       {
         id: 'couple-money', t: 'How should couples share money?', d: 'Fair is not always half and half.', find: 'couples finances split bills by income joint separate accounts moving in together de facto money talk',
@@ -91,7 +91,7 @@ module.exports = (x) => {
           ['Make it official', 'Without court orders or a formal agreement, an ex-partner can come back years later.'],
         ],
         avoid: ['Moving out of the lease or loan only by leaving. You still owe.', 'Forgetting your will, super form and insurance.'],
-        tools: ['budget', 'affordability'], next: ['child-support', 'money-abuse', 'super-death-nomination'], src: [['Moneysmart: Divorce or separation', M + 'relationships-and-money/divorce-or-separation'], ['Family Relationships Online', 'https://www.familyrelationships.gov.au/']],
+        tools: ['budget', 'affordability'], next: ['child-support', 'money-abuse', 'super-death-nomination'], src: [['Moneysmart: Divorce or separation', M + 'family-and-relationships/divorce-and-separation-financial-checklist'], ['Family Relationships Online', 'https://www.familyrelationships.gov.au/']],
       },
       {
         id: 'money-abuse', t: 'My partner controls all the money', d: 'This is abuse, and there is help.', find: 'financial abuse controlling partner money coerced debt loan in my name help 1800respect bank',
@@ -113,7 +113,7 @@ module.exports = (x) => {
           ['Are you older and on a pension?', 'Large gifts count for the pension for five years: more than {{au-gift-year}} in one year, or {{au-gift-five}} in five.'],
         ],
         avoid: ['Taking a loan in your name for someone else.', 'Going guarantor because “it is only a signature”.'],
-        tools: ['loan'], next: ['guarantor-loan', 'couple-money', 'small-claims'], src: [['Moneysmart: Loans involving family and friends', M + 'loans/loans-involving-family-and-friends']],
+        tools: ['loan'], next: ['guarantor-loan', 'couple-money', 'small-claims'], src: [['Moneysmart: Other ways to borrow', M + 'other-ways-to-borrow']],
       },
       {
         id: 'sudden-money', t: 'I got a large sum of money. What now?', d: 'Do nothing for three months.', find: 'inheritance windfall lump sum payout lottery what to do with money tax on inheritance australia redundancy payout',

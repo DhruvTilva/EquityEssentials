@@ -193,3 +193,8 @@ door-to-door-sales | Door-to-door sales: your cooling-off rights
 flight-cancelled | Flight cancelled or delayed in Australia? Your rights
 small-claims | How to go to small claims in Australia: NCAT, VCAT
 tradie-problems | Tradie did bad work? How to get your money back
+quit-without-a-job | Can I Afford to Quit My Job? Count Your Months
+missed-card-payment | Missed a Credit Card Payment? What to Do Today
+how-much-rent | How Much Rent Can I Afford on My Salary?
+overpay-or-invest | Pay Off the Mortgage Early or Invest?
+wedding-cost | Wedding Budget: How to Pay Without Debt

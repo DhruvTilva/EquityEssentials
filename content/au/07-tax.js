@@ -92,7 +92,7 @@ module.exports = (x) => {
           ['Only a hobby?', 'Selling your old things or a few things that you made is usually not taxed.'],
         ],
         avoid: ['Paying a website to get an ABN.', 'Working on an ABN when you are really an employee. You lose super and leave.'],
-        tools: ['self-employed', 'take-home', 'gst'], next: ['tax-bill', 'what-can-i-claim', 'employee-or-contractor'], src: [['ATO: Side hustles', T + 'income-deductions-offsets-and-records/income-you-must-declare/side-hustles']],
+        tools: ['self-employed', 'take-home', 'gst'], next: ['tax-bill', 'what-can-i-claim', 'employee-or-contractor'], src: [['ATO: Income you must declare', T + 'income-deductions-offsets-and-records/income-you-must-declare']],
       },
       {
         id: 'study-loan-tax', t: 'When do I pay back my HECS or HELP loan?', d: 'It starts at a certain income.', find: 'hecs help loan repayment threshold 2026-27 how much indexation june 1 voluntary payment 20 percent cut',

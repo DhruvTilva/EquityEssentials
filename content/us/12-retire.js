@@ -60,7 +60,7 @@ module.exports = (x) => {
           ['Free advice', 'Your state’s SHIP program gives personal help and sells nothing.'],
         ],
         avoid: ['Choosing a plan from a TV ad.', 'Not checking that your doctors and medicines are covered.', 'Thinking you can always switch back easily.'],
-        tools: ['budget'], next: ['medicare-sign-up', 'cheaper-medicine', 'long-term-care'], src: [['Medicare: Compare', 'https://www.medicare.gov/basics/compare-original-medicare-medicare-advantage'], ['SHIP: Free help', 'https://www.shiphelp.org/']],
+        tools: ['budget'], next: ['medicare-sign-up', 'cheaper-medicine', 'long-term-care'], src: [['Medicare: Compare', 'https://www.medicare.gov/basics/get-started-with-medicare/get-more-coverage/your-coverage-options/compare-original-medicare-medicare-advantage'], ['SHIP: Free help', 'https://www.shiphelp.org/']],
       },
       {
         id: 'required-withdrawals', t: 'Do I have to take money out of my 401(k) or IRA?', d: 'Yes, from age 73, or pay a penalty.', find: 'rmd required minimum distribution age 73 penalty roth ira withdraw deadline december april',

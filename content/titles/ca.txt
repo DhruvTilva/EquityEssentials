@@ -174,3 +174,8 @@ complain-about-bank | How to complain about a bank in Canada (OBSI)
 small-claims | How to file in small claims court in Canada
 indigenous-tax | First Nations tax exemption and benefits explained
 leaving-canada | Leaving Canada: departure tax, TFSA and RRSP
+quit-without-a-job | Can I Afford to Quit My Job? Count Your Months
+missed-card-payment | Missed a Credit Card Payment? What to Do Today
+how-much-rent | How Much Rent Can I Afford on My Salary?
+overpay-or-invest | Pay Off the Mortgage Early or Invest?
+wedding-cost | Wedding Budget: How to Pay Without Debt

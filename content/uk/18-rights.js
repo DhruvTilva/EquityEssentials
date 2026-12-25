@@ -59,7 +59,7 @@ module.exports = (x) => {
           ['It may change', 'The government has looked at lower amounts. Check the CAA website.'],
         ],
         avoid: ['Taking a voucher when you want money.', 'Giving a claims firm a third of it before you have asked yourself.'],
-        tools: [], next: ['travel-insurance', 'complain-ombudsman', 'money-abroad'], src: [['CAA: Delays', 'https://www.caa.co.uk/air-passengers/resolving-travel-problems/delays-cancellations/delays/'], ['National Rail: Compensation', 'https://www.nationalrail.co.uk/help-and-assistance/compensation-and-refunds/']],
+        tools: [], next: ['travel-insurance', 'complain-ombudsman', 'money-abroad'], src: [['CAA: Delays', 'https://www.caa.co.uk/air-passengers/travel-problems-and-rights/flight-delays-and-cancellations/delays/'], ['National Rail: Compensation', 'https://www.nationalrail.co.uk/help-and-assistance/compensation-and-refunds/']],
       },
       {
         id: 'parking-ticket', t: 'I got a parking ticket. Must I pay it?', d: 'First look at who sent it.', find: 'parking fine pcn penalty charge notice council private company supermarket appeal popla ias ignore bus lane',

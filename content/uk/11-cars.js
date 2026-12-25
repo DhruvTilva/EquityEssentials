@@ -71,7 +71,7 @@ module.exports = (x) => {
           ['Put money aside', '£50 a month covers the MOT, tyres and a small repair, so that they are not a surprise.'],
         ],
         avoid: ['Skipping the service to save money.', 'Driving without an MOT. Your insurance may not pay.'],
-        tools: ['car-cost', 'budget'], next: ['cheaper-car-insurance', 'buying-used-car', 'make-a-budget'], src: [['GOV.UK: Vehicle tax', 'https://www.gov.uk/check-if-a-vehicle-is-taxed']],
+        tools: ['car-cost', 'budget'], next: ['cheaper-car-insurance', 'buying-used-car', 'make-a-budget'], src: [['GOV.UK: Vehicle tax', 'https://www.gov.uk/check-vehicle-tax']],
       },
       {
         id: 'home-insurance', t: 'What home insurance do I need?', d: 'Buildings, contents, or both.', find: 'buildings insurance contents insurance renters underinsured rebuild cost flood theft bike phone cover',

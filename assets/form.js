@@ -52,5 +52,10 @@
     const r = t.run(p.v); if (r.err) return { err: r.err, v: p.v };
     return r.main[2] !== 'x' && !Number.isFinite(r.main[1]) ? { err: 'These numbers do not give a sensible answer. Check them and try again.', v: p.v } : { r, v: p.v };
   }
-  EE.form = { defaults, parse, readable, pack, unpack, open, solve };
+  // The short answer that a guide shows for the numbers in its own boxes. tools/learn.js writes the first one into the page, and assets/learn.js the next ones.
+  const brief = (t, raw) => {
+    const s = solve(t, raw), safe = (x) => String(x).replace(/[&<>"]/g, (k) => `&#${k.charCodeAt(0)};`); if (s.err) return { k: s.k, html: `<p class="err">${safe(s.err)}</p>` };
+    const [l, v, f] = s.r.main; return { html: `<p class="ans"><span>${safe(l)}</span><b>${safe(F[f](v))}</b></p><p>${safe(s.r.say)}</p>` };
+  };
+  EE.form = { brief, defaults, parse, readable, pack, unpack, open, solve };
 })(window.EE);
