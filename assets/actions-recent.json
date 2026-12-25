@@ -1,4 +1,4 @@
-{"updated":"2026-12-25T09:35+00:00","rows":[
+{"updated":"2026-12-25T19:06+00:00","rows":[
 {"s":"TCS","c":"Tata Consultancy Services Ltd","t":"Dividend","p":"Interim Dividend","d":"2027-01-15"},
 {"s":"SHUKRAMED","c":"Shukra Medtech Ltd","t":"Dividend","p":"Interim Dividend - Rs 0.5","d":"2027-01-11","v":0.5},
 {"s":"MONARCH","c":"Monarch Networth Capital Ltd","t":"Split","p":"Stock Split From Rs.10/- to Rs.2/-","d":"2027-01-11"},
@@ -16,8 +16,8 @@
 {"s":"SBCL","c":"Shivalik Bimetal Controls Ltd","t":"Bonus","p":"Bonus issue 2:1","d":"2026-12-24"},
 {"s":"ISCITRUST","c":"Intelligent Supply Chain Infrastructure Trust","t":"Dividend","p":"Income Distribution (InvIT)","d":"2026-12-23"},
 {"s":"DIGIFIBRE","c":"Digital Fibre Infrastructure Trust","t":"Dividend","p":"Income Distribution (InvIT)","d":"2026-12-23"},
-{"s":"BOSCHLTD","c":"Bosch Ltd","t":"Bonus","p":"Bonus issue 3:1","d":"2026-12-23"},
 {"s":"BOSCHLTD","c":"Bosch Ltd","t":"Split","p":"Stock Split From Rs.10/- to Rs.2/-","d":"2026-12-23"},
+{"s":"BOSCHLTD","c":"Bosch Ltd","t":"Bonus","p":"Bonus issue 3:1","d":"2026-12-23"},
 {"s":"BAMBINO","c":"Bambino Agro Industries Ltd","t":"Dividend","p":"Final Dividend - Rs 1.6","d":"2026-12-23","v":1.6},
 {"s":"GAIL","c":"Gail (India) Ltd","t":"Dividend","p":"Interim Dividend - Rs 5","d":"2026-12-22","v":5.0},
 {"s":"SOBME","c":"Sobhagya Mercantile Ltd","t":"Bonus","p":"Bonus issue 10:1","d":"2026-12-18"},
