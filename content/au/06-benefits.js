@@ -45,7 +45,7 @@ module.exports = (x) => {
           ['Tell them about changes', 'You usually have 14 days to say that you moved, started living with a partner, or got a new job.'],
         ],
         avoid: ['Reporting the amount after tax.', 'Guessing the hours. Use your payslip.'],
-        tools: ['pay-rate'], next: ['centrelink-debt', 'jobseeker', 'read-my-payslip'], src: [['Services Australia: Reporting employment income', S + 'reporting-employment-income']],
+        tools: ['pay-rate'], next: ['centrelink-debt', 'jobseeker', 'read-my-payslip'], src: [['Services Australia: Reporting employment income', S + 'employment-income-reporting']],
       },
       {
         id: 'centrelink-debt', t: 'Centrelink says I owe money. What can I do?', d: 'You can ask them to look again, for free.', find: 'centrelink debt letter overpayment appeal review repay instalments robodebt waived',

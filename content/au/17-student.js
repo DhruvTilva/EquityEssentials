@@ -24,7 +24,7 @@ module.exports = (x) => {
           ['Placement', 'Students in teaching, nursing, midwifery and social work can get {{au-prac-pay}} a week while they do unpaid placement.'],
         ],
         avoid: ['Thinking that you get nothing because your parents work. Check the calculator.', 'Dropping to part time without telling Centrelink.'],
-        tools: ['budget'], next: ['pay-for-study', 'student-budget', 'report-income-centrelink'], src: [['Services Australia: Students and trainees', S + 'student-and-trainee-payments']],
+        tools: ['budget'], next: ['pay-for-study', 'student-budget', 'report-income-centrelink'], src: [['Services Australia: Youth Allowance for students', S + 'youth-allowance-for-students-and-australian-apprentices']],
       },
       {
         id: 'student-budget', t: 'How do I live on a student budget?', d: 'Rent decides most of it.', find: 'student living costs weekly budget sydney melbourne save money cheap food transport concession textbooks',
