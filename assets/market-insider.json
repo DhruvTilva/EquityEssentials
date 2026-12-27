@@ -1,4 +1,4 @@
-{"updated":"2026-12-26T09:10+00:00","rows":[
+{"updated":"2026-12-27T09:34+00:00","rows":[
 {"s":"HCLTECH","c":"HCL Technologies Ltd","p":false,"b":"S","q":425298,"v":610302630,"d":"2026-12-17"},
 {"s":"HCLTECH","c":"HCL Technologies Ltd","p":false,"b":"B","q":390675,"v":560618625,"d":"2026-12-17"},
 {"s":"INDHOTEL","c":"Indian Hotels Company Ltd","p":true,"w":"TATA CHEMICALS LIMITED","b":"S","q":600000,"v":535446126,"d":"2026-12-17"},
@@ -71,8 +71,8 @@
 {"s":"MARICO","c":"Marico Ltd","p":true,"w":"RAVINDRA.K.MARIWALA","b":"S","q":385810,"v":359427523,"d":"2026-12-10"},
 {"s":"MARICO","c":"Marico Ltd","p":true,"w":"ANJALI R MARIWALA","b":"S","q":301103,"v":280291775,"d":"2026-12-10"},
 {"s":"PIDILITIND","c":"Pidilite Industries Ltd","p":true,"w":"Balvant K Parekh Foundation","b":"S","q":83339,"v":134201967,"d":"2026-12-10"},
-{"s":"LT","c":"Larsen & Toubro Ltd","p":false,"b":"B","q":31457,"v":129448701,"d":"2026-12-10"},
 {"s":"LT","c":"Larsen & Toubro Ltd","p":false,"b":"S","q":31457,"v":129448701,"d":"2026-12-10"},
+{"s":"LT","c":"Larsen & Toubro Ltd","p":false,"b":"B","q":31457,"v":129448701,"d":"2026-12-10"},
 {"s":"MARICO","c":"Marico Ltd","p":false,"b":"B","q":128838,"v":120186528,"d":"2026-12-10"},
 {"s":"ICICIBANK","c":"ICICI Bank Ltd","p":false,"b":"B","q":45262,"v":75057975,"d":"2026-12-10"},
 {"s":"ICICIBANK","c":"ICICI Bank Ltd","p":false,"b":"B","q":25585,"v":42427606,"d":"2026-12-10"},
@@ -545,7 +545,6 @@
 {"s":"GROWW","c":"Billionbrains Garage Ventures Ltd","p":false,"b":"S","q":280000,"v":61180000,"d":"2026-11-05"},
 {"s":"GROWW","c":"Billionbrains Garage Ventures Ltd","p":false,"b":"S","q":270000,"v":59125000,"d":"2026-11-05"},
 {"s":"GROWW","c":"Billionbrains Garage Ventures Ltd","p":true,"w":"MUFASA TRUST","b":"S","q":230000,"v":50814390,"d":"2026-11-05"},
-{"s":"ICICIBANK","c":"ICICI Bank Ltd","p":false,"b":"S","q":30000,"v":44925000,"d":"2026-11-05"},
 {"s":"ETERNAL","c":"Eternal Ltd","p":false,"b":"S","q":120000,"v":42935000,"d":"2026-11-05"},
 {"s":"MEESHO","c":"Meesho Ltd","p":false,"b":"S","q":170000,"v":39193705,"d":"2026-11-05"},
 {"s":"GROWW","c":"Billionbrains Garage Ventures Ltd","p":true,"w":"NEERAJ SINGH","b":"S","q":130000,"v":28810335,"d":"2026-11-05"},
@@ -554,10 +553,11 @@
 {"s":"GROWW","c":"Billionbrains Garage Ventures Ltd","p":false,"b":"S","q":100000,"v":22008940,"d":"2026-11-05"},
 {"s":"GROWW","c":"Billionbrains Garage Ventures Ltd","p":true,"w":"LALIT KESHRE","b":"S","q":89000,"v":20045134,"d":"2026-11-05"},
 {"s":"GROWW","c":"Billionbrains Garage Ventures Ltd","p":false,"b":"S","q":80000,"v":18000000,"d":"2026-11-05"},
+{"s":"ICICIBANK","c":"ICICI Bank Ltd","p":false,"b":"S","q":11980,"v":17414306,"d":"2026-11-05"},
 {"s":"MEESHO","c":"Meesho Ltd","p":false,"b":"S","q":64000,"v":14813000,"d":"2026-11-05"},
+{"s":"ICICIBANK","c":"ICICI Bank Ltd","p":false,"b":"S","q":10000,"v":14694000,"d":"2026-11-05"},
 {"s":"ETERNAL","c":"Eternal Ltd","p":false,"b":"S","q":40000,"v":14323000,"d":"2026-11-05"},
 {"s":"TATACAP","c":"Tata Capital Ltd","p":false,"b":"S","q":40000,"v":14006371,"d":"2026-11-05"},
-{"s":"ICICIBANK","c":"ICICI Bank Ltd","p":false,"b":"S","q":9000,"v":13251511,"d":"2026-11-05"},
 {"s":"ETERNAL","c":"Eternal Ltd","p":false,"b":"S","q":30000,"v":10589472,"d":"2026-11-05"},
 {"s":"GROWW","c":"Billionbrains Garage Ventures Ltd","p":false,"b":"S","q":2225617,"v":461148503,"d":"2026-11-04"},
 {"s":"GROWW","c":"Billionbrains Garage Ventures Ltd","p":false,"b":"B","q":1541964,"v":319494941,"d":"2026-11-04"},
@@ -624,10 +624,5 @@
 {"s":"ETERNAL","c":"Eternal Ltd","p":false,"b":"S","q":50000,"v":16935000,"d":"2026-10-29"},
 {"s":"ETERNAL","c":"Eternal Ltd","p":false,"b":"S","q":50000,"v":16740000,"d":"2026-10-29"},
 {"s":"ETERNAL","c":"Eternal Ltd","p":false,"b":"S","q":40000,"v":13288000,"d":"2026-10-29"},
-{"s":"ETERNAL","c":"Eternal Ltd","p":false,"b":"S","q":35000,"v":11803265,"d":"2026-10-29"},
-{"s":"ITC","c":"ITC Ltd","p":false,"b":"B","q":380350,"v":98891000,"d":"2026-10-27"},
-{"s":"ITC","c":"ITC Ltd","p":false,"b":"B","q":200000,"v":52000000,"d":"2026-10-27"},
-{"s":"GROWW","c":"Billionbrains Garage Ventures Ltd","p":false,"b":"S","q":235373,"v":44092976,"d":"2026-10-27"},
-{"s":"DMART","c":"Avenue Supermarts Ltd","p":false,"b":"S","q":6000,"v":18769030,"d":"2026-10-27"},
-{"s":"BHARTIARTL","c":"Bharti Airtel Ltd","p":false,"b":"B","q":7174,"v":14190172,"d":"2026-10-27"}
+{"s":"ETERNAL","c":"Eternal Ltd","p":false,"b":"S","q":35000,"v":11803265,"d":"2026-10-29"}
 ]}

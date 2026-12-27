@@ -1,4 +1,4 @@
-{"updated":"2026-12-26T17:52+00:00","rows":[
+{"updated":"2026-12-27T09:32+00:00","rows":[
 {"s":"TCS","c":"Tata Consultancy Services Ltd","t":"Dividend","p":"Interim Dividend","d":"2027-01-15"},
 {"s":"SHUKRAMED","c":"Shukra Medtech Ltd","t":"Dividend","p":"Interim Dividend - Rs 0.5","d":"2027-01-11","v":0.5},
 {"s":"MONARCH","c":"Monarch Networth Capital Ltd","t":"Split","p":"Stock Split From Rs.10/- to Rs.2/-","d":"2027-01-11"},
@@ -274,8 +274,5 @@
 {"s":"CHANDNIMACH","c":"Chandni Machines Ltd","t":"Split","p":"Stock Split From Rs.10/- to Rs.1/-","d":"2026-10-29"},
 {"s":"NAM-INDIA","c":"Nippon Life India Asset Management Ltd","t":"Dividend","p":"Interim Dividend - Rs 9.5","d":"2026-10-28","v":9.5},
 {"s":"CYIENT","c":"Cyient Ltd","t":"Dividend","p":"Interim Dividend - Rs 12","d":"2026-10-28","v":12.0},
-{"s":"ACGL","c":"Automobile Corporation of Goa Ltd-$","t":"Buyback","p":"Buy Back of Shares","d":"2026-10-28"},
-{"s":"MAGNUS","c":"Magnus Steel and Infra Ltd","t":"Rights","p":"Right Issue of Equity Shares","d":"2026-10-27"},
-{"s":"LTTS","c":"L&T Technology Services Ltd","t":"Dividend","p":"Interim Dividend - Rs 20","d":"2026-10-27","v":20.0},
-{"s":"ANANTAM","c":"Anantam Highways Trust","t":"Dividend","p":"Income Distribution (InvIT)","d":"2026-10-27"}
+{"s":"ACGL","c":"Automobile Corporation of Goa Ltd-$","t":"Buyback","p":"Buy Back of Shares","d":"2026-10-28"}
 ]}
