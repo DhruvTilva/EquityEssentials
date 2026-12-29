@@ -1,8 +1,9 @@
-{"updated":"2026-12-28T23:03+00:00","rows":[
+{"updated":"2026-12-29T10:07+00:00","rows":[
 {"s":"TCS","c":"Tata Consultancy Services Ltd","t":"Dividend","p":"Interim Dividend","d":"2027-01-15"},
 {"s":"SHUKRAMED","c":"Shukra Medtech Ltd","t":"Dividend","p":"Interim Dividend - Rs 0.5","d":"2027-01-11","v":0.5},
 {"s":"MONARCH","c":"Monarch Networth Capital Ltd","t":"Split","p":"Stock Split From Rs.10/- to Rs.2/-","d":"2027-01-11"},
 {"s":"STYLAMIND","c":"Stylam Industries Ltd","t":"Split","p":"Stock Split From Rs.5/- to Rs.1/-","d":"2027-01-08"},
+{"s":"KAMAHOLD","c":"Kama Holdings Ltd-$","t":"Buyback","p":"Buy Back of Shares","d":"2027-01-01"},
 {"s":"IRCTC","c":"Indian Railway Catering and Tourism Corporation Ltd","t":"Dividend","p":"Interim Dividend - Rs 6","d":"2027-01-01","v":6.0},
 {"s":"RVNL","c":"Rail Vikas Nigam Ltd","t":"Dividend","p":"Interim Dividend - Rs 1","d":"2026-12-31","v":1.0},
 {"s":"IRCON","c":"IRCON International Ltd","t":"Dividend","p":"Interim Dividend - Rs 2","d":"2026-12-31","v":2.0},
@@ -265,11 +266,5 @@
 {"s":"CUBEINVIT","c":"Cube Highways Trust","t":"Dividend","p":"Income Distribution (InvIT)","d":"2026-10-30"},
 {"s":"CHENNPETRO","c":"Chennai Petroleum Corporation Ltd","t":"Dividend","p":"Interim Dividend - Rs 25","d":"2026-10-30","v":25.0},
 {"s":"AMWILL","c":"Amwill Health Care Ltd","t":"Dividend","p":"Interim Dividend - Rs 0.5","d":"2026-10-30","v":0.5},
-{"s":"ADOR","c":"Ador Welding Ltd","t":"Dividend","p":"Interim Dividend - Rs 7.5","d":"2026-10-30","v":7.5},
-{"s":"SHRIRAMFIN","c":"Shriram Finance Ltd","t":"Dividend","p":"Interim Dividend - Rs 6.5","d":"2026-10-29","v":6.5},
-{"s":"KSOLVES","c":"Ksolves India Ltd","t":"Dividend","p":"Interim Dividend - Rs 1","d":"2026-10-29","v":1.0},
-{"s":"KAJARIACER","c":"Kajaria Ceramics Ltd","t":"Dividend","p":"Interim Dividend - Rs 12","d":"2026-10-29","v":12.0},
-{"s":"CRISIL","c":"Crisil Ltd","t":"Dividend","p":"Interim Dividend - Rs 17","d":"2026-10-29","v":17.0},
-{"s":"CMPDI","c":"Central Mine Planning & Design Institute Ltd","t":"Dividend","p":"Interim Dividend - Rs 1.05","d":"2026-10-29","v":1.05},
-{"s":"CHANDNIMACH","c":"Chandni Machines Ltd","t":"Split","p":"Stock Split From Rs.10/- to Rs.1/-","d":"2026-10-29"}
+{"s":"ADOR","c":"Ador Welding Ltd","t":"Dividend","p":"Interim Dividend - Rs 7.5","d":"2026-10-30","v":7.5}
 ]}
