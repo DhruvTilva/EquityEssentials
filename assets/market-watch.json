@@ -1,4 +1,4 @@
-{"updated":"2026-12-31T20:17+00:00","rows":[
+{"updated":"2027-01-01T10:22+00:00","rows":[
 {"s":"ABINFRA","c":"A B Infrabuild Ltd","S":"I"},
 {"s":"AONESTEELS","c":"A-One Steels India Ltd","S":"I"},
 {"s":"AAPLUSTRAD","c":"AA Plus Tradelink Ltd","L":"I"},
@@ -731,7 +731,7 @@
 {"s":"STANPACK","c":"Stanpacks India Ltd","G":"0"},
 {"s":"STARSOURCE","c":"Star Source Multi Trade Ltd","G":"0"},
 {"s":"STARBEAM","c":"Starbeam Ventures Ltd","S":"II"},
-{"s":"STARCOM","c":"Starcom Information Technology Ltd","G":"III"},
+{"s":"Starcom Information Technology Ltd","c":"Starcom Information Technology Ltd","G":"III"},
 {"s":"STARLOG","c":"Starlog Enterprises Ltd","S":"I"},
 {"s":"SSWL","c":"Steel Strips Wheels Ltd-$","L":"I"},
 {"s":"STELLANT","c":"Stellant Securities (India) Ltd","L":"I"},
